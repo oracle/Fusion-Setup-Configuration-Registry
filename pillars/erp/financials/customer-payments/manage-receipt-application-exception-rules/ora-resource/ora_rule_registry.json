@@ -1,0 +1,307 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "AR_MANAGE_RECEIPT_APPLICATION_EXCEPTION_RULES",
+      "task_name": "Manage Receipt Application Exception Rules",
+      "start_node": "RAER.APPLY_DEFAULTS",
+      "nodes": [
+        {
+          "id": "RAER.APPLY_DEFAULTS",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "RAER.VALIDATE_INPUT",
+            "missing": "RAER.HANDLE_ERROR",
+            "failure": "RAER.HANDLE_ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Fill only omitted eligible fields and record every applied default; set-dependent derivations remain pending until reference resolution",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RAER.VALIDATE_INPUT",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "RAER.RESOLVE_REST_SET",
+            "invalid": "RAER.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "RAER.APPLY_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate execution context and supplied business input after omission-only defaults; defer lookup-derived set and duplicate evidence until the owning lookup and dependency stages; do not require a duplicate export or final duplicate receipt before entering the REST stage; package, linkage and field checks remain mandatory when the candidate is present",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 93
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RAER.RESOLVE_REST_SET",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "RAER.CHECK_REST_DUPLICATE",
+            "failure": "RAER.CHECK_FSM_FALLBACK",
+            "blocked": "RAER.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "RAER.VALIDATE_INPUT"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Run resolve_exception_rest_set first; any unusable REST-stage set result records failure and selects the automatic FSM fallback; an unsafe global preflight remains blocked; apply the BOSS Query Parameter Wire Contract before issuing this read",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 445
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RAER.CHECK_REST_DUPLICATE",
+          "node_type": "decision",
+          "sequence": 32,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "empty": "RAER.RESOLVE_REFERENCES",
+            "existing": "RAER.HANDLE_ERROR",
+            "failure": "RAER.CHECK_FSM_FALLBACK",
+            "blocked": "RAER.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "RAER.RESOLVE_REST_SET"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Run find_exception_rule_by_name; valid complete zero is final empty, any selected-set match stops CREATE, and failed REST selects FSM only; apply the BOSS Query Parameter Wire Contract before issuing this read",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 446
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RAER.CHECK_FSM_FALLBACK",
+          "node_type": "decision",
+          "sequence": 35,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "empty": "RAER.RESOLVE_REFERENCES",
+            "existing": "RAER.HANDLE_ERROR",
+            "failure": "RAER.HANDLE_ERROR",
+            "blocked": "RAER.HANDLE_ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Reach only from recorded primary REST-stage failure; caller automatically delegates the preauthorized exact-name data export, then evaluates find_exception_rule_by_name_set; a qualified zero is final empty; invalid fallback evidence blocks",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 447
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RAER.RESOLVE_REFERENCES",
+          "node_type": "decision",
+          "sequence": 38,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "RAER.CHECK_DEPENDENCIES",
+            "blocked": "RAER.HANDLE_ERROR",
+            "failure": "RAER.HANDLE_ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Enter only from a successful duplicate path; evaluate verify_exception_duplicate_decision and applicable local package/set/link/audit receipts; require valid REST-empty evidence or REST-failure plus qualified FSM-empty evidence for this request; alternative paths are not AND prerequisites",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 448
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RAER.CHECK_DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "RAER.ENFORCE_DESIGN",
+            "blocked": "RAER.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "RAER.RESOLVE_REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate lookup receipts, complete set-derived fields and classify setup-only versus operational-readiness scope",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 84
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RAER.ENFORCE_DESIGN",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "RAER.EXECUTION_GATE",
+            "blocked": "RAER.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "RAER.CHECK_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate applicable business gates using resolved inputs and complete row evidence",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 52
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RAER.EXECUTION_GATE",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "RAER.READY_FOR_LOADER",
+            "blocked": "RAER.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "RAER.ENFORCE_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "All resource checks pass for the exact immutable candidate; return validation evidence to the Data Loader Task Hook without uploading or approving",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 64
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RAER.HANDLE_ERROR",
+          "node_type": "step",
+          "sequence": 70,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "handled": "RAER.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Any task validation, resolver, dependency, default, design or handoff failure",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 65
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RAER.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return actionable blocking findings and safe resume context",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 66
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RAER.READY_FOR_LOADER",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "RAER.EXECUTION_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Task resource validation passed; caller continues the separately governed Data Loader workflow",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 67
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 # Taxpayer-registration evidence
 
 
+
 The Customers input `TAXPAYER_REGISTRATION_NUM` maps to
 `HZ_IMP_PARTIES_T.TAX_REFERENCE`. In the reviewed 26D source,
 `ZX_NEW_SERVICES_PKG.zx_tca_ptp_callback` (lines 3185–3335) merges the nonnull

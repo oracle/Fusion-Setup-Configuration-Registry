@@ -13,8 +13,9 @@ exact `baseline_sha256` after the export succeeds. The candidate builder accepts
 this shape:
 
 Pass `--reference-evidence` with the core-captured destination category/BU/ledger
-results described in `destination-reference-contract.md`. When provided,
-`account_number` is an optional string on an expense type; omit it for an
+results described in `destination-reference-contract.md`.
+`account_number` is a required nonblank string for every created expense type,
+including a new type under an existing template; omit it for an
 unchanged Edit account. The implementor supplies no ledger name.
 
 ```json
@@ -53,6 +54,7 @@ unchanged Edit account. The implementor supplies no ledger name.
           "end_date": null,
           "category_value": "Meals",
           "category_code": "MEALS",
+          "account_number": "001234",
           "itemization": "Disabled",
           "prepaid": "No",
           "receipt_rules": {
@@ -118,7 +120,7 @@ labels are also accepted). Newly enabled itemization needs included child types.
 Supply the top-level `itemizations` array as described in `child-mappings.md`.
 The builder derives each mapping operation from the complete relationship
 identity, applies additions after parent/type rows, and preserves unrelated
-itemization mappings. Optional `account_number` is the account value as text,
+itemization mappings. `account_number` is the approved account value as text,
 mapped to Segment1; LedgerName is derived from the BU primary ledger using
 destination REST evidence. Omitted accounts preserve existing values on edits.
 It writes tax values as null and Projects as disabled; do not supply direct

@@ -1,0 +1,304 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJF_MANAGE_LABOR_ORGANIZATION_COSTING_RULES",
+      "task_name": "Manage Organization Costing Rules",
+      "start_node": "PJFOCR.INPUT",
+      "nodes": [
+        {
+          "id": "PJFOCR.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJFOCR.DEFAULTS",
+            "verify": "PJFOCR.VERIFY",
+            "preview_multiple": "PJFOCR.MULTI_PREVIEW",
+            "issues": "PJFOCR.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate intent and identity; route supported create, standalone verification or explicit no-write multiple-create review",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 32
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFOCR.DEFAULTS",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "PJFOCR.REFERENCES",
+            "issues": "PJFOCR.ERROR"
+          },
+          "prerequisites": [
+            "PJFOCR.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Normalize new logical input without altering existing rows",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 21
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFOCR.REFERENCES",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "PJFOCR.DEPENDENCIES",
+            "issues": "PJFOCR.ERROR"
+          },
+          "prerequisites": [
+            "PJFOCR.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve complete current baseline, scope and applicable branch references",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 45
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFOCR.VERIFY",
+          "node_type": "decision",
+          "sequence": 35,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "found": "PJFOCR.VERIFIED",
+            "not_found": "PJFOCR.VERIFIED",
+            "issues": "PJFOCR.ERROR"
+          },
+          "prerequisites": [
+            "PJFOCR.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Inspect one existing alternate key through a complete fresh task export; return saved values or confirmed absence without mutation",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 46
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFOCR.MULTI_PREVIEW",
+          "node_type": "decision",
+          "sequence": 36,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "reviewed": "PJFOCR.MULTI_REVIEW",
+            "issues": "PJFOCR.ERROR"
+          },
+          "prerequisites": [
+            "PJFOCR.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Independently validate and resolve every requested create and return a consolidated no-write review with per-item outcomes",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 47
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFOCR.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "PJFOCR.DESIGN",
+            "issues": "PJFOCR.ERROR"
+          },
+          "prerequisites": [
+            "PJFOCR.REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate existing prerequisites and native create contract",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 18
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFOCR.DESIGN",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJFOCR.GATE",
+            "issues": "PJFOCR.ERROR"
+          },
+          "prerequisites": [
+            "PJFOCR.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Enforce new-rule scope, reference and package controls",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 49
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFOCR.GATE",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PJFOCR.READY",
+            "issues": "PJFOCR.ERROR"
+          },
+          "prerequisites": [
+            "PJFOCR.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate the prepared artifact, selected task/target and normal immutable approval boundary; allow preview only, never treat earlier broad approval as artifact approval",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 19
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFOCR.READY",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJFOCR.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return read-only validation ready for preview; this is not an import or business completion signal. The owning loader still requires exact approval, one submission and independent matching readback",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 20
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFOCR.VERIFIED",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJFOCR.VERIFY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the observed saved row or confirmed not-found result with evidence; perform no package preparation, approval or mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 21
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFOCR.MULTI_REVIEW",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJFOCR.MULTI_PREVIEW"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return all one-row proposal outcomes and blockers in a consolidated no-write review; no approval, submission or mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 22
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFOCR.ERROR",
+          "node_type": "terminal",
+          "sequence": 100,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return blocked or failed with the exact stage, failure class and safe next action; never claim create success",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 23
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

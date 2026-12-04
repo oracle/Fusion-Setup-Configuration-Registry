@@ -19,7 +19,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "hybrid"
 owner_team: "ERP financials pillar team"
-version: "0.4.3"
+version: "0.4.1"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -121,10 +121,6 @@ Use [UI parity and language](references/ui-parity.md) for verified editability a
 corrections, [destination reference contract](references/destination-reference-contract.md)
 for lookup preflight and [evidence](references/evidence.md) for source boundaries.
 The parser, preflight and package preparer are offline helpers, not Fusion clients.
-Their parsed JSON, candidate ZIP and adapter reports use the task-local artifact
-publisher: reject traversal, linked/replaced parent directories and existing
-destinations; publish complete private files and roll back only outputs owned by
-the failed publication. This also applies when the exact-task export is empty.
 
 1. Under the active implementation router, resolve the project, task, environment,
    privileges and Run Book state. New implementation projects retain the router's
@@ -138,10 +134,7 @@ the failed publication. This also applies when the exact-task export is empty.
    task identity, four CSV headers, record widths and process completion.
 4. Run scripts/refresh_customer_references.py under the read-only reference step
    declared in ora_reference_lookups.md, through core.fusion-api.rest-api-client.
-   It derives module IDs from the approved exact-task exports or, when no mapping
-   is exported, resolves the exact EXM/APPLICATION node through the Core BOSS
-   taxonomy GET with boss_scope. Pass --properties for the trusted enrolled private
-   profile; no credential copy into the repository is required. It reads current types
+   It derives module IDs from the approved exact-task exports, reads current types
    and reference sets, follows selected code/DFF children for full identities, and
    writes destination.json, workbook-lovs.json, existing-input.json and preflight.json.
    Generate customer workbooks with this catalog and explicit --environment; use
@@ -195,16 +188,10 @@ The generator rejects catalogs older than one hour or from another environment.
 Only offline template authoring may use --offline-starter. Fixed task identity,
 schema and Yes/No choices are portable; module IDs, set IDs, customer labels,
 configuration levels and existing codes are always collected from the destination.
-The verified scope is export- or taxonomy-confirmed application modules, not inferred
-descendant modules. Any existing destination reference set can be selected, including
-one without existing codes for this type. Empty modified-only exports select the
-declared taxonomy GET; missing/ambiguous nodes, undocumented identities and ambiguous
-views block preparation. No guessed defaults are used. A dry-run validates local
-inputs and identifies the required resolution route; it does not verify live references.
-Use --properties /absolute/private/profile.properties on the collector for a selected
-private profile. The same retained profile supplies scope and, only on the taxonomy
-route, boss_scope. Its environment must match --environment and both routes use its
-single HTTPS restBaseUrl origin. Profile changes stop collection.
+The verified scope is export-confirmed application modules, not inferred descendant
+modules. Any existing destination reference set can be selected, including one
+without existing codes for this type. Empty exports and ambiguous views require
+additional supported evidence; they never receive guessed defaults.
 
 ## Resource workflow
 

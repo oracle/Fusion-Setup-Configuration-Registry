@@ -1,0 +1,420 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJC_DEF_EXPENDITURE_ITEM_DATE_FOR_SUPPLIER_CST_PROFILE_OPT",
+      "task_name": "Specify Default Expenditure Item Date for Supplier Cost Transactions",
+      "start_node": "PJCEID.VALIDATE_REQUEST",
+      "nodes": [
+        {
+          "id": "PJCEID.VALIDATE_REQUEST",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJCEID.READ_CONTEXT",
+            "invalid": "PJCEID.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate action, target, fixed identities, choice presence/type and request shape",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 80
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCEID.READ_CONTEXT",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJCEID.DEPENDENCIES",
+            "unresolved": "PJCEID.ERROR"
+          },
+          "prerequisites": [
+            "PJCEID.VALIDATE_REQUEST"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Execute resolve_pjc_supplier_date_context; preserve observed presence and eligibility separately",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 90
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCEID.DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 3,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "PJCEID.APPLY_DEFAULTS",
+            "blocked": "PJCEID.ERROR"
+          },
+          "prerequisites": [
+            "PJCEID.READ_CONTEXT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require complete exact read context and shared service availability; leave mutation-only gates to its branch",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCEID.APPLY_DEFAULTS",
+          "node_type": "step",
+          "sequence": 4,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "PJCEID.CLASSIFY_REQUEST",
+            "not_applicable": "PJCEID.CLASSIFY_REQUEST",
+            "blocked": "PJCEID.ERROR"
+          },
+          "prerequisites": [
+            "PJCEID.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply fixed identity, exact supplied-choice mapping and explicit default intent; preserve existing omitted state, never invent a missing-row value",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 28
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCEID.CLASSIFY_REQUEST",
+          "node_type": "decision",
+          "sequence": 5,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "view": "PJCEID.VIEW_VERIFIED",
+            "no_op": "PJCEID.NOOP_VERIFIED",
+            "create": "PJCEID.CREATE_DESIGN_GATE",
+            "update": "PJCEID.DESIGN_GATE",
+            "invalid": "PJCEID.ERROR"
+          },
+          "prerequisites": [
+            "PJCEID.APPLY_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply Request Classification after complete context and defaults; select one outcome",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 81
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCEID.DESIGN_GATE",
+          "node_type": "decision",
+          "sequence": 6,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "preview_ready": "PJCEID.UPDATE_PREVIEW_READY",
+            "execute_ready": "PJCEID.EXECUTION_GATE",
+            "fail": "PJCEID.ERROR"
+          },
+          "prerequisites": [
+            "PJCEID.CLASSIFY_REQUEST"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Update branch only; enforce existing row, eligibility and preservation. Preview returns read-only delta; execute requires prior approval, local reservation and the governed Apps Common Profile Options workflow",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCEID.CREATE_DESIGN_GATE",
+          "node_type": "decision",
+          "sequence": 7,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "preview_ready": "PJCEID.CREATE_PREVIEW_READY",
+            "execute_ready": "PJCEID.CREATE_EXECUTION_GATE",
+            "fail": "PJCEID.ERROR"
+          },
+          "prerequisites": [
+            "PJCEID.CLASSIFY_REQUEST"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Create branch only; require proven absence, explicit choice and native contract without upsert. Separate read-only preview from previously approved execution",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCEID.EXECUTION_GATE",
+          "node_type": "decision",
+          "sequence": 8,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PJCEID.UPDATE_READY",
+            "blocked": "PJCEID.ERROR"
+          },
+          "prerequisites": [
+            "PJCEID.DESIGN_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require exact reviewed update preview, project/access/approval, fresh baseline and result/readback gates; no submission",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 75
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCEID.CREATE_EXECUTION_GATE",
+          "node_type": "decision",
+          "sequence": 9,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PJCEID.CREATE_READY",
+            "blocked": "PJCEID.ERROR"
+          },
+          "prerequisites": [
+            "PJCEID.CREATE_DESIGN_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require exact reviewed creation preview, absent-row baseline, project/access/approval and result/readback gates; no submission",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 76
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCEID.ERROR",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "handled": "PJCEID.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "continue",
+          "applies_when": "Input, read, design, authorization, submission, verification or persistence failure",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 77
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCEID.VIEW_VERIFIED",
+          "node_type": "terminal",
+          "sequence": 11,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJCEID.CLASSIFY_REQUEST"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Complete exact read context; observed absence/ineligibility may be reported with diagnostics; no write",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 78
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCEID.NOOP_VERIFIED",
+          "node_type": "terminal",
+          "sequence": 12,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJCEID.CLASSIFY_REQUEST"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Existing state preserved because choice omitted or exact desired/current match; no write",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 79
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCEID.UPDATE_READY",
+          "node_type": "terminal",
+          "sequence": 13,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJCEID.EXECUTION_GATE"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Approved handoff for exactly one existing-Site update; not completed persistence",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 80
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCEID.CREATE_READY",
+          "node_type": "terminal",
+          "sequence": 14,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJCEID.CREATE_EXECUTION_GATE"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Approved handoff for exactly one absent-Site creation; not completed persistence",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 81
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCEID.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 15,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "continue",
+          "applies_when": "Return missing, unsupported, failed or uncertain result and one safe resume action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 82
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCEID.UPDATE_PREVIEW_READY",
+          "node_type": "terminal",
+          "sequence": 16,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJCEID.DESIGN_GATE"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Read-only update preview prepared; return exact delta and missing execution prerequisites; no mutation or business-completion claim",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 83
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCEID.CREATE_PREVIEW_READY",
+          "node_type": "terminal",
+          "sequence": 17,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJCEID.CREATE_DESIGN_GATE"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Read-only create preview prepared after complete absence check; no mutation or business-completion claim",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 84
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

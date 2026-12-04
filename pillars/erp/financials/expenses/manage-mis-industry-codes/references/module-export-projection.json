@@ -1,0 +1,6 @@
+{
+  "source_id": "SRC-VO",
+  "source_path": "fusionapps/fin/components/financialCommon/fun/appsLookups/appsLookupsService/src/oracle/apps/financials/commonModules/appsLookups/appsLookupService/view/LookupGenericVO.xml",
+  "rule": "ModuleId projects ApplTaxonomyPEO.ModuleId joined from LookupTypeEO.ModuleId using the exact LookupType and ViewApplicationId parent.",
+  "scope": "CREATE export comparison only. Preserve serialized input and retained update values. Source review does not qualify deployment behavior."
+}

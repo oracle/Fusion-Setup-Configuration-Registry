@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import io
 from collections import Counter
 from decimal import Decimal
 import json
@@ -15,6 +16,7 @@ from pathlib import Path
 import re
 import zipfile
 from xml.etree import ElementTree
+from artifact_io import artifact_scope
 
 from fsm_task_adapter import (
     AdapterError, _default_contract_path, _load_contract, _read_package,
@@ -24,14 +26,14 @@ from fsm_task_adapter import (
 from inspect_bank_charge_group import _row
 
 
-def read_group_package(path, contract):
+def read_group_package(path, contract, *, archive_bytes=None):
     """Bind each source package's node sequences without changing its metadata.
 
     Validate hierarchy by node paths and CSV parent context, not an earlier
     export's sequence values. The shared reader checks archive and field shape.
     """
     try:
-        with zipfile.ZipFile(path) as archive:
+        with zipfile.ZipFile(io.BytesIO(archive_bytes) if archive_bytes is not None else path) as archive:
             info = archive.getinfo(contract['package']['metadataMember'])
             if info.file_size > 2_000_000:
                 raise AdapterError('Metadata exceeds the charge-group size limit.')
@@ -47,7 +49,7 @@ def read_group_package(path, contract):
                 raise AdapterError('Source metadata sequences must be unique positive integers.')
             sequences.add(sequence)
             entity['nodeSequence'] = sequence
-        return _read_package(path, bound)
+        return _read_package(path, bound, archive_bytes=archive_bytes)
     except (OSError, KeyError, zipfile.BadZipFile, ElementTree.ParseError) as exc:
         raise AdapterError(f'Invalid charge-group source metadata: {exc}') from exc
 
@@ -212,6 +214,7 @@ def main():
     parser.add_argument('--intake', type=Path, required=True)
     parser.add_argument('--template', type=Path)
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--project-root', type=Path)
     parser.add_argument('--snapshot', type=Path)
     parser.add_argument('--before', type=Path)
     parser.add_argument('--candidate', type=Path)
@@ -219,6 +222,15 @@ def main():
     parser.add_argument('--import-request-id')
     parser.add_argument('--target-url')
     args = parser.parse_args()
+    try:
+        with artifact_scope(getattr(args, 'project_root', None)):
+            return _run(args)
+    except (ValueError, OSError) as exc:
+        print(json.dumps({'status': 'BLOCKED', 'message': str(exc), 'fusion_calls': 0}))
+        return 1
+
+
+def _run(args):
     try:
         if args.output:
             _validate_new_outputs([args.output], [_default_contract_path()] + [

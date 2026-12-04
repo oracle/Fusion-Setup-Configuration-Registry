@@ -25,10 +25,10 @@ PROJECTS_ROOT = FUSION_SKILLS_ROOT / "project"
 
 def resolve_project_id(explicit_project_id: str | None = None) -> str:
     if explicit_project_id:
-        return explicit_project_id
+        return validated_project_id(explicit_project_id)
     env_project_id = os.environ.get("FDOS_PROJECT_ID")
     if env_project_id:
-        return env_project_id
+        return validated_project_id(env_project_id)
 
     candidates = [
         path.parent.parent.name
@@ -36,7 +36,7 @@ def resolve_project_id(explicit_project_id: str | None = None) -> str:
         if path.parent.parent.name != "_template"
     ]
     if len(candidates) == 1:
-        return candidates[0]
+        return validated_project_id(candidates[0])
     if not candidates:
         raise RuntimeError("No project workspace found under project/{project_id}. Pass --project-id.")
     raise RuntimeError(
@@ -49,7 +49,16 @@ def project_artifacts_root(explicit_project_id: str | None = None) -> Path:
 
 
 def project_exports_root(explicit_project_id: str | None = None) -> Path:
-    return PROJECTS_ROOT / resolve_project_id(explicit_project_id) / "exports"
+    add_fsm_csv_export_scripts_to_path()
+    from export_artifact_paths import project_exports_root as validated_exports_root
+    return validated_exports_root(resolve_project_id(explicit_project_id))
+
+
+def validated_project_id(project_id: str) -> str:
+    add_fsm_csv_export_scripts_to_path()
+    from export_artifact_paths import project_exports_root as validated_exports_root
+    validated_exports_root(project_id)
+    return project_id
 
 
 def add_auth_scripts_to_path() -> None:

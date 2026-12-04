@@ -15,6 +15,7 @@ import ipaddress
 import json
 import os
 import re
+import secrets
 import stat
 import sys
 import tempfile
@@ -36,6 +37,11 @@ MAX_MEMBER_BYTES = 10 * 1024 * 1024
 MAX_TOTAL_BYTES = 100 * 1024 * 1024
 MAX_COMPRESSION_RATIO = 100
 SUCCESS_STATUSES = frozenset({"COMPLETED"})
+_DIRECTORY_PUBLICATION_SUPPORTED = (
+    hasattr(os, "O_DIRECTORY") and hasattr(os, "O_NOFOLLOW") and hasattr(os, "geteuid")
+    and {os.open, os.mkdir, os.stat, os.link, os.unlink} <= os.supports_dir_fd
+    and os.stat in os.supports_follow_symlinks
+)
 
 
 class AdapterError(ValueError):
@@ -101,38 +107,106 @@ def _json_bytes(value: Any) -> bytes:
     return (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8")
 
 
-def _publish_outputs(contents: dict[Path, bytes]) -> None:
-    """Stage a validated output set, then publish without replacing any file.
+def _publication_blocker(message: str) -> AdapterError:
+    return AdapterError(message, "approval_blocker",
+                        "Use a private, stable project directory on a filesystem supporting no-follow directory handles; preserve existing evidence and rerun locally.")
 
-    Each file appears atomically. If publication of a set fails, remove only
-    files this invocation just linked; existing evidence is never overwritten.
+
+def _check_output_directory(descriptor: int) -> None:
+    info = os.fstat(descriptor)
+    # Root-owned sticky temporary roots permit independent private workspaces.
+    # Other writable shared ancestors permit another account to relocate them.
+    shared_sticky_root = info.st_uid == 0 and bool(info.st_mode & stat.S_ISVTX)
+    if (info.st_uid not in {0, os.geteuid()}
+            or (info.st_mode & 0o022 and not shared_sticky_root)):
+        raise _publication_blocker("Output directory ownership or permissions allow untrusted path replacement.")
+
+
+def _open_output_parent(path: Path, handles: list[int], bindings: list[tuple[int, str, int]]) -> int:
+    """Walk from the filesystem root without following any symbolic link."""
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    descriptor = os.open(path.anchor, flags)
+    handles.append(descriptor)
+    _check_output_directory(descriptor)
+    for component in path.parent.parts[1:]:
+        try:
+            child = os.open(component, flags, dir_fd=descriptor)
+        except FileNotFoundError:
+            try:
+                os.mkdir(component, mode=0o700, dir_fd=descriptor)
+            except FileExistsError:
+                pass
+            child = os.open(component, flags, dir_fd=descriptor)
+        handles.append(child)
+        bindings.append((descriptor, component, child))
+        _check_output_directory(child)
+        descriptor = child
+    return descriptor
+
+
+def _verify_output_bindings(bindings: list[tuple[int, str, int]]) -> None:
+    for parent, name, child in bindings:
+        observed = os.stat(name, dir_fd=parent, follow_symlinks=False)
+        if not stat.S_ISDIR(observed.st_mode) or not os.path.samestat(observed, os.fstat(child)):
+            raise _publication_blocker("Output directory changed during publication; this attempt was rolled back.")
+        _check_output_directory(child)
+
+
+def _remove_owned_output(parent: int, name: str, identity: os.stat_result) -> None:
+    try:
+        observed = os.stat(name, dir_fd=parent, follow_symlinks=False)
+        if os.path.samestat(observed, identity):
+            os.unlink(name, dir_fd=parent)
+    except FileNotFoundError:
+        pass
+
+
+def _publish_outputs(contents: dict[Path, bytes]) -> None:
+    """Publish through pinned directories and roll back a changed directory chain.
+
+    No-overwrite links and cleanup use directory handles, never re-resolved
+    destination paths. Check the directory chain after each link as well: a
+    handle alone cannot prevent an owner from moving its directory. Same-account
+    or privileged processes remain inside the local filesystem trust boundary.
     """
     _validate_new_outputs(list(contents), [])
-    staged: dict[Path, Path] = {}
-    published: list[Path] = []
+    if not _DIRECTORY_PUBLICATION_SUPPORTED:
+        raise _publication_blocker("This platform does not support safe directory-relative output publication.")
+    handles: list[int] = []
+    bindings: list[tuple[int, str, int]] = []
+    staged: list[tuple[int, str, str, os.stat_result]] = []
+    published: list[tuple[int, str, os.stat_result]] = []
     try:
+        parents = {destination: _open_output_parent(Path(os.path.abspath(destination)), handles, bindings)
+                   for destination in contents}
+        _verify_output_bindings(bindings)
         for destination, content in contents.items():
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            descriptor, temporary = tempfile.mkstemp(prefix=".fscr-stage-", dir=destination.parent)
-            staged[destination] = Path(temporary)
+            parent = parents[destination]
+            temporary = ".fscr-stage-" + secrets.token_hex(16)
+            descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                                 0o600, dir_fd=parent)
+            identity = os.fstat(descriptor)
+            staged.append((parent, temporary, destination.name, identity))
             with os.fdopen(descriptor, "wb") as handle:
                 handle.write(content)
                 handle.flush()
                 os.fsync(handle.fileno())
-        _validate_new_outputs(list(contents), [])
-        for destination, temporary in staged.items():
-            os.link(temporary, destination)
-            published.append(destination)
+        _verify_output_bindings(bindings)
+        for parent, temporary, destination, identity in staged:
+            os.link(temporary, destination, src_dir_fd=parent, dst_dir_fd=parent, follow_symlinks=False)
+            published.append((parent, destination, identity))
+            _verify_output_bindings(bindings)
     except (AdapterError, OSError):
-        for destination in reversed(published):
-            # Do not remove a path replaced by another writer after linking.
-            temporary = staged[destination]
-            if destination.exists() and os.path.samefile(destination, temporary):
-                destination.unlink()
+        for parent, destination, identity in reversed(published):
+            _remove_owned_output(parent, destination, identity)
         raise
     finally:
-        for temporary in staged.values():
-            temporary.unlink(missing_ok=True)
+        try:
+            for parent, temporary, _, identity in staged:
+                _remove_owned_output(parent, temporary, identity)
+        finally:
+            for descriptor in reversed(handles):
+                os.close(descriptor)
 
 
 def _object(value: Any, label: str) -> dict[str, Any]:

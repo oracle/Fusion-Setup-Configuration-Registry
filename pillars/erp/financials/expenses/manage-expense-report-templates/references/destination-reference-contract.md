@@ -4,6 +4,11 @@ Use the baseline only to resolve existing identities, verify exact CSV schema,
 and preserve values. Existing template/type usage never defines the full valid
 category, business-unit, or ledger population.
 
+For missing BU names during EBS intake, the separate
+[BU discovery route](ebs-business-unit-discovery.md) permits an earlier read
+without a baseline. Its evidence is discovery-only and must not be supplied as
+this baseline-bound reference evidence.
+
 The workflow selects these read-only operations through
 `core/fusion-api/rest-api-client/scripts/fusion_rest_client.py`, with the exact
 destination properties, core OAuth, and `REST-Framework-Version: 9`:
@@ -56,7 +61,7 @@ LOV. Project mappings, tax, cards and policies retain their current scope gates.
 - Import mapping: the sibling `expenseTemplateService/view/ExpenseTypeVO.xml`,
   Segment1 at 221–225; `applicationModule/ExpenseTemplateServiceAMImpl.java`,
   LedgerName/BindByLedgerName at 396–415 and 656–675, assigning ChartOfAccountsId.
-- CodeSearch series: FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64. Development-source
+- CodeSearch series: maintainer-reviewed source snapshot Development-source
   evidence must be qualified with the selected destination release; it is not
   by itself a claim of successful 26.10 import.
 - [Lookup codes, Oracle 26D](https://docs.oracle.com/en/cloud/saas/applications-common/26d/farca/op-http-servername-fscmrestapi-resources-11.13.18.05-standardlookups-lookuptype-child-lookupcodes-get.html).

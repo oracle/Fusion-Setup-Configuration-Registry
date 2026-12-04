@@ -13,7 +13,6 @@ from build_import_candidate import package, TYPE_MEMBER, CODE
 from intake_workbook import TASK, preflight
 
 API = '/fscmRestApi/resources/11.13.18.05/'
-TAXONOMY = '/api/boss/data/objects/ora/commonAppsInfra/objects/v1/taxonomyNodes'
 
 
 def reference_destination(project, destination, area, *, require_new=True):
@@ -87,27 +86,9 @@ def module_scope(rows):
     # EXM/APPLICATION is the fixed task parameter, never a customer module ID.
     ids = {r['ModuleId'] for member in (TYPE_MEMBER, CODE) for r in rows[member]
            if r.get('ModuleKey') == 'EXM' and r.get('ModuleType') == 'APPLICATION' and r.get('ModuleId')}
-    if len(ids) > 1:
-        raise ValueError('Exact-task export has conflicting EXM/APPLICATION module mappings.')
+    if not ids:
+        raise ValueError('Exact-task export has no module mapping. Resolve the taxonomy through a supported workflow; never insert an environment-specific module ID.')
     return sorted(ids)
-
-
-def resolve_modules(reader, rows):
-    modules = module_scope(rows)
-    if modules:
-        return modules, 'export-confirmed-application-modules'
-    # Modified-only exports can be empty while seeded types still exist. Resolve
-    # the task's business key independently; never infer ownership from a type.
-    nodes = reader.pages(TAXONOMY, ["$filter=moduleType = 'APPLICATION'", '$sortBy=moduleId'])
-    if any(n.get('moduleType') != 'APPLICATION' for n in nodes):
-        raise ValueError('Taxonomy response violates the APPLICATION module filter.')
-    matches = [n for n in nodes if n.get('moduleKey') == 'EXM']
-    if len(matches) != 1:
-        raise ValueError('Resolve exactly one EXM/APPLICATION taxonomy node; missing or ambiguous module evidence.')
-    module = matches[0].get('moduleId')
-    if not isinstance(module, str) or not module.strip() or module != module.strip() or len(module) > 32:
-        raise ValueError('Taxonomy node requires its documented moduleId; do not substitute alternativeId, moduleGUID or an opaque key.')
-    return [module], 'taxonomy-confirmed-application-modules'
 
 
 def catalog(snapshot):
@@ -123,7 +104,7 @@ def catalog(snapshot):
                       'configuration_level': row['CustomizationLevel'], 'view_application_id': identity(row['ViewApplicationId'])})
     return {'schema_version': '2.0', 'task_code': TASK, 'catalog_kind': 'customer-environment',
             'environment': snapshot['environment'], 'captured_at': snapshot['captured_at'],
-            'exhaustive': False, 'scope': 'Verified Expenses application modules; unverified descendants are not inferred.',
+            'exhaustive': False, 'scope': 'Export-confirmed Expenses application modules; unverified descendants are not inferred.',
             'source': 'Selected customer environment ' + snapshot['environment'] + '; captured ' + snapshot['captured_at'],
             'lookup_types': sorted(types, key=lambda r: r['code']),
             'reference_sets': [{'code': r['SetCode'], 'name': r.get('SetName') or r['SetCode']} for r in snapshot['sets']],
@@ -170,11 +151,11 @@ def _core_modules(repo):
 
 
 class CoreReader:
-    def __init__(self, repo, project, environment, export_dir, properties=None):
+    def __init__(self, repo, project, environment, export_dir):
         self.project = Path(project).absolute()
         self.repo, self.export_dir, self.sequence = repo, reference_destination(self.project, export_dir, 'exports'), 0
         self.environment = environment
-        self.properties = Path(properties).absolute() if properties is not None else repo / 'core/auth/fusionEnv.properties'
+        self.properties = repo / 'core/auth/fusionEnv.properties'
         self.profile_hash = hashlib.sha256(self.properties.read_bytes()).hexdigest()
         self.auth, self.common = _core_modules(repo)
         props = self.auth.read_properties(self.properties)
@@ -188,9 +169,6 @@ class CoreReader:
         # Keep the exact configuration in memory. No subprocess rereads a
         # mutable default profile and no credential-bearing snapshot is saved.
         self.props = self.common.props_with_scope_property(props, 'scope')
-        self.profile = props
-        self.boss_props = None
-        self.boss_token = None
         self.access_token = None
         reference_destination(self.project, self.export_dir, 'exports')
         self.export_dir.mkdir(parents=True, exist_ok=False)
@@ -211,27 +189,21 @@ class CoreReader:
 
     def get(self, endpoint, query):
         self.ensure_unchanged()
-        endpoint = self.endpoint(endpoint)
-        boss = urlsplit(endpoint).path == TAXONOMY
-        if boss and self.boss_props is None:
-            self.boss_props = self.common.props_with_scope_property(self.profile, 'boss_scope')
-        props = self.boss_props if boss else self.props
-        token_attribute = 'boss_token' if boss else 'access_token'
-        url = self.common.build_url(props, endpoint, query)
-        if getattr(self, token_attribute) is None:
-            setattr(self, token_attribute, self.auth.get_access_token(props, token_cache='auto'))
+        url = self.common.build_url(self.props, endpoint, query)
+        if self.access_token is None:
+            self.access_token = self.auth.get_access_token(self.props, token_cache='auto')
         self.ensure_unchanged()
         for attempt in range(2):
             try:
                 content, headers, status = self.common.request_bytes(
-                    props, url, method='GET', access_token=getattr(self, token_attribute),
-                    headers={} if boss else {'REST-Framework-Version': '9'}, json_body=None, timeout=60)
+                    self.props, url, method='GET', access_token=self.access_token,
+                    headers={'REST-Framework-Version': '9'}, json_body=None, timeout=60)
                 break
             except self.auth.FusionHttpError as error:
                 if attempt or error.status_code not in (401, 403):
                     raise ValueError('Core reference GET failed with HTTP ' + str(error.status_code)) from None
                 self.ensure_unchanged()
-                setattr(self, token_attribute, self.auth.get_access_token(props, token_cache='auto', force_login=True))
+                self.access_token = self.auth.get_access_token(self.props, token_cache='auto', force_login=True)
                 self.ensure_unchanged()
         self.ensure_unchanged()
         if status != 200:
@@ -245,14 +217,12 @@ class CoreReader:
         if parsed.scheme:
             if parsed.scheme != 'https' or parsed.username or parsed.password or (parsed.hostname.lower(), parsed.port or 443) != self.origin:
                 raise ValueError('Returned link is outside the selected environment origin.')
-        standard = parsed.path.startswith(API) and parsed.path[len(API):].split('/')[0] in {'genericLookups', 'setIdSets'}
-        if not (standard or parsed.path == TAXONOMY) or parsed.query or parsed.fragment or '..' in parsed.path:
+        if not parsed.path.startswith(API) or parsed.path[len(API):].split('/')[0] not in {'genericLookups', 'setIdSets'} or parsed.query or parsed.fragment or '..' in parsed.path:
             raise ValueError('Unexpected lookup link or embedded query.')
         return urlunsplit((parsed.scheme, parsed.netloc, parsed.path, '', ''))
 
     def pages(self, url, query=()):
         endpoint = self.endpoint(url)
-        boss = urlsplit(endpoint).path == TAXONOMY
         offset, records, page_hashes = 0, [], set()
         while True:
             if self.sequence >= 2000:
@@ -260,18 +230,14 @@ class CoreReader:
             self.sequence += 1
             output = self.export_dir / ('read-%04d.json' % self.sequence)
             params = dict(value.split('=', 1) for value in query)
-            params.update({'$limit' if boss else 'limit': '500', '$offset' if boss else 'offset': str(offset)})
+            params.update(limit='500', offset=str(offset))
             content = self.get(endpoint, params)
             data = json.loads(content)
             self.ensure_unchanged()
             with reference_destination(self.project, output, 'exports').open('xb') as stream:
                 stream.write(content)
             items = data.get('items')
-            # BOSS uses $offset in requests and need not echo an offset. It must
-            # still supply an explicit terminal hasMore=false; absence is unsafe.
-            if (not isinstance(items, list) or not all(isinstance(item, dict) for item in items)
-                    or not isinstance(data.get('hasMore'), bool)
-                    or data.get('offset', offset if boss else None) != offset):
+            if not isinstance(items, list) or not isinstance(data.get('hasMore'), bool) or data.get('offset') != offset:
                 raise ValueError('Incomplete/mismatched collection pagination contract.')
             digest = hashlib.sha256(json.dumps(items, sort_keys=True).encode()).hexdigest()
             if items and digest in page_hashes:
@@ -288,7 +254,7 @@ class CoreReader:
 def collect(reader, baseline_rows, model, environment, template, baseline):
     reader.verify_environment(environment)
     captured_at = dt.datetime.now(dt.timezone.utc).isoformat()
-    modules, scope_kind = resolve_modules(reader, baseline_rows)
+    modules = module_scope(baseline_rows)
     types, seen = [], set()
     for module in modules:
         for t in reader.pages(API + 'genericLookups', ["q=ModuleId='" + module.replace("'", "''") + "'"]):
@@ -329,9 +295,7 @@ def collect(reader, baseline_rows, model, environment, template, baseline):
     reader.verify_environment(environment)
     snapshot = {'task_code': TASK, 'environment': environment, 'captured_at': captured_at,
                 'complete': True, 'codes_complete': True, 'sets_complete': True, 'expenses_module_ids': modules,
-                'scope_kind': scope_kind,
-                'module_source_ref': str(reader.export_dir) + ': paginated taxonomy EXM/APPLICATION GET' if scope_kind.startswith('taxonomy-') else str(baseline),
-                'types': types, 'sets': sets, 'codes': codes, 'code_scopes': scopes,
+                'scope_kind': 'export-confirmed-application-modules', 'types': types, 'sets': sets, 'codes': codes, 'code_scopes': scopes,
                 'template_sha256': hashlib.sha256(template.read_bytes()).hexdigest(), 'baseline_sha256': hashlib.sha256(baseline.read_bytes()).hexdigest()}
     return snapshot
 
@@ -341,7 +305,6 @@ def main():
     for key in ('repo-root', 'project-root', 'input', 'template', 'baseline', 'output-dir', 'read-dir'):
         p.add_argument('--' + key, type=Path, required=True)
     p.add_argument('--environment', required=True)
-    p.add_argument('--properties', type=Path, help='Trusted environment profile, including a private profile outside the repository. Defaults to core/auth/fusionEnv.properties.')
     p.add_argument('--live', action='store_true', help='Perform only the declared core GET reference checks.')
     p.add_argument('--dry-run', action='store_true')
     a = p.parse_args()
@@ -363,14 +326,12 @@ def main():
     tx, bx = ET.fromstring(tm), ET.fromstring(bm)
     if any(x.findtext('.//ProcessEnv') != a.environment for x in (tx, bx)) or tx.findtext('.//ProcessRelease') != bx.findtext('.//ProcessRelease'):
         p.error('Exports do not match selected environment/release.')
-    modules = module_scope(rows)
+    module_scope(rows)
     if a.dry_run:
-        print(json.dumps({'status': 'local_plan_valid', 'environment': a.environment, 'operations': 'core GET references only',
-                          'module_resolution': 'export' if modules else 'taxonomy GET required with boss_scope',
-                          'references_verified': False, 'external_calls': False})); return
+        print(json.dumps({'status': 'local_plan_valid', 'environment': a.environment, 'operations': 'core GET references only', 'external_calls': False})); return
     if not a.live:
         p.error('Reference collection requires explicit --live under the active task workflow.')
-    reader = CoreReader(repo, project, a.environment, a.read_dir, properties=a.properties)
+    reader = CoreReader(repo, project, a.environment, a.read_dir)
     snapshot = collect(reader, rows, model, a.environment, a.template, a.baseline)
     choices = catalog(snapshot)
     reader.verify_environment(a.environment)

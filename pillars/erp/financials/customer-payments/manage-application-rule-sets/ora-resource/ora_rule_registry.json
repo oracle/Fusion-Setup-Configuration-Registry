@@ -1,0 +1,254 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "AR_MANAGE_APPLICATION_RULE_SETS",
+      "task_name": "Manage Application Rule Sets",
+      "start_node": "ARS.DEFAULT",
+      "nodes": [
+        {
+          "id": "ARS.DEFAULT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "ARS.INPUT",
+            "missing": "ARS.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Expand the user-approved design and report all omission defaults",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 23
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ARS.INPUT",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "ARS.DESIGN",
+            "invalid": "ARS.ERROR"
+          },
+          "prerequisites": [
+            "ARS.DEFAULT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate normalized business inputs and candidate identities",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ARS.DESIGN",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "ARS.READ_NAMES",
+            "invalid": "ARS.ERROR"
+          },
+          "prerequisites": [
+            "ARS.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply the rules for the requested draft or frozen state",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 43
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ARS.READ_NAMES",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "empty": "ARS.PACKAGE",
+            "existing": "ARS.ERROR",
+            "failure": "ARS.FSM_NAMES"
+          },
+          "prerequisites": [
+            "ARS.DESIGN"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Execute find_application_rule_set_names and preserve all per-key decisions",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ARS.FSM_NAMES",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "empty": "ARS.PACKAGE",
+            "existing": "ARS.ERROR",
+            "unknown": "ARS.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "After the primary failure outcome evaluate verify_application_rule_set_export on the caller's current data export",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ARS.PACKAGE",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "ARS.GATE",
+            "blocked": "ARS.ERROR"
+          },
+          "prerequisites": [
+            "ARS.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require a valid empty result from exactly the selected identity path and verify the prepared package and optional DFF evidence",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 46
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ARS.GATE",
+          "node_type": "decision",
+          "sequence": 70,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "ARS.READY",
+            "blocked": "ARS.ERROR"
+          },
+          "prerequisites": [
+            "ARS.PACKAGE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return validated immutable candidate and evidence to Task Hook for preview and approval",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 42
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ARS.ERROR",
+          "node_type": "step",
+          "sequence": 80,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "handled": "ARS.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Persist classified issues and the safe resume stage",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 43
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ARS.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Stop with actionable findings",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ARS.READY",
+          "node_type": "terminal",
+          "sequence": 100,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "ARS.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return validated task guidance to the owning Data Loader workflow",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 45
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

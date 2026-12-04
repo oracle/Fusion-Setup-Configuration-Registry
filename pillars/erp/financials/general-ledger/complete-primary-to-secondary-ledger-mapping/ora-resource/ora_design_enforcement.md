@@ -15,16 +15,16 @@
 
 | Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
 |---|---|---|---|---|---|
-| Always | Error | Exact scoped relationship and child tuples | Source and target do not form exactly one current relationship, or the mapping delta changes exported OrgIdTrans, RelationshipTypeCode, or any child parent reference | Correct the scope or obtain a fresh matching export; preserve exported keys for Name4/rate changes and handle any separately evidenced key transition outside this baseline | Yes, before preview |
-| COAs differ | Error | Exact directional COA mapping | No single From source to To target mapping exists | Create or select the mapping through the supported Financial Reporting Structures workflow, then re-export | Yes, through owning setup workflow |
-| COAs are the same | Warning | Exact relationship comparison | Accountable GL-781805 decision is absent | Explain the warning and record accept or cancel; keep Name4 blank on accept | Yes, decision only |
-| Currencies differ | Error | Exact conversion rate type | Rate type is absent, disabled, ineffective, ambiguous, or resolver failed | Ask the user for an exact eligible rate type | Yes, before preview |
-| Controlled BSV conversion is selected | Error | Exact balancing value set and effective values | Value set, source value, Meaning, effectivity, or semantic uniqueness fails | Correct the value selection; never author a guessed or casual display string | Yes, before preview |
-| Matching controlled Journal-secondary path | Warning | Existing rule set | Controlled Other/Other Y/Y catch-all is added or retained | Explain that all unselected source/category combinations are included and let rejection trigger UI handoff | Yes, user may reject direct baseline |
-| Custom journal policy is requested | Error | Existing rule set only | Direct selective source/category authoring lacks an exact supported contract or access | Preserve current rules; configure custom include or exclude rules in the Complete Primary to Secondary Ledger Mapping UI and re-export | No direct CSV fix |
-| Tree, replication, segment-type, DFF, or other optional family is requested | Error | Exact same-role evidence | Export headers and same-role evidence do not fully define the requested combination | Use the named task UI, then re-export; do not create another formal TBD | No direct CSV fix |
-| Any proposed write changes lifecycle status | Error | None | Delta includes enablement, activation, submission, confirmation, period opening, or conversion start | Remove the field and keep this task mapping-only | Yes, remove before preview |
-| Any dependency member changes without ownership | Error | Exact package diff | Root, ledger aliases, journal config detail, legal-entity definition, manifest, or unrelated rows changed | Rebuild from the exact baseline with the smallest owned delta | Yes, before preview |
+| Always | Error | resolve_existing_relationship | Source and target do not form exactly one current relationship, or the mapping delta changes exported OrgIdTrans, RelationshipTypeCode, or any child parent reference | Correct the scope or obtain a fresh matching export; preserve exported keys for Name4/rate changes and handle any separately evidenced key transition outside this baseline | Yes, before preview |
+| COAs differ | Error | resolve_directional_coa_mapping | No single From source to To target mapping exists | Create or select the mapping through the supported Financial Reporting Structures workflow, then re-export | Yes, through owning setup workflow |
+| COAs are the same | Warning | resolve_primary_secondary_relationship | Accountable GL-781805 decision is absent | Explain the warning and record accept or cancel; keep Name4 blank on accept | Yes, decision only |
+| Currencies differ | Error | find_conversion_rate_type_exact | Rate type is absent, disabled, ineffective, ambiguous, or resolver failed | Ask the user for an exact eligible rate type | Yes, before preview |
+| Controlled BSV conversion is selected | Error | find_balancing_segment_value_exact | Value set, source value, Meaning, effectivity, or semantic uniqueness fails | Correct the value selection; never author a guessed or casual display string | Yes, before preview |
+| Matching controlled Journal-secondary path | Warning | resolve_existing_conversion_rules | Controlled Other/Other Y/Y catch-all is added or retained | Explain that all unselected source/category combinations are included and let rejection trigger UI handoff | Yes, user may reject direct baseline |
+| Custom journal policy is requested | Error | resolve_existing_conversion_rules | Direct selective source/category authoring lacks an exact supported contract or access | Preserve current rules; configure custom include or exclude rules in the Complete Primary to Secondary Ledger Mapping UI and re-export | No direct CSV fix |
+| Tree, replication, segment-type, DFF, or other optional family is requested | Error | inspect_mapping_option_evidence | Export headers and same-role evidence do not fully define the requested combination | Use the named task UI, then re-export; do not create another formal TBD | No direct CSV fix |
+| Any proposed write changes lifecycle status | Error |  | Delta includes enablement, activation, submission, confirmation, period opening, or conversion start | Remove the field and keep this task mapping-only | Yes, remove before preview |
+| Any dependency member changes without ownership | Error | verify_mapping_package_delta | Root, ledger aliases, journal config detail, legal-entity definition, manifest, or unrelated rows changed | Rebuild from the exact baseline with the smallest owned delta | Yes, before preview |
 
 ## Design Lookup Requirements
 
@@ -37,6 +37,9 @@
 | verify_balancing_value_set_exact | Controlled BSV conversion is selected | Exact current value-set identity agreeing with the source balancing role | ora_reference_lookups.md |
 | find_balancing_segment_value_exact | Each controlled BSV row | SourceSegmentValue, Meaning, and effectivity | ora_reference_lookups.md |
 | resolve_existing_conversion_rules | Existing rules, controlled catch-all, or custom policy decision | Full rule semantic keys, flags, and parent aliases | ora_reference_lookups.md |
+| resolve_existing_relationship | Before preserving or proposing changes to a scoped relationship | resolve_primary_secondary_relationship receipt, exact exported parent tuple, OrgIdTrans and consistent child parent references | ora_reference_lookups.md |
+| inspect_mapping_option_evidence | An optional family is requested | Exact same-role evidence and the existing supported-scope or UI-handoff decision | ora_reference_lookups.md |
+| verify_mapping_package_delta | Before previewing a proposed mapping delta | Exact member and row diff, parent linkage, unchanged dependency members and lifecycle exclusions | ora_reference_lookups.md |
 
 ## Business Intent Advisory
 

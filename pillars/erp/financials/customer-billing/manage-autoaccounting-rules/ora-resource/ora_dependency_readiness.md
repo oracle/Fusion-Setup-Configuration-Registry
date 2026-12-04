@@ -1,6 +1,7 @@
 # Manage AutoAccounting Rules Dependency Readiness
 
 
+
 ## Dependency Rules
 
 | Dependency | Required When | Ready Evidence | Blocking Outcome | Resolver |

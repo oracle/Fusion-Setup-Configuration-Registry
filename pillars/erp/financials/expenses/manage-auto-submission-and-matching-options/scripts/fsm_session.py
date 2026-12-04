@@ -5,6 +5,10 @@ The historical filename is retained, but no interactive session API is used.
 Read one normalized JSON object from stdin. Core owns approval and submission.
 """
 from __future__ import annotations
+import sys as _artifact_sys
+from pathlib import Path as _ArtifactPath
+_artifact_sys.path.insert(0, str(_ArtifactPath(__file__).resolve().parent))
+from artifact_publication import publish_files as _publish_artifact_files, publish_json as _publish_artifact_json
 
 import argparse
 import csv
@@ -88,13 +92,7 @@ def prepare_candidate(template, value, output=None, *, dry_run=False, qualificat
     content = stream.getvalue()
     # Exclusive creation rejects existing files and symlinks, including a
     # previously reviewed or approval-bound candidate. No overwrite option.
-    descriptor = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    try:
-        with os.fdopen(descriptor, 'wb') as target:
-            target.write(content)
-    except BaseException:
-        output.unlink()
-        raise
+    _publish_artifact_files({output: content})
     return {**report, 'state': 'candidate_prepared',
             'archivePath': str(output), 'archiveSha256': hashlib.sha256(content).hexdigest(),
             'next_action': 'Run core.data-loader preflight, Task Hook rules and exact-artifact approval before submission.'}

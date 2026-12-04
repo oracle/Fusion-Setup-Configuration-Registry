@@ -16,6 +16,6 @@ def build_execution_preview(payload_preview:dict[str,Any],execution_direction:st
   baseline=baselines.get(identity)
   if not isinstance(baseline,dict):raise ImmutablePreviewError(f'{identity}: matching current-state baseline is required.')
   preview.append({'identity':identity,'operationId':request.get('operationId'),'method':request.get('method'),'path':request.get('path'),'headers':request.get('headers',{}),'body':body,'baseline':baseline})
- draft={'schemaVersion':'1.0','taskCode':TASK_CODE,'executionDirection':execution_direction,'environment':environment.strip(),'requests':preview}
+ draft={'schemaVersion':'1.0','taskCode':TASK_CODE,'executionDirection':execution_direction,'environment':environment.strip(),'requests':preview,'designValidation':payload_preview.get('designValidation'),'unchangedCount':payload_preview.get('unchangedCount',0)}
  digest=hashlib.sha256(json.dumps(draft,ensure_ascii=False,separators=(',',':'),sort_keys=True).encode()).hexdigest()
  return {**draft,'sha256':digest,'approvalRequired':True,'retryPolicy':'never'}

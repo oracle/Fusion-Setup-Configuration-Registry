@@ -73,7 +73,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 55
+            "line": 57
           },
           "readiness": {
             "status": "ready",
@@ -122,7 +122,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 79
+            "line": 82
           },
           "readiness": {
             "status": "ready",

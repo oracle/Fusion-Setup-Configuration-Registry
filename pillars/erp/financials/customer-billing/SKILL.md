@@ -1,7 +1,7 @@
 ---
 skill_id: "erp.financials.customer-billing"
 name: "Customer Billing Implementation Guidance"
-description: "Routes ERP Financials Customer Billing implementation requests, including Transaction Types, Transaction Sources, Receivables Payment Terms, Remit-to Addresses, and AutoAccounting Rules, to the applicable catalog-backed setup-task skill."
+description: "Routes ERP Financials Customer Billing implementation requests, including Transaction Types, Transaction Sources, Receivables Payment Terms, Remit-to Addresses, AutoAccounting Rules, and Standard Memo Lines, to the applicable catalog-backed setup-task skill."
 layer: "pillar"
 pillar: "ERP"
 offering: "Financials"
@@ -10,7 +10,7 @@ functional_area_code: "ORA_FIN_CUST_BILL"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "ERP financials pillar team"
-version: "0.3.0"
+version: "0.4.0"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -82,6 +82,7 @@ required_setup_tasks:
   - "AR_MANAGE_AUTOINVOICE_GROUPING_RULES"
   - "AR_MANAGE_REMIT_TO_ADDRESSES"
   - "AR_MANAGE_AUTOACCOUNTING_RULES"
+  - "AR_MANAGE_STANDARD_MEMO_LINES"
 applicability:
   industries:
     - "All"
@@ -117,8 +118,12 @@ Use this functional-area skill after Financials scope is confirmed and the proje
 4. [Manage Receivables Payment Terms](manage-receivables-payment-terms/SKILL.md) (`AR_MANAGE_RECEIVABLES_PAYMENT_TERMS`)
 5. [Manage Remit to Addresses](manage-remit-to-addresses/SKILL.md) (`AR_MANAGE_REMIT_TO_ADDRESSES`)
 6. [Manage AutoAccounting Rules](manage-autoaccounting-rules/SKILL.md) (`AR_MANAGE_AUTOACCOUNTING_RULES`)
+7. [Manage Standard Memo Lines](manage-standard-memo-lines/SKILL.md) (`AR_MANAGE_STANDARD_MEMO_LINES`)
 
 ## Customer Natural-Language Routing
+
+Route requests to create a reusable invoice, freight, tax, chargeback, charges,
+or reversal memo line to Manage Standard Memo Lines.
 
 Route business-language requests about customer payment terms to the nested
 Manage Receivables Payment Terms skill. Route business-language requests about

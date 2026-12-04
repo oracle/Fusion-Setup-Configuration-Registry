@@ -8,7 +8,7 @@
 | The FSM import hook cannot resolve a business-unit or payment-term source value | Preserve the exact dependency diagnostic, correct the named source field, and create a new immutable preview. Do not directly populate the resolved ID. |
 | Fusion rejects an approved package | Preserve the process identity and diagnostics, refresh the same-task export, and stop before retry. |
 | Candidate input or package changes after preview | Treat the approval as stale; revalidate and obtain a new candidate-bound approval through core.data-loader. |
-| The supplied BuName has zero or multiple preflight matches, or a create row has no unambiguous EnterpriseId | Stop before package approval and preserve the diagnostic. Ask the requester which EnterpriseId to use for the blank create rows; do not create a business unit, guess an EnterpriseId, or substitute an OrgId. |
+| The supplied BuName has zero or multiple preflight matches, or a create row has no unambiguous EnterpriseId | Stop before package approval and preserve the diagnostic. Follow the shared multiple-ID selection and missing-ID CRM/direct-ID fallback; do not create a business unit, guess an EnterpriseId, or substitute an OrgId. |
 | A create target is already present in the fresh current export | Stop before package approval; require an explicit update request instead of resubmitting a duplicate row. |
 | A submitted immutable system lookup code is outside the task-owned allowlist | Stop before package preview and return the named field with its allowed codes. |
 | A readable payment-term or currency lookup returns zero records | Stop before candidate generation or preview and ask for a valid payment-term name or currency code. Do not downgrade a readable zero-result to an advisory. |

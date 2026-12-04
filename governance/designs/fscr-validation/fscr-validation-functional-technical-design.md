@@ -538,15 +538,10 @@ Two reports alone do not close these Jira requirements. The applicable HCM/SVF p
 - schemas/implementation-validation-check.schema.json and schemas/implementation-validation-run.schema.json
 - governance/svf-validation-delivery-guide.md, svf-validation-framework-tasks.md and current repository directives
 
-### Discussion sources
+### Design basis
 
-The design follows the agreed two-stage post-implementation requirement, Manish Rungta’s September 22 email on lightweight validation, the supplied meeting notes and the Transactional Implementation Validation Framework PDF version 1.1 of September 24. Manual execution and skip support extend that PDF’s REST-only discussion direction. Anshuman’s doc informs explicit initiation and provenance; HCM’s doc informs product ownership, assertions and reusable runner concepts. Broader multi-test orchestration and testing-platform integration are deferred.
+The design uses two post-implementation stages: setup review and transactional validation. Guided manual execution and skip support require explicit policy. Explicit initiation, input provenance, product-owned assertions and reusable reviewed runners remain design requirements. Broader multi-test orchestration and testing-platform integration are deferred.
 
-- [ATEAM 1406](<https://jira.oraclecorp.com/jira/browse/ATEAM-1406>)
-- [ATEAM 1260](<https://jira.oraclecorp.com/jira/browse/ATEAM-1260>)
-- [ATEAM 1272](<https://jira.oraclecorp.com/jira/browse/ATEAM-1272>)
-- [Anshuman doc](<https://confluence.oraclecorp.com/confluence/display/SCMA/Transactional+Smoke+Testing+for+Oracle+Fusion+Applications>)
-- [HCM doc](<https://confluence.oraclecorp.com/confluence/display/SCMCommonArch/FSCR+Validation+Framework+Proposal>)
 
 ### Handoff checklist
 

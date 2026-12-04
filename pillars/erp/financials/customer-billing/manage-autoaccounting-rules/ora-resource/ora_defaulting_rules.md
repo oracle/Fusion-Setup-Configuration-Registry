@@ -1,6 +1,7 @@
 # Manage AutoAccounting Rules Defaulting Rules
 
 
+
 ## Defaults
 
 | Field or Group | Default | Applies When | Override Rule | Evidence |

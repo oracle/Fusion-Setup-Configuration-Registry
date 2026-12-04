@@ -1,0 +1,1225 @@
+{
+  "boundary": "Only the source-declared built-in ADF string precision is checked. This does not establish any additional database encoding or byte-capacity constraint. No byte or Python-code-point rule is substituted.",
+  "entities": {
+    "IBY_PAYMENT_CREATION_RULE": {
+      "CreatedBy": {
+        "maxUnits": 64,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "GroupByBankChargeBearer": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "GroupByDeliveryChannel": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "GroupByDueDateFlag": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "GroupByInvoicingOrg": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "GroupByMaxDocumentsFlag": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "GroupByPaymentDetailsFlag": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "GroupByPaymentReason": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "GroupByRemittanceMessage": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "GroupBySettlePriorityFlag": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "GroupByUniqueRemitIdFlag": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "LastUpdateLogin": {
+        "maxUnits": 32,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "LastUpdatedBy": {
+        "maxUnits": 64,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "ORA_IBY_PAYMENT_PROCESS_PROFILE.SystemProfileCode": {
+        "maxUnits": 30,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "PaymentDetailsFormula": {
+        "maxUnits": 240,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "SystemProfileCode": {
+        "maxUnits": 100,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      }
+    },
+    "IBY_PAYMENT_INSTRUCTION_CREATION_RULE": {
+      "CreatedBy": {
+        "maxUnits": 64,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTINSTRUCTIONCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "GroupByBillPayable": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTINSTRUCTIONCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "GroupByInternalBankAccount": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTINSTRUCTIONCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "GroupByLegalEntity": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTINSTRUCTIONCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "GroupByMaxInstructionFlag": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTINSTRUCTIONCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "GroupByMaxPaymentsFlag": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTINSTRUCTIONCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "GroupByOrganization": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTINSTRUCTIONCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "GroupByPayServiceRequest": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTINSTRUCTIONCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "GroupByPaymentCurrency": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTINSTRUCTIONCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "GroupByPaymentDate": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTINSTRUCTIONCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "GroupByPaymentFunction": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTINSTRUCTIONCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "GroupByPaymentMethod": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTINSTRUCTIONCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "GroupByPaymentReason": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTINSTRUCTIONCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "GroupByRfc": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTINSTRUCTIONCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "LastUpdateLogin": {
+        "maxUnits": 32,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTINSTRUCTIONCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "LastUpdatedBy": {
+        "maxUnits": 64,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTINSTRUCTIONCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "MaxAmountFxRateType": {
+        "maxUnits": 30,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTINSTRUCTIONCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "MaxAmountPerInstrCurrCode": {
+        "maxUnits": 10,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTINSTRUCTIONCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "ORA_IBY_PAYMENT_PROCESS_PROFILE.SystemProfileCode": {
+        "maxUnits": 30,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "OrgIdFlag": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTINSTRUCTIONCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "SortOption1": {
+        "maxUnits": 30,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTINSTRUCTIONCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "SortOption2": {
+        "maxUnits": 30,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTINSTRUCTIONCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "SortOption3": {
+        "maxUnits": 30,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTINSTRUCTIONCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "SortOrder1": {
+        "maxUnits": 30,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTINSTRUCTIONCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "SortOrder2": {
+        "maxUnits": 30,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTINSTRUCTIONCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "SortOrder3": {
+        "maxUnits": 30,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTINSTRUCTIONCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "SystemProfileCode": {
+        "maxUnits": 100,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTINSTRUCTIONCREATIONRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      }
+    },
+    "IBY_PAYMENT_PROCESS_PROFILE": {
+      "ApplicableTypeCode": {
+        "maxUnits": 30,
+        "sourceIds": [
+          "SRC-PRECISION-APPLICABLEPAYMENTPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "ApplicableValueFrom": {
+        "maxUnits": 240,
+        "sourceIds": [
+          "SRC-PRECISION-APPLICABLEPAYMENTPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "ApplicableValueTo": {
+        "maxUnits": 240,
+        "sourceIds": [
+          "SRC-PRECISION-APPLICABLEPAYMENTPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "CreatedBy": {
+        "maxUnits": 64,
+        "sourceIds": [
+          "SRC-PRECISION-APPLICABLEPAYMENTPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "LastUpdateLogin": {
+        "maxUnits": 32,
+        "sourceIds": [
+          "SRC-PRECISION-APPLICABLEPAYMENTPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "LastUpdatedBy": {
+        "maxUnits": 64,
+        "sourceIds": [
+          "SRC-PRECISION-APPLICABLEPAYMENTPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "ORA_IBY_PAYMENT_PROCESS_PROFILE.SystemProfileCode": {
+        "maxUnits": 30,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "SeededFlag": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-APPLICABLEPAYMENTPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "SystemProfileCode": {
+        "maxUnits": 100,
+        "sourceIds": [
+          "SRC-PRECISION-APPLICABLEPAYMENTPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      }
+    },
+    "ORA_ACCOUNT_PAYMENT_PROFILE": {
+      "CreatedBy": {
+        "maxUnits": 64,
+        "sourceIds": [
+          "SRC-PRECISION-ACCOUNTPAYMENTPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "LastUpdateLogin": {
+        "maxUnits": 32,
+        "sourceIds": [
+          "SRC-PRECISION-ACCOUNTPAYMENTPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "LastUpdatedBy": {
+        "maxUnits": 64,
+        "sourceIds": [
+          "SRC-PRECISION-ACCOUNTPAYMENTPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "ORA_IBY_PAYMENT_PROCESS_PROFILE.SystemProfileCode": {
+        "maxUnits": 30,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "PaymentProfileName": {
+        "maxUnits": 100,
+        "sourceIds": [
+          "SRC-PRECISION-ACCOUNTPAYMENTPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "SystemProfileCode": {
+        "maxUnits": 100,
+        "sourceIds": [
+          "SRC-PRECISION-ACCOUNTPAYMENTPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      }
+    },
+    "ORA_ACCOUNT_PAYMENT_PROFILE_TRANSLATION": {
+      "CreatedBy": {
+        "maxUnits": 64,
+        "sourceIds": [
+          "SRC-PRECISION-ACCOUNTPAYMENTPROFILETRANSLATIONEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "Language": {
+        "maxUnits": 4,
+        "sourceIds": [
+          "SRC-PRECISION-ACCOUNTPAYMENTPROFILETRANSLATIONEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "LastUpdateLogin": {
+        "maxUnits": 32,
+        "sourceIds": [
+          "SRC-PRECISION-ACCOUNTPAYMENTPROFILETRANSLATIONEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "LastUpdatedBy": {
+        "maxUnits": 64,
+        "sourceIds": [
+          "SRC-PRECISION-ACCOUNTPAYMENTPROFILETRANSLATIONEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "ORA_ACCOUNT_PAYMENT_PROFILE.PaymentProfileName": {
+        "maxUnits": 100,
+        "sourceIds": [
+          "SRC-PRECISION-ACCOUNTPAYMENTPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "ORA_ACCOUNT_PAYMENT_PROFILE.SystemProfileCode": {
+        "maxUnits": 100,
+        "sourceIds": [
+          "SRC-PRECISION-ACCOUNTPAYMENTPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "ORA_IBY_PAYMENT_PROCESS_PROFILE.SystemProfileCode": {
+        "maxUnits": 30,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "PaymentProfileName": {
+        "maxUnits": 100,
+        "sourceIds": [
+          "SRC-PRECISION-ACCOUNTPAYMENTPROFILETRANSLATIONEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "SourceLang": {
+        "maxUnits": 4,
+        "sourceIds": [
+          "SRC-PRECISION-ACCOUNTPAYMENTPROFILETRANSLATIONEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      }
+    },
+    "ORA_IBY_PAYMENT_PROCESS_PROFILE": {
+      "AckSecurityProtocolCode": {
+        "maxUnits": 100,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "AckTransmitProtocolCode": {
+        "maxUnits": 100,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "Attribute1": {
+        "maxUnits": 150,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "Attribute10": {
+        "maxUnits": 150,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "Attribute11": {
+        "maxUnits": 150,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "Attribute12": {
+        "maxUnits": 150,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "Attribute13": {
+        "maxUnits": 150,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "Attribute14": {
+        "maxUnits": 150,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "Attribute15": {
+        "maxUnits": 150,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "Attribute2": {
+        "maxUnits": 150,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "Attribute3": {
+        "maxUnits": 150,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "Attribute4": {
+        "maxUnits": 150,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "Attribute5": {
+        "maxUnits": 150,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "Attribute6": {
+        "maxUnits": 150,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "Attribute7": {
+        "maxUnits": 150,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "Attribute8": {
+        "maxUnits": 150,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "Attribute9": {
+        "maxUnits": 150,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "AttributeCategory": {
+        "maxUnits": 150,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "AutomaticPiRegSubmit": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "BankInstruction1Code": {
+        "maxUnits": 30,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "BankInstruction2Code": {
+        "maxUnits": 30,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "BankInstructionDetails": {
+        "maxUnits": 255,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "BatchBookingFlag": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "CreatedBy": {
+        "maxUnits": 64,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "DclOnlyForeignCurrPmtFlag": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "DeclarationCurrFxRateType": {
+        "maxUnits": 255,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "DeclarationCurrencyCode": {
+        "maxUnits": 10,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "DeclarationOption": {
+        "maxUnits": 30,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "DeclarationReportFormatCode": {
+        "maxUnits": 30,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "DefaultPrinter": {
+        "maxUnits": 255,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "DeliveryChannelCode": {
+        "maxUnits": 30,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "ElectronicProcessingChannel": {
+        "maxUnits": 50,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "IsBepIdUpdatable": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "LastUpdateLogin": {
+        "maxUnits": 32,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "LastUpdatedBy": {
+        "maxUnits": 64,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "LogicalGroupingMode": {
+        "maxUnits": 30,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "ManualMarkCompleteFlag": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "MarkCompleteEvent": {
+        "maxUnits": 30,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "OutboundPmtFileDirectory": {
+        "maxUnits": 255,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "OutboundPmtFileExtension": {
+        "maxUnits": 255,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "OutboundPmtFilePrefix": {
+        "maxUnits": 255,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "PayFileLetterFormatCode": {
+        "maxUnits": 30,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "PaymentFormatCode": {
+        "maxUnits": 30,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "PaymentTextMessage1": {
+        "maxUnits": 150,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "PaymentTextMessage2": {
+        "maxUnits": 150,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "PeriodicSequenceName1": {
+        "maxUnits": 80,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "PeriodicSequenceName2": {
+        "maxUnits": 80,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "PeriodicSequenceName3": {
+        "maxUnits": 80,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "PiRegisterFormat": {
+        "maxUnits": 30,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "PositivePayDeliveryFlag": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "PositivePayFileDirectory": {
+        "maxUnits": 255,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "PositivePayFileExtension": {
+        "maxUnits": 255,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "PositivePayFilePrefix": {
+        "maxUnits": 255,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "PositivePayFormatCode": {
+        "maxUnits": 30,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "PrintInstructionImmedFlag": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "ProcessingType": {
+        "maxUnits": 30,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "SecurityProtocolCode": {
+        "maxUnits": 100,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "SeededFlag": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "SendToFileFlag": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "ServiceLevelCode": {
+        "maxUnits": 30,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "SystemProfileCode": {
+        "maxUnits": 30,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "SystemProfileDescription": {
+        "maxUnits": 255,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "SystemProfileName": {
+        "maxUnits": 100,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "TransmitInstrImmedFlag": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "TransmitProtocolCode": {
+        "maxUnits": 100,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      }
+    },
+    "ORA_IBY_PAYMENT_PROCESS_PROFILE_TRANSLATION": {
+      "CreatedBy": {
+        "maxUnits": 64,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILETRANSLATIONEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "Language": {
+        "maxUnits": 4,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILETRANSLATIONEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "LastUpdateLogin": {
+        "maxUnits": 32,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILETRANSLATIONEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "LastUpdatedBy": {
+        "maxUnits": 64,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILETRANSLATIONEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "ORA_IBY_PAYMENT_PROCESS_PROFILE.SystemProfileCode": {
+        "maxUnits": 30,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "SourceLang": {
+        "maxUnits": 4,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILETRANSLATIONEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "SystemProfileCode": {
+        "maxUnits": 100,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILETRANSLATIONEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "SystemProfileDescription": {
+        "maxUnits": 255,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILETRANSLATIONEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "SystemProfileName": {
+        "maxUnits": 100,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILETRANSLATIONEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      }
+    },
+    "ORA_PAYMENT_GROUPING_RULE": {
+      "CreatedBy": {
+        "maxUnits": 64,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTGROUPINGRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "GroupByBankChargeBearer": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTGROUPINGRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "GroupByCategoryPurpose": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTGROUPINGRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "GroupByInternalBankAccount": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTGROUPINGRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "GroupByPaymentDate": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTGROUPINGRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "GroupByPaymentMethod": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTGROUPINGRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "GroupByServiceLevel": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTGROUPINGRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "GroupBySettlemntPriority": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTGROUPINGRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "GroupByUltimateDebtor": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTGROUPINGRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "LastUpdateLogin": {
+        "maxUnits": 32,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTGROUPINGRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "LastUpdatedBy": {
+        "maxUnits": 64,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTGROUPINGRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "ORA_IBY_PAYMENT_PROCESS_PROFILE.SystemProfileCode": {
+        "maxUnits": 30,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "SystemProfileCode": {
+        "maxUnits": 30,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTGROUPINGRULEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      }
+    },
+    "ORA_PAYMENT_PROCESS_REMIT_ADVICE": {
+      "AllowMultipleCopyFlag": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-REMITADVICEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "AutomaticSraSubmitFlag": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-REMITADVICEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "CreatedBy": {
+        "maxUnits": 64,
+        "sourceIds": [
+          "SRC-PRECISION-REMITADVICEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "LastUpdateLogin": {
+        "maxUnits": 32,
+        "sourceIds": [
+          "SRC-PRECISION-REMITADVICEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "LastUpdatedBy": {
+        "maxUnits": 64,
+        "sourceIds": [
+          "SRC-PRECISION-REMITADVICEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "ORA_IBY_PAYMENT_PROCESS_PROFILE.SystemProfileCode": {
+        "maxUnits": 30,
+        "sourceIds": [
+          "SRC-PRECISION-PAYMENTPROCESSPROFILEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "RemitAdviceDeliveryMethod": {
+        "maxUnits": 100,
+        "sourceIds": [
+          "SRC-PRECISION-REMITADVICEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "RemittanceAdviceFormatCode": {
+        "maxUnits": 30,
+        "sourceIds": [
+          "SRC-PRECISION-REMITADVICEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "SeededFlag": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-REMITADVICEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "SraOverridePayeeFlag": {
+        "maxUnits": 1,
+        "sourceIds": [
+          "SRC-PRECISION-REMITADVICEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      },
+      "SystemProfileCode": {
+        "maxUnits": 100,
+        "sourceIds": [
+          "SRC-PRECISION-REMITADVICEEO",
+          "SRC-ADF-STRING-PRECISION"
+        ]
+      }
+    }
+  },
+  "lengthUnit": "utf16-code-units",
+  "schemaVersion": "fscr-ppp-adf-string-precision-v1",
+  "sources": {
+    "SRC-ADF-STRING-PRECISION": {
+      "basis": "AttributeDefImpl.loadPrecisionValidator: positive Precision with PrecisionRule default true, nonnumeric scale -127; setPrecisionScale installs JboPrecisionScaleValidator. Its scale -127 branch compares Java String.length() to precision. Java String.length counts UTF-16 code units.",
+      "files": {
+        "AttributeDefImpl-javap.txt": "1ae98973b920e6b2194fa3627c3dc75419cba89a3a8f1186c6d4673465ea32a9",
+        "JboPrecisionScaleValidator-javap.txt": "0cedb2d9d368655dd1f6d3adf559934fbea0c6ea042d059b9b5297868d5734f5"
+      }
+    },
+    "SRC-PRECISION-ACCOUNTPAYMENTPROFILEEO": {
+      "file": "AccountPaymentProfileEO.xml",
+      "sha256": "57c55267346ec044ef95b51d191d6ab9d8170db9dde9cfa631a3f0f2811565bc"
+    },
+    "SRC-PRECISION-ACCOUNTPAYMENTPROFILETRANSLATIONEO": {
+      "file": "AccountPaymentProfileTranslationEO.xml",
+      "sha256": "ab0243de3c0e9eb4d89a512042a0c6c5bdf39b3335dda2ae4a99b1fd4337fd00"
+    },
+    "SRC-PRECISION-APPLICABLEPAYMENTPROFILEEO": {
+      "file": "ApplicablePaymentProfileEO.xml",
+      "sha256": "b5d75cce21092083731e7e8964195dd61a20dd380af4e8cfed36cad3f9396140"
+    },
+    "SRC-PRECISION-PAYMENTCREATIONRULEEO": {
+      "file": "PaymentCreationRuleEO.xml",
+      "sha256": "8f9858014c8d960d7bc56005a523e5b6394296e723230c7bbf4e533b3438c111"
+    },
+    "SRC-PRECISION-PAYMENTGROUPINGRULEEO": {
+      "file": "PaymentGroupingRuleEO.xml",
+      "sha256": "2e851d35d8f28e72daedf544eb0a0da4689951856c9b3098f8d55a8af445cfee"
+    },
+    "SRC-PRECISION-PAYMENTINSTRUCTIONCREATIONRULEEO": {
+      "file": "PaymentInstructionCreationRuleEO.xml",
+      "sha256": "1d1eed739c86f76be5a1b377170943a5eba2e968c899d40dace58bb24c429c7a"
+    },
+    "SRC-PRECISION-PAYMENTPROCESSPROFILEEO": {
+      "file": "PaymentProcessProfileEO.xml",
+      "sha256": "0aed88609374ed19fd45c91e2a3b8325f746a04288da3d5c5c1f7b90131d93e3"
+    },
+    "SRC-PRECISION-PAYMENTPROCESSPROFILETRANSLATIONEO": {
+      "file": "PaymentProcessProfileTranslationEO.xml",
+      "sha256": "f57d55000c3ffd3531ea1c3cedff8b6c94d7ae9070ec8c1783f9ee3bb23c5a8b"
+    },
+    "SRC-PRECISION-REMITADVICEEO": {
+      "file": "RemitAdviceEO.xml",
+      "sha256": "1dee63d5caab4c45d0dfedb8b3bcc2161560fccfe4990a1391a52a40cfc85add"
+    }
+  }
+}

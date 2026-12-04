@@ -1,0 +1,332 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJF_MANAGE_SOURCE_PRODUCTS",
+      "task_name": "Manage Source Applications",
+      "start_node": "SRCAPP.INPUT",
+      "nodes": [
+        {
+          "id": "SRCAPP.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "SRCAPP.DEFAULTS",
+            "invalid": "SRCAPP.ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate the full request, give the strong spaced-code nudge, resolve user decisions and DisplaySequence guidance, and retain DFF intent; block spaced-code DFF writes under this skill's spaced-code DFF hold before any creation; no writes",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 42
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SRCAPP.DEFAULTS",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "SRCAPP.ROUTE",
+            "issues": "SRCAPP.ISSUES"
+          },
+          "prerequisites": [
+            "SRCAPP.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve per-new-row defaults without changing supplied values",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 23
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SRCAPP.ROUTE",
+          "node_type": "decision",
+          "sequence": 25,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "selected": "SRCAPP.PARENT",
+            "issues": "SRCAPP.ISSUES"
+          },
+          "prerequisites": [
+            "SRCAPP.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Select declared route from resolved DFF intent and original record count before external work",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 43
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SRCAPP.PARENT",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "SRCAPP.STATE",
+            "issues": "SRCAPP.ISSUES"
+          },
+          "prerequisites": [
+            "SRCAPP.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve parent using resolve_source_application_parent",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 32
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SRCAPP.STATE",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "SRCAPP.DFF_META",
+            "issues": "SRCAPP.ISSUES"
+          },
+          "prerequisites": [
+            "SRCAPP.PARENT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Inspect complete state using inspect_source_application_codes",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 33
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SRCAPP.DFF_META",
+          "node_type": "step",
+          "sequence": 42,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "SRCAPP.PACKAGE",
+            "not_applicable": "SRCAPP.PACKAGE",
+            "issues": "SRCAPP.ISSUES"
+          },
+          "prerequisites": [
+            "SRCAPP.STATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "If DFF intent exists resolve inspect_source_application_dff_metadata then run the offline planner against the owning input contract before preparation; otherwise record not_applicable with no metadata request",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SRCAPP.PACKAGE",
+          "node_type": "step",
+          "sequence": 45,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "SRCAPP.DEPENDENCIES",
+            "not_applicable": "SRCAPP.DEPENDENCIES",
+            "issues": "SRCAPP.ISSUES"
+          },
+          "prerequisites": [
+            "SRCAPP.DFF_META"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Inspect original package or captured sources using inspect_source_application_package only for FSM creation; REST-only or all-existing work records not_applicable without exports",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SRCAPP.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "SRCAPP.DESIGN",
+            "missing": "SRCAPP.ISSUES"
+          },
+          "prerequisites": [
+            "SRCAPP.PACKAGE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate required resolver outputs and selected workflow prerequisites without creating prerequisites",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SRCAPP.DESIGN",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "allowed": "SRCAPP.PREVIEW",
+            "already_configured": "SRCAPP.NO_CHANGE",
+            "issues": "SRCAPP.ISSUES"
+          },
+          "prerequisites": [
+            "SRCAPP.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply policy to the whole batch and classify no-ops before preview",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 66
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SRCAPP.PREVIEW",
+          "node_type": "step",
+          "sequence": 70,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "SRCAPP.VALIDATED",
+            "issues": "SRCAPP.ISSUES"
+          },
+          "prerequisites": [
+            "SRCAPP.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require selected phase prerequisites: native source mapping only for FSM; deployed DFF evidence for REST. Return a proposal only; later exact runtime approval remains required by the selected owner",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 61
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SRCAPP.VALIDATED",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "SRCAPP.PREVIEW"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return VALIDATED_FOR_PREVIEW; no import or business completion",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 62
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SRCAPP.NO_CHANGE",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "SRCAPP.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return ALREADY_CONFIGURED for complete exact no-op comparison",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 63
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SRCAPP.ISSUES",
+          "node_type": "terminal",
+          "sequence": 100,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return named blocker/failure and one safe next action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 64
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

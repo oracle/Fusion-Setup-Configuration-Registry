@@ -7,12 +7,17 @@ runtime performs offline package work only; it never connects to Fusion.
 """
 
 from __future__ import annotations
+import sys as _artifact_sys
+from pathlib import Path as _ArtifactPath
+_artifact_sys.path.insert(0, str(_ArtifactPath(__file__).resolve().parent))
+from artifact_publication import publish_files as _publish_artifact_files, publish_json as _publish_artifact_json
 
 import argparse
 import csv
 import hashlib
 import io
 import json
+import os
 import re
 import sys
 import tempfile
@@ -58,11 +63,24 @@ def _read_json(path: Path) -> Any:
 
 
 def _write_json(path: Path, value: Any) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps(value, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
+    _publish_artifact_json(path, value, sort_keys=True, ensure_ascii=False)
+
+
+def _validate_report_output(args: argparse.Namespace) -> None:
+    """A diagnostic must never replace an input or another command output."""
+    report = args.report
+    if report is None:
+        return
+    protected = [value.resolve() for name, value in vars(args).items()
+                 if name != "report" and isinstance(value, Path)]
+    if report.resolve() in protected:
+        raise AdapterError("Report path overlaps an input or another output.")
+    if report.exists() or report.is_symlink():
+        raise AdapterError("Report destination must be new and must not be a symlink.")
+
+
+def _write_report(path: Path, value: Any) -> None:
+    _publish_artifact_json(path, value, sort_keys=True, ensure_ascii=False)
 
 
 def _default_contract_path() -> Path:
@@ -1136,8 +1154,8 @@ def _write_candidate(
         entity["member"]: entity for entity in contract["package"]["entities"]
     }
     metadata_member = contract["package"]["metadataMember"]
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(output_path, "w") as archive:
+    _artifact_buffer = io.BytesIO()
+    with zipfile.ZipFile(_artifact_buffer, "w") as archive:
         for member in template.member_names:
             if member in entity_by_member:
                 entity = entity_by_member[member]
@@ -1150,6 +1168,8 @@ def _write_candidate(
                 content = template.member_bytes[member]
                 member_info = template.member_infos[member]
             archive.writestr(member_info, content)
+
+    _publish_artifact_files({output_path: _artifact_buffer.getvalue()})
 
 
 def _semantic_issues(
@@ -1752,7 +1772,10 @@ def _command_succeeded(command: str, result: dict[str, Any]) -> bool:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
+    report_ready = False
     try:
+        _validate_report_output(args)
+        report_ready = args.report is not None
         contract = _load_contract(args.contract)
         if args.command == "manifest":
             result = normalized_manifest(
@@ -1819,17 +1842,22 @@ def main(argv: list[str] | None = None) -> int:
         else:
             raise AdapterError(f"Unknown command {args.command!r}.")
         if args.report:
-            _write_json(args.report, result)
+            report_ready = False
+            _write_report(args.report, result)
         print(json.dumps(result, indent=2, sort_keys=True, ensure_ascii=False))
         return 0 if _command_succeeded(args.command, result) else 2
-    except AdapterError as exc:
+    except (AdapterError, OSError) as exc:
         failure = {
             "schemaVersion": SCHEMA_VERSION,
             "status": "FAIL",
             "errors": [{"code": "ADAPTER_ERROR", "message": str(exc)}],
         }
-        if getattr(args, "report", None):
-            _write_json(args.report, failure)
+        if report_ready:
+            try:
+                _write_report(args.report, failure)
+            except OSError:
+                failure["errors"].append({"code": "REPORT_PERSISTENCE_ERROR",
+                                          "message": "Report was not published; no existing destination was replaced."})
         print(json.dumps(failure, indent=2, sort_keys=True), file=sys.stderr)
         return 2
 

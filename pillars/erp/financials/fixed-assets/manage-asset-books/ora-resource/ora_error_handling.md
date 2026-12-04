@@ -15,18 +15,25 @@
 ## DFF Failures
 
 Identify whether a failure belongs to FA_BOOK_CONTROLS or JGxFABookControls.
-Report regional definition/applicability gaps as unverified evidence;
-never resolve them by blanking regional values, copying ordinary values,
-selecting another context, or assuming the regional flexfield is optional.
+Use the shared definition metadata structures and discovery route for both.
+Apply the GDF context gate in ora_reference_lookups.md: no supplied GDF context
+and no requested regional values is a request-scope exclusion that continues,
+not a regional definition/applicability error. With a supplied GDF context,
+report missing definition or context evidence as unresolved and stop the
+affected book. Never resolve that failure by blanking supplied regional values,
+copying ordinary values, or selecting another context.
 
 For missing required DFF input, report the affected book, segment Prompt,
 SegmentCode, ColumnName, context, and ValueSetCode when present. Recover
 existing supplied input first, then request only unresolved business values.
 Stop before Design Preview or package generation.
 
-For absent, failed, incomplete, or wrong-environment/batch definition evidence,
+For absent, failed, incomplete, or wrong-environment/batch definition evidence
+required by the ordinary DFF checks or a supplied GDF context,
 retain safe export diagnostics and report the dependency as unverified.
 Never interpret an export failure as an empty required-segment definition.
+A resolved NO_CONFIGURED_DFF outcome under Asset Book DFF Resolution is
+not missing evidence and does not block readiness.
 
 For invalid context, ambiguous mapping, invalid value, or final-artifact
 mismatch, identify the affected book and field and stop. Do not remove

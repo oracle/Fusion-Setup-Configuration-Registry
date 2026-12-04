@@ -80,6 +80,16 @@ required_setup_tasks:
   - "IBY_MANAGE_FUNDS_CAPTURE_PROCESS_PROFILES"
   - "IBY_MANAGE_INTERNAL_PAYEES"
   - "AR_MANAGE_RECEIPT_CLASSES_AND_METHODS"
+  - "IBY_MANAGE_FUNDS_CAPTURE_PAYMENT_METHODS"
+  - "IBY_MANAGE_PROFILES:_FUNDS_CAPTURE"
+  - "IBY_MANAGE_ACCEPTED_CREDIT_CARD_BRANDS"
+  - "ORA_AR_MANAGE_RECEIVABLES_REVERSAL_REASON_TO_CATEGORY_MAPPING"
+  - "AR_MANAGE_RECEIPT_APPLICATION_EXCEPTION_RULES"
+  - "AR_MANAGE_APPLICATION_RULE_SETS"
+  - "AR_MANAGE_AUTOMATCH_RULE_SETS"
+  - "AR_MANAGE_TRANSMISSION_FORMATS_FOR_LOCKBOX"
+  - "AR_MANAGE_LOCKBOX"
+  - "AR_MANAGE_CUSTOMER_PAYING_RELATIONSHIP_ASSIGNMENTS"
 applicability:
   industries:
     - "All"
@@ -113,6 +123,16 @@ Use this functional-area skill after Financials scope is confirmed and the proje
 2. [Manage Funds Capture Process Profiles](manage-funds-capture-process-profiles/SKILL.md) (`IBY_MANAGE_FUNDS_CAPTURE_PROCESS_PROFILES`)
 3. [Manage Internal Payees](manage-internal-payees/SKILL.md) (`IBY_MANAGE_INTERNAL_PAYEES`)
 4. [Manage Receipt Classes and Methods](manage-receipt-classes-and-methods/SKILL.md) (`AR_MANAGE_RECEIPT_CLASSES_AND_METHODS`)
+5. [Manage Funds Capture Payment Methods](manage-funds-capture-payment-methods/SKILL.md) (`IBY_MANAGE_FUNDS_CAPTURE_PAYMENT_METHODS`)
+6. [Manage Funds Capture Profile Options](manage-funds-capture-profile-options/SKILL.md) (`IBY_MANAGE_PROFILES:_FUNDS_CAPTURE`)
+7. [Manage Accepted Credit Card Brands](manage-accepted-credit-card-brands/SKILL.md) (`IBY_MANAGE_ACCEPTED_CREDIT_CARD_BRANDS`)
+8. [Manage Receivables Reversal Reason to Category Mappings](manage-receivables-reversal-reason-to-category-mappings/SKILL.md) (`ORA_AR_MANAGE_RECEIVABLES_REVERSAL_REASON_TO_CATEGORY_MAPPING`)
+9. [Manage Receipt Application Exception Rules](manage-receipt-application-exception-rules/SKILL.md) (`AR_MANAGE_RECEIPT_APPLICATION_EXCEPTION_RULES`)
+10. [Manage Application Rule Sets](manage-application-rule-sets/SKILL.md) (`AR_MANAGE_APPLICATION_RULE_SETS`)
+11. [Manage AutoMatch Rule Sets](manage-automatch-rule-sets/SKILL.md) (`AR_MANAGE_AUTOMATCH_RULE_SETS`)
+12. [Manage Transmission Formats for Lockbox](manage-transmission-formats-for-lockbox/SKILL.md) (`AR_MANAGE_TRANSMISSION_FORMATS_FOR_LOCKBOX`)
+13. [Manage Lockbox](manage-lockbox/SKILL.md) (`AR_MANAGE_LOCKBOX`)
+14. [Manage Customer Paying Relationship Assignments](manage-customer-paying-relationship-assignments/SKILL.md) (`AR_MANAGE_CUSTOMER_PAYING_RELATIONSHIP_ASSIGNMENTS`)
 
 ## Inputs
 

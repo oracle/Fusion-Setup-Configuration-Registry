@@ -48,6 +48,13 @@ confirmation reference and explicit target_business_units. Tax behavior is not
 required for approver input. Inputs containing a different task or unsupported
 field stop; do not silently discard them. All-excluded or unresolved input
 writes only its report. Output destinations must be new project artifact paths.
+This applies to the workbook, all PNG previews, the inspection sidecar and the
+review JSON. Conversion renders in memory, then the local guarded publisher
+rechecks the source/decisions and pins every destination parent without following
+symlinks. Complete private files are published atomically without overwrite;
+failed publication removes files created by that attempt and reports
+`artifact_persistence`. Repair the destination before retrying; never bypass a
+changed path, existing artifact or source-binding failure.
 The report binds source, decisions, mapping catalog, target field catalog and
 generated workbook digests. The host registers artifacts, run and token usage.
 No external calls, baseline validation or import approval occur in conversion.

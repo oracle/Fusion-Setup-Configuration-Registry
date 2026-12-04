@@ -1,0 +1,256 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "AR_MANAGE_LATE_CHARGE_SCHEDULES",
+      "task_name": "Manage Late Charge Schedules",
+      "start_node": "LCS-VALIDATE-INPUT",
+      "nodes": [
+        {
+          "id": "LCS-VALIDATE-INPUT",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "LCS-CHECK-DEPENDENCIES",
+            "invalid": "LCS-HANDLE-ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every selected request; validate exact applicable field/identity contract and return precise missing evidence",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 124
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LCS-CHECK-DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "LCS-VERIFY-REFERENCES",
+            "missing": "LCS-RETURN-MISSING",
+            "failed": "LCS-HANDLE-ERROR"
+          },
+          "prerequisites": [
+            "LCS-VALIDATE-INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "After input validation; skip inapplicable root-only dependencies and return missing affected prerequisite evidence",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 27
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LCS-VERIFY-REFERENCES",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "LCS-CHECK-DEFAULTS",
+            "unresolved": "LCS-RETURN-MISSING",
+            "failed": "LCS-HANDLE-ERROR"
+          },
+          "prerequisites": [
+            "LCS-CHECK-DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "For applicable child/DFF work require exact selected workflow evidence; otherwise skip; absence returns MISSING",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LCS-CHECK-DEFAULTS",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "explicit": "LCS-ENFORCE-DESIGN",
+            "missing": "LCS-RETURN-MISSING",
+            "failed": "LCS-HANDLE-ERROR"
+          },
+          "prerequisites": [
+            "LCS-VERIFY-REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "No automatic business defaults; require explicit source-required input and preserve baseline values",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 24
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LCS-ENFORCE-DESIGN",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "LCS-CENTRAL-HANDOFF-GATE",
+            "blocked": "LCS-RETURN-MISSING",
+            "failed": "LCS-HANDLE-ERROR"
+          },
+          "prerequisites": [
+            "LCS-CHECK-DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Check all requested rows, exact ancestor dependencies, integrity and request-applicable evidence before central handoff",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 54
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LCS-CENTRAL-HANDOFF-GATE",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "LCS-VALIDATION-COMPLETE",
+            "missing": "LCS-RETURN-MISSING",
+            "failed": "LCS-HANDLE-ERROR"
+          },
+          "prerequisites": [
+            "LCS-ENFORCE-DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Only after all preceding task nodes are complete; central execution remains a separate governed workflow",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 30
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LCS-HANDLE-ERROR",
+          "node_type": "step",
+          "sequence": 70,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "LCS-RETURN-ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "A declared validation/dependency/lookup/design/gate failure; preserve exact known versus unknown outcome",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 31
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LCS-RETURN-MISSING",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return MISSING for required context or source contract; no candidate or mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 32
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LCS-RETURN-ISSUES",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "LCS-HANDLE-ERROR"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return FAILED or UNSUPPORTED with exact evidence; no automatic retry",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 33
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LCS-VALIDATION-COMPLETE",
+          "node_type": "terminal",
+          "sequence": 100,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "LCS-CENTRAL-HANDOFF-GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return task-validation handoff only; do not report Fusion completion, execute writes or infer approval",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

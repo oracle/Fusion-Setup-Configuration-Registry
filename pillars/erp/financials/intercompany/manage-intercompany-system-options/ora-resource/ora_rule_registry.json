@@ -1,0 +1,229 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "FUN_MANAGE_INTERCOMPANY_SYSTEM_OPTIONS",
+      "task_name": "Manage Intercompany System Options",
+      "start_node": "ICSO.VALIDATE_INPUT",
+      "nodes": [
+        {
+          "id": "ICSO.VALIDATE_INPUT",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "ICSO.RESOLVE_REFERENCES",
+            "invalid": "ICSO.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate request and evidence contract; unresolved canonical authority fields stop the task",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 106
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICSO.RESOLVE_REFERENCES",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "ICSO.DERIVE_DEFAULTS",
+            "blocked": "ICSO.ERROR"
+          },
+          "prerequisites": [
+            "ICSO.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve all applicable contracts above before default derivation or package generation; unresolved authority blocks execution",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 207
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICSO.DERIVE_DEFAULTS",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "derived": "ICSO.CHECK_DEPENDENCIES",
+            "blocked": "ICSO.ERROR"
+          },
+          "prerequisites": [
+            "ICSO.RESOLVE_REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only evidenced defaults; retain unresolved fields as blockers instead of trial-importing",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 63
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICSO.CHECK_DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "ICSO.ENFORCE_DESIGN",
+            "blocked": "ICSO.ERROR"
+          },
+          "prerequisites": [
+            "ICSO.DERIVE_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require evidence for all applicable dependencies; user input presence is not proof",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 37
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICSO.ENFORCE_DESIGN",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "ICSO.READINESS_GATE",
+            "blocked": "ICSO.ERROR"
+          },
+          "prerequisites": [
+            "ICSO.CHECK_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate supplied task data and applicable business rules before the existing Data Loader preview/approval handoff; no local current-state comparison",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 92
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICSO.READINESS_GATE",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "ICSO.HANDOFF",
+            "blocked": "ICSO.ERROR"
+          },
+          "prerequisites": [
+            "ICSO.ENFORCE_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require complete evidenced readiness record before handing off; live approval remains pending under core.data-loader and this node authorizes no write",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 96
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICSO.HANDOFF",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "ICSO.READINESS_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return ready for the existing Data Loader preview/approval workflow; live import has not run",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 97
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICSO.ERROR",
+          "node_type": "step",
+          "sequence": 100,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Classify and disclose prior failure safely without retrying or inventing a route",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 98
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 110,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return blocking issues and safe next action; never success",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 99
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

@@ -5,7 +5,6 @@ validated consuming selection and binding; resulting-state verification checks
 them independently before a candidate can use the receipt.
 """
 import argparse
-import importlib
 import json
 from pathlib import Path
 import socket
@@ -15,6 +14,7 @@ import sys
 from urllib.error import URLError
 
 from currency_receipt import digest, origin
+from currency_core_transport import load_core_provider
 from environment_identity import same_environment
 import policy_lookup_preflight as lookup
 
@@ -210,13 +210,9 @@ def core_get(repo, properties, binding):
     Tokens stay in memory and never enter command arguments, files or diagnostics.
     """
     repo, properties = Path(repo), Path(properties)
-    auth_path=repo/'core/auth/fusion-oauth-authentication/scripts/fusion_auth.py'
-    common_path=repo/'core/fusion-api/rest-api-client/scripts/rest_client_common.py'
-    sys.path.insert(0,str(auth_path.parent));sys.path.insert(0,str(common_path.parent))
-    auth=importlib.import_module('fusion_auth')
-    common=importlib.import_module('rest_client_common')
-    if Path(auth.__file__).resolve()!=auth_path.resolve() or Path(common.__file__).resolve()!=common_path.resolve():
-        raise ValueError('Loaded core transport differs from the selected repository')
+    auth=load_core_provider(repo, 'core/auth/fusion-oauth-authentication/scripts/fusion_auth.py')
+    common=load_core_provider(repo, 'core/fusion-api/rest-api-client/scripts/rest_client_common.py')
+    auth_path,common_path=Path(auth.__file__),Path(common.__file__)
     watched=[properties,auth_path,common_path,Path(__file__),Path(lookup.__file__)]
     hashes={p:digest(p) for p in watched}
     props=auth.read_properties(properties)

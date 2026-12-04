@@ -1,0 +1,280 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "AP_MANAGE_PAYABLES_DESCRIPTIVE_FLEXFIELDS",
+      "task_name": "Manage Payables Descriptive Flexfields",
+      "start_node": "PDFF.INPUT",
+      "nodes": [
+        {
+          "id": "PDFF.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PDFF.BASELINE",
+            "blocked": "PDFF.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Check initial task, environment and requested scope groups;permit only documented defaultable omissions",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PDFF.BASELINE",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "PDFF.DEPENDENCIES",
+            "blocked": "PDFF.ERROR"
+          },
+          "prerequisites": [
+            "PDFF.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve Payables default application identity and documented DFF mapping; resolve current export or supplied setup-page task membership and assignments using resolve_payables_dff_baseline;block unresolved evidence or conflicts, not omitted export rows or absent separate registration metadata",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 52
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PDFF.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PDFF.DEFAULTS",
+            "blocked": "PDFF.ERROR"
+          },
+          "prerequisites": [
+            "PDFF.BASELINE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Confirm required baseline evidence and resolve_payables_dff_parent_metadata through the export or SKILL.md defaults;classify dependencies using Dependency Rules and Dependency Classification;schedule conditional value-set verification after defaults, without claiming it has already passed",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PDFF.DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "PDFF.VALUE_SETS",
+            "blocked": "PDFF.ERROR"
+          },
+          "prerequisites": [
+            "PDFF.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve only applicable omitted values using baseline evidence and Payables override;produce reviewed blueprint and provenance before ZIP preparation",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 79
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PDFF.VALUE_SETS",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "PDFF.DESIGN",
+            "not_applicable": "PDFF.DESIGN",
+            "blocked": "PDFF.ERROR"
+          },
+          "prerequisites": [
+            "PDFF.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run verify_payables_dff_value_set for requested segments;not_applicable only for a context-only request with no segment value-set references",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 53
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PDFF.DESIGN",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "PDFF.CANDIDATE",
+            "blocked": "PDFF.ERROR"
+          },
+          "prerequisites": [
+            "PDFF.VALUE_SETS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate applicable policies against reviewed design, then repeat against candidate when available;unresolved policy prevents preparation or handoff",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 41
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PDFF.CANDIDATE",
+          "node_type": "step",
+          "sequence": 70,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PDFF.HANDOFF",
+            "blocked": "PDFF.ERROR"
+          },
+          "prerequisites": [
+            "PDFF.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Reapply final required groups and field checks to reviewed design and exact candidate ZIP;require value-set and design results still applicable to these exact bytes",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PDFF.HANDOFF",
+          "node_type": "step",
+          "sequence": 80,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "eligible": "PDFF.READY",
+            "blocked": "PDFF.ERROR"
+          },
+          "prerequisites": [
+            "PDFF.CANDIDATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Confirm exact validated candidate and core handoff context;return to core DFF workflow for Data Loader preview/approval/import and separately approved deployment;this node performs no mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 56
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PDFF.READY",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PDFF.HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return ALL_GOOD for task-rule validation and handoff eligibility only; verified side effects remain none for this graph",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 57
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PDFF.ERROR",
+          "node_type": "step",
+          "sequence": 100,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Classify blocked outcome, disclose sanitized evidence and one safe next action; do not retry or mutate",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 58
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 110,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return MISSING, UNSUPPORTED or FAILED with exact blocker, completed path and safe resume context",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 59
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

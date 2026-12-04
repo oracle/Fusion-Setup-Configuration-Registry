@@ -1,6 +1,7 @@
 # Customers source contract and readiness
 
 
+
 The initial task covers all 87 input columns of the **Customers worksheet** in the simplified Upload Customers template. Contacts, Reference Accounts and Customer Bank Accounts are deferred. A worksheet boundary is not a creation-only rule. Do not substitute the larger CustomerImportTemplate flow.
 
 ## Evidence

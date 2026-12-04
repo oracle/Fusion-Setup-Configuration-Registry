@@ -23,7 +23,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 110
+            "line": 121
           },
           "readiness": {
             "status": "ready",
@@ -45,11 +45,11 @@
             "EXMERT.SELECT_FLOW"
           ],
           "on_failure": "stop",
-          "applies_when": "Require the current catalog-conformant workbook",
+          "applies_when": "Obtain the current catalog-conformant workbook; for EBS exports use the offline migration adapter and retain its review",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 111
+            "line": 122
           },
           "readiness": {
             "status": "ready",
@@ -75,7 +75,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 112
+            "line": 123
           },
           "readiness": {
             "status": "ready",
@@ -101,7 +101,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 113
+            "line": 124
           },
           "readiness": {
             "status": "ready",
@@ -127,7 +127,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 114
+            "line": 125
           },
           "readiness": {
             "status": "ready",
@@ -229,7 +229,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 115
+            "line": 126
           },
           "readiness": {
             "status": "ready",

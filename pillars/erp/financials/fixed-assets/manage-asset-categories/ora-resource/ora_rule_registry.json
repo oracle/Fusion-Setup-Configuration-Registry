@@ -23,7 +23,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 162
+            "line": 170
           },
           "readiness": {
             "status": "ready",
@@ -45,11 +45,11 @@
             "MAC.VALIDATE_INPUT"
           ],
           "on_failure": "stop",
-          "applies_when": "Resolve the read-only System Controls/CAT# foundation and required component mapping. Execute resolve_category_dff_segments in input_gate mode for new in-scope rows before dependency assessment or prerequisite preparation. Pure existence checks without DFF criteria do not request create input or export DFF definitions.",
+          "applies_when": "Resolve the read-only System Controls/CAT# foundation and required component mapping. Execute resolve_category_dff_segments in input_gate mode for new in-scope rows using shared DFF/GDF definition metadata and the per-assignment JG_FA_CATEGORY_BOOKS context gate: neither a supplied GDF context nor requested regional values continues without a regional blocker; a supplied context requires its definition/context and required inputs. Complete this before dependency assessment or prerequisite preparation. Pure existence checks without DFF criteria do not request create input or export DFF definitions.",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 380
+            "line": 417
           },
           "readiness": {
             "status": "ready",
@@ -74,7 +74,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 66
+            "line": 75
           },
           "readiness": {
             "status": "ready",
@@ -101,11 +101,11 @@
             "MAC.CHECK_DEPENDENCIES"
           ],
           "on_failure": "stop",
-          "applies_when": "Reuse the current System Controls/CAT# mapping and batch DFF definition from MAC.RESOLVE_DFF_INPUT. Execute resolve_category_dff_segments in full_validation mode for the resolved row scopes, including regional applicability, exact-row preservation, datatype/value-set checks, and comparison. Recheck newly identified create-row input before any prerequisite preparation without re-exporting the unchanged batch definition. Require full validation before match, absent/create readiness, or update_selected; unverified DFF evidence follows failure. Preserve across-structure collision clearance and fresh reconciliation before any reduced retry scope.",
+          "applies_when": "Reuse the current System Controls/CAT# mapping and batch DFF/GDF definition metadata from MAC.RESOLVE_DFF_INPUT. Execute resolve_category_dff_segments in full_validation mode for the resolved row scopes, applying the JG_FA_CATEGORY_BOOKS context gate before regional checks, plus exact-row preservation, datatype/value-set checks, and comparison. Recheck newly identified create-row input before any prerequisite preparation without re-exporting the unchanged batch definition. Require full validation before match, absent/create readiness, or update_selected; unverified applicable flexfield evidence follows failure, while neither a supplied GDF context nor requested regional values continues without a regional blocker. Preserve across-structure collision clearance and fresh reconciliation before any reduced retry scope.",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 381
+            "line": 418
           },
           "readiness": {
             "status": "ready",
@@ -129,7 +129,7 @@
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 134
+            "line": 135
           },
           "readiness": {
             "status": "ready",
@@ -179,7 +179,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 104
+            "line": 110
           },
           "readiness": {
             "status": "ready",
@@ -203,7 +203,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 105
+            "line": 111
           },
           "readiness": {
             "status": "ready",
@@ -227,7 +227,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 106
+            "line": 112
           },
           "readiness": {
             "status": "ready",
@@ -251,7 +251,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 107
+            "line": 113
           },
           "readiness": {
             "status": "ready",
@@ -275,7 +275,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 108
+            "line": 114
           },
           "readiness": {
             "status": "ready",
@@ -299,7 +299,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 109
+            "line": 115
           },
           "readiness": {
             "status": "ready",
@@ -323,7 +323,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 110
+            "line": 116
           },
           "readiness": {
             "status": "ready",
@@ -347,7 +347,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 111
+            "line": 117
           },
           "readiness": {
             "status": "ready",
@@ -369,7 +369,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 112
+            "line": 118
           },
           "readiness": {
             "status": "ready",
@@ -391,7 +391,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 113
+            "line": 119
           },
           "readiness": {
             "status": "ready",
@@ -411,7 +411,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 114
+            "line": 120
           },
           "readiness": {
             "status": "ready",

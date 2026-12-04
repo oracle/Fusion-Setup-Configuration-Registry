@@ -1,0 +1,356 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJC_PROJECT_ALLOCATION_METHOD_BASIS_AMOUNT_ZERO_PROFILE_OPT",
+      "task_name": "Specify Allocation Method for Zero-Basis Amounts",
+      "start_node": "PJCZB.VALIDATE",
+      "nodes": [
+        {
+          "id": "PJCZB.VALIDATE",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJCZB.DEFAULT_SCOPE",
+            "invalid": "PJCZB.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate input shape and intent before external calls; defer live-label resolution until READ_CODES",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 38
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCZB.DEFAULT_SCOPE",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "PJCZB.READ_PROFILE",
+            "invalid": "PJCZB.ERROR"
+          },
+          "prerequisites": [
+            "PJCZB.VALIDATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Fill fixed scope and documented intent-sensitive defaults only",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 25
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCZB.READ_PROFILE",
+          "node_type": "step",
+          "sequence": 3,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJCZB.READ_LEVEL",
+            "unresolved": "PJCZB.ERROR"
+          },
+          "prerequisites": [
+            "PJCZB.DEFAULT_SCOPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolver resolve_zero_basis_profile",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 29
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCZB.READ_LEVEL",
+          "node_type": "step",
+          "sequence": 4,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJCZB.READ_CODES",
+            "unresolved": "PJCZB.ERROR"
+          },
+          "prerequisites": [
+            "PJCZB.READ_PROFILE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolver verify_zero_basis_site_level",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 30
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCZB.READ_CODES",
+          "node_type": "step",
+          "sequence": 5,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJCZB.READ_VALUE",
+            "unresolved": "PJCZB.ERROR"
+          },
+          "prerequisites": [
+            "PJCZB.READ_LEVEL"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolver resolve_zero_basis_method_codes; record activity findings separately from retrieval",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 31
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCZB.READ_VALUE",
+          "node_type": "decision",
+          "sequence": 6,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "assessment": "PJCZB.ASSESS_READINESS",
+            "no_op": "PJCZB.ASSESS_READINESS",
+            "change": "PJCZB.READ_CONTRACT",
+            "incompatible": "PJCZB.ERROR",
+            "unresolved": "PJCZB.ERROR"
+          },
+          "prerequisites": [
+            "PJCZB.READ_CODES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolver resolve_zero_basis_site_value; first block explicit create on presence or update/clear on absence. View/validate take assessment; set/update/clear with valid presence and exact desired match take no_op without write gates; remaining change/preview takes change",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 32
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCZB.READ_CONTRACT",
+          "node_type": "step",
+          "sequence": 7,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJCZB.READINESS",
+            "unresolved": "PJCZB.ERROR"
+          },
+          "prerequisites": [
+            "PJCZB.READ_VALUE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolver verify_zero_basis_rest_contract; select operation from explicit intent and observed presence",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 33
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCZB.READINESS",
+          "node_type": "step",
+          "sequence": 8,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "PJCZB.DESIGN",
+            "blocked": "PJCZB.ERROR"
+          },
+          "prerequisites": [
+            "PJCZB.READ_CONTRACT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Change preflight only; select create/update/clear/no-op, not execution",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCZB.DESIGN",
+          "node_type": "decision",
+          "sequence": 9,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "PJCZB.VALIDATED",
+            "fail": "PJCZB.ERROR"
+          },
+          "prerequisites": [
+            "PJCZB.READINESS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate only preflight/preview rules now; execution and post-response rules apply later under the manifest contract",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 45
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCZB.VALIDATED",
+          "node_type": "terminal",
+          "sequence": 10,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJCZB.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Change preflight complete; preview can be prepared. Does not imply approval or successful mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 61
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCZB.ASSESS_READINESS",
+          "node_type": "step",
+          "sequence": 11,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "assessed": "PJCZB.ASSESSED",
+            "blocked": "PJCZB.ERROR"
+          },
+          "prerequisites": [
+            "PJCZB.READ_VALUE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "View/validate or verified no-op after operation presence checks; return actual state/findings and no-op flag without write approval, POST/PATCH metadata or Site updatability",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCZB.ASSESSED",
+          "node_type": "terminal",
+          "sequence": 12,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJCZB.ASSESS_READINESS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return read-only state/findings or verified no-op after valid presence classification; no write",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 62
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCZB.ERROR",
+          "node_type": "step",
+          "sequence": 13,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "handled": "PJCZB.ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Any failed applicable gate; classify safely",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 63
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCZB.ISSUES",
+          "node_type": "terminal",
+          "sequence": 14,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJCZB.ERROR"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return issues and safe resume stage; no mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 64
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

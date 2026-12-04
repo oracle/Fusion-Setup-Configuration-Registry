@@ -1,6 +1,7 @@
 # FBDI campaign evidence review
 
 
+
 `scripts/customer_campaign_review.py` joins the existing evidence reviewers for
 one exact candidate. It is the offline reconciliation stage of the campaign
 adapter. It does not submit, monitor, approve, mark a Journey complete or supply

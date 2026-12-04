@@ -6,6 +6,9 @@ On the confirmed create path, identify the Enterprise Name and failing
 business prompt. Recover supplied input before requesting missing values.
 Missing required input or invalid values stops before preview/package work.
 Definition, context, membership, mapping, or visibility gaps remain unverified.
+Apply the scoped outcome from System Controls DFF Resolution in
+ora_reference_lookups.md. `NO_CONFIGURED_DFF` resolves this prerequisite and
+continues the remaining gates, even when other DFFs have configuration rows.
 Never create value-set values, substitute contexts, or use DFF validation to
 update existing System Controls.
 

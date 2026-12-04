@@ -96,7 +96,7 @@ target values as evidence; do not normalize them to conceal a target mismatch.
 | Description | Creating a category header or changing its description | Require description only for a category-header create when the approved scope includes it; do not use it as identity and never request it for category-book-only work. |
 | Active dates | Dates are supplied or defaulted | Require Active From on or after the earliest date allowed by current System Controls. Block missing minimum-date evidence or an earlier date. Validate date format and that Active To does not precede Active From; do not silently change a supplied date. |
 | Property Type, Property Class, In Physical Inventory, and Intangible | The field is supplied or its owning defaulting rule applies | Validate the resulting stored value. Do not define the default in this file. |
-| Category, category-book, default-rule, and regional category-book descriptive flexfields | A record is created or changed, or DFF comparison criteria are supplied | Resolve dynamic requiredness through resolve_category_dff_segments. Require mandatory values and validate every supplied value in its exact record/DFF/context scope, including applicable JG_FA_CATEGORY_BOOKS values. |
+| Category, category-book, default-rule, and regional category-book descriptive flexfields | A record is created or changed, or flexfield comparison criteria are supplied | Resolve DFF and GDF definitions, contexts, segments, and requiredness through the same resolve_category_dff_segments procedure. Apply the JG_FA_CATEGORY_BOOKS context gate separately for each assignment: neither a GDF context nor regional values supplied continues without a regional blocker; a supplied context requires required-field validation. Preserve mandatory ordinary DFF checks and validate applicable supplied values in their exact row/flexfield/context scope. |
 | Category parent row | A category-book or default-rule row is authored | Require its matching `FA_ASSET_CATEGORY` parent row in the same candidate ZIP. For a new category, the parent must be a header create row using the resolved category combination and validated header values. For an existing category, use only the parent identity/action representation proven by the current target export; do not turn a book-only request into a header create. |
 | Category-book accounts | Creating or changing a book assignment | Preserve complete supplied accounts; derive missing/incomplete accounts from the selected-book ledger, COA, skeleton and Natural Account values. Apply Category-Book Account Preparation without full-combination search or existence verification. Ask only for unresolved input or derivation. |
 | Category-book account serialization | A candidate ZIP contains a populated category-book account field | Apply Category-Book Account Format in ora_reference_lookups.md to each supplied or derived vector: preserve segment values/order, leading zeros, all 30 positions, CSV_END, and multiline CSV quoting. |
@@ -106,7 +106,7 @@ target values as evidence; do not normalize them to conceal a target mismatch.
 | Impairment Expense and Impairment Reserve | The assigned asset book has `AllowImpairmentFlag` enabled | Require both complete, ledger-valid account combinations in the category-book mapping. Do not create, update, or preserve an incomplete mapping. |
 | Revaluation accounts | The assigned asset book enables revaluation | Require complete, ledger-valid Revaluation Reserve Amortization, Revaluation Reserve, and Revaluation Loss Expense combinations when the corresponding roles are required. |
 | Lease accounts | Category Type is `LEASE` | Require complete, ledger-valid Lease Liability, Lease Expense, and Lease Exchange-Rate Gain/Loss combinations when the corresponding roles are required. |
-| From and To Date Placed in Service | A default row is authored | Require a nonblank From Date Placed in Service after defaulting, an effective date range without overlap, and selected-book fiscal-year/calendar coverage through `resolve_category_book_defaults`. To Date Placed in Service remains optional. |
+| From and To Date Placed in Service | A default row is authored | Require a nonblank From Date Placed in Service on or after the current System Controls minimum, an effective date range without overlap, and selected-book fiscal-year/calendar coverage through resolve_category_book_defaults. Missing minimum evidence or an earlier supplied/defaulted date blocks preview and ZIP creation. Do not silently change supplied dates. To Date Placed in Service remains optional. |
 | Depreciate Flag (`DepreciateFlag`, also called DepreciationFlag) | A default row is authored | Require the supplied or defaulted value and validate the target-supported enum. Defaulting uses `NO` only when blank. |
 | Use Straight-Line Retirements (`UseStlRetirementsFlag`) | A default row is authored | Require the supplied or defaulted value and validate the target-supported `YES`/`NO` enum. Defaulting uses `NO` only when blank. |
 | Depreciation Method | A default row is authored | Require user input. Require one active record matching the supplied method code and resulting life in months. A Common Set record is valid independently of book assignments; only a non-Common record must equal the selected book's `FA_DEPRECIATION_METHODS` (Depreciation Methods) reference-object set. |
@@ -127,6 +127,14 @@ because the request omitted DFF values. Preserve supplied context and values
 separately for category headers, category-book assignments, regional category-book
 information, and default-rule rows. Attribute names or prompts repeated across
 these scopes do not authorize copying values between them.
+
+For regional JG_FA_CATEGORY_BOOKS, use the same definition metadata structures
+and validation steps as ordinary FA_CATEGORY_BOOKS, with its own application
+identity and regional context. Apply the Category-Book GDF Context Gate in
+ora_reference_lookups.md in both input_gate and full_validation. Omitted GDF
+context and regional values excludes regional validation from that request;
+it does not waive ordinary DFF global requirements or authorize clearing
+existing regional values.
 
 Do not apply CAT# component case rules or description defaults to DFF values.
 Do not request DFF input for unrelated rows or infer header changes from

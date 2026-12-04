@@ -1,0 +1,207 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_IEX_MANAGE_COLLECTIONS_STRATEGY_TASKS",
+      "task_name": "Manage Collections Strategy Tasks",
+      "start_node": "IEX_TASK_INPUT",
+      "nodes": [
+        {
+          "id": "IEX_TASK_INPUT",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "success": "IEX_TASK_LOOKUPS",
+            "failure": "IEX_TASK_RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Selected exact task before candidate preparation",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 82
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "IEX_TASK_LOOKUPS",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "success": "IEX_TASK_DEPENDENCIES",
+            "failure": "IEX_TASK_RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "IEX_TASK_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Selected exact task before candidate preparation",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "IEX_TASK_DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 3,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "success": "IEX_TASK_DEFAULTS",
+            "failure": "IEX_TASK_RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "IEX_TASK_LOOKUPS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Selected exact task before candidate preparation",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 45
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "IEX_TASK_DEFAULTS",
+          "node_type": "step",
+          "sequence": 4,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "success": "IEX_TASK_DESIGN",
+            "failure": "IEX_TASK_RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "IEX_TASK_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Selected exact task before candidate preparation",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 57
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "IEX_TASK_DESIGN",
+          "node_type": "step",
+          "sequence": 5,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "success": "IEX_TASK_RESULT",
+            "failure": "IEX_TASK_RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "IEX_TASK_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Selected exact task before candidate preparation",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 51
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "IEX_TASK_RESULT",
+          "node_type": "step",
+          "sequence": 6,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "success": "IEX_TASK_DONE",
+            "failure": "IEX_TASK_RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "IEX_TASK_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "After all exact task checks and active core governance",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 33
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "IEX_TASK_DONE",
+          "node_type": "terminal",
+          "sequence": 7,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "IEX_TASK_RESULT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "All reached task checks satisfied; this terminal does not authorize a Fusion write",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "IEX_TASK_RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 8,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Any blocking issue; return exact evidence and question",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

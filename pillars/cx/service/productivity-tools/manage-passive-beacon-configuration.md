@@ -26,6 +26,12 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 - Data Loader import mode: `not selected`
 - Business Object: ``
 
+
+## Guard Rails
+
+1. Require an authenticated Fusion user context before any Fusion operation; use `core.auth.fusion-oauth-authentication`.
+2. Do not use `core.fusion-api.rest-api-client` to create, update, or delete records.
+3. Do not use `shared.setup-import.task-level-import` to create, update, or delete records.
 ## CSV Export, Import, and Validation Workflow
 
 `CSVExportImportSupportedFlag` is `N`, so this task is not marked as CSV export/import supported in the effective setup-task catalog.

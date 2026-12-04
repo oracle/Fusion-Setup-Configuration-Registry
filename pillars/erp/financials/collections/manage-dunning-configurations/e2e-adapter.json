@@ -1,0 +1,1332 @@
+{
+  "schemaVersion": "fscr-fsm-task-adapter-v2",
+  "task": {
+    "name": "Manage Dunning Configurations",
+    "code": "IEX_MANAGE_DUNNING_CONFIGURATIONS",
+    "offering": "Financials",
+    "functionalArea": "Collections",
+    "csvSupported": true,
+    "importMode": "FSM"
+  },
+  "package": {
+    "metadataMember": "ASM_SETUP_CSV_METADATA.xml",
+    "objectShortName": "IEX_MANAGE_DUNNING_CONFIGURATIONS",
+    "evidenceRelease": "11.13.27.01.0",
+    "schemaFingerprint": "cce80ac1398c5f35eecce00966d88c3654030ff639db5093142e3f21a8f56935",
+    "entities": [
+      {
+        "name": "IEX_DUNNING_PLAN",
+        "member": "IEX_DUNNING_PLAN.csv",
+        "nodePath": "/DunningPlanVO/DunningPlanVORow",
+        "nodeSequence": "1",
+        "headers": [
+          "Name",
+          "Description",
+          "StartDate",
+          "EndDate",
+          "EnabledFlag",
+          "DunningLevel",
+          "CreationDate",
+          "CreatedBy",
+          "LastUpdateDate",
+          "LastUpdatedBy",
+          "LastUpdateLogin",
+          "ProgramUpdateDate",
+          "AgedStagedFlag",
+          "IncludeCurrent",
+          "IncludeDisputed",
+          "IncludeTrxCopy",
+          "IncludeCreditMemo",
+          "BucketName",
+          "SetCode"
+        ],
+        "types": {
+          "Name": "string",
+          "Description": "string",
+          "StartDate": "date",
+          "EndDate": "date",
+          "EnabledFlag": "string",
+          "DunningLevel": "string",
+          "CreationDate": "dateTime",
+          "CreatedBy": "string",
+          "LastUpdateDate": "dateTime",
+          "LastUpdatedBy": "string",
+          "LastUpdateLogin": "string",
+          "ProgramUpdateDate": "date",
+          "AgedStagedFlag": "string",
+          "IncludeCurrent": "string",
+          "IncludeDisputed": "string",
+          "IncludeTrxCopy": "string",
+          "IncludeCreditMemo": "string",
+          "BucketName": "string",
+          "SetCode": "string"
+        },
+        "keyFields": [
+          "Name"
+        ],
+        "auditFields": [
+          "CreationDate",
+          "CreatedBy",
+          "LastUpdateDate",
+          "LastUpdatedBy",
+          "LastUpdateLogin"
+        ],
+        "createFields": {},
+        "updateFields": {},
+        "unresolvedUpdateFields": {
+          "Name": {
+            "boundary": "Intended update field reviewed against transport/EO/UI; Name-only alternate uniqueness metadata, IEX:::DUPE_DUNNING; do not assume same Name may be reused in another set. Generic import operation/omission behavior remains unresolved; no product-unsupported conclusion.",
+            "sourceIds": [
+              "DUN-SRC-DUNNINGPLANVO",
+              "DUN-SRC-DUNNINGPLANEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "portable/business key fields are never overrideable"
+            ]
+          },
+          "Description": {
+            "boundary": "Observed: explicit nonblank existing aged-plan Description update/restoration with exact unchanged keys, selected full subtree and US/US translation. The restoration succeeded and whole-task readback reconciled. Generic other values, blank/clear, omission, other languages, staged changes and release applicability remain unresolved; do not enable a generic writable-field allowlist from this bounded case.",
+            "sourceIds": [
+              "DUN-SRC-DUNNINGPLANVO",
+              "DUN-SRC-DUNNINGPLANEO",
+              "DUN-SRC-AMIMPL",
+              "DUN-LIVE-DESCRIPTION-RESTORED-249682"
+            ],
+            "overrideEligible": true,
+            "overrideBlockers": []
+          },
+          "StartDate": {
+            "boundary": "Intended update field reviewed against transport/EO/UI; Date field type established; lexical input/export format, date boundary rules and end-date lifecycle support remain unqualified. Generic import operation/omission behavior remains unresolved; no product-unsupported conclusion.",
+            "sourceIds": [
+              "DUN-SRC-DUNNINGPLANVO",
+              "DUN-SRC-DUNNINGPLANEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": true,
+            "overrideBlockers": []
+          },
+          "EndDate": {
+            "boundary": "Intended update field reviewed against transport/EO/UI; Date field type established; lexical input/export format, date boundary rules and end-date lifecycle support remain unqualified. Generic import operation/omission behavior remains unresolved; no product-unsupported conclusion.",
+            "sourceIds": [
+              "DUN-SRC-DUNNINGPLANVO",
+              "DUN-SRC-DUNNINGPLANEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": true,
+            "overrideBlockers": []
+          },
+          "EnabledFlag": {
+            "boundary": "Intended update field reviewed against transport/EO/UI; EO default N; UI initial No. When Y, custom validateDunningPlanEO requires detail rows (IEX:::DUNNING_DETAILS_REQUIRED); default is not an authorization to enable. Generic import operation/omission behavior remains unresolved; no product-unsupported conclusion.",
+            "sourceIds": [
+              "DUN-SRC-DUNNINGPLANVO",
+              "DUN-SRC-DUNNINGPLANEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": true,
+            "overrideBlockers": []
+          },
+          "DunningLevel": {
+            "boundary": "Intended update field reviewed against transport/EO/UI; Reviewed create form does not expose this field. Preserve unresolved disposition; do not infer a DunningLevel code, program date mutability, or IncludeTrxCopy Boolean mapping. Generic import operation/omission behavior remains unresolved; no product-unsupported conclusion.",
+            "sourceIds": [
+              "DUN-SRC-DUNNINGPLANVO",
+              "DUN-SRC-DUNNINGPLANEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": true,
+            "overrideBlockers": []
+          },
+          "CreationDate": {
+            "boundary": "History-owned service read-only field; exclude caller business changes; generic importer carry-through not yet reviewed.",
+            "sourceIds": [
+              "DUN-SRC-DUNNINGPLANVO",
+              "DUN-SRC-DUNNINGPLANEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "system-managed audit fields are never overrideable"
+            ]
+          },
+          "CreatedBy": {
+            "boundary": "History-owned service read-only field; exclude caller business changes; generic importer carry-through not yet reviewed.",
+            "sourceIds": [
+              "DUN-SRC-DUNNINGPLANVO",
+              "DUN-SRC-DUNNINGPLANEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "system-managed audit fields are never overrideable"
+            ]
+          },
+          "LastUpdateDate": {
+            "boundary": "History-owned service read-only field; exclude caller business changes; generic importer carry-through not yet reviewed.",
+            "sourceIds": [
+              "DUN-SRC-DUNNINGPLANVO",
+              "DUN-SRC-DUNNINGPLANEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "system-managed audit fields are never overrideable"
+            ]
+          },
+          "LastUpdatedBy": {
+            "boundary": "History-owned service read-only field; exclude caller business changes; generic importer carry-through not yet reviewed.",
+            "sourceIds": [
+              "DUN-SRC-DUNNINGPLANVO",
+              "DUN-SRC-DUNNINGPLANEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "system-managed audit fields are never overrideable"
+            ]
+          },
+          "LastUpdateLogin": {
+            "boundary": "History-owned service read-only field; exclude caller business changes; generic importer carry-through not yet reviewed.",
+            "sourceIds": [
+              "DUN-SRC-DUNNINGPLANVO",
+              "DUN-SRC-DUNNINGPLANEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "system-managed audit fields are never overrideable"
+            ]
+          },
+          "ProgramUpdateDate": {
+            "boundary": "Intended update field reviewed against transport/EO/UI; Reviewed create form does not expose this field. Preserve unresolved disposition; do not infer a DunningLevel code, program date mutability, or IncludeTrxCopy Boolean mapping. Generic import operation/omission behavior remains unresolved; no product-unsupported conclusion.",
+            "sourceIds": [
+              "DUN-SRC-DUNNINGPLANVO",
+              "DUN-SRC-DUNNINGPLANEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": true,
+            "overrideBlockers": []
+          },
+          "AgedStagedFlag": {
+            "boundary": "Intended update field reviewed against transport/EO/UI; UI/seed choices A=Aged, S=Staged; aged requires bucket (IEX:::NO_AGING_BUCKET). Route-change preservation remains unresolved. Generic import operation/omission behavior remains unresolved; no product-unsupported conclusion.",
+            "sourceIds": [
+              "DUN-SRC-DUNNINGPLANVO",
+              "DUN-SRC-DUNNINGPLANEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": true,
+            "overrideBlockers": []
+          },
+          "IncludeCurrent": {
+            "boundary": "Intended update field reviewed against transport/EO/UI; Apply known source rules only; generic import acceptance and preservation remain unqualified. EO annotation Precision=10; no guessed byte/character or lexical numeric bounds. Generic import operation/omission behavior remains unresolved; no product-unsupported conclusion.",
+            "sourceIds": [
+              "DUN-SRC-DUNNINGPLANVO",
+              "DUN-SRC-DUNNINGPLANEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": true,
+            "overrideBlockers": []
+          },
+          "IncludeDisputed": {
+            "boundary": "Intended update field reviewed against transport/EO/UI; Apply known source rules only; generic import acceptance and preservation remain unqualified. EO annotation Precision=10; no guessed byte/character or lexical numeric bounds. Generic import operation/omission behavior remains unresolved; no product-unsupported conclusion.",
+            "sourceIds": [
+              "DUN-SRC-DUNNINGPLANVO",
+              "DUN-SRC-DUNNINGPLANEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": true,
+            "overrideBlockers": []
+          },
+          "IncludeTrxCopy": {
+            "boundary": "Intended update field reviewed against transport/EO/UI; Reviewed create form does not expose this field. Preserve unresolved disposition; do not infer a DunningLevel code, program date mutability, or IncludeTrxCopy Boolean mapping. Generic import operation/omission behavior remains unresolved; no product-unsupported conclusion.",
+            "sourceIds": [
+              "DUN-SRC-DUNNINGPLANVO",
+              "DUN-SRC-DUNNINGPLANEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": true,
+            "overrideBlockers": []
+          },
+          "IncludeCreditMemo": {
+            "boundary": "Intended update field reviewed against transport/EO/UI; Apply known source rules only; generic import acceptance and preservation remain unqualified. EO annotation Precision=10; no guessed byte/character or lexical numeric bounds. Generic import operation/omission behavior remains unresolved; no product-unsupported conclusion.",
+            "sourceIds": [
+              "DUN-SRC-DUNNINGPLANVO",
+              "DUN-SRC-DUNNINGPLANEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": true,
+            "overrideBlockers": []
+          },
+          "BucketName": {
+            "boundary": "Intended update field reviewed against transport/EO/UI; Use exact set/bucket/sequence context and reviewed importer key order; block ambiguous values. No public preflight or duplicate-result policy invented. Generic import operation/omission behavior remains unresolved; no product-unsupported conclusion.",
+            "sourceIds": [
+              "DUN-SRC-DUNNINGPLANVO",
+              "DUN-SRC-DUNNINGPLANEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": true,
+            "overrideBlockers": []
+          },
+          "SetCode": {
+            "boundary": "Intended update field reviewed against transport/EO/UI; Use exact set/bucket/sequence context and reviewed importer key order; block ambiguous values. No public preflight or duplicate-result policy invented. Generic import operation/omission behavior remains unresolved; no product-unsupported conclusion.",
+            "sourceIds": [
+              "DUN-SRC-DUNNINGPLANVO",
+              "DUN-SRC-DUNNINGPLANEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": true,
+            "overrideBlockers": []
+          }
+        },
+        "requiredFields": [
+          "Name",
+          "AgedStagedFlag",
+          "SetCode"
+        ],
+        "createDefaults": {},
+        "nonPersistedFields": {},
+        "valueContracts": {},
+        "fieldConstraints": {},
+        "conditionallyBlockedFields": [
+          {
+            "field": "EnabledFlag",
+            "status": "partial",
+            "resolver": "DUN-REF-SWITCHES",
+            "reason": "UI/package code mapping established; active target lookup values and importer choice validation remain unqualified. IncludeTrxCopy is not included because its binding is unreviewed."
+          },
+          {
+            "field": "AgedStagedFlag",
+            "status": "partial",
+            "resolver": "DUN-REF-ROUTE",
+            "reason": "Choice binding and seeded labels/codes established. Do not turn A/S branch literals into proof the importer rejects every other string; extensibility policy and target lookup values unqualified."
+          },
+          {
+            "field": "IncludeCurrent",
+            "status": "partial",
+            "resolver": "DUN-REF-SWITCHES",
+            "reason": "UI/package code mapping established; active target lookup values and importer choice validation remain unqualified. IncludeTrxCopy is not included because its binding is unreviewed."
+          },
+          {
+            "field": "IncludeDisputed",
+            "status": "partial",
+            "resolver": "DUN-REF-SWITCHES",
+            "reason": "UI/package code mapping established; active target lookup values and importer choice validation remain unqualified. IncludeTrxCopy is not included because its binding is unreviewed."
+          },
+          {
+            "field": "IncludeCreditMemo",
+            "status": "partial",
+            "resolver": "DUN-REF-SWITCHES",
+            "reason": "UI/package code mapping established; active target lookup values and importer choice validation remain unqualified. IncludeTrxCopy is not included because its binding is unreviewed."
+          },
+          {
+            "field": "BucketName",
+            "status": "partial",
+            "resolver": "DUN-REF-AGING",
+            "reason": "Exact platform helper/PVO implementation is trusted; definition review is not required. Actual chosen target references and task-specific caller error/eligibility outcome remain unqualified."
+          },
+          {
+            "field": "SetCode",
+            "status": "partial",
+            "resolver": "DUN-REF-SET",
+            "reason": "Exact platform helper/PVO implementation is trusted; definition review is not required. Actual chosen target references and task-specific caller error/eligibility outcome remain unqualified."
+          }
+        ],
+        "operationOwnership": {
+          "update": {
+            "implementorTarget": true,
+            "roles": [
+              "implementor-target",
+              "reconciliation-target"
+            ],
+            "sourceIds": [
+              "DUN-LIVE-DESCRIPTION-RESTORED-249682"
+            ],
+            "boundary": "Observed existing aged root Description target only; field contracts and dependencies remain blocked. Other operations are unresolved, not product-unsupported."
+          }
+        }
+      },
+      {
+        "name": "IEX_DUN_CONF_DETAIL",
+        "member": "IEX_DUN_CONF_DETAIL.csv",
+        "nodePath": "/DunningPlanVO/DunningPlanVORow/DunConfDetail/DunConfDetailVORow",
+        "nodeSequence": "2",
+        "headers": [
+          "IEX_DUNNING_PLAN.Name",
+          "StageNumber",
+          "BucketSequenceNum",
+          "BucketName",
+          "SetCode",
+          "XdoTemplateId",
+          "CallbackFlag",
+          "CallbackDays",
+          "WaitDays",
+          "CreatedBy",
+          "CreationDate",
+          "LastUpdatedBy",
+          "LastUpdateDate",
+          "LastUpdateLogin",
+          "TemplateName"
+        ],
+        "types": {
+          "IEX_DUNNING_PLAN.Name": "",
+          "StageNumber": "int",
+          "BucketSequenceNum": "long",
+          "BucketName": "string",
+          "SetCode": "string",
+          "XdoTemplateId": "long",
+          "CallbackFlag": "string",
+          "CallbackDays": "int",
+          "WaitDays": "int",
+          "CreatedBy": "string",
+          "CreationDate": "dateTime",
+          "LastUpdatedBy": "string",
+          "LastUpdateDate": "dateTime",
+          "LastUpdateLogin": "string",
+          "TemplateName": "string"
+        },
+        "keyFields": [
+          "IEX_DUNNING_PLAN.Name",
+          "StageNumber",
+          "BucketName",
+          "SetCode",
+          "BucketSequenceNum"
+        ],
+        "auditFields": [
+          "CreatedBy",
+          "CreationDate",
+          "LastUpdatedBy",
+          "LastUpdateDate",
+          "LastUpdateLogin"
+        ],
+        "createFields": {},
+        "updateFields": {},
+        "unresolvedUpdateFields": {
+          "XdoTemplateId": {
+            "boundary": "Intended update field reviewed against transport/EO/UI; Transported numeric reference; export explicitly does not suppress it. Do not derive from TemplateName or another environment. Generic import operation/omission behavior remains unresolved; no product-unsupported conclusion.",
+            "sourceIds": [
+              "DUN-SRC-DUNCONFDETAILVO",
+              "DUN-SRC-DUNCONFDETAILEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "entity is not an implementor target for update"
+            ]
+          },
+          "StageNumber": {
+            "boundary": "Intended update field reviewed against transport/EO/UI; IEX:::POSITIVE_STAGE_REQUIRED for nonpositive stage. Contiguous numbering, gap-free sequence and maximum stage unproven. Generic import operation/omission behavior remains unresolved; no product-unsupported conclusion.",
+            "sourceIds": [
+              "DUN-SRC-DUNCONFDETAILVO",
+              "DUN-SRC-DUNCONFDETAILEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "portable/business key fields are never overrideable",
+              "entity is not an implementor target for update"
+            ]
+          },
+          "CallbackFlag": {
+            "boundary": "Intended update field reviewed against transport/EO/UI; UI lookup IEX_YES_NO binds code; EO default N. Y activates positive CallbackDays constraint. Generic import operation/omission behavior remains unresolved; no product-unsupported conclusion.",
+            "sourceIds": [
+              "DUN-SRC-DUNCONFDETAILVO",
+              "DUN-SRC-DUNCONFDETAILEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "entity is not an implementor target for update"
+            ]
+          },
+          "CallbackDays": {
+            "boundary": "Intended update field reviewed against transport/EO/UI; When CallbackFlag=Y, CallbackDays must be non-null and >0; IEX:::POSITIVE_DAYS_REQUIRED. N/null conditions do not establish a business default. Generic import operation/omission behavior remains unresolved; no product-unsupported conclusion.",
+            "sourceIds": [
+              "DUN-SRC-DUNCONFDETAILVO",
+              "DUN-SRC-DUNCONFDETAILEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "entity is not an implementor target for update"
+            ]
+          },
+          "WaitDays": {
+            "boundary": "Intended update field reviewed against transport/EO/UI; Staged WaitDays >=0; zero allowed by reviewed EO expression. Negative/null -> IEX:::POSITIVE_DAYS_REQUIRED. No automatic >0 rule. Generic import operation/omission behavior remains unresolved; no product-unsupported conclusion.",
+            "sourceIds": [
+              "DUN-SRC-DUNCONFDETAILVO",
+              "DUN-SRC-DUNCONFDETAILEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "entity is not an implementor target for update"
+            ]
+          },
+          "CreatedBy": {
+            "boundary": "History-owned service read-only field; exclude caller business changes; generic importer carry-through not yet reviewed.",
+            "sourceIds": [
+              "DUN-SRC-DUNCONFDETAILVO",
+              "DUN-SRC-DUNCONFDETAILEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "system-managed audit fields are never overrideable",
+              "entity is not an implementor target for update"
+            ]
+          },
+          "CreationDate": {
+            "boundary": "History-owned service read-only field; exclude caller business changes; generic importer carry-through not yet reviewed.",
+            "sourceIds": [
+              "DUN-SRC-DUNCONFDETAILVO",
+              "DUN-SRC-DUNCONFDETAILEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "system-managed audit fields are never overrideable",
+              "entity is not an implementor target for update"
+            ]
+          },
+          "LastUpdatedBy": {
+            "boundary": "History-owned service read-only field; exclude caller business changes; generic importer carry-through not yet reviewed.",
+            "sourceIds": [
+              "DUN-SRC-DUNCONFDETAILVO",
+              "DUN-SRC-DUNCONFDETAILEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "system-managed audit fields are never overrideable",
+              "entity is not an implementor target for update"
+            ]
+          },
+          "LastUpdateDate": {
+            "boundary": "History-owned service read-only field; exclude caller business changes; generic importer carry-through not yet reviewed.",
+            "sourceIds": [
+              "DUN-SRC-DUNCONFDETAILVO",
+              "DUN-SRC-DUNCONFDETAILEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "system-managed audit fields are never overrideable",
+              "entity is not an implementor target for update"
+            ]
+          },
+          "LastUpdateLogin": {
+            "boundary": "History-owned service read-only field; exclude caller business changes; generic importer carry-through not yet reviewed.",
+            "sourceIds": [
+              "DUN-SRC-DUNCONFDETAILVO",
+              "DUN-SRC-DUNCONFDETAILEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "system-managed audit fields are never overrideable",
+              "entity is not an implementor target for update"
+            ]
+          },
+          "TemplateName": {
+            "boundary": "Intended update field reviewed against transport/EO/UI; Null -> IEX:::NO_LETTER_NAME. UI list is report template IDs; selected target existence and import numeric ID relationship unverified. Generic import operation/omission behavior remains unresolved; no product-unsupported conclusion.",
+            "sourceIds": [
+              "DUN-SRC-DUNCONFDETAILVO",
+              "DUN-SRC-DUNCONFDETAILEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "entity is not an implementor target for update"
+            ]
+          },
+          "BucketSequenceNum": {
+            "boundary": "Intended update field reviewed against transport/EO/UI; Use exact set/bucket/sequence context and reviewed importer key order; block ambiguous values. No public preflight or duplicate-result policy invented. Generic import operation/omission behavior remains unresolved; no product-unsupported conclusion.",
+            "sourceIds": [
+              "DUN-SRC-DUNCONFDETAILVO",
+              "DUN-SRC-DUNCONFDETAILEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "portable/business key fields are never overrideable",
+              "entity is not an implementor target for update"
+            ]
+          },
+          "BucketName": {
+            "boundary": "Intended update field reviewed against transport/EO/UI; Use exact set/bucket/sequence context and reviewed importer key order; block ambiguous values. No public preflight or duplicate-result policy invented. Generic import operation/omission behavior remains unresolved; no product-unsupported conclusion.",
+            "sourceIds": [
+              "DUN-SRC-DUNCONFDETAILVO",
+              "DUN-SRC-DUNCONFDETAILEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "portable/business key fields are never overrideable",
+              "entity is not an implementor target for update"
+            ]
+          },
+          "SetCode": {
+            "boundary": "Intended update field reviewed against transport/EO/UI; Use exact set/bucket/sequence context and reviewed importer key order; block ambiguous values. No public preflight or duplicate-result policy invented. Generic import operation/omission behavior remains unresolved; no product-unsupported conclusion.",
+            "sourceIds": [
+              "DUN-SRC-DUNCONFDETAILVO",
+              "DUN-SRC-DUNCONFDETAILEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "portable/business key fields are never overrideable",
+              "entity is not an implementor target for update"
+            ]
+          },
+          "IEX_DUNNING_PLAN.Name": {
+            "boundary": "Derived relationship field; exact parent binding required; parent rename/matching behavior unqualified.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "DUN-SRC-SETUPBUSINESSOBJECTSD"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "portable/business key fields are never overrideable",
+              "entity is not an implementor target for update"
+            ]
+          }
+        },
+        "requiredFields": [
+          "IEX_DUNNING_PLAN.Name",
+          "TemplateName"
+        ],
+        "createDefaults": {},
+        "nonPersistedFields": {},
+        "valueContracts": {},
+        "fieldConstraints": {},
+        "conditionallyBlockedFields": [
+          {
+            "field": "BucketSequenceNum",
+            "status": "partial",
+            "resolver": "DUN-REF-AGING",
+            "reason": "Exact platform helper/PVO implementation is trusted; definition review is not required. Actual chosen target references and task-specific caller error/eligibility outcome remain unqualified."
+          },
+          {
+            "field": "BucketName",
+            "status": "partial",
+            "resolver": "DUN-REF-AGING",
+            "reason": "Exact platform helper/PVO implementation is trusted; definition review is not required. Actual chosen target references and task-specific caller error/eligibility outcome remain unqualified."
+          },
+          {
+            "field": "SetCode",
+            "status": "partial",
+            "resolver": "DUN-REF-SET",
+            "reason": "Exact platform helper/PVO implementation is trusted; definition review is not required. Actual chosen target references and task-specific caller error/eligibility outcome remain unqualified."
+          },
+          {
+            "field": "XdoTemplateId",
+            "status": "partial",
+            "resolver": "DUN-REF-REPORT",
+            "reason": "Report/template UI selection source established; numeric XdoTemplateId mapping, locale/layout contracts and target asset availability unverified. Generic middleware REST doc retained as navigation only."
+          },
+          {
+            "field": "CallbackFlag",
+            "status": "partial",
+            "resolver": "DUN-REF-SWITCHES",
+            "reason": "UI/package code mapping established; active target lookup values and importer choice validation remain unqualified. IncludeTrxCopy is not included because its binding is unreviewed."
+          },
+          {
+            "field": "TemplateName",
+            "status": "partial",
+            "resolver": "DUN-REF-REPORT",
+            "reason": "Report/template UI selection source established; numeric XdoTemplateId mapping, locale/layout contracts and target asset availability unverified. Generic middleware REST doc retained as navigation only."
+          }
+        ],
+        "nullableKeyFields": {
+          "StageNumber": {
+            "sourceIds": [
+              "DUN-SRC-DUNCONFDETAILEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "boundary": "Native AltKey includes nullable StageNumber; observed aged export leaves StageNumber blank while bucket/set/line identify the aging reference. Preserve exact blank in the portable composite; no edit or omission permission is implied.",
+            "blankNumericTransportType": "int"
+          },
+          "BucketName": {
+            "sourceIds": [
+              "DUN-SRC-DUNCONFDETAILEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "boundary": "Export projection of nullable AgingBucketLineId: staged details have blank bucket/set/sequence with a nonblank stage. Exact parent/stage identity remains mandatory; reference eligibility stays blocked."
+          },
+          "SetCode": {
+            "sourceIds": [
+              "DUN-SRC-DUNCONFDETAILEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "boundary": "Staged aging-reference projection can be blank in current export. This is not a general null set or cross-set fallback rule and does not clear dependency holds."
+          },
+          "BucketSequenceNum": {
+            "sourceIds": [
+              "DUN-SRC-DUNCONFDETAILEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "boundary": "Staged aging-reference projection is blank; aged sequence must remain exact and subject to existing reference checks. Preserve blank as distinct from zero; do not infer a default.",
+            "blankNumericTransportType": "long"
+          }
+        },
+        "operationOwnership": {
+          "update": {
+            "implementorTarget": false,
+            "roles": [
+              "package-dependency",
+              "reconciliation-target"
+            ],
+            "sourceIds": [
+              "DUN-LIVE-DESCRIPTION-RESTORED-249682"
+            ],
+            "boundary": "Preservation surface for the observed Description operation. Detail-edit support remains unresolved, not product-unsupported; no detail edit is exposed by this runtime."
+          }
+        }
+      },
+      {
+        "name": "IEX_DUNNING_PLAN_TRANSLATION",
+        "member": "IEX_DUNNING_PLAN_TRANSLATION.csv",
+        "nodePath": "/DunningPlanVO/DunningPlanVORow/DunningPlanTranslation/DunningPlanTranslationVORow",
+        "nodeSequence": "1",
+        "headers": [
+          "IEX_DUNNING_PLAN.Name",
+          "Name",
+          "Description",
+          "Language",
+          "SourceLang",
+          "CreatedBy",
+          "CreationDate",
+          "LastUpdateDate",
+          "LastUpdatedBy",
+          "LastUpdateLogin"
+        ],
+        "types": {
+          "IEX_DUNNING_PLAN.Name": "",
+          "Name": "string",
+          "Description": "string",
+          "Language": "string",
+          "SourceLang": "string",
+          "CreatedBy": "string",
+          "CreationDate": "dateTime",
+          "LastUpdateDate": "dateTime",
+          "LastUpdatedBy": "string",
+          "LastUpdateLogin": "string"
+        },
+        "keyFields": [
+          "IEX_DUNNING_PLAN.Name",
+          "Language"
+        ],
+        "auditFields": [
+          "CreatedBy",
+          "CreationDate",
+          "LastUpdateDate",
+          "LastUpdatedBy",
+          "LastUpdateLogin"
+        ],
+        "createFields": {},
+        "updateFields": {},
+        "unresolvedUpdateFields": {
+          "Name": {
+            "boundary": "Intended update field reviewed against transport/EO/UI; Apply known source rules only; generic import acceptance and preservation remain unqualified. EO annotation Precision=240; no guessed byte/character or lexical numeric bounds. Generic import operation/omission behavior remains unresolved; no product-unsupported conclusion.",
+            "sourceIds": [
+              "DUN-SRC-DUNNINGPLANTRANSLATIONVO",
+              "DUN-SRC-DUNNINGPLANTRANSLATIONEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": true,
+            "overrideBlockers": []
+          },
+          "Description": {
+            "boundary": "Observed: explicit nonblank existing aged-plan Description update/restoration with exact unchanged keys, selected full subtree and US/US translation. The restoration succeeded and whole-task readback reconciled. Generic other values, blank/clear, omission, other languages, staged changes and release applicability remain unresolved; do not enable a generic writable-field allowlist from this bounded case.",
+            "sourceIds": [
+              "DUN-SRC-DUNNINGPLANTRANSLATIONVO",
+              "DUN-SRC-DUNNINGPLANTRANSLATIONEO",
+              "DUN-SRC-AMIMPL",
+              "DUN-LIVE-DESCRIPTION-RESTORED-249682"
+            ],
+            "overrideEligible": true,
+            "overrideBlockers": []
+          },
+          "Language": {
+            "boundary": "Intended update field reviewed against transport/EO/UI; Language participates in parent+Language entity key; do not substitute BCP47 languageTag for FSM Language without mapping evidence. Generic import operation/omission behavior remains unresolved; no product-unsupported conclusion.",
+            "sourceIds": [
+              "DUN-SRC-DUNNINGPLANTRANSLATIONVO",
+              "DUN-SRC-DUNNINGPLANTRANSLATIONEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "portable/business key fields are never overrideable"
+            ]
+          },
+          "SourceLang": {
+            "boundary": "Intended update field reviewed against transport/EO/UI; Language participates in parent+Language entity key; do not substitute BCP47 languageTag for FSM Language without mapping evidence. Generic import operation/omission behavior remains unresolved; no product-unsupported conclusion.",
+            "sourceIds": [
+              "DUN-SRC-DUNNINGPLANTRANSLATIONVO",
+              "DUN-SRC-DUNNINGPLANTRANSLATIONEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": true,
+            "overrideBlockers": []
+          },
+          "CreatedBy": {
+            "boundary": "History-owned service read-only field; exclude caller business changes; generic importer carry-through not yet reviewed.",
+            "sourceIds": [
+              "DUN-SRC-DUNNINGPLANTRANSLATIONVO",
+              "DUN-SRC-DUNNINGPLANTRANSLATIONEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "system-managed audit fields are never overrideable"
+            ]
+          },
+          "CreationDate": {
+            "boundary": "History-owned service read-only field; exclude caller business changes; generic importer carry-through not yet reviewed.",
+            "sourceIds": [
+              "DUN-SRC-DUNNINGPLANTRANSLATIONVO",
+              "DUN-SRC-DUNNINGPLANTRANSLATIONEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "system-managed audit fields are never overrideable"
+            ]
+          },
+          "LastUpdateDate": {
+            "boundary": "History-owned service read-only field; exclude caller business changes; generic importer carry-through not yet reviewed.",
+            "sourceIds": [
+              "DUN-SRC-DUNNINGPLANTRANSLATIONVO",
+              "DUN-SRC-DUNNINGPLANTRANSLATIONEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "system-managed audit fields are never overrideable"
+            ]
+          },
+          "LastUpdatedBy": {
+            "boundary": "History-owned service read-only field; exclude caller business changes; generic importer carry-through not yet reviewed.",
+            "sourceIds": [
+              "DUN-SRC-DUNNINGPLANTRANSLATIONVO",
+              "DUN-SRC-DUNNINGPLANTRANSLATIONEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "system-managed audit fields are never overrideable"
+            ]
+          },
+          "LastUpdateLogin": {
+            "boundary": "History-owned service read-only field; exclude caller business changes; generic importer carry-through not yet reviewed.",
+            "sourceIds": [
+              "DUN-SRC-DUNNINGPLANTRANSLATIONVO",
+              "DUN-SRC-DUNNINGPLANTRANSLATIONEO",
+              "DUN-SRC-AMIMPL"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "system-managed audit fields are never overrideable"
+            ]
+          },
+          "IEX_DUNNING_PLAN.Name": {
+            "boundary": "Derived relationship field; exact parent binding required; parent rename/matching behavior unqualified.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "DUN-SRC-SETUPBUSINESSOBJECTSD"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "portable/business key fields are never overrideable"
+            ]
+          }
+        },
+        "requiredFields": [
+          "IEX_DUNNING_PLAN.Name",
+          "Language"
+        ],
+        "createDefaults": {},
+        "nonPersistedFields": {},
+        "valueContracts": {},
+        "fieldConstraints": {},
+        "conditionallyBlockedFields": [
+          {
+            "field": "Language",
+            "status": "partial",
+            "resolver": "DUN-REF-LANGUAGE",
+            "reason": "26D official languagesLOV documentation distinguishes LanguageCode from LanguageTag. Target values, FSM Language/SourceLang mapping, selection/default rules and import behavior remain unqualified. No locale default inferred."
+          },
+          {
+            "field": "SourceLang",
+            "status": "partial",
+            "resolver": "DUN-REF-LANGUAGE",
+            "reason": "26D official languagesLOV documentation distinguishes LanguageCode from LanguageTag. Target values, FSM Language/SourceLang mapping, selection/default rules and import behavior remain unqualified. No locale default inferred."
+          }
+        ],
+        "operationOwnership": {
+          "update": {
+            "implementorTarget": true,
+            "roles": [
+              "implementor-target",
+              "reconciliation-target"
+            ],
+            "sourceIds": [
+              "DUN-LIVE-DESCRIPTION-RESTORED-249682"
+            ],
+            "boundary": "Observed existing US translation Description target only; broader language, value and operation contracts remain blocked."
+          }
+        }
+      }
+    ]
+  },
+  "capabilities": {
+    "identity": {
+      "status": "ready",
+      "evidence": [
+        "effective setup-task catalog selected_tasks entry",
+        "Nested task metadata generated by pillar-skill-gen"
+      ]
+    },
+    "promptNormalization": {
+      "status": "blocked",
+      "evidence": [
+        "schema-constrained agent-assisted normalization",
+        "deterministic stable requirement generation"
+      ],
+      "limitations": [
+        "General field-operation contracts remain unresolved; no verified writable allowlist",
+        "Six dependency contracts remain blocked or partial",
+        "QUAL-SET, QUAL-AGING, QUAL-METHOD, QUAL-TEMPLATE, QUAL-LANGUAGE, QUAL-SWITCHES and QUAL-DEFAULTS remain open",
+        "QUAL-OPERATIONS, QUAL-RUNTIME and QUAL-RELEASE remain open",
+        "Compiled DUN.EXECUTION_BOUNDARY has no success transition"
+      ]
+    },
+    "prerequisiteChecks": {
+      "status": "blocked",
+      "evidence": [
+        "compiled ora_rule_registry.json",
+        "selected task IEX_MANAGE_DUNNING_CONFIGURATIONS readiness=ready",
+        "baseline exact-key and conditional-field checks"
+      ],
+      "limitations": [
+        "General field-operation contracts remain unresolved; no verified writable allowlist",
+        "Six dependency contracts remain blocked or partial",
+        "QUAL-SET, QUAL-AGING, QUAL-METHOD, QUAL-TEMPLATE, QUAL-LANGUAGE, QUAL-SWITCHES and QUAL-DEFAULTS remain open",
+        "QUAL-OPERATIONS, QUAL-RUNTIME and QUAL-RELEASE remain open",
+        "Compiled DUN.EXECUTION_BOUNDARY has no success transition"
+      ]
+    },
+    "packageBuild": {
+      "status": "blocked",
+      "evidence": [
+        "genuine template-derived schema/header preservation without manual retyping",
+        "exact row field-count validation with explicit trailing blank serialization",
+        "fresh-current metadata and row preservation"
+      ],
+      "limitations": [
+        "General field-operation contracts remain unresolved; no verified writable allowlist",
+        "Six dependency contracts remain blocked or partial",
+        "QUAL-SET, QUAL-AGING, QUAL-METHOD, QUAL-TEMPLATE, QUAL-LANGUAGE, QUAL-SWITCHES and QUAL-DEFAULTS remain open",
+        "QUAL-OPERATIONS, QUAL-RUNTIME and QUAL-RELEASE remain open",
+        "Compiled DUN.EXECUTION_BOUNDARY has no success transition"
+      ]
+    },
+    "rollbackBuild": {
+      "status": "blocked",
+      "evidence": [
+        "original-to-current narrow update reversal"
+      ],
+      "limitations": [
+        "General field-operation contracts remain unresolved; no verified writable allowlist",
+        "Six dependency contracts remain blocked or partial",
+        "QUAL-SET, QUAL-AGING, QUAL-METHOD, QUAL-TEMPLATE, QUAL-LANGUAGE, QUAL-SWITCHES and QUAL-DEFAULTS remain open",
+        "QUAL-OPERATIONS, QUAL-RUNTIME and QUAL-RELEASE remain open",
+        "Compiled DUN.EXECUTION_BOUNDARY has no success transition"
+      ]
+    },
+    "semanticValidation": {
+      "status": "blocked",
+      "evidence": [
+        "independent blueprint/baseline/candidate comparison"
+      ],
+      "limitations": [
+        "General field-operation contracts remain unresolved; no verified writable allowlist",
+        "Six dependency contracts remain blocked or partial",
+        "QUAL-SET, QUAL-AGING, QUAL-METHOD, QUAL-TEMPLATE, QUAL-LANGUAGE, QUAL-SWITCHES and QUAL-DEFAULTS remain open",
+        "QUAL-OPERATIONS, QUAL-RUNTIME and QUAL-RELEASE remain open",
+        "Compiled DUN.EXECUTION_BOUNDARY has no success transition"
+      ]
+    },
+    "determinism": {
+      "status": "blocked",
+      "evidence": [
+        "template ZipInfo reuse and stable CSV serialization",
+        "repeat-build SHA-256 comparison"
+      ],
+      "limitations": [
+        "General field-operation contracts remain unresolved; no verified writable allowlist",
+        "Six dependency contracts remain blocked or partial",
+        "QUAL-SET, QUAL-AGING, QUAL-METHOD, QUAL-TEMPLATE, QUAL-LANGUAGE, QUAL-SWITCHES and QUAL-DEFAULTS remain open",
+        "QUAL-OPERATIONS, QUAL-RUNTIME and QUAL-RELEASE remain open",
+        "Compiled DUN.EXECUTION_BOUNDARY has no success transition"
+      ]
+    },
+    "reconciliation": {
+      "status": "blocked",
+      "evidence": [
+        "stable requirement matrix",
+        "target and unspecified-row preservation comparison"
+      ],
+      "limitations": [
+        "General field-operation contracts remain unresolved; no verified writable allowlist",
+        "Six dependency contracts remain blocked or partial",
+        "QUAL-SET, QUAL-AGING, QUAL-METHOD, QUAL-TEMPLATE, QUAL-LANGUAGE, QUAL-SWITCHES and QUAL-DEFAULTS remain open",
+        "QUAL-OPERATIONS, QUAL-RUNTIME and QUAL-RELEASE remain open",
+        "Compiled DUN.EXECUTION_BOUNDARY has no success transition"
+      ]
+    }
+  },
+  "entrypoints": {
+    "runtime": "scripts/fsm_task_adapter.py",
+    "descriptor": "e2e-adapter.json",
+    "commands": {
+      "manifest": "manifest",
+      "normalize": "normalize",
+      "build": "build",
+      "validate": "validate",
+      "determinism": "determinism",
+      "rollback": "rollback",
+      "reconcile": "reconcile"
+    }
+  },
+  "protocol": {
+    "name": "fscr-fsm-task-runtime",
+    "version": "1.0",
+    "implementationKind": "task-specific",
+    "commands": {
+      "manifest": {
+        "command": "manifest",
+        "requiredArguments": [
+          "package",
+          "environment",
+          "base-url",
+          "template-only"
+        ],
+        "outputs": [
+          "sourceManifest"
+        ]
+      },
+      "normalize": {
+        "command": "normalize",
+        "requiredArguments": [
+          "baseline",
+          "request",
+          "design",
+          "blueprint-output",
+          "preview-output",
+          "requirements-output"
+        ],
+        "outputs": [
+          "blueprint",
+          "preview",
+          "requirements"
+        ]
+      },
+      "build": {
+        "command": "build",
+        "requiredArguments": [
+          "template",
+          "baseline",
+          "blueprint",
+          "requirements",
+          "output"
+        ],
+        "outputs": [
+          "candidateZip",
+          "candidateHandoff"
+        ]
+      },
+      "validate": {
+        "command": "validate",
+        "requiredArguments": [
+          "template",
+          "baseline",
+          "blueprint",
+          "requirements",
+          "package"
+        ],
+        "outputs": [
+          "validationReport"
+        ]
+      },
+      "determinism": {
+        "command": "determinism",
+        "requiredArguments": [
+          "template",
+          "baseline",
+          "blueprint",
+          "requirements"
+        ],
+        "outputs": [
+          "determinismReport"
+        ]
+      },
+      "rollback": {
+        "command": "rollback",
+        "requiredArguments": [
+          "template",
+          "before",
+          "current",
+          "forward-blueprint",
+          "blueprint-output",
+          "requirements-output",
+          "output"
+        ],
+        "outputs": [
+          "rollbackBlueprint",
+          "rollbackRequirements",
+          "candidateZip",
+          "candidateHandoff"
+        ]
+      },
+      "reconcile": {
+        "command": "reconcile",
+        "requiredArguments": [
+          "baseline",
+          "candidate",
+          "blueprint",
+          "requirements",
+          "export"
+        ],
+        "outputs": [
+          "reconciliationReport"
+        ]
+      }
+    },
+    "artifacts": {
+      "sourceManifest": {
+        "format": "json-object",
+        "producer": "manifest",
+        "requiredFields": [
+          "environment",
+          "baseUrl",
+          "taskName",
+          "taskCode",
+          "status",
+          "templateOnly",
+          "release",
+          "schemaFingerprint",
+          "members",
+          "headers",
+          "populatedMembers",
+          "unrelatedPopulatedMembers"
+        ]
+      },
+      "blueprint": {
+        "format": "json-object",
+        "producer": "normalize",
+        "requiredFields": [
+          "task",
+          "operations",
+          "resolvedScope",
+          "explicitDefaults",
+          "preservedValues",
+          "prerequisites",
+          "warnings"
+        ]
+      },
+      "preview": {
+        "format": "json-object",
+        "producer": "normalize",
+        "requiredFields": [
+          "task",
+          "operations",
+          "explicitDefaults",
+          "preservedValues",
+          "prerequisites",
+          "warnings",
+          "designSha256"
+        ]
+      },
+      "requirements": {
+        "format": "json-array",
+        "producer": "normalize",
+        "requiredFields": [
+          "id",
+          "requirement"
+        ]
+      },
+      "candidateHandoff": {
+        "format": "json-object",
+        "producer": "build",
+        "requiredFields": [
+          "status",
+          "task",
+          "candidateSha256",
+          "templateSha256",
+          "baselineSha256",
+          "designSha256",
+          "schemaFingerprint",
+          "memberInventory",
+          "rowCounts",
+          "errors",
+          "warnings",
+          "unresolvedWarnings",
+          "businessSummary"
+        ]
+      },
+      "validationReport": {
+        "format": "json-object",
+        "producer": "validate",
+        "requiredFields": [
+          "status",
+          "task",
+          "candidateSha256",
+          "designSha256",
+          "requirementIds",
+          "errors",
+          "warnings",
+          "unresolvedWarnings"
+        ]
+      },
+      "reconciliationReport": {
+        "format": "json-object",
+        "producer": "reconcile",
+        "requiredFields": [
+          "status",
+          "task",
+          "candidateSha256",
+          "exportSha256",
+          "requirementMatrix",
+          "mismatchCount"
+        ]
+      }
+    },
+    "governance": {
+      "offlineOnly": true,
+      "fusionMutationAllowed": false,
+      "importApprovalOwner": "core.data-loader"
+    }
+  },
+  "semanticModel": {
+    "mode": "task-specific-extension",
+    "rulePlan": "ora-resource/ora_rule_registry.json",
+    "fieldContract": "package.entities",
+    "relationships": [],
+    "extension": {
+      "status": "ready",
+      "runtime": "scripts/fsm_task_adapter.py",
+      "validatorCommand": "python scripts/fsm_task_adapter.py validate",
+      "evidence": [
+        "Task-local offline package runtime; references/runtime-qualification.json domain guard; unresolved capabilities remain blocked"
+      ]
+    },
+    "coverage": {
+      "entityCount": 3,
+      "fieldCount": 44,
+      "relationshipCount": 0,
+      "conditionalBlockerCount": 15,
+      "supportedOperations": [
+        "update"
+      ]
+    }
+  },
+  "normalization": {
+    "mode": "agent-assisted-schema-validated",
+    "supportedOperations": [
+      "update"
+    ],
+    "procedure": [
+      "Preserve the unchanged customer request outside the business blueprint.",
+      "Use the selected task skill and compiled ora_rule_registry.json to resolve task semantics and blockers.",
+      "Write only explicit operations, target keys, requested values, resolved scope, defaults, prerequisites, preservation assertions, and warnings into the normalized design input.",
+      "Apply every known deterministic validation first; when an update field remains explicitly evidence-unresolved, disclose the gap and offer the implementor the exact governed application-validation override without relabeling the field as supported.",
+      "Run the normalize command to validate the design and emit the portable blueprint, complete preview, and stable requirements list."
+    ],
+    "designInput": {
+      "required": [
+        "operations"
+      ],
+      "operationRequired": [
+        "id",
+        "action",
+        "entity",
+        "targetKey",
+        "values"
+      ],
+      "optional": [
+        "evidenceUnresolvedUpdateOverrides"
+      ],
+      "defaults": {
+        "preserveOtherValues": true,
+        "preserveUnspecifiedRows": true
+      }
+    },
+    "evidenceUnresolvedUpdateOverridePolicy": {
+      "mode": "governed-application-validation",
+      "operation": "update",
+      "requiresExplicitImplementorApproval": true,
+      "requiresEnvironmentAuthorization": true,
+      "requiresExactOperationBinding": true,
+      "requiresExactFieldBinding": true,
+      "requiresImmutablePreview": true,
+      "requiresCandidateSpecificApproval": true,
+      "requiresPreserveOtherValues": true,
+      "requiresPreserveUnspecifiedRows": true,
+      "singleSubmissionOnly": true,
+      "automaticRetryAllowed": false,
+      "authoritativeValidator": "FSM",
+      "executionOwner": "runbook-and-core.data-loader"
+    },
+    "entityOperationOwnershipPolicy": {
+      "mode": "evidence-backed-complete-matrix",
+      "packageMembershipDoesNotEstablishOwnership": true,
+      "overrideCannotBypassEntityOwnership": true
+    }
+  },
+  "reconciliationPolicy": {
+    "baselineRows": "fail-on-change-or-removal",
+    "concurrentUnrelatedRows": "allow",
+    "requestedRows": "exact",
+    "duplicateRequestedRows": "fail"
+  },
+  "deletionPolicy": {
+    "disposition": "unresolved",
+    "executionOwner": "unresolved",
+    "mechanism": "TBD - no source-backed removal mechanism recorded",
+    "exactKeyRequired": true,
+    "childHandling": "TBD - child/cascade behavior unresolved",
+    "recovery": "TBD - recovery or recreation path unresolved",
+    "irreversible": true,
+    "sourceIds": [],
+    "boundary": "Do not infer physical delete from status or end-date updates."
+  },
+  "generation": {
+    "generator": "fscr-deliverable-builder/scripts/generate_fsm_task_adapter.py",
+    "contractReference": "fscr-deliverable-builder/references/fsm-task-adapter-contract-v1.md",
+    "sourceEvidence": [
+      "run-state.json selected task and representation",
+      "same-task current export, template export, and ASM_SETUP_CSV_METADATA.xml",
+      "Attributes Workbook field roles",
+      "Resolver Coverage readiness",
+      "compiled ora_rule_registry.json"
+    ],
+    "operationEvidence": {
+      "update": [
+        "DUN-LIVE-DESCRIPTION-RESTORED-249682"
+      ]
+    },
+    "keyInferenceEvidence": [],
+    "auditInferenceEvidence": [
+      "Standard Fusion who-column names are cleared for import candidates"
+    ],
+    "readiness": "blocked",
+    "blockers": [
+      "General field-operation contracts remain unresolved; no verified writable allowlist",
+      "Six dependency contracts remain blocked or partial",
+      "QUAL-SET, QUAL-AGING, QUAL-METHOD, QUAL-TEMPLATE, QUAL-LANGUAGE, QUAL-SWITCHES and QUAL-DEFAULTS remain open",
+      "QUAL-OPERATIONS, QUAL-RUNTIME and QUAL-RELEASE remain open",
+      "Compiled DUN.EXECUTION_BOUNDARY has no success transition"
+    ]
+  }
+}

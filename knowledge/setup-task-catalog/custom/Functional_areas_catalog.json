@@ -1,6 +1,6 @@
 {
-  "count": 38,
-  "totalResults": 38,
+  "count": 40,
+  "totalResults": 40,
   "items": [
     {
       "FeatureCode": "CUSTOM_HCM_RESPONSIBILITIES",
@@ -507,6 +507,32 @@
       "OfferingCode": "ORA_LEARNING_MANAGEMENT",
       "OfferingName": "Learning Management",
       "CustomCodeOverride": true
+    },
+    {
+      "FeatureCode": "CUSTOM_BENEFITS_ALERTS",
+      "FeatureName": "Benefits Alerts",
+      "Classification": "CUSTOM",
+      "EnabledFlag": "Y",
+      "ObsoleteFlag": "N",
+      "SelectedChoices": "[]",
+      "FrozenFlag": "N",
+      "FeatureType": "FUNCTIONAL_AREA",
+      "Pillar": "HCM",
+      "OfferingCode": "ORA_BENEFITS_CONFIG",
+      "OfferingName": "Benefits Configuration"
+    },
+    {
+      "FeatureCode": "CUSTOM_BENEFITS_EXTRACT",
+      "FeatureName": "Benefits Extract",
+      "Classification": "CUSTOM",
+      "EnabledFlag": "Y",
+      "ObsoleteFlag": "N",
+      "SelectedChoices": "[]",
+      "FrozenFlag": "N",
+      "FeatureType": "FUNCTIONAL_AREA",
+      "Pillar": "HCM",
+      "OfferingCode": "ORA_BENEFITS_CONFIG",
+      "OfferingName": "Benefits Configuration"
     }
   ]
 }

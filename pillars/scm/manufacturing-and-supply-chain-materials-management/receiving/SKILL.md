@@ -78,6 +78,9 @@ workspace_outputs:
 required_setup_tasks:
   - "ORA_RECEIVING_PARAMETERS"
   - "ORA_RECEIVING_DOCUMENT_OUTPUT_PREFERENCES"
+  - "ORA_RCV_MANAGE_RECEIVING_VALUE_SETS"
+  - "RCV_MANAGE_RECEIVING_PROFILE_OPTIONS"
+  - "RCV_MANAGE_RECEIVING_DESCRIPTIVE_FLEXFIELDS"
 applicability:
   industries:
     - "All"
@@ -109,6 +112,10 @@ Use this functional-area skill after Manufacturing and Supply Chain Materials Ma
 
 1. [Receiving Parameters](receiving-parameters/SKILL.md) (`ORA_RECEIVING_PARAMETERS`)
 2. [Receiving Document Output Preferences](receiving-document-output-preferences/SKILL.md) (`ORA_RECEIVING_DOCUMENT_OUTPUT_PREFERENCES`)
+3. [Manage Receiving Value Sets](manage-receiving-value-sets.md) (`ORA_RCV_MANAGE_RECEIVING_VALUE_SETS`)
+4. [Manage Receiving Profile Options](manage-receiving-profile-options.md) (`RCV_MANAGE_RECEIVING_PROFILE_OPTIONS`)
+5. [Manage Receiving Descriptive Flexfields](manage-receiving-descriptive-flexfields.md) (`RCV_MANAGE_RECEIVING_DESCRIPTIVE_FLEXFIELDS`)
+
 
 ## Inputs
 

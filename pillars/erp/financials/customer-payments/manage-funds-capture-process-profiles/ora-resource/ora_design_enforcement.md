@@ -29,6 +29,10 @@ An unresolved business field is evidence_unresolved, not proven invalid. Apply e
 | Package shape | Error |  | Unsupported omission of CC/DC/EFT root scaffolding | Task import blocks are nested; preserve validated root scaffolding and do not claim atomicity across family processing | No |
 | Delete request | Error |  | No supported FSM CSV physical-delete contract | End-dating is an update; never label it physical deletion or complete create rollback | No |
 
+For a credit-card, EFT, or debit-card account profile create, resolve its system profile code (`SysCcProfileCode`, `SysEftProfileCode`, or `SysDcProfileCode`) to the exact root of the same profile type in the design or current baseline. Require the same payment-system `Suffix` and a nonblank `Key1` verified against an account belonging to that payment system. The adapter derives the CSV ancestry column from the business key using the corresponding root entity (`IBY_FC_PROCESS_PROFILE`, `ORA_IBY_FC_SYS_EFT_PROFILE`, or `ORA_IBY_FC_SYS_DEBIT_CARD_PROFILE`). Validate the derived column before upload and compare the exact link in the fresh export.
+
+For an account profile update, derive the inherited parent key from the effective system profile code. Resolve the parent in the current export or an explicit operation in the same package, and require coherent payment-system references. Include one copy of each required parent as package context, carrying forward its exported values with source-declared audit fields blank. An explicit parent operation supplies its own row. Reject missing or inconsistent parent context before upload and verify in the fresh export that context-only parents did not change.
+
 ## Task Nodes
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |

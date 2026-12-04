@@ -1,0 +1,284 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJF_MANAGE_PREDEFINED_SOURCES_AND_DOCUMENTS",
+      "task_name": "Manage Project Transaction Sources",
+      "start_node": "PTXS.VALIDATE_INPUT",
+      "nodes": [
+        {
+          "id": "PTXS.VALIDATE_INPUT",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PTXS.VERIFY_PACKAGE",
+            "invalid": "PTXS.RETURN_ISSUES",
+            "missing": "PTXS.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate input for the selected source/document/entry package",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 306
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PTXS.VERIFY_PACKAGE",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "PTXS.APPLY_DEFAULTS",
+            "missing": "PTXS.RETURN_ISSUES",
+            "failed": "PTXS.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PTXS.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Package validation or import planning; use verify_transaction_source_package",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 305
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PTXS.APPLY_DEFAULTS",
+          "node_type": "step",
+          "sequence": 3,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "explicit_values": "PTXS.CHECK_DEPENDENCIES",
+            "missing_contract": "PTXS.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PTXS.VERIFY_PACKAGE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Prepare documented defaults only in a mutable draft; after Core capture verify prepared values and provenance without changing captured input",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 201
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PTXS.CHECK_DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 4,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "evaluate": "PTXS.RESOLVE_HIERARCHY",
+            "missing": "PTXS.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PTXS.APPLY_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Classify hierarchy and input-code resolution needs; do not evaluate Fusion product rules",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PTXS.RESOLVE_HIERARCHY",
+          "node_type": "step",
+          "sequence": 5,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PTXS.VERIFY_DEPENDENCIES",
+            "missing": "PTXS.RETURN_ISSUES",
+            "ambiguous": "PTXS.RETURN_ISSUES",
+            "failed": "PTXS.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PTXS.CHECK_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve intended hierarchy and classify existing rows; use resolve_transaction_source_hierarchy",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 306
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PTXS.VERIFY_DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 6,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "PTXS.ENFORCE_DESIGN",
+            "missing": "PTXS.RETURN_ISSUES",
+            "failed": "PTXS.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PTXS.RESOLVE_HIERARCHY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve prepared supplied/defaulted native code representations through resolve_transaction_source_input_codes; no accounting, approval or per-area business-rule evaluation",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 307
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PTXS.ENFORCE_DESIGN",
+          "node_type": "decision",
+          "sequence": 7,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PTXS.EXECUTION_GATE",
+            "blocked": "PTXS.RETURN_ISSUES",
+            "unsupported": "PTXS.RETURN_REFUSAL"
+          },
+          "prerequisites": [
+            "PTXS.VERIFY_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Enforce supported scope, required inputs, native blank encoding and raw-import dependencies using scripts/validate_package_hierarchy.py on the exact ZIP; review processing-size normalization provenance from scripts/prepare_create_inputs.py before capture. Issues block Core handoff. Other product rules remain Fusion-owned",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 76
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PTXS.EXECUTION_GATE",
+          "node_type": "decision",
+          "sequence": 8,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PTXS.RETURN_VALIDATED",
+            "missing": "PTXS.RETURN_ISSUES",
+            "unsupported": "PTXS.RETURN_REFUSAL"
+          },
+          "prerequisites": [
+            "PTXS.ENFORCE_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Check runtime contract, controlled-test completion and preview requirements before returning to the selected FSCR executor; RETURN_VALIDATED means task-rule handoff only",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 69
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PTXS.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 9,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return MISSING or FAILED with exact blockers, redacted evidence and safe resume action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 70
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PTXS.RETURN_REFUSAL",
+          "node_type": "terminal",
+          "sequence": 10,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return UNSUPPORTED for operations outside the declared task scope",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 71
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PTXS.RETURN_VALIDATED",
+          "node_type": "terminal",
+          "sequence": 11,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PTXS.EXECUTION_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return validated task-rule handoff to the invoking FSCR workflow; no successful import or configuration change is implied",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 72
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

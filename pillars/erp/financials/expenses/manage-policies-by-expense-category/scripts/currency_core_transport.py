@@ -1,5 +1,5 @@
 """Declared currenciesLOV GET only, existing managed cache, no login or retry."""
-import importlib
+from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 import sys
 from currency_receipt import digest, origin
@@ -11,14 +11,39 @@ class CurrencyTransportError(ValueError):
         self.failure_class=failure_class
         super().__init__(message)
 
+def load_core_provider(repo, relative):
+    """Load one exact repository file after checking its origin."""
+    root = Path(repo).resolve(strict=True)
+    path = root / relative
+    if not path.is_relative_to(root) or not path.is_file() or path.resolve(strict=True) != path:
+        raise ValueError('Policy Core provider must be a regular file in the selected repository')
+    name = path.stem
+    existing = sys.modules.get(name)
+    if existing is not None:
+        if getattr(existing, '__file__', None) is None or Path(existing.__file__).resolve() != path:
+            raise ValueError('Loaded Policy Core provider differs from the selected repository')
+        return existing
+    spec = spec_from_file_location(name, path)
+    if spec is None or spec.loader is None or spec.origin != str(path):
+        raise ValueError('Cannot resolve the selected Policy Core provider')
+    module = module_from_spec(spec)
+    previous_path = sys.path[:]
+    sys.modules[name] = module
+    try:
+        spec.loader.exec_module(module)
+    except BaseException:
+        sys.modules.pop(name, None)
+        raise
+    finally:
+        sys.path[:] = previous_path
+    return module
+
+
 def core_get(repo, properties, binding):
     repo,properties=Path(repo),Path(properties)
-    auth_path=repo/'core/auth/fusion-oauth-authentication/scripts/fusion_auth.py'
-    common_path=repo/'core/fusion-api/rest-api-client/scripts/rest_client_common.py'
-    sys.path.insert(0,str(auth_path.parent));sys.path.insert(0,str(common_path.parent))
-    auth=importlib.import_module('fusion_auth');common=importlib.import_module('rest_client_common')
-    if Path(auth.__file__).resolve()!=auth_path.resolve() or Path(common.__file__).resolve()!=common_path.resolve():
-        raise ValueError('Loaded currency core transport differs from selected repository')
+    auth=load_core_provider(repo, 'core/auth/fusion-oauth-authentication/scripts/fusion_auth.py')
+    common=load_core_provider(repo, 'core/fusion-api/rest-api-client/scripts/rest_client_common.py')
+    auth_path,common_path=Path(auth.__file__),Path(common.__file__)
     watched=[properties,auth_path,common_path,Path(__file__),Path(__file__).with_name('currency_reference.py')]
     hashes={p:digest(p) for p in watched}
     def unchanged():

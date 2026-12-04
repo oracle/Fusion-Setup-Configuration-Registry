@@ -6,19 +6,19 @@ import argparse
 import json
 from pathlib import Path
 import sys
-from time import time
+from time import time_ns
 
 
-SHARED = Path(__file__).resolve().parents[3] / "scripts"
+SHARED = Path(__file__).resolve().parents[2] / "scripts"
 sys.path.insert(0, str(SHARED))
-from task_orchestration import REST_SERVICE, add_service_argument, WorkflowBlocked, run
+from task_orchestration import REST_SERVICE, add_service_argument, PartialExecutionBlocked, WorkflowBlocked, progress_after_persistence_failure, run
 from task_adapter import WorkSkillsAdapter, WorkSkillsInputError
 
 
 ROOT = Path(__file__).resolve().parents[6]
-PROJECT_MGMT = ROOT / "core" / "project-mgmt" / "scripts"
-sys.path.insert(0, str(PROJECT_MGMT))
 from token_usage_logger import append_token_usage_log, utc_now
+from project_workspace_paths import ProjectWorkspace
+
 
 
 def _is_under_project(path: Path) -> bool:
@@ -29,18 +29,15 @@ def _is_under_project(path: Path) -> bool:
     return True
 
 
-def _project_workspace(project_id: str) -> Path:
-    if not project_id or Path(project_id).name != project_id:
-        raise WorkflowBlocked("project_id must be a single project workspace name.")
-    workspace = ROOT / "project" / project_id
-    required = (workspace / "state" / "project-state.json", workspace / "artifacts" / "artifact-index.json")
-    if not workspace.is_dir() or any(not path.is_file() for path in required):
-        raise WorkflowBlocked(
-            "project_id must reference an initialized project workspace with state/project-state.json "
-            "and artifacts/artifact-index.json."
-        )
-    return workspace
+def _workspace_io(project_id: str) -> ProjectWorkspace:
+    try:
+        return ProjectWorkspace(project_id, repository_root=ROOT)
+    except (OSError, ValueError) as error:
+        raise WorkflowBlocked("project_id must reference a single initialized project workspace without symlinks.") from error
 
+
+def _project_workspace(project_id: str) -> Path:
+    return _workspace_io(project_id).path
 
 def _project_evidence(
     project_id: str,
@@ -49,18 +46,24 @@ def _project_evidence(
     failure_class: str | None = None,
 ) -> Path:
     folder = _project_workspace(project_id) / "state" / "runs"
-    folder.mkdir(parents=True, exist_ok=True)
-    path = folder / f"run-{int(time())}-work-skills.json"
+    path = folder / f"run-{time_ns()}-work-skills.json"
     evidence = {
         "taskCode": WorkSkillsAdapter.task_code,
         "status": result.get("status") if result else "blocked",
+        "designReview": result.get("designReview", {"status": "not_run", "issueCount": 0, "ruleIds": []}) if result else {"status": "not_run", "issueCount": 0, "ruleIds": []},
+        "unchangedCount": result.get("unchangedCount", 0) if result else 0,
+        "checksRun": result.get("checksRun", []) if result else [],
         "failureClass": failure_class,
         "sha256": result.get("sha256") if result else None,
         "requestCount": result.get("requestCount", len(result.get("verified", []))) if result else 0,
         "verifiedCount": len(result.get("verified", [])) if result else 0,
+        "completedCount": result.get("completedCount", len(result.get("verified", []))) if result else 0,
+        "completedSequences": result.get("completedSequences", []) if result else [],
+        "safeSummary": result.get("safeSummary") if result else None,
+        "errors": result.get("errors", []) if result else [],
         "redacted": True,
     }
-    path.write_text(json.dumps(evidence, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+    _workspace_io(project_id).write_json(path, evidence)
     return path
 
 
@@ -104,8 +107,10 @@ def _implementation_result(
         if not isinstance(request, dict):
             continue
         is_group = request.get("operationId") == "put-work-skill-group"
-        resource_type = "Work Skill Group" if is_group else "Work Skill"
-        resource_counts["workSkillGroups" if is_group else "workSkills"] += 1
+        is_conditions = request.get("operationId") == "replace-work-skill-conditions"
+        resource_type = "Work Skill Conditions collection" if is_conditions else "Work Skill Group" if is_group else "Work Skill"
+        key = "conditionCollections" if is_conditions else "workSkillGroups" if is_group else "workSkills"
+        resource_counts[key] = resource_counts.get(key, 0) + 1
         item = {
             "sequence": sequence,
             "resourceType": resource_type,
@@ -137,6 +142,9 @@ def _implementation_result(
         "environment": preview.get("environment"),
         "executionDirection": preview.get("executionDirection"),
         "configurationSummary": {**resource_counts, "total": len(items)},
+        "designReview": result.get("designReview", {"status": "not_run", "issueCount": 0, "ruleIds": []}),
+        "unchangedCount": result.get("unchangedCount", 0),
+        "checksRun": result.get("checksRun", []),
         "configurationDetails": configuration_details,
         "checksum": result.get("sha256"),
         "redactedEvidence": str(evidence),
@@ -149,7 +157,7 @@ def _implementation_result(
             "Approve the exact checksum immediately before execution.",
         ]
     elif status == "completed":
-        summary["message"] = "All requested Work Skills and Work Skill Groups were updated and GET-verified."
+        summary["message"] = "All requested Work Skill and Group writes were GET-verified. Supplied Conditions were compared read-only during preflight."
         summary["nextActions"] = [
             "Confirm routing eligibility with the complete required-skill set.",
             "Confirm group capacity and resource-assignment behavior in the target environment.",
@@ -163,13 +171,14 @@ def main() -> int:
     add_service_argument(parser)
     parser.add_argument("--workbook", type=Path, required=True)
     parser.add_argument("--project-id", required=True)
-    parser.add_argument("--execution-direction", choices=("ora_rest_execution", "core.data-loader.task-rest"))
+    parser.add_argument("--execution-direction", choices=("ora_rest_execution",))
     parser.add_argument("--mode", choices=("preview", "execute"), default="preview")
     parser.add_argument("--approve-checksum")
     parser.add_argument("--include-exact-preview", action="store_true", help="Return the exact preview to the caller in preview mode; durable evidence remains redacted.")
     parser.add_argument("--properties", type=Path, default=ROOT / "core/auth/fusionEnv.properties")
     parser.add_argument("--output", type=Path, required=True, help="Ephemeral immutable preview output; do not place it under project/.")
     args = parser.parse_args()
+    result = None
     try:
         if args.include_exact_preview and args.mode != "preview":
             raise WorkflowBlocked("--include-exact-preview is available only in preview mode.")
@@ -200,7 +209,22 @@ def main() -> int:
             summary = {**result, "service": REST_SERVICE, "redactedEvidence": str(evidence)}
         print(json.dumps(summary, sort_keys=True))
         return 0
+    except PartialExecutionBlocked as error:
+        result = error.as_result()
+        try:
+            evidence = _project_evidence(args.project_id, result)
+            _record_run(args.project_id, evidence, "partial_failure")
+        except (OSError, ValueError, WorkflowBlocked):
+            result["errors"].append({"stage": "project_evidence", "failure_class": "artifact_persistence",
+                "message": "Partial execution evidence could not be saved.", "recommended_action": "Preserve this returned result and repair storage; do not replay verified requests."})
+        print(json.dumps(result, sort_keys=True), file=sys.stderr)
+        print(f"Work Skills workflow blocked: {error}", file=sys.stderr)
+        return 2
     except Exception as error:
+        retained = progress_after_persistence_failure(result)
+        if retained is not None:
+            print(json.dumps(retained, sort_keys=True), file=sys.stderr)
+            return 2
         failure_class = (
             "input_validation"
             if isinstance(error, (ValueError, WorkSkillsInputError))

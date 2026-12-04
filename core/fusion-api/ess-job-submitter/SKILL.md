@@ -7,7 +7,7 @@ pillar: "Core"
 type: "import"
 execution_mode: "automated"
 owner_team: "Central platform team"
-version: "0.1.1"
+version: "0.1.2"
 inputs: 
   - "ess_delegation_contract"
 outputs: 
@@ -174,6 +174,21 @@ Script-level outputs:
   when no wait was requested.
 - Exit code `3`: wait timeout elapsed before a terminal ESS status.
 - Exit code `4`: Fusion reported a terminal unsuccessful ESS status.
+
+Status classification accepts `SUCCEEDED` or `SUCCESS` (case-insensitive) as
+success even when `cause`, `completedTime`, or `jobDefinitionId` is null or
+omitted. A successful cause (`PROCESS_SUCCESS`) also establishes success.
+Conflicting error/warning fields, unsuccessful state or process-phase tokens,
+or an unsuccessful cause take precedence: warning outcomes are terminal but
+are not clean success and return exit code `4`. A completion timestamp alone
+does not override those conflicts. Missing job metadata does not determine
+execution success; callers retain request/job identity evidence separately.
+
+Run the offline status and CLI regression tests from the repository root:
+
+```bash
+python3 -m unittest discover -s core/fusion-api/ess-job-submitter/tests -v
+```
 
 ## Implementation Notes
 

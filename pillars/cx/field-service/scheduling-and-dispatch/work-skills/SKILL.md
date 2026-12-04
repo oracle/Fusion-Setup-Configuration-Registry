@@ -17,7 +17,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "orchestration"
 execution_mode: "hybrid"
 owner_team: "CX field service pillar team"
-version: "0.1.0"
+version: "0.2.0"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -29,6 +29,8 @@ outputs:
   - "skill_run_record"
   - "token_usage_record"
 uses_core:
+  - "core.runbook"
+  - "core.project-mgmt.project-state-manager"
   - "core.auth.fusion-oauth-authentication"
   - "core.fusion-api.rest-api-client"
 persists_project_state: true
@@ -98,7 +100,7 @@ Provides task-specific Work Skills orchestration under `Scheduling and Dispatch`
 
 Use the Field Service offering skill as the starting point. This nested skill is
 the only Work Skills task entry point and delegates shared workflow behavior to
-`pillars/cx/field-service/scripts/task_orchestration.py`.
+`pillars/cx/field-service/scheduling-and-dispatch/scripts/task_orchestration.py`.
 
 ## Setup Task Metadata
 
@@ -109,16 +111,9 @@ the only Work Skills task entry point and delegates shared workflow behavior to
 - CSV export/import supported: `UNKNOWN`
 - CSV export/import routing: `not supported`
 
-## Execution Directions
+## Execution Direction
 
-- Default: `core.data-loader.task-rest`. The shared task runner delegates to
-  that Core-owned route only; if it rejects PUT, it blocks and requires an
-  explicit `ora_rest_execution` request.
-- Explicit live-write route: `ora_rest_execution`. It uses the task-local
-  adapter, shared OAuth/Core REST client, immutable preview, exact-checksum
-  approval, ordered Work Skill then Work Skill Group upsert PUTs, and GET
-  verification.
-- No automatic fallback occurs between these directions.
+`ora_rest_execution` is the default and only direction. Use the task-local adapter, shared OAuth/Core REST client, immutable preview, exact-checksum approval, ordered Work Skill then Work Skill Group writes, and GET verification. Reject other directions before transport.
 
 Run Work Skills only through:
 
@@ -131,19 +126,26 @@ adapter owns Work Skills workbook validation, OFSC Metadata paths, payload
 mapping, and verification. The shared runner owns route selection, transport,
 preview/approval binding, no-retry behavior, and safe write sequencing.
 
-This runner handles Work Skill and Work Skill Group resource payloads. Group
-members must reference a Work Skill included in the workbook or an existing
-target Work Skill; optional group capabilities default to `false`. If the
-workbook also contains Work Skill Conditions, it blocks: those are separate API
-resources with their own `POST`/`PUT` identity contract and must not be silently
-dropped.
+This runner writes Work Skills and Groups. Group members must reference workbook
+or existing target skills. Optional group capabilities default to false.
+Conditions input is retained and validated using canonical predicates, levels and
+request-local dependency IDs, then compared read-only with the complete target
+collection. Matching Conditions do not generate a PUT. Changed Conditions block
+the entire task before any write with `WS.CONDITION_CONCURRENCY`; no verified
+server-enforced concurrency contract exists for replacement in the selected API.
+Do not omit populated Conditions rows to bypass this guard. See
+[Conditions contract](ora-resource/ora_rest_execution.md#conditions-collection-input-and-preservation).
+
+Conditions response projection rejects unknown fields and incomplete collections.
+Merge helpers are local validation tools, not an executable replacement route.
+No BOSS dependency or speculative concurrency header is introduced.
 
 ## Preflight and Approval
 
-Before any live upsert, the runner validates the workbook and its required
-fields, executes every registered Work Skills design rule using qualification,
-routing/optimization, and onboarding/dispatcher evidence, and blocks configured
-Work Skill Conditions until their separately approved API payload is implemented.
+Validate required API fields and record qualification, routing and onboarding
+evidence gaps as review warnings. A metadata preview does not prove business
+readiness. All Conditions comparison and concurrency checks complete before any
+Work Skill or Group write; approval cannot override a blocked replacement.
 It validates group members and capacity rationale, resolves the requested execution direction, confirms an
 active English language in the target environment, and retrieves an
 object-or-absent baseline for every label. It then writes an immutable preview
@@ -167,15 +169,13 @@ Start customer data collection from
 [`assets/Work_Skills_End_User_Input_Template.xlsx`](assets/Work_Skills_End_User_Input_Template.xlsx).
 The `Work Skills`, `Work Skill Groups`, and `Work Skill Group Members` sheets
 are executable input. Groups run only after their member Work Skills and retain
-the declared member ratios. The `Work Skill Conditions` sheet is for design
-capture only and remains blocked from execution until its separate API identity
-contract is implemented.
+the declared member ratios. The legacy `Work Skill Conditions` sheet captures design intent. Executable Conditions input requires the canonical columns documented in `ora-resource/ora_rest_execution.md`; never treat display labels as API identities.
 
 ## CSV Export, Import, and Validation Workflow
 
 `CSVExportImportSupportedFlag` is `UNKNOWN`, so this task is not marked as CSV export/import supported in the effective setup-task catalog.
 
-Do not route CSV export work to `shared.setup-export.task-level-export` or CSV import work to `core.data-loader` unless live Fusion metadata or Oracle guidance confirms support. Use `shared.validation.setup-data-validator` only when a setup data artifact is available for review. Use `shared.validation.reference-data-validator` when the task depends on cross-pillar reference data.
+CSV package export/import is outside this skill. Do not select a loader or import/export fallback. Use `shared.validation.setup-data-validator` only when a setup data artifact is available for review. Use `shared.validation.reference-data-validator` when the task depends on cross-pillar reference data.
 
 
 ## Inputs
@@ -209,7 +209,7 @@ steps. This service option does not skip those gates or authorize setup writes.
 ## Workbook Intake Service
 
 Workbook adapters use the local guarded XLSX primitive in
-`pillars/cx/field-service/scripts/guarded_xlsx.py` for bounded ZIP/XML parsing.
+`pillars/cx/field-service/scheduling-and-dispatch/scripts/guarded_xlsx.py` for bounded ZIP/XML parsing.
 Task-specific field mapping and business rules remain in this package.
 The reader performs no external calls and does not select an execution route
 or grant load approval.
@@ -221,3 +221,11 @@ for checksum-bound approval. Default caller output remains the implementation
 summary, and durable evidence remains redacted. The option is rejected in
 execute mode. Completed and no-change runs do not require a preview to report
 their terminal result. Keep captured exact output in private OS-temporary storage.
+
+Project evidence uses the Field Service `ProjectWorkspace` interface: reject invalid IDs, symlinked workspace components, unsafe destinations and uninitialized state before execution. Run records are append-only; state replacement and token-log appends use descriptor-based pillar I/O. If diagnostic storage fails after writes, return structured partial progress and both failure classes; never replay successful requests.
+
+## API Run Book Tracking
+
+Follow [the Field Service API tracking contract](../references/api-runbook-tracking.md) for local plan preparation and project-bound Run Book status. This skill uses no Data Loader execution or configuration. Keep Core-generated Run Book task types unchanged; tracking metadata does not select the setup executor. Manual-tracking conversion is optional and must not block the existing project workflow. Execute through this pillar runner with ora_rest_execution after the normal project and approval gates; never replay setup writes to synchronize status.
+
+Follow the payload preservation and completeness rules in [the REST execution contract](ora-resource/ora_rest_execution.md#configuration-payload-preservation-and-completeness) before creating an approval preview.

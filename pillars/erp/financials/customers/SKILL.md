@@ -77,6 +77,7 @@ workspace_outputs:
     versioning_policy: "append-only"
 required_setup_tasks:
   - "ORA_AR_MANAGE_CUSTOMER_UPLOADS"
+  - "AR_MANAGE_RECEIVABLES_CUSTOMER_PROFILE_CLASSES"
 applicability:
   industries:
     - "All"
@@ -107,6 +108,7 @@ Use this functional-area skill after Financials scope is confirmed and the proje
 ## Setup Tasks
 
 1. [Manage Customer Uploads](manage-customer-uploads/SKILL.md) (`ORA_AR_MANAGE_CUSTOMER_UPLOADS`)
+2. [Manage Receivables Customer Profile Classes](manage-receivables-customer-profile-classes/SKILL.md) (`AR_MANAGE_RECEIVABLES_CUSTOMER_PROFILE_CLASSES`)
 
 ## Inputs
 

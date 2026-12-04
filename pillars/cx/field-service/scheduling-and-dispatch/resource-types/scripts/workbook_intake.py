@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ElementTree
 import zipfile
 
 import sys
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 from guarded_xlsx import GuardedWorkbook, column_index, shared_string
 
 

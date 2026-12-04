@@ -55,3 +55,11 @@ Runtime: Python 3.10+, standard library only. The contract validator supports th
 Per-run HTML includes calculated status/scope cards, a leading Run Book task table, explicit gaps/blockers, owners/actions, requirement mappings, expected/observed assertion evidence, manual attribution and cleanup disposition. Counts are derived from validated input; missing observations and unknown transaction counts remain visibly unknown. A task's completed status is not a passing value assertion.
 
 For the final project handoff, use the separate [executive summary contract](executive-summary-contract.md) to publish an append-only `index.html` and `index.json` from explicitly selected prior report pairs. It preserves historical failures, missing stages and separate stage scopes. It never concatenates transaction runs into one check invocation or converts historical counts into overall project readiness. This local step does not authorize additional live status calls or persistence of Data Loader session data.
+
+## Execution object counts
+
+Use [execution-object-evidence.md](execution-object-evidence.md) for the optional
+validation-owned v1.0 extension, detailed object results and top summary counts.
+Object counts remain separate from check outcomes, task completion and cleanup.
+Unknown evidence never becomes zero; repeated execution observations reconcile
+by stable execution/object identity.

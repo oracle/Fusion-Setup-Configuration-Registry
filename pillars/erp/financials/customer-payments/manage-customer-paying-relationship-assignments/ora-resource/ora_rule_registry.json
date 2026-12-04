@@ -1,0 +1,563 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "AR_MANAGE_CUSTOMER_PAYING_RELATIONSHIP_ASSIGNMENTS",
+      "task_name": "Manage Customer Paying Relationship Assignments",
+      "start_node": "PAYREL.INPUT",
+      "nodes": [
+        {
+          "id": "PAYREL.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "PAYREL.LOOKUPS",
+            "fail": "PAYREL.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every selected request",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 42
+          },
+          "readiness": {
+            "status": "incomplete",
+            "blocking_reasons": [
+              {
+                "file": "ora_input_validation.md",
+                "line": 27,
+                "column": "What Happens",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_input_validation.md",
+                "line": 34,
+                "column": "Next Action",
+                "message": "Value is TBD"
+              }
+            ]
+          }
+        },
+        {
+          "id": "PAYREL.LOOKUPS",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "pass": "PAYREL.DEPENDENCIES",
+            "fail": "PAYREL.ERROR"
+          },
+          "prerequisites": [
+            "PAYREL.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every selected request",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 38
+          },
+          "readiness": {
+            "status": "incomplete",
+            "blocking_reasons": [
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 11,
+                "column": "Request Path or URL",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 12,
+                "column": "Request Path or URL",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 13,
+                "column": "Request Path or URL",
+                "message": "Value is TBD"
+              }
+            ]
+          }
+        },
+        {
+          "id": "PAYREL.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "PAYREL.DEFAULTS",
+            "fail": "PAYREL.ERROR"
+          },
+          "prerequisites": [
+            "PAYREL.LOOKUPS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every selected request",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "incomplete",
+            "blocking_reasons": [
+              {
+                "file": "ora_dependency_readiness.md",
+                "line": 17,
+                "column": "Value Source",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_dependency_readiness.md",
+                "line": 18,
+                "column": "Value Source",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_dependency_readiness.md",
+                "line": 19,
+                "column": "Value Source",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_dependency_readiness.md",
+                "line": 20,
+                "column": "Values to Fill",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_dependency_readiness.md",
+                "line": 20,
+                "column": "Value Source",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_dependency_readiness.md",
+                "line": 21,
+                "column": "Values to Fill",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_dependency_readiness.md",
+                "line": 21,
+                "column": "Value Source",
+                "message": "Value is TBD"
+              }
+            ]
+          }
+        },
+        {
+          "id": "PAYREL.DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "PAYREL.DESIGN",
+            "fail": "PAYREL.ERROR"
+          },
+          "prerequisites": [
+            "PAYREL.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every selected request",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 21
+          },
+          "readiness": {
+            "status": "incomplete",
+            "blocking_reasons": [
+              {
+                "file": "ora_defaulting_rules.md",
+                "line": 11,
+                "column": "Default Value",
+                "message": "Value is TBD"
+              }
+            ]
+          }
+        },
+        {
+          "id": "PAYREL.DESIGN",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "PAYREL.READY",
+            "fail": "PAYREL.ERROR"
+          },
+          "prerequisites": [
+            "PAYREL.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every selected request",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PAYREL.READY",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "PAYREL.VALIDATED",
+            "fail": "PAYREL.ERROR"
+          },
+          "prerequisites": [
+            "PAYREL.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every selected request",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 48
+          },
+          "readiness": {
+            "status": "incomplete",
+            "blocking_reasons": [
+              {
+                "file": "ora_error_handling.md",
+                "line": 11,
+                "column": "What Should Happen",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_error_handling.md",
+                "line": 14,
+                "column": "What Should Happen",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_error_handling.md",
+                "line": 33,
+                "column": "What Must Be Shown",
+                "message": "Value is TBD"
+              }
+            ]
+          }
+        },
+        {
+          "id": "PAYREL.VALIDATED",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PAYREL.READY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return validated task-rule findings only; no Fusion completion or mutation authority",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 49
+          },
+          "readiness": {
+            "status": "incomplete",
+            "blocking_reasons": [
+              {
+                "file": "ora_error_handling.md",
+                "line": 11,
+                "column": "What Should Happen",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_error_handling.md",
+                "line": 14,
+                "column": "What Should Happen",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_error_handling.md",
+                "line": 33,
+                "column": "What Must Be Shown",
+                "message": "Value is TBD"
+              }
+            ]
+          }
+        },
+        {
+          "id": "PAYREL.ERROR",
+          "node_type": "step",
+          "sequence": 90,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Any declared prior-node failure",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 50
+          },
+          "readiness": {
+            "status": "incomplete",
+            "blocking_reasons": [
+              {
+                "file": "ora_error_handling.md",
+                "line": 11,
+                "column": "What Should Happen",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_error_handling.md",
+                "line": 14,
+                "column": "What Should Happen",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_error_handling.md",
+                "line": 33,
+                "column": "What Must Be Shown",
+                "message": "Value is TBD"
+              }
+            ]
+          }
+        },
+        {
+          "id": "RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 100,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Issue disposition returned to invoking workflow",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 51
+          },
+          "readiness": {
+            "status": "incomplete",
+            "blocking_reasons": [
+              {
+                "file": "ora_error_handling.md",
+                "line": 11,
+                "column": "What Should Happen",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_error_handling.md",
+                "line": 14,
+                "column": "What Should Happen",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_error_handling.md",
+                "line": 33,
+                "column": "What Must Be Shown",
+                "message": "Value is TBD"
+              }
+            ]
+          }
+        }
+      ],
+      "readiness": {
+        "status": "incomplete",
+        "blocking_reasons": [
+          {
+            "node_id": "PAYREL.INPUT",
+            "file": "ora_input_validation.md",
+            "line": 27,
+            "column": "What Happens",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "PAYREL.INPUT",
+            "file": "ora_input_validation.md",
+            "line": 34,
+            "column": "Next Action",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "PAYREL.LOOKUPS",
+            "file": "ora_reference_lookups.md",
+            "line": 11,
+            "column": "Request Path or URL",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "PAYREL.LOOKUPS",
+            "file": "ora_reference_lookups.md",
+            "line": 12,
+            "column": "Request Path or URL",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "PAYREL.LOOKUPS",
+            "file": "ora_reference_lookups.md",
+            "line": 13,
+            "column": "Request Path or URL",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "PAYREL.DEPENDENCIES",
+            "file": "ora_dependency_readiness.md",
+            "line": 17,
+            "column": "Value Source",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "PAYREL.DEPENDENCIES",
+            "file": "ora_dependency_readiness.md",
+            "line": 18,
+            "column": "Value Source",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "PAYREL.DEPENDENCIES",
+            "file": "ora_dependency_readiness.md",
+            "line": 19,
+            "column": "Value Source",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "PAYREL.DEPENDENCIES",
+            "file": "ora_dependency_readiness.md",
+            "line": 20,
+            "column": "Values to Fill",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "PAYREL.DEPENDENCIES",
+            "file": "ora_dependency_readiness.md",
+            "line": 20,
+            "column": "Value Source",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "PAYREL.DEPENDENCIES",
+            "file": "ora_dependency_readiness.md",
+            "line": 21,
+            "column": "Values to Fill",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "PAYREL.DEPENDENCIES",
+            "file": "ora_dependency_readiness.md",
+            "line": 21,
+            "column": "Value Source",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "PAYREL.DEFAULTS",
+            "file": "ora_defaulting_rules.md",
+            "line": 11,
+            "column": "Default Value",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "PAYREL.READY",
+            "file": "ora_error_handling.md",
+            "line": 11,
+            "column": "What Should Happen",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "PAYREL.READY",
+            "file": "ora_error_handling.md",
+            "line": 14,
+            "column": "What Should Happen",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "PAYREL.READY",
+            "file": "ora_error_handling.md",
+            "line": 33,
+            "column": "What Must Be Shown",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "PAYREL.VALIDATED",
+            "file": "ora_error_handling.md",
+            "line": 11,
+            "column": "What Should Happen",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "PAYREL.VALIDATED",
+            "file": "ora_error_handling.md",
+            "line": 14,
+            "column": "What Should Happen",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "PAYREL.VALIDATED",
+            "file": "ora_error_handling.md",
+            "line": 33,
+            "column": "What Must Be Shown",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "PAYREL.ERROR",
+            "file": "ora_error_handling.md",
+            "line": 11,
+            "column": "What Should Happen",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "PAYREL.ERROR",
+            "file": "ora_error_handling.md",
+            "line": 14,
+            "column": "What Should Happen",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "PAYREL.ERROR",
+            "file": "ora_error_handling.md",
+            "line": 33,
+            "column": "What Must Be Shown",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "RETURN_ISSUES",
+            "file": "ora_error_handling.md",
+            "line": 11,
+            "column": "What Should Happen",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "RETURN_ISSUES",
+            "file": "ora_error_handling.md",
+            "line": 14,
+            "column": "What Should Happen",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "RETURN_ISSUES",
+            "file": "ora_error_handling.md",
+            "line": 33,
+            "column": "What Must Be Shown",
+            "message": "Value is TBD"
+          }
+        ]
+      }
+    }
+  ]
+}

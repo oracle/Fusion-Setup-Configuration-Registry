@@ -27,20 +27,24 @@
 
 ## Required DFF Gate
 
-This gate covers FA_BOOK_CONTROLS and JGxFABookControls independently,
-using one batch-level definition export. Unverified regional definition,
-application identity, applicability, or context blocks readiness.
-Missing metadata cannot be treated as a nonapplicable result.
+This gate uses shared DFF/GDF definition metadata from one batch-level export,
+scoped independently to FA_BOOK_CONTROLS and JGxFABookControls. Apply the
+Regional Book Information context gate in ora_reference_lookups.md. No supplied
+GDF context and no requested regional values means NOT APPLICABLE for that
+request scope and must continue without a regional blocker, even if its GDF
+definition is absent from the shared export. For a supplied GDF context,
+unverified definition, application identity, context, or required fields blocks
+that requested scope. This does not waive ordinary DFF validation.
 
 The existing reference and dependency stages must include
-`resolve_asset_book_dff_segments`. Missing required DFF input, unresolved
-context, or invalid/unverified values blocks readiness before Design
-Preview, prerequisite preparation, or book-package generation.
+`resolve_asset_book_dff_segments`. Unverified applicable ordinary DFF evidence,
+missing required input, an unresolved supplied GDF context, or invalid/unverified applicable
+values blocks readiness before Design Preview, prerequisite preparation, or
+book-package generation.
 
-One batch-level definition export supports all per-book checks. A missing
-or incomplete export cannot be treated as evidence that no segments are
-required. A complete definition with no applicable required segments passes
-the required-input check without demanding additional values.
+Apply the scoped outcomes in Asset Book DFF Resolution.
+A resolved `NO_CONFIGURED_DFF` scope passes this gate; an unverified export
+does not. Optional values may be skipped without blocking readiness.
 
 ## Dependency Classification
 

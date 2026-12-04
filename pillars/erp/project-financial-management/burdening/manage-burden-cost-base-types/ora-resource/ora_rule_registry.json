@@ -1,0 +1,426 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJF_MANAGE_BURDEN_COST_BASE_TYPES",
+      "task_name": "Manage Burden Cost Base Types",
+      "start_node": "PJFBCBT.VALIDATE",
+      "nodes": [
+        {
+          "id": "PJFBCBT.VALIDATE",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJFBCBT.DEPENDENCIES",
+            "delete_blocked": "PJFBCBT.DELETE_BLOCKED",
+            "issues": "PJFBCBT.ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every request; classify delete as delete_blocked before any lookup",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBCBT.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PJFBCBT.LOOKUP_TYPE",
+            "issues": "PJFBCBT.ISSUES"
+          },
+          "prerequisites": [
+            "PJFBCBT.VALIDATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every supported request; evaluate only applicable dependencies",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBCBT.LOOKUP_TYPE",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "matched": "PJFBCBT.LOOKUP_CODE",
+            "not_applicable": "PJFBCBT.LOOKUP_CODE",
+            "failure": "PJFBCBT.FAILED"
+          },
+          "prerequisites": [
+            "PJFBCBT.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every supported request; select only resolve_pjf_cost_base_type, or not_applicable for export",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 137
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBCBT.LOOKUP_CODE",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJFBCBT.LOOKUP_METADATA",
+            "not_applicable": "PJFBCBT.LOOKUP_METADATA",
+            "failure": "PJFBCBT.FAILED"
+          },
+          "prerequisites": [
+            "PJFBCBT.LOOKUP_TYPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Select resolve_pjf_cost_base_type_meaning for name-only specific-row review or mutation, otherwise find_pjf_cost_base_type_code for an exact code, or not_applicable when no code delta or specific-row review",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 138
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBCBT.LOOKUP_METADATA",
+          "node_type": "step",
+          "sequence": 41,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJFBCBT.LOOKUP_MODULES",
+            "not_applicable": "PJFBCBT.LOOKUP_MODULES",
+            "failure": "PJFBCBT.FAILED"
+          },
+          "prerequisites": [
+            "PJFBCBT.LOOKUP_CODE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Select read_pjf_lookup_metadata only for maintenance or fractional business create; otherwise not_applicable",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 139
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBCBT.LOOKUP_MODULES",
+          "node_type": "step",
+          "sequence": 42,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJFBCBT.LOOKUP_MODULE_ITEM",
+            "not_applicable": "PJFBCBT.LOOKUP_MODULE_ITEM",
+            "failure": "PJFBCBT.FAILED"
+          },
+          "prerequisites": [
+            "PJFBCBT.LOOKUP_METADATA"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Select find_pjf_module_reference only when explicit parent-update supplies Module; otherwise not_applicable",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 140
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBCBT.LOOKUP_MODULE_ITEM",
+          "node_type": "step",
+          "sequence": 43,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJFBCBT.LOOKUP_DETAILS",
+            "not_applicable": "PJFBCBT.LOOKUP_DETAILS",
+            "failure": "PJFBCBT.FAILED"
+          },
+          "prerequisites": [
+            "PJFBCBT.LOOKUP_MODULES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Select read_pjf_module_item only after unique Module selection; otherwise not_applicable",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 141
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBCBT.LOOKUP_DETAILS",
+          "node_type": "step",
+          "sequence": 45,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJFBCBT.DEFAULTS",
+            "not_applicable": "PJFBCBT.DEFAULTS",
+            "failure": "PJFBCBT.FAILED"
+          },
+          "prerequisites": [
+            "PJFBCBT.LOOKUP_MODULE_ITEM"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Acquire only requested DFF/context and value-set evidence through the declared extension read routes before local preparation; otherwise not_applicable",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 142
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBCBT.DEFAULTS",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "PJFBCBT.DESIGN",
+            "not_applicable": "PJFBCBT.DESIGN",
+            "issues": "PJFBCBT.ISSUES"
+          },
+          "prerequisites": [
+            "PJFBCBT.LOOKUP_DETAILS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every supported request; not_applicable when no default is needed",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBCBT.DESIGN",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "PJFBCBT.EXECUTION_GATE",
+            "issues": "PJFBCBT.ISSUES"
+          },
+          "prerequisites": [
+            "PJFBCBT.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every supported request; evaluate operation-applicable rules including review/export",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBCBT.EXECUTION_GATE",
+          "node_type": "decision",
+          "sequence": 70,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "apps_common_ready": "PJFBCBT.APPS_COMMON_READY",
+            "fsm_ready": "PJFBCBT.FSM_READY",
+            "review_complete": "PJFBCBT.REVIEW_COMPLETE",
+            "issues": "PJFBCBT.ISSUES"
+          },
+          "prerequisites": [
+            "PJFBCBT.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Select preview-ready supported route or verified no-change review_complete; no mutation preview or approval for an empty effective delta",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 89
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBCBT.APPS_COMMON_READY",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJFBCBT.EXECUTION_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validated supported code mutation ready for Apps Common preview, then its explicit approval gate; not execution success",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 90
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBCBT.FSM_READY",
+          "node_type": "terminal",
+          "sequence": 81,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJFBCBT.EXECUTION_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validated create/update package ready for Task Hook preview, then Data Loader single approval gate; not approved or imported",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 91
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBCBT.REVIEW_COMPLETE",
+          "node_type": "terminal",
+          "sequence": 82,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJFBCBT.EXECUTION_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Review, export planning or verified no-change update completed without mutation; no preview, approval or PATCH",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 92
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBCBT.DELETE_BLOCKED",
+          "node_type": "terminal",
+          "sequence": 83,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Delete is permanently unsupported by product scope",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 93
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBCBT.ISSUES",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Input, scope, approval, package, or design issue was returned without mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 94
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBCBT.FAILED",
+          "node_type": "terminal",
+          "sequence": 91,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Read, capability execution, or verification result failed or was ambiguous",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 95
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

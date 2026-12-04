@@ -1,6 +1,7 @@
 # Manage Transaction Sources Defaulting Rules
 
 
+
 ## Standard Defaults
 
 | Field | Default Value | Applies When | Override User Value? | Resolver |

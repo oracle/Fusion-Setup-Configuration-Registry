@@ -1,6 +1,6 @@
 {
-  "count": 48,
-  "totalResults": 48,
+  "count": 49,
+  "totalResults": 49,
   "items": [
     {
       "TaskCode": "HRT_MANAGE_QUESTIONS",
@@ -465,6 +465,15 @@
       "FunctionalAreaCode": "ORA_LEARNING_MANAGEMENT_LOCATIONS",
       "FunctionalAreaName": "Learning Management Locations",
       "DisplaySequence": "17"
+    },
+    {
+      "TaskCode": "AR_MANAGE_APPLICATION_RULE_SETS",
+      "TaskName": "Manage Application Rule Sets",
+      "Pillar": "ERP",
+      "OfferingCode": "XLE_FINANCIALS_JUR",
+      "OfferingName": "Financials",
+      "FunctionalAreaCode": "ORA_FIN_CUSTOMER_PAYMENTS",
+      "FunctionalAreaName": "Customer Payments"
     }
   ]
 }

@@ -221,12 +221,10 @@ def module(name, path):
 
 
 def persist_report(report, output, project, inputs, skill_id='erp.financials.expenses', extra_artifacts=()):
-    paths = module('artifact_paths', REPO / 'core/project-mgmt/artifact-registry-manager/scripts/project_artifact_paths.py')
-    paths.validate_artifact_path(output, project)
-    output.parent.mkdir(parents=True, exist_ok=True)
-    with output.open('x') as handle:
-        json.dump(report, handle, indent=2)
-        handle.write('\n')
+    paths = module('expenses_ebs_artifacts', EXPENSES / 'scripts/ebs_artifacts.py')
+    paths.validate_artifact_path(output, project, repository_root=REPO)
+    with paths.artifact_directory(output.parent, project, repository_root=REPO) as directory:
+        paths.publish_json(directory, output.name, report)
     logger = module('token_logger', REPO / 'core/project-mgmt/scripts/token_usage_logger.py')
     logger.append_token_usage_log(project_id=project.name, skill_id=skill_id,
         task='EBS profile local intake', trigger='Explicit profile migration intake',

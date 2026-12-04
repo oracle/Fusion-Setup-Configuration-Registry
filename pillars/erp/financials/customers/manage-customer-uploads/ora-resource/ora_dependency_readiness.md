@@ -1,6 +1,7 @@
 # Customers Dependency Readiness
 
 
+
 Before any runtime read or central handoff, apply
 [governed read routes](../references/governed-read-routes.md). The task-only
 revision selects task-owned customer read mapping and attempt evidence through

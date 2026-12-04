@@ -52,10 +52,13 @@ submission, HTTP retry or generalized diagnostics infrastructure.
    fresh complete public BO/FBDI metadata and loader action-capability evidence.
    Follow [registration evidence](registration-evidence.md). This is customer
    prerequisite evidence, not proof of core approval or an exported core plan.
-   A changed route or BO update marker requires deployment review. The marker
-   cannot prove child/private recipe immutability. The full recipe remains a
-   deployment qualification; do not require implementor SQL or claim REST read
-   the private recipe. Core resolves and binds its own execution route.
+   A changed public identity or route requires deployment review. Public
+   LastUpdateDate describes the generated template, not registration freshness;
+   missing/null or newer template dates alone do not block a qualified recipe.
+   Private recipe drift remains unknown. The full recipe remains a deployment
+   qualification; known registration changes require renewed qualification.
+   Do not require implementor SQL or claim REST read the private recipe.
+   Core resolves and binds its own execution route.
 5. Review authentication and authorization separately from metadata matching.
    Identify the actual core OAuth principal and retain the results of the
    applicable read-only preflight. Successful metadata reads establish read

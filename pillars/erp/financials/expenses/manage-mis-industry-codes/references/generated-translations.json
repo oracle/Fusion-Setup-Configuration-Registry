@@ -1,0 +1,10 @@
+{
+  "schema_version": "mis-generated-translations-v1",
+  "scope": "New-code framework-owned rows only; no independent translation authoring or changes to retained translations.",
+  "framework": "oracle.apps.fnd.applcore.oaext.model.OAEntityImpl",
+  "source_ids": ["SRC-MIS-TRANSLATION-EO", "SRC-MIS-TL-ASSOCIATION", "SRC-MIS-OA-MLS", "SRC-MIS-INSTALLED-LANGUAGES"],
+  "framework_documentation": "https://docs.oracle.com/cd/E39540_01/fa_apirefs.1111/e22562/oracle/apps/fnd/applcore/oaext/model/OAEntityImpl.html",
+  "installed_language_documentation": "https://docs.oracle.com/en/cloud/saas/applications-common/26c/farca/op-https-servername-api-boss-data-objects-ora-commonappsinfra-objects-v1-languages-views-installedlanguage-get.html",
+  "source_language_scope": "Verify a nonblank installed language shared by the generated rows of a parent. Retain raw SourceLang. Equality to the unobserved import-session language is not asserted.",
+  "qualification_limit": "Current EO/owned mapping plus documented framework expectation; actual deployment behavior must be confirmed by the governed fresh post-import export. Archived framework API is 11g; installed-language REST page uses 26C because newer 26D/27A equivalents were unavailable."
+}

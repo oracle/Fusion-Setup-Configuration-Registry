@@ -2,6 +2,10 @@
 """Extract exact candidate CSVs and a string-grid manifest for workbook review."""
 
 from __future__ import annotations
+import sys as _artifact_sys
+from pathlib import Path as _ArtifactPath
+_artifact_sys.path.insert(0, str(_ArtifactPath(__file__).resolve().parent))
+from artifact_publication import publish_files, publish_json
 
 import argparse
 import csv
@@ -51,16 +55,14 @@ def prepare_review(candidate: Path, output_dir: Path) -> dict:
         "candidate": {"zip": str(candidate.resolve()), "sha256": sha256_file(candidate)},
         "csvs": csvs,
     }
-    output_dir.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix=".csv-review-", dir=output_dir.parent) as temporary:
-        staged = Path(temporary) / "review"
-        staged.mkdir()
-        for entry in csvs:
-            (staged / entry["member"]).write_bytes(members[entry["member"]])
-        (staged / "csv-review.json").write_text(
-            json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-        )
-        staged.rename(output_dir)
+    files = {}
+    for entry in csvs:
+        name = entry["member"]
+        if Path(name).name != name or name in {".", "..", "csv-review.json"}:
+            raise CandidateBuildError("Review CSV members must have distinct flat filenames.")
+        files[output_dir / name] = members[name]
+    files[output_dir / "csv-review.json"] = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    publish_files(files)
     return manifest
 
 

@@ -127,7 +127,7 @@
     "Existing-row combinations outside exact reviewed live cases retain their exact field-uncertainty/native approval route.",
     "Determinants, key/status/currency updates, physical deletion and retry remain outside this admission."
   ],
-  "series": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64",
+  "series": "SOURCE-SNAPSHOT-a832b44f25f2",
   "label": "261028.0600.S",
   "create_field_contract": {
     "sourceIds": [

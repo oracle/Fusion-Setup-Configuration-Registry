@@ -3,6 +3,10 @@
 The output contains source data. Persist it only in the untracked project workspace.
 Blank source cells are unspecified, not Optional; retain EBS audit data as provenance.
 """
+import sys as _artifact_sys
+from pathlib import Path as _ArtifactPath
+_artifact_sys.path.insert(0, str(_ArtifactPath(__file__).resolve().parent))
+from artifact_publication import publish_files as _publish_artifact_files, publish_json as _publish_artifact_json
 import argparse
 import csv
 import hashlib
@@ -206,10 +210,7 @@ def main():
             source['businessUnitMappings'] = json.loads(args.business_unit_mappings.read_text())
         result = normalize(source)
         if not args.dry_run:
-            fd = os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-            with os.fdopen(fd, 'w', encoding='utf-8') as stream:
-                json.dump(result, stream, indent=2)
-                stream.write('\n')
+            _publish_artifact_json(args.output, result)
         print(json.dumps({k: result[k] for k in ('input_status', 'mapping_status', 'execution_status',
                                                'source_record_count', 'issues', 'submission_allowed')}))
         return 1 if result['issues'] else 0

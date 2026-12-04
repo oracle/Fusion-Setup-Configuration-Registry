@@ -7,6 +7,10 @@ new rules may use sequential switch-only and rule-only stages. Other switch
 operations require explicit qualification. Local checks never certify an import.
 """
 from __future__ import annotations
+import sys as _artifact_sys
+from pathlib import Path as _ArtifactPath
+_artifact_sys.path.insert(0, str(_ArtifactPath(__file__).resolve().parent))
+from artifact_publication import publish_files as _publish_artifact_files, publish_json as _publish_artifact_json
 
 import argparse
 import csv
@@ -383,8 +387,7 @@ def main():
             else:
                 content, report = prepare_qualified(baseline, candidate)
             if args.output_zip:
-                with args.output_zip.open('xb') as output:
-                    output.write(content)
+                _publish_artifact_files({args.output_zip: content})
         print(json.dumps(report, indent=2))
     except (AliasError, OSError, json.JSONDecodeError) as error:
         # Never print paths, raw payloads, or values from CSVs.

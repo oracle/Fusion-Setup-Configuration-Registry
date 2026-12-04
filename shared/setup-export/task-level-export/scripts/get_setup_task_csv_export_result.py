@@ -25,6 +25,8 @@ from fsm_csv_export_engine import (
     ERROR_STATUS_CODES,
     SUCCESS_STATUS_CODES,
     ExportScope,
+    validate_export_directory,
+    validate_export_file,
     decode_file_content,
     enclosure_resource as engine_enclosure_resource,
     get_process_status as engine_get_process_status,
@@ -36,6 +38,8 @@ from fsm_csv_export_engine import (
     status_code,
     wait_for_result as engine_wait_for_result,
 )
+from export_artifact_paths import write_export_file
+from fusion_skill_paths import project_exports_root, resolve_project_id
 
 
 def task_scope(task_code: str, *, template_only: bool = False) -> ExportScope:
@@ -91,6 +95,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--properties", default=str(DEFAULT_PROPERTIES_PATH))
     parser.add_argument("--task-code", required=True)
     parser.add_argument("--process-id", required=True)
+    parser.add_argument("--project-id", help="Selected initialized project; outputs must stay in its exports directory.")
     parser.add_argument("--wait-seconds", type=int, default=0)
     parser.add_argument("--poll-interval", type=int, default=10)
     parser.add_argument("--output")
@@ -117,6 +122,15 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = parse_args()
+    args.project_id = resolve_project_id(args.project_id)
+    root = project_exports_root(args.project_id) / 'fsm-csv-export'
+    output_paths = {
+        False: Path(args.output) if args.output else root / f'task-{args.process_id}.zip',
+        True: Path(args.log_output) if args.log_output else root / f'task-{args.process_id}-process-log.txt',
+    }
+    for path in output_paths.values():
+        validate_export_directory(path.parent, args.project_id)
+    validate_export_file(output_paths[args.download_log], args.project_id)
     props = read_properties(Path(args.properties))
     require_props(props, ["environment", "restBaseUrl"])
     access_token = args.access_token or get_access_token(
@@ -180,26 +194,7 @@ def main() -> int:
     )
     content = raw_content if should_download_log else decode_file_content(raw_content)
 
-    if should_download_log:
-        output_path = Path(
-            args.log_output
-            or (
-                f"discovery/{props['environment']}_setup_task_"
-                f"{'csv_template_export' if args.template_only else 'csv_export'}_"
-                f"{args.task_code.lower()}_{args.process_id}_process_log.txt"
-            )
-        )
-    else:
-        output_path = Path(
-            args.output
-            or (
-                f"discovery/{props['environment']}_setup_task_"
-                f"{'csv_template_export' if args.template_only else 'csv_export'}_"
-                f"{args.task_code.lower()}_{args.process_id}.zip"
-            )
-        )
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_bytes(content)
+    output_path = write_export_file(output_paths[should_download_log], content)
 
     print(f"ProcessId: {args.process_id}")
     print(f"StatusCode: {current_status or '(unknown)'}")

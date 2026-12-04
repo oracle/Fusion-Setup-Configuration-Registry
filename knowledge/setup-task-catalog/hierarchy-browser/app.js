@@ -392,6 +392,7 @@ function renderDetails() {
     addFact(facts, "Task list item", node.meta.taskListItemShortName);
     addFact(facts, "Display sequence", node.meta.displaySequence);
     addFact(facts, "Mandatory flag", node.meta.MandatoryFlag);
+    addFact(facts, "Scope available", node.meta.scopeAvailable ?? "Unknown");
     addFact(facts, "CSV export/import", node.meta.csvExportImportSupportedFlag);
     addFact(facts, "Export/import", node.meta.exportImportSupportedFlag);
   }

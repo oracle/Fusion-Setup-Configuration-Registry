@@ -49,7 +49,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 184
+            "line": 186
           },
           "readiness": {
             "status": "ready",
@@ -96,7 +96,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 51
+            "line": 54
           },
           "readiness": {
             "status": "ready",
@@ -118,11 +118,11 @@
             "SYS.COLLECT_CREATE_INPUTS"
           ],
           "on_failure": "stop",
-          "applies_when": "System Controls absence is confirmed and local creation inputs are valid. Execute resolve_system_controls_dff_segments before structure dependency resolution, reference preview, or package preparation.",
+          "applies_when": "System Controls absence is confirmed and local creation inputs are valid. Execute resolve_system_controls_dff_segments before structure dependency resolution, reference preview, or package preparation. Apply System Controls DFF Resolution: a scoped NO_CONFIGURED_DFF outcome returns resolved even when other DFF scopes are configured.",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 185
+            "line": 187
           },
           "readiness": {
             "status": "ready",
@@ -172,7 +172,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 186
+            "line": 188
           },
           "readiness": {
             "status": "ready",
@@ -222,7 +222,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 34
+            "line": 37
           },
           "readiness": {
             "status": "ready",
@@ -247,7 +247,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 52
+            "line": 55
           },
           "readiness": {
             "status": "ready",
@@ -271,7 +271,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 53
+            "line": 56
           },
           "readiness": {
             "status": "ready",
@@ -295,7 +295,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 54
+            "line": 57
           },
           "readiness": {
             "status": "ready",
@@ -319,7 +319,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 55
+            "line": 58
           },
           "readiness": {
             "status": "ready",
@@ -343,7 +343,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 56
+            "line": 59
           },
           "readiness": {
             "status": "ready",
@@ -367,7 +367,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 57
+            "line": 60
           },
           "readiness": {
             "status": "ready",
@@ -389,7 +389,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 58
+            "line": 61
           },
           "readiness": {
             "status": "ready",
@@ -409,7 +409,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 59
+            "line": 62
           },
           "readiness": {
             "status": "ready",

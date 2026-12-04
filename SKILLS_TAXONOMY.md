@@ -19,7 +19,7 @@ The domain links below help you explore available guidance. Each selected workfl
 | [router](router/) | 3 | Implementation orchestration | Objective classification, workflow coordination, and next-action planning. |
 | [core](core/) | 34 | Reusable technical services | Onboarding, authentication, API services, data loading, Run Books, environment checks, project state, and report generation. |
 | [shared](shared/) | 86 | Cross-pillar implementation methods | Intake, planning, baseline assessment, setup movement, validation, conversion, integration, extensibility, reporting, and instance strategy. |
-| [pillars](pillars/) | 1,082 | Business-domain guidance | Common, CX, ERP, HCM, and SCM offering, functional-area, setup-task, and specialized guidance. |
+| [pillars](pillars/) | 1,142 | Business-domain guidance | Common, CX, ERP, HCM, and SCM offering, functional-area, setup-task, and specialized guidance. |
 
 Supporting areas supply reference material and preserve implementation work:
 
@@ -34,7 +34,7 @@ Implementation outputs belong to the selected `project/{project_id}` workspace. 
 
 ## Current Catalog Summary
 
-Total included skill manifests: **1,205**.
+Total included skill manifests: **1,265**.
 
 This snapshot counts each included `SKILL.md` under the four skill layers once, including nested skills and compatibility redirects. Release distribution exclusions apply before counting or selecting navigation links: excluded directories and their descendants contribute no entries. Supporting documents and project artifacts are outside the count. These are manifest counts, not counts of distinct executable operations or completed implementation tasks.
 
@@ -43,10 +43,10 @@ This snapshot counts each included `SKILL.md` under the four skill layers once, 
 | Layer | Count |
 | --- | ---: |
 | Core | 34 |
-| Pillar | 1,082 |
+| Pillar | 1,142 |
 | Router | 3 |
 | Shared | 86 |
-| **Total** | **1,205** |
+| **Total** | **1,265** |
 
 The manifest layer value `pillar` corresponds to the repository folder `pillars/`.
 
@@ -54,16 +54,15 @@ The manifest layer value `pillar` corresponds to the repository folder `pillars/
 
 | Declared type | Count | How to interpret it |
 | --- | ---: | --- |
-| `advisory` | 32 | Guidance, recommendations, and design considerations. |
+| `advisory` | 34 | Guidance, recommendations, and design considerations. |
 | `assessment` | 16 | Scope, requirements, current-state, or readiness assessment. |
 | `export` | 5 | Preparation or retrieval of setup packages and related export artifacts. |
-| `import` | 66 | Import preparation, coordination, or execution within the owning workflow. |
-| `orchestration` | 148 | Coordination of skills, business domains, or implementation activities. |
-| `planning` | 916 | Roadmaps, dependencies, functional-area guidance, and setup-task preparation. |
-| `support` | 1 | Supporting task execution, as declared by the current manifest. |
+| `import` | 65 | Import preparation, coordination, or execution within the owning workflow. |
+| `orchestration` | 158 | Coordination of skills, business domains, or implementation activities. |
+| `planning` | 966 | Roadmaps, dependencies, functional-area guidance, and setup-task preparation. |
 | `validation` | 7 | Checks of configuration, evidence, or readiness. |
 | `verification` | 14 | Verification of specific outcomes within the skill's declared scope. |
-| **Total** | **1,205** |  |
+| **Total** | **1,265** |  |
 
 Types report the values declared in the current manifests, including `support`; they do not assert schema conformance or replace the workflow descriptions.
 
@@ -71,11 +70,11 @@ Types report the values declared in the current manifests, including `support`; 
 
 | Declared execution mode | Count | What to expect |
 | --- | ---: | --- |
-| `advisory` | 28 | Guidance for the implementer to apply. |
-| `assisted` | 962 | Guided work, artifacts, or recommendations requiring human involvement. |
+| `advisory` | 30 | Guidance for the implementer to apply. |
+| `assisted` | 1,001 | Guided work, artifacts, or recommendations requiring human involvement. |
 | `automated` | 7 | Supported actions executed by automation under the workflow's checks and approvals. |
-| `hybrid` | 208 | A combination of automation and human decisions or approvals. |
-| **Total** | **1,205** |  |
+| `hybrid` | 227 | A combination of automation and human decisions or approvals. |
+| **Total** | **1,265** |  |
 
 ### By Pillar Value
 
@@ -84,12 +83,12 @@ Types report the values declared in the current manifests, including `support`; 
 | Common | 92 |
 | Core | 31 |
 | CX | 210 |
-| ERP | 132 |
+| ERP | 192 |
 | HCM | 457 |
 | Router | 3 |
 | SCM | 274 |
 | Not declared | 6 |
-| **Total** | **1,205** |
+| **Total** | **1,265** |
 
 Pillar values describe manifest applicability, so they differ from folder counts. For example, `Common` includes cross-pillar shared skills as well as Common-pillar skills. 6 manifests omit a pillar value and remain included in the other summaries.
 
@@ -116,7 +115,7 @@ Use these domain summaries to locate relevant work. Counts include all nested ma
 | [core/fusion-api](core/fusion-api/) | 16 | Shared REST, FSM, UCM, ESS, CX import/export, and audit services; [Apps Common](core/fusion-api/apps-common/SKILL.md) covers lookups, flexfields, profile options, trees, value sets, and attachment setup. |
 | [core/fusion-ai](core/fusion-ai/) | 1 | [Workflow Agent Invoker](core/fusion-ai/workflow-agent-invoker/SKILL.md) for submitting and tracking supported Fusion AI Studio workflow-agent requests. |
 | [core/project-mgmt](core/project-mgmt/) | 5 | Workspace initialization, resumable project state, artifact registration/versioning, and configuration baselines. |
-| [core/runbook](core/runbook/SKILL.md) | 1 | Run Book and task management for organizing and tracking implementation work in Fusion. |
+| [core/runbook](core/runbook/SKILL.md) | 1 | Create, find, export, import, and manage Run Books; organize implementation tasks, attach supporting files, inspect task details, and track progress in Fusion. |
 | [core/validation](core/validation/) | 1 | [Validation Reporting](core/validation/reporting/SKILL.md) generates local HTML/JSON reports and executive indexes from supplied sanitized evidence. |
 
 ### Shared Implementation Methods
@@ -148,8 +147,8 @@ Pillar folders organize business guidance by offering or specialist domain, then
 | Domain | Count | Coverage and example entry points |
 | --- | ---: | --- |
 | [pillars/common](pillars/common/) | 9 | [Security Console](pillars/common/security-console/SKILL.md): roles, duties, data-security policies, user provisioning, HCM role-provisioning rules, and related security setup across pillars. |
-| [pillars/cx](pillars/cx/) | 210 | [Sales](pillars/cx/sales/SKILL.md), [Service](pillars/cx/service/SKILL.md), [Field Service](pillars/cx/field-service/SKILL.md), [Customer Data Management](pillars/cx/customer-data-management/SKILL.md), [Subscriptions](pillars/cx/subscriptions/SKILL.md), [Configure Price Quote](pillars/cx/configure-price-quote/SKILL.md), [Customer Loyalty](pillars/cx/customer-loyalty/SKILL.md), [Marketing](pillars/cx/marketing/SKILL.md), [Sales Marketing](pillars/cx/sales-marketing/SKILL.md), and [PRM](pillars/cx/prm-offering/SKILL.md). |
-| [pillars/erp](pillars/erp/) | 132 | [Financials](pillars/erp/financials/SKILL.md), [Project Financial Management](pillars/erp/project-financial-management/SKILL.md), [Risk and Security](pillars/erp/risk-and-security/SKILL.md), [Fusion Accounting Hub](pillars/erp/fusion-accounting-hub/SKILL.md), [Grants Management](pillars/erp/grants-management/SKILL.md), [Project Execution Management](pillars/erp/project-execution-management/SKILL.md), [Public Sector Permits](pillars/erp/public-sector-permits/SKILL.md), [Public Sector Business Licenses](pillars/erp/public-sector-business-licenses/SKILL.md), [Public Sector Code Enforcement](pillars/erp/public-sector-code-enforcement/SKILL.md), and [Public Sector Planning and Zoning](pillars/erp/public-sector-planning-and-zoning/SKILL.md). |
+| [pillars/cx](pillars/cx/) | 210 | [Sales](pillars/cx/sales/SKILL.md), [Service](pillars/cx/service/SKILL.md), [Field Service](pillars/cx/field-service/SKILL.md), [Customer Data Management](pillars/cx/customer-data-management/SKILL.md), [Subscriptions](pillars/cx/subscriptions/SKILL.md), [Configure Price Quote](pillars/cx/configure-price-quote/SKILL.md), [Customer Loyalty](pillars/cx/customer-loyalty/SKILL.md), [Marketing](pillars/cx/marketing/SKILL.md), [Sales Marketing](pillars/cx/sales-marketing/SKILL.md), [PRM](pillars/cx/prm-offering/SKILL.md), [Help Desk](pillars/cx/help-desk/SKILL.md), and Enterprise Contracts. |
+| [pillars/erp](pillars/erp/) | 192 | [Financials](pillars/erp/financials/SKILL.md), [Project Financial Management](pillars/erp/project-financial-management/SKILL.md), [Risk and Security](pillars/erp/risk-and-security/SKILL.md), [Fusion Accounting Hub](pillars/erp/fusion-accounting-hub/SKILL.md), [Grants Management](pillars/erp/grants-management/SKILL.md), [Project Execution Management](pillars/erp/project-execution-management/SKILL.md), [Public Sector Permits](pillars/erp/public-sector-permits/SKILL.md), [Public Sector Business Licenses](pillars/erp/public-sector-business-licenses/SKILL.md), [Public Sector Code Enforcement](pillars/erp/public-sector-code-enforcement/SKILL.md), and [Public Sector Planning and Zoning](pillars/erp/public-sector-planning-and-zoning/SKILL.md). |
 | [pillars/hcm](pillars/hcm/) | 457 | [Global Human Resources](pillars/hcm/global-human-resources/SKILL.md), [Global Payroll](pillars/hcm/global-payroll/SKILL.md), [Recruiting](pillars/hcm/recruiting/SKILL.md), [HCM Security](pillars/hcm/hcm-security/SKILL.md), [Benefits Configuration](pillars/hcm/benefits-configuration/SKILL.md), [Compensation](pillars/hcm/compensation/SKILL.md), [Goal Management](pillars/hcm/goal-management/SKILL.md), [Learning Management](pillars/hcm/learning-management/SKILL.md), [Performance Management](pillars/hcm/performance-management/SKILL.md), [Succession Management and Talent Pool](pillars/hcm/succession-management-and-talent-pool/SKILL.md), [Talent Review Setup](pillars/hcm/talent-review-setup/SKILL.md), [Workforce Absence Management](pillars/hcm/workforce-absence-management/SKILL.md), [Workforce Scheduling Management](pillars/hcm/workforce-scheduling-management/SKILL.md), [Workforce Time Management](pillars/hcm/workforce-time-management/SKILL.md), [HCM Communicate](pillars/hcm/hcm-communicate/SKILL.md), and [HCM Tool](pillars/hcm/hcm-tool/SKILL.md). |
 | [pillars/scm](pillars/scm/) | 274 | [Manufacturing and Supply Chain Materials Management](pillars/scm/manufacturing-and-supply-chain-materials-management/SKILL.md), [Order Management](pillars/scm/order-management/SKILL.md), [Procurement](pillars/scm/procurement/SKILL.md), [Product Management](pillars/scm/product-management/SKILL.md), and [Supply Chain Planning](pillars/scm/supply-chain-planning/SKILL.md). |
 

@@ -1,0 +1,131 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "FND_MANAGE_DOCUMENT_SEQUENCE_CATEGORIES",
+      "task_name": "Manage Document Sequence Categories",
+      "start_node": "DOCSEQCAT.INPUT_SCOPE",
+      "nodes": [
+        {
+          "id": "DOCSEQCAT.INPUT_SCOPE",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "DOCSEQCAT.EVIDENCE",
+            "failed": "DOCSEQCAT.DIAGNOSE"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Before task preparation; passed means identity and route match, failed means they do not",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 41
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DOCSEQCAT.EVIDENCE",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "DOCSEQCAT.PREPARED",
+            "blocked": "DOCSEQCAT.DIAGNOSE"
+          },
+          "prerequisites": [
+            "DOCSEQCAT.INPUT_SCOPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Before preparation can complete; passed means canonical input needs no unimplemented local lookup, blocked means a required conversion lacks its verified approved resolver",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 20
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DOCSEQCAT.DIAGNOSE",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "DOCSEQCAT.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Reached from a failed identity check or an input requiring an unimplemented local lookup; classify and disclose the issue without retrying",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 46
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DOCSEQCAT.PREPARED",
+          "node_type": "terminal",
+          "sequence": 40,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "DOCSEQCAT.EVIDENCE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Canonical input needs no unimplemented local lookup; return preparation complete only, with no live execution claim",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 47
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DOCSEQCAT.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 50,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "DOCSEQCAT.DIAGNOSE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return FAILED for an identity/route mismatch or MISSING for an unresolved conversion contract; include the safe next action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 48
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

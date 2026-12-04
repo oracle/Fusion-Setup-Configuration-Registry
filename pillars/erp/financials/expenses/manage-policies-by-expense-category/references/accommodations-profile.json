@@ -29,21 +29,21 @@
       "EO-AccomPolicy": {
         "path": "fusionapps/fin/components/payables/exm/policy/shared/model/src/oracle/apps/financials/expenses/policy/shared/model/entity/AccomPolicyEO.xml",
         "sha256": "abbb9a3c37812a938482cd43fe73f8fb5ea07d42a89c07a5ca2aeffab718032d",
-        "series": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64",
+        "series": "SOURCE-SNAPSHOT-a832b44f25f2",
         "label": "261013.0000.S",
         "claim_scope": "Declared keys and validators only; not target import qualification"
       },
       "EO-AccomPolLine": {
         "path": "fusionapps/fin/components/payables/exm/policy/shared/model/src/oracle/apps/financials/expenses/policy/shared/model/entity/AccomPolLineEO.xml",
         "sha256": "797312c33b65350f651d759605c94fb94e0b01222a3e0ff95c0fb4510659b30e",
-        "series": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64",
+        "series": "SOURCE-SNAPSHOT-a832b44f25f2",
         "label": "261013.0000.S",
         "claim_scope": "Declared keys and validators only; not target import qualification"
       },
       "AM-Accom": {
         "path": "fusionapps/fin/components/payables/exm/policy/shared/model/src/oracle/apps/financials/expenses/policy/shared/expenseAccomService/applicationModule/ExpenseAccomServiceAMImpl.java",
         "sha256": "e799db8ecde6b012b8410247b5b0878ec87e89e63b4b08466af4a8b27c22b5f3",
-        "series": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64",
+        "series": "SOURCE-SNAPSHOT-a832b44f25f2",
         "label": "261013.0000.S",
         "reviewed_method": "importData",
         "reviewed_calls": [

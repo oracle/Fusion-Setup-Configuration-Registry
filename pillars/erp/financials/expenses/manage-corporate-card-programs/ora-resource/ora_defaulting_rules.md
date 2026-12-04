@@ -1,11 +1,9 @@
 # Manage Corporate Card Programs Defaulting Rules
 
-> Execution scope: apply these task rules through the service handoffs in
-> [live setup workflow](../references/live-setup-workflow.md). The rule registry
-> performs validation only; core Data Loader owns import approval and submission.
+> Offline scope: this resource documents domain constraints and downstream requirements.
+> API operations and live checks are not executed by this skill; they require a separate workflow.
 
-
-Source-backed draft for EXM_MANAGE_CORPORATE_CARD_PROGRAMS. Public documentation is 26D; maintainer provenance is SOURCE-SNAPSHOT-147cfa7f931f. Source revision references do not establish compatibility with a deployed environment. The bounded CREATE preparation contract is defined in references/create-contract.md; unsupported requested features stop before preparation. Internal ADF calls do not establish callable preflight APIs.
+Source-backed draft for EXM_MANAGE_CORPORATE_CARD_PROGRAMS. Public documentation is 26D; CodeSearch is SOURCE-SNAPSHOT-147cfa7f931f Source revision references do not establish compatibility with a deployed environment. The bounded CREATE preparation contract is defined in references/create-contract.md; unsupported requested features stop before preparation. Internal ADF calls do not establish callable preflight APIs.
 
 ## Standard Defaults
 

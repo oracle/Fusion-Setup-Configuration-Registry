@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
 """Inspect fresh FSM CSV headers/relationships without copying configuration rows."""
+import sys as _artifact_sys
+from pathlib import Path as _ArtifactPath
+_artifact_sys.path.insert(0, str(_ArtifactPath(__file__).resolve().parent))
+from artifact_publication import publish_files, publish_json
 import argparse
 import csv
 import hashlib
@@ -65,7 +69,7 @@ def inspect_schema(path):
             'limitations': [
                 'Itemization Include=No/removal and mapping Effective End Date have no columns in the observed itemization CSV. Do not invent them or assume row omission deletes a mapping.',
                 'Project mappings are outside the current v1.5 workbook/import contract because every imported expense type has Projects disabled.',
-                'The current v1.5 workbook/import contract writes account-related and tax values as null; it does not resolve the natural-account segment qualifier or collect tax fields.',
+                'The current v1.5 workbook/import contract requires an account for created types, maps it to Segment1 with the BU primary ledger, and writes tax values as null; it does not resolve the natural-account segment qualifier or collect tax fields.',
                 'Headers and XML paths alone do not establish deletion semantics or reference-code validity.'
             ]}
 
@@ -76,10 +80,7 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     result = inspect_schema(args.export_zip)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    with args.output.open('x') as output:
-        json.dump(result, output, indent=2)
-        output.write('\n')
+    publish_json(args.output, result)
     print(json.dumps({'status': 'schema_inspected', 'csv_members': len(result['members']),
                       'limitations': len(result['limitations'])}))
 

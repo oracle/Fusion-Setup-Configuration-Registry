@@ -1,6 +1,7 @@
 # Bill-to link evidence
 
 
+
 `scripts/customer_bill_to_review.py:analyze` compares the supplied after-state
 link for nonblank BILL_TO_CUST_SITE_REF on SHIP_TO rows. It revalidates the
 candidate's identity and ownership bundle. This is a local evidence review,

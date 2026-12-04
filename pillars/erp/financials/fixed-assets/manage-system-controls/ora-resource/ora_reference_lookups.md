@@ -10,11 +10,14 @@
 
 | Resolver | Runs When | Source Values | Request Path or URL | Requested Fields | Match Rule | Values to Fill | If No Match or Many Matches |
 |---|---|---|---|---|---|---|---|
-| resolve_system_controls_dff_segments | Confirmed create path after local creation-input checks | Immutable batch identity, target, Enterprise Name, supplied context and values | One completed FA_MANAGE_FIXED_ASSETS_DESCRIPTIVE_FLEXFILEDS data export through core.fusion-api.apps-common.descriptive-flexfields; execute System Controls DFF Resolution | Definition/process identity, application/DFF/context, enabled segments, requiredness, columns, and type/value-set contracts | Validate applicable global and selected-context segments against the same batch definition | Required-field map, validated values, conversions, and evidence | Missing required input, invalid values, ambiguous mappings, or incomplete evidence blocks creation |
+| resolve_system_controls_dff_segments | Confirmed create path after local creation-input checks | Immutable batch identity, target, Enterprise Name, supplied context and values | One completed FA_MANAGE_FIXED_ASSETS_DESCRIPTIVE_FLEXFILEDS data export through core.fusion-api.apps-common.descriptive-flexfields; execute System Controls DFF Resolution | Definition/process identity, application/DFF/context, enabled segments, requiredness, columns, and type/value-set contracts | Validate applicable global and selected-context segments against the same batch definition | Required-field map, validated values, conversions, and evidence | A scoped NO_CONFIGURED_DFF outcome from the scoped rules below resolves successfully; missing required input, invalid values, ambiguous mappings, or incomplete export evidence blocks creation |
 | resolve_existing_system_controls | Before a create decision | Enterprise Name | Primary: BOSS System Controls resource through `core.fusion-api.rest-api-client`. Fallback: current same-target-environment `FA_MANAGE_SYSTEM_CONTROL` FSM export through `shared.setup-export.task-level-export` only when BOSS is unavailable, fails, or returns no exact Enterprise Name row. | Existing system-control fields, current values, and enterprise identity | Require one exact Enterprise Name match. A successful fallback export with the expected `FA_SYSTEM_CONTROL.csv` header and zero data rows confirms no System Controls record. | Existing definition and read-only status, or confirmed absence | An exact BOSS or fallback row means System Controls is already set: show it as read-only and do not prepare a ZIP or allow an update. A confirmed empty fallback export permits a create path after all other gates pass. Multiple rows, an incomplete export, or an unavailable fallback export blocks the work. |
 | resolve_assets_flexfield_structures | Before package preparation | Selected Category, Location, and Asset Key structure names or identifiers | Current same-target-environment `FA_MANAGE_FIXED_ASSETS_KEY_FLEXFIELDS` FSM export through `shared.setup-export.task-level-export` | Structure Code, structure `EnabledFlag`, matching `StructureInstanceCode`, separate instance `EnabledFlag`, and Assets applicability | Require one exact enabled structure and one matching enabled instance for each required flexfield type. If multiple matching enabled instances exist, require the user's exact instance selection. | Populate the three `FA_SYSTEM_CONTROL.csv` structure fields from the selected enabled `StructureInstanceCode`; retain the identifier only as read-back evidence. | No enabled structure, no enabled matching instance, multiple enabled instances without selection, incomplete export, or unavailable export blocks the work. |
 
 ## System Controls DFF Resolution
+
+Apply [Shared Fixed Assets DFF Rules](../../SKILL.md#shared-fixed-assets-dff-rules)
+before the definition checks below; `NO_CONFIGURED_DFF` is a resolved outcome.
 
 Obtain one completed same-environment Manage Fixed Assets Descriptive
 Flexfields data export per immutable confirmed-create batch through
@@ -30,7 +33,7 @@ Obtain a new export for a new batch or changed batch/environment.
 Never invoke this resolver from the existing read-only terminal path.
 
 1. Confirm ApplicationId=140 and DescriptiveFlexfieldCode=FA_SYSTEM_CONTROLS
-   from current target metadata. Stop on missing or conflicting identity.
+   from populated current target metadata. Stop on missing or conflicting identity.
 2. Read all enabled global definitions from
    ORA_FND_APP_DESCRIPTIVE_FLEXFIELD_GLOBAL_SEGMENT.csv, scoped to that
    exact application and DFF.
@@ -59,7 +62,6 @@ Never invoke this resolver from the existing read-only terminal path.
 
 This export establishes DFF requirements, not System Controls setup values.
 It is distinct from the task's structural and existing-state exports.
-A failed or incomplete definition export does not prove no required segments.
 Do not create another enterprise's controls or authorize an update through
 this resolver.
 
@@ -182,5 +184,5 @@ import.
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
 | SYS.LOOKUP_EXISTING | decision | 30 | reference_lookup | create_path->SYS.COLLECT_CREATE_INPUTS;already_configured->SYS.DONE_READ_ONLY;unresolved->SYS.HANDLE_LOOKUP | SYS.VALIDATE_INPUT | stop | Enterprise Name is valid |
-| SYS.RESOLVE_DFF | decision | 37 | reference_lookup | resolved->SYS.RESOLVE_DEPENDENCIES;missing_or_invalid_input->SYS.HANDLE_INPUT;unverified->SYS.HANDLE_LOOKUP | SYS.COLLECT_CREATE_INPUTS | stop | System Controls absence is confirmed and local creation inputs are valid. Execute resolve_system_controls_dff_segments before structure dependency resolution, reference preview, or package preparation. |
+| SYS.RESOLVE_DFF | decision | 37 | reference_lookup | resolved->SYS.RESOLVE_DEPENDENCIES;missing_or_invalid_input->SYS.HANDLE_INPUT;unverified->SYS.HANDLE_LOOKUP | SYS.COLLECT_CREATE_INPUTS | stop | System Controls absence is confirmed and local creation inputs are valid. Execute resolve_system_controls_dff_segments before structure dependency resolution, reference preview, or package preparation. Apply System Controls DFF Resolution: a scoped NO_CONFIGURED_DFF outcome returns resolved even when other DFF scopes are configured. |
 | SYS.PRESENT_REFERENCE_PREVIEW | decision | 39 | evaluate_result | complete->SYS.APPLY_DEFAULTS;incomplete->SYS.HANDLE_LOOKUP | SYS.RESOLVE_DEPENDENCIES | stop | The System Controls create path is confirmed |

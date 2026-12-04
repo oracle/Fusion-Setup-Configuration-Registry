@@ -1,8 +1,8 @@
 # Resolve setup blockers in one pass
 
-> Use [live setup workflow](live-setup-workflow.md) for service selection and
-> approval. Package-only mode stops before external operations. A shared capability
-> failure remains a dependency blocker, not permission for a pillar workaround.
+> This version stops at offline preparation. Missing source files are input blockers.
+> Any live source discovery, export, reference lookup, authentication or import described
+> below belongs to a separate implementation workflow; do not execute it from this skill.
 
 Use this procedure when intake or authoring readiness prevents setup. It is an
 assessment and repair procedure, not a substitute execution route. Run Book owns

@@ -190,10 +190,13 @@ are evaluated by CMKSP.INPUT_CONTRACT.
 Registry readiness means the validation graph is well formed, not that a
 provider-create request has passed its runtime checks. A live import still requires
 the exact target feature check, immutable ZIP validation, project Run Book
-binding, Task Hook approval preview, and Data Loader approval. Historical 26D
-acceptance is reported for the bounded four-component profile, but no reusable
-evidence bundle is linked in this package. That history does not establish
-current-target or customer-release-wide import qualification.
+binding, Task Hook approval preview, and Data Loader approval. Supported
+component construction and the bounded four-component profile are defined in
+[Reusable Component Relationship Contracts](ora-resource/ora_design_enforcement.md#reusable-component-relationship-contracts)
+and [Supported Same Package Custom XSL Relationships](ora-resource/ora_design_enforcement.md#supported-same-package-custom-xsl-relationships).
+They do not require another customer's project artifacts; current profile,
+reference and release checks remain mandatory. Construction support does not
+establish a successful import or customer-release-wide certification.
 
 Before using a live workflow, establish the applicable release and feature state, supported task-specific import contract, required privileges, validation rules, and outcome verification. Catalog export/import flags do not establish the exact create/update package contract. Resolve missing evidence through the declared workflow; do not substitute an undocumented API or browser route. Customer shipment requires completed functional testing and the applicable release reviews.
 
@@ -348,7 +351,31 @@ transformation and sample XML cells for messages, and preservation of existing
 rows. They issue no setup writes. Keep the existing public message-verification
 profile available for its declared scope; neither profile proves PO delivery.
 
+## Standard FSM Package Workflow
+
+1. Reuse supplied business requirements and current project evidence. Resolve
+   exact references through the selected task's declared lookups and ask one
+   consolidated question for remaining material business choices.
+2. Retain every requirement in the composition input and classify its intended
+   rows under [Provider Task Composition](ora-resource/ora_input_validation.md#provider-task-composition).
+3. Qualify every component and dependency, then prepare one exact-task package
+   through the active Run Book. Validate metadata, row/cell coverage and
+   reproducibility before the immutable Core Data Loader handoff.
+4. Use Core Data Loader and Task Hook for validation, approval and submission.
+   Preserve the Core initiation terminal; follow-up status and verification
+   use their declared routes when requested.
+5. Return [Provider Composition Results and Recovery](ora-resource/ora_error_handling.md#provider-composition-results-and-recovery)
+   for every requirement. Reconcile saved state before any recovery import.
+
 ## Supported Operation Matrix
+
+For a business request containing multiple supported records in this task,
+use qualify_provider_task_composition_fsm as the default package workflow.
+Retain the complete requested scope in one ZIP without adding example rows or
+splitting components into separate imports. An explicitly selected standalone
+or bounded operation retains its declared scope; if the request exceeds that
+scope, return the conflict for clarification rather than dropping records.
+Task boundaries and Core Data Loader's approval lifecycle remain unchanged.
 
 This matrix summarizes existing resource contracts; it does not add execution
 authority or replace their staged checks. Every profile needs its declared current target/reference/schema qualification.
@@ -366,8 +393,8 @@ Partner properties, accounts, locations, settings and routing belong to the
 | External message format | create_external_message_definition | native_fsm_external_definition; qualified document/standard/subtype, current native columns and unique name/identification tuple. Unrepresented requested fields block. See [Native FSM External Definition Inputs](ora-resource/ora_input_validation.md#native-fsm-external-definition-inputs) | post_import_verify_external_message_definition |
 | XSL message definition | create_message_definition or duplicate_message_definition | Qualified document-operation join, existing external format and literal XSL/sample mapping under [XSL Message Preparation](ora-resource/ora_input_validation.md#xsl-message-preparation). A new format is not an implied package-local parent | post_import_verify_message_definition with native_fsm_export for full CSV comparison |
 | Inbound or outbound connection | Prepare Connection CSV ZIP; ensure_connection_setup for reconciliation | Existing eligible message/provider; outbound primary delivery required. Active requests need the activation check. Mapping file remains gated until its runtime code and scoped request qualify. See [Connection Intake and Assisted ZIP Preparation](ora-resource/ora_input_validation.md#connection-intake-and-assisted-zip-preparation) | post_import_verify_connection or post_import_verify_connection_export under its selected evidence profile |
-| Four-component provider package | qualify_combined_provider_setup | Exactly one Generic user-defined Service provider, one standard File Export method and two inactive XSL connections (outbound supplier purchase order and inbound supplier invoice) with existing eligible delivered definitions. Historical 26D acceptance is reported but is not independently verifiable from this package; current-target qualification and saved-state verification remain required. See [Combined Provider Creation Qualification](ora-resource/ora_input_validation.md#combined-provider-creation-qualification) | post_import_verify_combined_provider_setup; four additions and all-six-object preservation |
-| Nine-row provider composition | qualify_provider_task_composition_fsm | Qualification candidate: one provider, two File Export methods, one independent external format, one independent XSL message and four inactive connections (outbound supplier purchase order/customer invoice; inbound supplier invoice/customer purchase order). Both outbound rows use the first method as primary and the second as alternate; inbound rows have no delivery fields. Only provider/delivery relationships are package-local; message/connections require already-saved format/message parents. No prior all-object live pass is established by this contract. See [Provider Task Composition](ora-resource/ora_input_validation.md#provider-task-composition) | verify_provider_task_composition_fsm; nine additions, exact cells and all-six-object preservation |
+| Four-component provider package | qualify_combined_provider_setup | Exactly one Generic user-defined Service provider, one standard File Export method and two inactive XSL connections (outbound supplier purchase order and inbound supplier invoice) with existing eligible delivered definitions. Use the supported bounded construction contract, including as a matching projection within the default composition. Current profile/reference checks and actual saved-state verification remain required; historical project receipts are not runtime prerequisites. See [Combined Provider Creation Qualification](ora-resource/ora_input_validation.md#combined-provider-creation-qualification) | post_import_verify_combined_provider_setup; four additions and all-six-object preservation |
+| Request-derived provider composition | qualify_provider_task_composition_fsm | One requested task ZIP with any supported selected rows across the six provider-task BOs; validate per-row field contracts and exact dependency graph. Existing parents use their supported component mappings and current reference checks. A matching bounded provider projection uses its supported contract; other intended package parents retain native qualification or exact task-rule exceptions. Example counts are not admission rules. See [Provider Task Composition](ora-resource/ora_input_validation.md#provider-task-composition) | verify_provider_task_composition_fsm; counts from approved intent, per-component outcomes and complete task preservation |
 | Existing provider review | review_provider_setup | Qualified public identity/type GET only; active Run Book and configured-origin checks. See [Read-Only Existing Provider Review](#read-only-existing-provider-review). No create or transport test | Current identity/type observation only; no import or full-setting acceptance |
 | Messaging acceptance test | customer_acceptance_prepare / customer_acceptance_execute | Separately requested test with the declared adapter, privileges, safe destination and exact-action approval. See [Customer Acceptance](#customer-acceptance-in-the-configured-environment) | Actual message status and separately observed destination receipt; no transactional PO creation or general setup acceptance |
 | Existing task-data migration | Shared task export and Core Data Loader task-CSV import | Complete supported package/relationships and All Object Package Validation. Configuration-package requests use their declared project/package workflow | Actual native result plus scoped saved-value/preservation checks; catalog flags alone are insufficient |
@@ -385,13 +412,14 @@ native mapping remains a blocker, not authority to select those descriptions.
 Offering and functional-area selection remain owned by the existing routing
 workflow; this task does not change the selected project context.
 
-**Evidence status:** ordinary rows declare contracts, not a recorded live pass.
-The four-component profile has reported historical 26D acceptance without a
-linked reusable evidence bundle; that history cannot be independently verified
-from this package. The nine-row profile remains a qualification candidate.
-Require current-run import and saved-state evidence before reporting success. Neither
-profile permits arbitrary row counts, additional objects or other new-parent
-edges; standalone cardinalities remain binding.
+**Evidence status:** a declared contract or ready graph is not a live pass.
+Apply [Reusable Component Relationship Contracts](ora-resource/ora_design_enforcement.md#reusable-component-relationship-contracts)
+and [Supported Same Package Custom XSL Relationships](ora-resource/ora_design_enforcement.md#supported-same-package-custom-xsl-relationships)
+before [Provider Composition Qualification](ora-resource/ora_design_enforcement.md#provider-composition-qualification).
+Existing supported mappings use current references without rediscovering
+historical customer evidence. Other package-new relationships remain subject
+to qualification or a governed experimental exception. Every actual execution
+still requires its own native result and saved-state comparison.
 
 Import completion and saved-setting verification do not prove activation,
 transaction processing, transformation execution, delivery or atomic rollback.
@@ -416,23 +444,13 @@ update contract, not the create template. Separate populated exports may qualify
 mapping, reference or duplicate check, but are not the import seed. A template
 never proves target uniqueness or supplies missing relationship mappings.
 Keep the existing validation and immutable Data Loader approval gates. This
-is FSCR preparation policy; connection and partner-property import
-qualification remains separate from the successful provider-only import.
+is FSCR preparation policy; every selected component still requires its
+own native import qualification and saved-state verification.
 
-For a customer request to create a new user-defined Service provider with a
-Generic identifier, one standard File Export method and inactive XSL outbound
-PO and inbound invoice connections together, select the bounded combined
-profile in ora_input_validation.md (Combined Provider Creation Qualification).
-Use operation qualify_combined_provider_setup and the existing assisted
-Prepare Combined Provider CSV ZIP Run Book step. Historical notes report a
-26D single-job import and saved-state preservation comparison for this scope;
-no linked reusable evidence bundle establishes that result within this package.
-Validate every component before delegating one immutable ZIP to Core Data
-Loader; do not require separate parent creation jobs for this qualified scope.
-For its requested follow-up verification use
-post_import_verify_combined_provider_setup with the actual job and fresh
-complete before/after exports. Other combinations retain their own qualified
-profiles; this bounded contract does not establish arbitrary batching or rollback.
+The explicitly selected four-component operation retains its bounded
+[Combined Provider Creation Qualification](ora-resource/ora_input_validation.md#combined-provider-creation-qualification).
+Other multi-record business requests use the standard composition workflow.
+The bounded operation does not establish support for other relationships.
 
 1. Resolve the project, exact task, operation and requested BO. Collect only
    missing business inputs according to ora_input_validation.md.

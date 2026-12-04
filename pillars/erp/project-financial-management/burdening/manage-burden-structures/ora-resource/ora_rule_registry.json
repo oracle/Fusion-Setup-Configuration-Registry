@@ -1,0 +1,232 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJF_MANAGE_BURDEN_STRUCTURES",
+      "task_name": "Manage Burden Structures",
+      "start_node": "PJFBS.INPUT",
+      "nodes": [
+        {
+          "id": "PJFBS.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJFBS.ARTIFACTS",
+            "invalid": "PJFBS.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every request; validate input contract without treating lookup-backed values as resolved",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 26
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBS.ARTIFACTS",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "PJFBS.REFERENCES",
+            "issues": "PJFBS.ERROR"
+          },
+          "prerequisites": [
+            "PJFBS.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Inspect native template/current export and prove create name absent",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 32
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBS.REFERENCES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJFBS.DEPENDENCIES",
+            "issues": "PJFBS.ERROR"
+          },
+          "prerequisites": [
+            "PJFBS.ARTIFACTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve all four named reference resolvers; no passing subset may be packaged",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 33
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBS.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "PJFBS.DEFAULTS",
+            "blocked": "PJFBS.ERROR"
+          },
+          "prerequisites": [
+            "PJFBS.REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require every named reference result before applying defaults",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 23
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBS.DEFAULTS",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "PJFBS.DESIGN",
+            "issues": "PJFBS.ERROR"
+          },
+          "prerequisites": [
+            "PJFBS.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only omitted create defaults and disclose every resulting value",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 22
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBS.DESIGN",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "PJFBS.HANDOFF",
+            "blocked": "PJFBS.ERROR"
+          },
+          "prerequisites": [
+            "PJFBS.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Enforce every applicable business rule before immutable preview",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBS.HANDOFF",
+          "node_type": "step",
+          "sequence": 70,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PJFBS.FSM_READY",
+            "blocked": "PJFBS.ERROR"
+          },
+          "prerequisites": [
+            "PJFBS.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return complete validation/package requirements to owning Task Hook and task-routed Data Loader. This rule performs no upload/import and its ready result is not configuration success",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 33
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBS.FSM_READY",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJFBS.HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validated create hierarchy ready for immutable Task Hook preview and normal Data Loader approval; not approved or imported",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBS.ERROR",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return blocked/failed findings with safe next action; no mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

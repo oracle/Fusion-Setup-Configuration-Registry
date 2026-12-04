@@ -29,6 +29,8 @@
 | resolve_ledger_balancing_segment_context | Before any parent-ledger field is preserved or changed | Exact ledger balancing-segment option, column, and value-set metadata | ora_reference_lookups.md |
 | verify_balancing_segment_value_exists | Before every direct ledger assignment | Exact value-set value and enabled/effective status, followed by legal-entity-assignment result | ora_reference_lookups.md |
 | list_current_ledger_assignments | Before every direct ledger assignment and when previewing values | Exact target-ledger assignments and effective-date overlap result | ora_reference_lookups.md |
+| resolve_primary_ledger_export_scope | The requested ledger resolves as SECONDARY | Verified owning primary ledger and paired same-scope task-export receipts | ora_reference_lookups.md |
+| inspect_assignment_task_package | Before authoring assignment rows and validating the rebuilt ZIP | Same-task manifest, supported headers and fields, parent linkage, ZIP member names and order, and final CSV record validation | ora_reference_lookups.md |
 
 ## Task Nodes
 

@@ -1,8 +1,8 @@
 // Rebuild the authorized reduced intake from its task-owned catalog.
-// Run with the bundled artifact-tool runtime; no network operations.
+// Uses the Expenses workbook runtime and makes no network calls.
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import {Workbook, SpreadsheetFile} from '@oai/artifact-tool';
+import {Workbook, SpreadsheetFile} from '../../scripts/workbook_runtime.mjs';
 
 const task=path.resolve('pillars/erp/financials/expenses/manage-policies-by-expense-category');
 const output=process.argv[2] ?? path.join(task,'assets/ManagePoliciesByExpenseCategory_Input.xlsx');
@@ -126,13 +126,19 @@ guide.getRange('A1:A65').format.columnWidth=26;guide.getRange('B1:B65').format.c
 guide.freezePanes.freezeRows(4);
 wb.recalculate();
 console.log((await wb.inspect({kind:'match',searchTerm:'#REF!|#DIV/0!|#VALUE!|#NAME\\?|#N/A',options:{useRegex:true,maxResults:10},maxChars:1000})).ndjson);
-if(previews){await fs.mkdir(previews,{recursive:true});for(const name of ['Start Here',...catalog.sheets.map(s=>s.name),'Field Guide']){
- const image=await wb.render({sheetName:name,range:name==='Start Here'?'A1:B28':name==='Field Guide'?'A1:C20':`A1:${letter(Math.min(catalog.sheets.find(s=>s.name===name).columns.length,6))}8`,scale:1,format:'png'});
- await fs.writeFile(path.join(previews,name.replaceAll(' ','-')+'.png'),new Uint8Array(await image.arrayBuffer()));
- if(name==='Entertainment')for(const [label,range] of [['attendees','F4:N8'],['limits','O4:U8'],['enforcement','V4:AA8']]){
-  const detail=await wb.render({sheetName:name,range,scale:1,format:'png'});
-  await fs.writeFile(path.join(previews,`Entertainment-${label}.png`),new Uint8Array(await detail.arrayBuffer()));
+if (previews) {
+ const selections = [
+  {sheetName:'Start Here', range:'A1:B28', name:'Start-Here'},
+  ...catalog.sheets.map(spec => ({sheetName:spec.name, range:`A1:${letter(Math.min(spec.columns.length,6))}8`, name:spec.name.replaceAll(' ','-')})),
+  {sheetName:'Field Guide', range:'A1:C20', name:'Field-Guide'},
+  ...[['attendees','F4:N8'],['limits','O4:U8'],['enforcement','V4:AA8']].map(([label,range]) =>
+   ({sheetName:'Entertainment', range, name:`Entertainment-${label}`})),
+ ];
+ const images = wb.renderPreviews(selections);
+ await fs.mkdir(previews, {recursive:true});
+ for (const [index, selection] of selections.entries()) {
+  await fs.writeFile(path.join(previews, selection.name + '.png'), new Uint8Array(await images[index].arrayBuffer()));
  }
-}}
+}
 await(await SpreadsheetFile.exportXlsx(wb)).save(output);
 console.log(JSON.stringify({output,sheets:catalog.sheets.length+2,inputSheets:catalog.sheets.length,inputFields:guideRows.length}));

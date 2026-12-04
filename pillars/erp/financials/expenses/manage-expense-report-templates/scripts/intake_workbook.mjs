@@ -7,13 +7,25 @@ import { FileBlob, SpreadsheetFile, Workbook } from "@oai/artifact-tool";
 
 const [command, ...argv] = process.argv.slice(2);
 if (command === "--help" || !command) {
-  console.log("Usage: intake_workbook.mjs create|read|validate|review --input FILE --output FILE [--catalog intake-fields.json] [--render-prefix PATH] [--render-range A1:H8]");
+  console.log("Usage: intake_workbook.mjs create|read|validate|review --input FILE --output FILE [--catalog intake-fields.json] [--migration-review FILE --migration-model FILE] [--render-prefix PATH] [--render-range A1:H8]");
   process.exit(0);
 }
 const args = {};
 for (let i = 0; i < argv.length; i += 2) {
   if (!argv[i].startsWith("--") || !argv[i + 1]) throw new Error("Expected --option value pairs.");
   args[argv[i].slice(2)] = argv[i + 1];
+}
+let migrationReview;
+if(args['migration-review'] || args['migration-model']){
+  if(!args['migration-review'] || !args['migration-model'] || command==='review')throw new Error('Migration intake requires both --migration-review and --migration-model.');
+  const bytes=await fs.readFile(args['migration-model']);
+  migrationReview=JSON.parse(await fs.readFile(args['migration-review'],'utf8'));
+  if(!['1.0','1.1'].includes(migrationReview.review_version) || !Array.isArray(migrationReview.issues) ||
+     migrationReview.import_ready!==false ||
+     migrationReview.model_sha256!==crypto.createHash('sha256').update(bytes).digest('hex'))
+    throw new Error('Invalid or stale EBS migration review/model pair. Regenerate intake.');
+  if(command==='create' && !bytes.equals(await fs.readFile(args.input)))
+    throw new Error('Create the migration workbook from the bound model.');
 }
 if (!args.input || !args.output) throw new Error("--input and --output are required.");
 try { await fs.access(args.output); throw new Error("Refusing to overwrite " + args.output); }
@@ -266,6 +278,12 @@ if (command === "create") {
         block.rows.push(record);block.source_cells.push(locations);
       }
     }
+  }
+  if(migrationReview){
+    result.source_issues=(result.source_issues??[]).filter(i=>i.origin!=='ebs_migration');
+    result.source_issues.push(...migrationReview.issues.map(i=>({...i,origin:'ebs_migration',message:i.recommended_action})));
+    result.migration_evidence={model_sha256:migrationReview.model_sha256,
+      mapping_sha256:migrationReview.mapping_sha256,source_status:migrationReview.status,import_ready:false};
   }
   validateModel(catalog,result);
   await fs.writeFile(args.output,JSON.stringify(result,null,2)+'\n',{flag:'wx'});

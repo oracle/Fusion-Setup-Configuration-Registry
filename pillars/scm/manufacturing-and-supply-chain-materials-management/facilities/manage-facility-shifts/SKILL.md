@@ -127,6 +127,17 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 
 ## CSV Export, Import, and Validation Workflow
 
+Before preview or Data Loader handoff, read
+[input validation](ora-resource/ora_input_validation.md) and
+[error handling](ora-resource/ora_error_handling.md). Normalize `StartTime`
+and `EndTime` to zero-padded 24-hour `HH:mm` values (`00:00`–`23:59`) in
+prepared source data and outgoing time inputs. For example, `09:00 AM`
+becomes `09:00` and `05:00 PM` becomes `17:00`; midnight is `00:00` and
+noon is `12:00`. Convert unambiguous AM/PM input before preview; do not send
+AM/PM suffixes. Preserve the intended local clock time without introducing
+a timezone conversion. Stop and request clarification for invalid or
+ambiguous input rather than guessing.
+
 `CSVExportImportSupportedFlag` is `Y` for this task, so route task setup data work through the relevant skills:
 
 1. Export setup task data with `shared.setup-export.task-level-export`.

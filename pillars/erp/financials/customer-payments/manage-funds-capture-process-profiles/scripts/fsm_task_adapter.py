@@ -13,10 +13,12 @@ import csv
 import hashlib
 import io
 import json
+import os
 import re
 import sys
 import tempfile
 import zipfile
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
@@ -30,6 +32,7 @@ MAX_MEMBER_BYTES = 10 * 1024 * 1024
 MAX_TOTAL_BYTES = 100 * 1024 * 1024
 MAX_COMPRESSION_RATIO = 100
 SUCCESS_STATUS = re.compile(r"COMPLETED", re.IGNORECASE)
+_HAS_DIR_FD = os.open in os.supports_dir_fd
 
 
 class AdapterError(ValueError):
@@ -57,12 +60,138 @@ def _read_json(path: Path) -> Any:
         raise AdapterError(f"Cannot read valid JSON from {path}: {exc}") from exc
 
 
+@contextmanager
+def _windows_output_parent(path: Path):
+    """Pin each ordinary directory against rename/delete until output closes."""
+    import ctypes
+    from ctypes import wintypes
+
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    create = kernel.CreateFileW
+    create.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
+                       ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
+    create.restype = wintypes.HANDLE
+    info = kernel.GetFileInformationByHandleEx
+    info.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+    info.restype = wintypes.BOOL
+    close = kernel.CloseHandle
+    close.argtypes = [wintypes.HANDLE]
+    close.restype = wintypes.BOOL
+
+    class AttributeTag(ctypes.Structure):
+        _fields_ = [("attributes", wintypes.DWORD), ("tag", wintypes.DWORD)]
+
+    # Extended/device/UNC namespaces have different traversal contracts. Fail
+    # closed rather than accidentally interpreting a device name as a file.
+    if not re.match(r"^[A-Za-z]:\\", str(path)) or ":" in str(path)[2:]:
+        raise AdapterError("Windows outputs require an ordinary local-drive path.")
+    handles = []
+    current = Path(path.anchor)
+    try:
+        for part in (None, *path.parts[1:-1]):
+            if part is not None:
+                current /= part
+            if str(current).rstrip(" .") != str(current):
+                raise AdapterError("Ambiguous Windows output directory name.")
+            # OPEN_REPARSE_POINT inspects the link itself. Omitting SHARE_DELETE
+            # prevents this directory from being renamed/replaced while held.
+            handle = create(str(current), 0x81, 0x3, None, 3,
+                            0x02000000 | 0x00200000, None)
+            if handle == ctypes.c_void_p(-1).value:
+                error = ctypes.get_last_error()
+                if error not in (2, 3) or part is None:
+                    raise ctypes.WinError(error)
+                try:
+                    os.mkdir(current)
+                except FileExistsError:
+                    pass
+                handle = create(str(current), 0x81, 0x3, None, 3,
+                                0x02000000 | 0x00200000, None)
+                if handle == ctypes.c_void_p(-1).value:
+                    raise ctypes.WinError(ctypes.get_last_error())
+            handles.append(handle)
+            attributes = AttributeTag()
+            if not info(handle, 9, ctypes.byref(attributes), ctypes.sizeof(attributes)):
+                raise ctypes.WinError(ctypes.get_last_error())
+            if attributes.attributes & 0x400 or not attributes.attributes & 0x10:
+                raise AdapterError("Output directory is a reparse point or not a directory.")
+        yield create, close
+    finally:
+        for handle in reversed(handles):
+            close(handle)
+
+
+@contextmanager
+def _output_parent(path: Path):
+    if os.name == "nt":
+        with _windows_output_parent(path) as parent:
+            yield parent
+        return
+    if (os.name != "posix" or not hasattr(os, "O_NOFOLLOW")
+            or not hasattr(os, "O_DIRECTORY") or not _HAS_DIR_FD):
+        raise AdapterError("Platform cannot securely create task output files.")
+    handles = []
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    try:
+        handles.append(os.open(path.anchor, flags))
+        for part in path.parts[1:-1]:
+            try:
+                os.mkdir(part, 0o700, dir_fd=handles[-1])
+            except FileExistsError:
+                pass
+            handles.append(os.open(part, flags, dir_fd=handles[-1]))
+        yield handles[-1]
+    finally:
+        for handle in reversed(handles):
+            os.close(handle)
+
+
+def _windows_new_output_fd(path: Path, create, close) -> int:
+    """Create the final file without traversing a Windows reparse point."""
+    import ctypes
+    import msvcrt
+
+    generic_write = 0x40000000
+    create_new = 1
+    open_reparse_point = 0x00200000
+    # CREATE_NEW refuses an existing object; OPEN_REPARSE_POINT makes that
+    # decision at the named leaf even when its link target does not exist.
+    handle = create(str(path), generic_write, 0, None, create_new, open_reparse_point, None)
+    if handle == ctypes.c_void_p(-1).value:
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        return msvcrt.open_osfhandle(handle, os.O_BINARY | os.O_NOINHERIT)
+    except OSError:
+        close(handle)
+        raise
+
+
+def _write_new_bytes(path: Path, content: bytes) -> None:
+    # Do not resolve links: traversal below must inspect the original components.
+    destination = Path(os.path.abspath(path))
+    if os.name == "nt":
+        name = destination.name
+        reserved = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)),
+                    *(f"LPT{i}" for i in range(1, 10))}
+        if name.rstrip(" .") != name or name.split(".")[0].upper() in reserved:
+            raise AdapterError("Ambiguous or reserved Windows output filename.")
+    try:
+        with _output_parent(destination) as parent:
+            if os.name == "nt":
+                create, close = parent
+                descriptor = _windows_new_output_fd(destination, create, close)
+            else:
+                flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
+                descriptor = os.open(destination.name, flags, 0o600, dir_fd=parent)
+            with os.fdopen(descriptor, "wb") as output:
+                output.write(content)
+    except OSError as exc:
+        raise AdapterError(f"Cannot exclusively create output {path}: {exc}") from exc
+
+
 def _write_json(path: Path, value: Any) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps(value, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
+    rendered = json.dumps(value, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+    _write_new_bytes(path, rendered.replace("\n", os.linesep).encode("utf-8"))
 
 
 def _default_contract_path() -> Path:
@@ -1088,6 +1217,117 @@ def _validate_blueprint(
                     "exists in the fresh current export."
                 )
 
+    if baseline is not None:
+        _validate_create_parent_links(contract, operations, baseline)
+
+
+_ACCOUNT_PARENT_KEYS = {
+    "ORA_IBY_FC_CREDIT_CARD_PROFILE": ("IBY_FC_PROCESS_PROFILE", "SysCcProfileCode"),
+    "ORA_IBY_FC_USER_EFT_PROFILE": ("ORA_IBY_FC_SYS_EFT_PROFILE", "SysEftProfileCode"),
+    "ORA_IBY_FC_USER_DEBIT_CARD_PROFILE": ("ORA_IBY_FC_SYS_DEBIT_CARD_PROFILE", "SysDcProfileCode"),
+}
+
+
+def _create_parent_link(operation: dict[str, Any]) -> dict[str, str]:
+    parent_key = _ACCOUNT_PARENT_KEYS.get(operation["entity"])
+    if operation["action"] != "create" or parent_key is None:
+        return {}
+    parent_entity, code_field = parent_key
+    parent_code = operation["values"].get(code_field)
+    if not isinstance(parent_code, str) or not parent_code.strip():
+        raise AdapterError(f"Operation {operation['id']} requires a parent profile code ({code_field}).")
+    return {f"{parent_entity}.{code_field}": parent_code}
+
+
+def _validate_create_parent_links(
+    contract: dict[str, Any],
+    operations: list[dict[str, Any]],
+    baseline: PackageData,
+) -> None:
+    entities = _entity_map(contract)
+    planned = {
+        (operation["entity"], _target_tuple(entities[operation["entity"]], operation["targetKey"])): operation
+        for operation in operations
+    }
+    for account_entity, (parent_entity, code_field) in _ACCOUNT_PARENT_KEYS.items():
+        accounts = [
+            operation
+            for operation in operations
+            if operation["entity"] == account_entity and operation["action"] == "create"
+        ]
+        if not accounts:
+            continue
+        parents = _row_index(baseline, entities[parent_entity])
+        link_field = f"{parent_entity}.{code_field}"
+        for operation in accounts:
+            account_key = operation["values"].get("Key1")
+            if not isinstance(account_key, str) or not account_key.strip():
+                raise AdapterError(
+                    f"Operation {operation['id']} requires a payment-system account key (Key1)."
+                )
+            code = _create_parent_link(operation)[link_field]
+            parent = parents.get((code,))
+            parent_operation = planned.get((parent_entity, (code,)))
+            if parent_operation and parent_operation["action"] == "create":
+                parent = parent_operation["values"]
+            elif parent is not None and parent_operation:
+                parent = {**parent, **parent_operation["values"]}
+            if parent is None:
+                raise AdapterError(f"Operation {operation['id']} has no parent profile {parent_entity} {code!r}.")
+            suffix = operation["values"].get("Suffix")
+            if not suffix or suffix != parent.get("Suffix"):
+                raise AdapterError(
+                    f"Operation {operation['id']} payment system does not match parent profile {parent_entity} {code!r}."
+                )
+
+
+def _update_parent_context(
+    contract: dict[str, Any],
+    baseline: PackageData,
+    operations: list[dict[str, Any]],
+) -> tuple[dict[str, dict[str, str]], dict[tuple[str, tuple[str, ...]], dict[str, str]]]:
+    """Resolve account update ancestry and unchanged parent rows required by FSM."""
+    entities = _entity_map(contract)
+    planned = {
+        (operation["entity"], _target_tuple(entities[operation["entity"]], operation["targetKey"])): operation
+        for operation in operations
+    }
+    indexes = {}
+    links = {}
+    scaffolding = {}
+    for (entity_name, target), operation in planned.items():
+        if operation["action"] != "update" or entity_name not in _ACCOUNT_PARENT_KEYS:
+            continue
+        parent_name, code_field = _ACCOUNT_PARENT_KEYS[entity_name]
+        for name in (entity_name, parent_name):
+            if name not in indexes:
+                indexes[name] = _row_index(baseline, entities[name])
+        before = indexes[entity_name][target]
+        link_field = f"{parent_name}.{code_field}"
+        if before[link_field] and before[link_field] != before[code_field]:
+            raise AdapterError(f"Operation {operation['id']} has conflicting exported parent keys.")
+        effective = {**before, **operation["values"]}
+        code = effective[code_field]
+        parent_id = (parent_name, (code,))
+        parent = indexes[parent_name].get((code,))
+        explicit_parent = planned.get(parent_id)
+        if explicit_parent:
+            parent = {**(parent or {}), **explicit_parent["values"]}
+        if not code.strip() or parent is None:
+            raise AdapterError(f"Operation {operation['id']} has no parent profile {parent_name} {code!r}.")
+        if not effective["Suffix"] or effective["Suffix"] != parent.get("Suffix"):
+            raise AdapterError(
+                f"Operation {operation['id']} payment system does not match parent profile {parent_name} {code!r}."
+            )
+        if not effective["Key1"].strip():
+            raise AdapterError(f"Operation {operation['id']} requires a payment-system account key (Key1).")
+        links[operation["id"]] = {link_field: code}
+        if not explicit_parent:
+            scaffolding[parent_id] = {
+                **parent, **dict.fromkeys(entities[parent_name]["auditFields"], "")
+            }
+    return links, scaffolding
+
 
 def _requirements(
     contract: dict[str, Any], blueprint: dict[str, Any]
@@ -1120,8 +1360,9 @@ def _requirements(
             }
         )
         number += 1
-        for field in sorted(operation["values"]):
-            value = str(operation["values"][field])
+        serialized_values = {**operation["values"], **_create_parent_link(operation)}
+        for field in sorted(serialized_values):
+            value = str(serialized_values[field])
             non_persisted = entity.get("nonPersistedFields", {}).get(field)
             result.append(
                 {
@@ -1232,6 +1473,9 @@ def _candidate_rows(
 ) -> dict[str, list[dict[str, str]]]:
     entities = _entity_map(contract)
     output: dict[str, list[dict[str, str]]] = {name: [] for name in entities}
+    update_links, scaffolding = _update_parent_context(contract, baseline, blueprint["operations"])
+    for (name, _), row in scaffolding.items():
+        output[name].append(row)
     for operation in blueprint["operations"]:
         entity = entities[operation["entity"]]
         key = _target_tuple(entity, operation["targetKey"])
@@ -1243,6 +1487,8 @@ def _candidate_rows(
         else:
             raise AdapterError(f"Unsupported action {operation['action']!r}.")
         row.update({field: str(value) for field, value in operation["values"].items()})
+        row.update(_create_parent_link(operation))
+        row.update(update_links.get(operation["id"], {}))
         for field in entity["auditFields"]:
             row[field] = ""
         output[entity["name"]].append(row)
@@ -1284,8 +1530,8 @@ def _write_candidate(
         entity["member"]: entity for entity in contract["package"]["entities"]
     }
     metadata_member = contract["package"]["metadataMember"]
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(output_path, "w") as archive:
+    archive_bytes = io.BytesIO()
+    with zipfile.ZipFile(archive_bytes, "w") as archive:
         for member in template.member_names:
             if member in entity_by_member:
                 entity = entity_by_member[member]
@@ -1298,6 +1544,7 @@ def _write_candidate(
                 content = template.member_bytes[member]
                 member_info = template.member_infos[member]
             archive.writestr(member_info, content)
+    _write_new_bytes(output_path, archive_bytes.getvalue())
 
 
 def _semantic_issues(
@@ -1309,7 +1556,15 @@ def _semantic_issues(
 ) -> list[dict[str, str]]:
     issues: list[dict[str, str]] = []
     entities = _entity_map(contract)
-    expected_targets: set[tuple[str, tuple[str, ...]]] = set()
+    update_links, scaffolding = _update_parent_context(contract, baseline, blueprint["operations"])
+    expected_targets = set(scaffolding)
+    for (name, key), expected in scaffolding.items():
+        actual = _row_index(candidate, entities[name]).get(key)
+        if actual != expected:
+            issues.append({
+                "code": "PARENT_SCAFFOLD_MISMATCH",
+                "message": f"Candidate must carry unchanged parent profile {name} {key!r} with blank audit fields.",
+            })
     for operation in blueprint["operations"]:
         entity = entities[operation["entity"]]
         key = _target_tuple(entity, operation["targetKey"])
@@ -1323,13 +1578,14 @@ def _semantic_issues(
             )
             continue
         before = baseline_rows.get(key, {header: "" for header in entity["headers"]})
-        for field, value in operation["values"].items():
+        ancestry = {**_create_parent_link(operation), **update_links.get(operation["id"], {})}
+        for field, value in {**operation["values"], **ancestry}.items():
             if row[field] != str(value):
                 issues.append(
                     {"code": "VALUE_MISMATCH", "message": f"{entity['name']} {key!r} {field} is {row[field]!r}, expected {str(value)!r}."}
                 )
         if operation.get("preserveOtherValues", True) and operation["action"] == "update":
-            allowed = set(operation["values"]) | set(entity["auditFields"])
+            allowed = set(operation["values"]) | set(ancestry) | set(entity["auditFields"])
             for field in entity["headers"]:
                 if field not in allowed and row[field] != before[field]:
                     issues.append(
@@ -1572,6 +1828,11 @@ def reconcile(
     _requirement_contract(contract, blueprint, requirements)
     entities = _entity_map(contract)
     operation_map = {operation["id"]: operation for operation in blueprint["operations"]}
+    update_links, _ = _update_parent_context(contract, baseline, blueprint["operations"])
+    if update_links:
+        issues = _semantic_issues(contract, candidate, baseline, blueprint, requirements)
+        if issues:
+            raise AdapterError("Cannot reconcile an invalid account update package: " + issues[0]["message"])
     indexes = {
         name: {
             "baseline": _row_index(baseline, entity),
@@ -1598,6 +1859,12 @@ def reconcile(
         semantic_equivalences: list[dict[str, Any]] = []
         if kind == "target":
             passed = candidate_row is not None and persisted_row is not None
+            if passed:
+                ancestry = update_links.get(requirement["operationId"], {})
+                for field, value in ancestry.items():
+                    if candidate_row[field] != value or persisted_row[field] != value:
+                        passed = False
+                        detail = f"Account parent link {field} does not match the resolved profile."
         elif kind == "value":
             field = requirement["field"]
             requested = str(requirement["requestedValue"])
@@ -1649,7 +1916,8 @@ def reconcile(
             )
         elif kind == "preserve_target":
             operation = operation_map[requirement["operationId"]]
-            allowed = set(operation["values"]) | set(entity["auditFields"])
+            ancestry = update_links.get(operation["id"], {})
+            allowed = set(operation["values"]) | set(ancestry) | set(entity["auditFields"])
             aliases = {field: rule for field, rule in _derived_date_aliases(entity).items()
                        if rule["sourceField"] in operation["values"]}
             differences = []
@@ -1657,7 +1925,10 @@ def reconcile(
                 differences.append("target row unavailable")
             else:
                 for field in entity["headers"]:
-                    if field in aliases and field not in operation["values"]:
+                    if field in ancestry:
+                        if candidate_row[field] != ancestry[field] or persisted_row[field] != ancestry[field]:
+                            differences.append(field)
+                    elif field in aliases and field not in operation["values"]:
                         expected = _derived_date_value(aliases[field], persisted_row)
                         actual = persisted_row[field]
                         candidate_display = candidate_row[field]
@@ -1963,6 +2234,7 @@ def _command_succeeded(command: str, result: dict[str, Any]) -> bool:
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     outputs_checked = False
+    report_attempted = False
     try:
         output_names = {"output", "report", "blueprint_output", "preview_output", "requirements_output"}
         _validate_new_outputs(
@@ -2037,6 +2309,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             raise AdapterError(f"Unknown command {args.command!r}.")
         if args.report:
+            report_attempted = True
             _write_json(args.report, result)
         print(json.dumps(result, indent=2, sort_keys=True, ensure_ascii=False))
         return 0 if _command_succeeded(args.command, result) else 2
@@ -2046,8 +2319,13 @@ def main(argv: list[str] | None = None) -> int:
             "status": "FAIL",
             "errors": [{"code": "ADAPTER_ERROR", "message": str(exc)}],
         }
-        if outputs_checked and getattr(args, "report", None):
-            _write_json(args.report, failure)
+        if outputs_checked and args.report and not report_attempted:
+            try:
+                _write_json(args.report, failure)
+            except AdapterError as report_error:
+                failure["errors"].append(
+                    {"code": "REPORT_WRITE_ERROR", "message": str(report_error)}
+                )
         print(json.dumps(failure, indent=2, sort_keys=True), file=sys.stderr)
         return 2
 

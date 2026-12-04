@@ -1,0 +1,7 @@
+{
+  "source_id": "SRC-VO",
+  "source_path": "fusionapps/fin/components/financialCommon/fun/appsLookups/appsLookupsService/src/oracle/apps/financials/commonModules/appsLookups/appsLookupService/view/LookupGenericVO.xml",
+  "source_sha256": "91acb893c58a87031fb453df2df668ea2626b3c2da50a29184fa33316fa6c3bf",
+  "rule": "ModuleId projects ApplTaxonomyPEO.ModuleId joined from LookupTypeEO.ModuleId using the exact LookupType and ViewApplicationId parent.",
+  "scope": "CREATE export comparison only; candidate serialization and existing-row preservation remain unchanged. This is export projection, not import canonicalization or live deployment proof."
+}

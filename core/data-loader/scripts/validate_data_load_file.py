@@ -18,6 +18,7 @@ except ModuleNotFoundError:
     from scripts import upload_and_initiate as loader
 
 
+@loader.processing.scoped
 def validate_data_load_file(
     source_path: Path,
     config_path: Path = loader.DEFAULT_CONFIG,
@@ -101,6 +102,18 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
+    try:
+        with loader.processing.scope():
+            return _run_cli(args)
+    except metadata.DataLoadError as exc:
+        data_loader_report.emit_inline_or_markdown(
+            exc, "error", args.inline_output,
+            data_loader_report.render_error_report, stream=sys.stderr,
+        )
+        return 1
+
+
+def _run_cli(args: argparse.Namespace) -> int:
     try:
         result, prepared = validate_data_load_file(
             args.source_path,

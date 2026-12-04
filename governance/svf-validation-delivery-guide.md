@@ -150,7 +150,7 @@ For `SKILL.md`, also declare repository-compliant inputs, outputs, dependencies,
 
 ### Manual and unsupported paths
 
-The user's agreed direction includes guided manual checks and the option to skip. This extends the September 24 PDF's REST-only discussion direction and requires a documented revision before release.
+The agreed direction includes guided manual checks and the option to skip. Both require documented execution and readiness policies before release.
 
 A missing API is not permission to substitute a browser, loader, or another adapter. Record the automated path as blocked. A manual alternative may be offered only when the pillar has authored it and the workflow explicitly selects it. The user performs the application steps; assistant-driven browser execution needs its own declared route.
 
@@ -277,10 +277,10 @@ Do not assign delivery dates until steps 1–3 establish scope and supported exe
 
 | Input | Adopted direction | Decision or limit |
 | --- | --- | --- |
-| Manish's September 22 email | Verify created setup and basic transactional usability; keep preparation/correction with product skills. | Broader setup review is the user's requested first stage, with pillar-owned semantics. |
-| Anshuman's doc | Explicit user initiation, exact selection, input provenance, approval, business assertions, and known effects. | Defer multi-test execution and elaborate data-resolution services. Task completion is context, not blanket eligibility. |
-| HCM's doc | Product-owned scenarios/assertions, common evidence, reusable reviewed tests, and bounded success claims. | CSV/TypeScript/Playwright execution is optional future integration; credential-file examples are not adopted. |
-| Pillar guidance PDF v1.1 | Offering-level manually authored checks; one check/one primary transaction; direct supported REST; duplicate and cleanup controls. | Revise guidance for explicitly authored manual checks, skips, and the separate setup-review stage. |
+| Setup and usability review | Verify created setup and basic transactional usability; keep preparation/correction with product skills. | Broader setup review is the user's requested first stage, with pillar-owned semantics. |
+| Explicit initiation and provenance | Explicit user initiation, exact selection, input provenance, approval, business assertions, and known effects. | Defer multi-test execution and elaborate data-resolution services. Task completion is context, not blanket eligibility. |
+| Product-owned assertions | Product-owned scenarios/assertions, common evidence, reusable reviewed tests, and bounded success claims. | CSV/TypeScript/Playwright execution is optional future integration; credential-file examples are not adopted. |
+| Offering-level check design | Offering-level manually authored checks; one check/one primary transaction; direct supported REST; duplicate and cleanup controls. | Include explicitly authored manual checks, skips, and the separate setup-review stage. |
 
 Jira coverage must be assessed against acceptance criteria, not merely report availability:
 
@@ -290,17 +290,9 @@ Jira coverage must be assessed against acceptance criteria, not merely report av
 
 ## 11. Source references
 
-- [ATEAM-1406 — Validate the implementation end to end](https://jira.oraclecorp.com/jira/browse/ATEAM-1406)
-- [ATEAM-1260 — Centralized Post-Implementation and SVF Validation Framework](https://jira.oraclecorp.com/jira/browse/ATEAM-1260)
-- [ATEAM-1272 — Implementation Summary and Evidence Skill](https://jira.oraclecorp.com/jira/browse/ATEAM-1272)
-- [Anshuman's doc — Transactional Smoke Testing for Oracle Fusion Applications](https://confluence.oraclecorp.com/confluence/display/SCMA/Transactional+Smoke+Testing+for+Oracle+Fusion+Applications), page version 4 reviewed in this discussion.
-- [HCM's doc — FSCR Validation Framework Proposal](https://confluence.oraclecorp.com/confluence/display/SCMCommonArch/FSCR+Validation+Framework+Proposal), page version 22 reviewed in this discussion; label follows the discussion's naming convention.
-- *Transactional Implementation Validation Framework*, FSCR Framework Team / A-Team, version 1.1, September 24, 2026; user-supplied PDF, discussion guidance subject to revision. Attached separately when sharing this guide.
-- Manish Rungta's September 22, 2026 email, subject *Re: FSCR Validation Framework*, supplied in the discussion.
-- Akash–Anshuman meeting summary supplied in the discussion. AI-generated notes are contextual evidence; apparent conflicts with approved written direction require confirmation.
 - Repository [contribution guidelines](contribution-guidelines.md), [naming conventions](naming-conventions.md), and [agent directives](../AGENTS.md).
 
-Source proposals describe design intent and may differ from delivered code. This guide uses the user's two-stage requirement as the working scope and distinguishes proposed work from observed repository capabilities.
+This guide uses the agreed two-stage requirement as the working scope and distinguishes proposed work from observed repository capabilities.
 
 ## 12. Framework implementation update
 

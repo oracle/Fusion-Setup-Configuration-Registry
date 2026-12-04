@@ -8,12 +8,15 @@ do not rename historical evidence or rewrite its provenance.
 
 JSON fields:
 
+- `validation_contract_version`: required value `2.0` for new reports. These use five categories and exclude Catalog Readiness and Setup Task Readiness entirely. Unversioned/`1.0` historical inputs retain their original seven/eight-category coverage and mapping-evidence checks; never overwrite them to change their decision.
+- `assessment_notes`: optional array of nonempty text notes. When regenerating from prior evidence, explicitly identify the source run and observation time and state that no fresh live checks were executed.
+
 - `assessment_stage`: `pre_runbook` for every new implementation project or `full_readiness` for standalone assessment. Omission is treated as `full_readiness` for existing reports. Render this stage prominently: READY in `pre_runbook` applies only to the checks before creation, not verified Run Book write access or setup readiness.
 - `run_id`, `generated_at`: nonempty run identity and ISO-8601 timestamp.
 - `target_environment`: object with `name`, `base_url`, `release` (use `unknown` if not observed).
 - `selected_scope`: object with `pillar`, `offering`, `functional_areas` (array), `planned_setup_tasks` (array); empty optional arrays mean full offering coverage, not an empty assessment. Explain resolved coverage in findings.
 - `selected_scope.task_details`: for new-project reports from plain-language or artifact requirements, one structured row per `planned_setup_tasks` occurrence, copied from the resolved mapping. Each row contains positive unique integer `sequence` (the resolver sequence), `functional_area_code`, `functional_area_name`, `task_code`, `task_name` and `phase` (nonempty strings; use `Unspecified` only when the source phase is unknown). Codes must belong to the selected functional areas when that array is populated. Preserve repeated task codes in different catalog occurrences; never deduplicate by task code or name. The legacy text arrays remain supported.
-- `checks`: nonempty array of the rows below. Include every category: `environment_authentication`, `catalog_readiness`, `offering_functional_area_readiness`, `setup_task_readiness`, `data_loader_readiness`, `runbook_read_readiness`, `privilege_connectivity`. Expand categories into per-entity checks rather than collapsing failures.
+- `checks`: nonempty array of the rows below. Include every category: `environment_authentication`, `offering_functional_area_readiness`, `data_loader_readiness`, `runbook_read_readiness`, `privilege_connectivity`. Expand categories into per-entity checks rather than collapsing failures.
 - `overall_decision`: computed using the rules below. The renderer rejects a conflicting supplied decision.
 
 New reports use `PASS`, `REVIEW NEEDED` and `NOT APPLICABLE`.
@@ -26,7 +29,7 @@ Every check has these fields:
 | Field | Content |
 | --- | --- |
 | `check_name` | Specific check and entity identity |
-| `category` | One of the seven categories above |
+| `category` | One of the five categories above |
 | `status` | `PASS`, `REVIEW NEEDED`, `NOT APPLICABLE` |
 | `required` | Boolean; false only for a documented advisory check, never to downgrade a required prerequisite |
 | `repository_evidence` | Array of sanitized file/key, requirement, and scope provenance strings |
@@ -61,7 +64,7 @@ users to reconcile catalogs, diagnose assessment identities or repair FSCR.
 
 ## Run Book write-check removal and historical evidence
 
-New reports contain seven categories and omit `runbook_write_verification`.
+New reports contain five categories and omit `runbook_write_verification`.
 Both stages assess read readiness only; neither requests test-create approval
 nor creates a Run Book. PASS/READY does not establish write privileges.
 
@@ -93,7 +96,7 @@ metrics from the validated JSON without introducing new input fields:
 | --- | --- |
 | Recorded checks | Number of check rows, including advisory and excluded rows; not tasks executed. |
 | Passed / review needed / not applicable | Exact count of each supplied check status. Excluded checks are not passes. |
-| Required categories | Distinct categories with at least one required row, out of the seven required categories; not a pass rate. |
+| Required categories | Distinct categories with at least one required row, out of the five required categories; not a pass rate. |
 | Required applicable checks passed | Required PASS rows over required rows whose status is not NOT APPLICABLE. A zero denominator does not establish readiness. |
 | Planned task occurrences | Length of `planned_setup_tasks`, preserving repeated occurrences. An empty list means all applicable tasks with the count **Not enumerated**, not zero tasks. |
 | Functional areas | Length of the selected area list; an empty list means full offering scope with the count **Not enumerated**. |
@@ -192,3 +195,11 @@ prior failed/partial assessment and state that only prevalidation was skipped;
 core Run Book prerequisites and approvals remain mandatory.
 
 Sanitize before persistence. Allowlist identity/metadata fields; exclude credentials, client secrets, codes, cookies, bearer headers, token/cache contents, private keys, private trust policy, raw response dumps, actual business setup rows and sensitive template values. Persist only the required target label/base origin, never properties-file copies or URL query strings carrying session state. The renderer escapes all input as text, uses no third-party resources, and does not automatically turn evidence into executable HTML or arbitrary links. It is not a secret scanner. Verify the HTML visually before handoff; ensure long evidence wraps, all checks/statuses and the decision are legible, and JSON/HTML agree.
+
+## Historical custom scope mapping evidence
+
+Only historical unversioned/`1.0` reports may include `custom_mapping_evidence` and catalog findings. The renderer continues to validate their stored snapshots without changing the original evidence. Version `2.0` rejects catalog and setup-task check rows and mapping snapshots; do not reclassify catalog audits into another category.
+
+## Summary drill-down links
+
+Every summary number has a hyperlink beneath it to an internal filtered list. Check lists use exactly the same rows and historical status normalization as their counters. Zero counts open an explicit empty list. Review lists exclude synthetic missing-category notices. Required coverage links show every expected category with its recorded required-row count; required-applicable pass fractions link separately to numerator and denominator lists. Task and area links retain occurrence counts and the existing scope semantics. Escape all values and use fixed local fragment targets, without scripts or external navigation.

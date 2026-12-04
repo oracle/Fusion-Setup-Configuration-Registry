@@ -85,6 +85,14 @@ required_setup_tasks:
   - "ORA_SHIPPING_COST_TYPES"
   - "ORA_SHIPPING_DOCUMENT_OUTPUT_PREFERENCES"
   - "ORA_TRANSPORTATION_SCHEDULES"
+  - "ORA_WSH_MANAGE_SHIPPING_VALUE_SETS"
+  - "FND_MANAGE_DOCUMENT_SEQUENCE_CATEGORIES"
+  - "ORA_WSH_MANAGE_SHIPPING_LEGAL_ENTITY_DOCUMENT_SEQUENCES"
+  - "ORA_MANAGE_SHIPPING_PROFILE_OPTIONS"
+  - "WSH_MANAGE_SHIPPING_DESCRIPTIVE_FLEXFIELDS"
+  - "WSH_MANAGE_SHIPPING_ZONES"
+  - "WSH_MANAGE_SHIPPING_DOCUMENT_SEQUENCE"
+  - "ORA_SHIPPING_DOCUMENT_JOB_SET_RULES"
 applicability:
   industries:
     - "All"
@@ -123,6 +131,16 @@ Use this functional-area skill after Manufacturing and Supply Chain Materials Ma
 7. [Shipping Cost Types](shipping-cost-types/SKILL.md) (`ORA_SHIPPING_COST_TYPES`)
 8. [Shipping Document Output Preferences](shipping-document-output-preferences/SKILL.md) (`ORA_SHIPPING_DOCUMENT_OUTPUT_PREFERENCES`)
 9. [Transportation Schedules](transportation-schedules/SKILL.md) (`ORA_TRANSPORTATION_SCHEDULES`)
+10. [Manage Shipping Value Sets](manage-shipping-value-sets.md) (`ORA_WSH_MANAGE_SHIPPING_VALUE_SETS`)
+11. [Manage Shipping Profile Options](manage-shipping-profile-options.md) (`ORA_MANAGE_SHIPPING_PROFILE_OPTIONS`)
+12. [Manage Document Sequence Categories](manage-document-sequence-categories/SKILL.md) (`FND_MANAGE_DOCUMENT_SEQUENCE_CATEGORIES`)
+13. [Manage Shipping Legal Entity Document Sequences](manage-shipping-legal-entity-document-sequences/SKILL.md) (`ORA_WSH_MANAGE_SHIPPING_LEGAL_ENTITY_DOCUMENT_SEQUENCES`)
+14. [Manage Shipping Profile Options](manage-shipping-profile-options.md) (`ORA_MANAGE_SHIPPING_PROFILE_OPTIONS`)
+15. [Manage Shipping Descriptive Flexfields](manage-shipping-descriptive-flexfields.md) (`WSH_MANAGE_SHIPPING_DESCRIPTIVE_FLEXFIELDS`)
+16. [Manage Shipping Zones](manage-shipping-zones/SKILL.md) (`WSH_MANAGE_SHIPPING_ZONES`)
+17. [Manage Shipping Lookups](manage-shipping-lookups.md) (`WSH_MANAGE_SHIPPING_LOOKUPS`)
+18. [Manage Shipping Document Sequences](manage-shipping-document-sequences/SKILL.md) (`WSH_MANAGE_SHIPPING_DOCUMENT_SEQUENCE`)
+19. [Shipping Document Job Set Rules](shipping-document-job-set-rules.md) (`ORA_SHIPPING_DOCUMENT_JOB_SET_RULES`)
 
 ## Inputs
 

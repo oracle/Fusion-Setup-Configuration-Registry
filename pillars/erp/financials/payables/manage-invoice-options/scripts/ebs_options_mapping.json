@@ -1,0 +1,597 @@
+{
+  "schemaVersion": "fscr-ebs-payables-options-mapping-v1",
+  "source": "Payables Options Comparison / XML to FSM breakdown; agreed migration decisions",
+  "fields": {
+    "AccountingMethodOption": {
+      "disposition": "direct",
+      "target": "AccountingMethodOption"
+    },
+    "AddDaysSettlementDate": {
+      "disposition": "direct",
+      "target": "AddDaysSettlementDate"
+    },
+    "AllowAwtFlag": {
+      "disposition": "direct",
+      "target": "AllowAwtFlag"
+    },
+    "AllowAwtOverride": {
+      "disposition": "direct",
+      "target": "AllowAwtOverride"
+    },
+    "AllowDistMatchFlag": {
+      "disposition": "legacy_not_migrated"
+    },
+    "AllowFinalMatchFlag": {
+      "disposition": "direct",
+      "target": "AllowFinalMatchFlag"
+    },
+    "AllowFlexOverrideFlag": {
+      "disposition": "direct",
+      "target": "AllowFlexOverrideFlag"
+    },
+    "AllowForceApprovalFlag": {
+      "disposition": "direct",
+      "target": "AllowForceApprovalFlag"
+    },
+    "AllowFuturePayFlag": {
+      "disposition": "excluded_unused"
+    },
+    "AllowPaidInvoiceAdjust": {
+      "disposition": "direct",
+      "target": "AllowPaidInvoiceAdjust"
+    },
+    "AllowSupplierBankOverride": {
+      "disposition": "direct",
+      "target": "AllowSupplierBankOverride"
+    },
+    "AlwaysTakeDiscFlag": {
+      "disposition": "direct",
+      "target": "AlwaysTakeDiscFlag"
+    },
+    "AmountIncludesTaxFlag": {
+      "disposition": "excluded_unused"
+    },
+    "AmountIncludesTaxOverride": {
+      "disposition": "excluded_unused"
+    },
+    "ApplyAdvancesDefault": {
+      "disposition": "expenses_policy",
+      "target": "Methods of Applying Advances"
+    },
+    "ApprovalsOption": {
+      "disposition": "legacy_not_migrated"
+    },
+    "ApprovalTiming": {
+      "disposition": "direct",
+      "target": "ApprovalTiming"
+    },
+    "ApprovalWorkflowFlag": {
+      "disposition": "direct",
+      "target": "ApprovalWorkflowFlag"
+    },
+    "AutoCalculateInterestFlag": {
+      "disposition": "direct",
+      "target": "AutoCalculateInterestFlag"
+    },
+    "AutoCreateFreightFlag": {
+      "disposition": "direct",
+      "target": "AutoCreateFreightFlag"
+    },
+    "AutomaticOffsetsChangeFlag": {
+      "disposition": "legacy_not_migrated"
+    },
+    "AutomaticOffsetsFlag": {
+      "disposition": "common_options",
+      "target": "LiabilityPostLookupCode"
+    },
+    "AutoTaxCalcFlag": {
+      "disposition": "excluded_unused"
+    },
+    "AutoTaxCalcOverride": {
+      "disposition": "excluded_unused"
+    },
+    "AwtIncludeDiscountAmt": {
+      "disposition": "direct",
+      "target": "AwtIncludeDiscountAmt"
+    },
+    "AwtIncludeTaxAmt": {
+      "disposition": "direct",
+      "target": "AwtIncludeTaxAmt"
+    },
+    "BankAccountName": {
+      "disposition": "excluded_unused"
+    },
+    "BankChargeBearer": {
+      "disposition": "direct",
+      "target": "BankChargeBearer"
+    },
+    "BaseCurrencyCode": {
+      "disposition": "direct",
+      "target": "BaseCurrencyCode"
+    },
+    "BatchControlFlag": {
+      "disposition": "excluded_unused"
+    },
+    "BuildPrepaymentAccountsFlag": {
+      "disposition": "direct",
+      "target": "BuildPrepaymentAccountsFlag"
+    },
+    "BusinessGroupName": {
+      "disposition": "source_context"
+    },
+    "CalcUserXrate": {
+      "disposition": "excluded_agreed"
+    },
+    "CeBankAcctUseName": {
+      "disposition": "excluded_agreed"
+    },
+    "CheckOverflowLookupCode": {
+      "disposition": "excluded_unused"
+    },
+    "CombinedFilingFlag": {
+      "disposition": "direct",
+      "target": "CombinedFilingFlag"
+    },
+    "ConfirmDateAsInvNumFlag": {
+      "disposition": "legacy_not_migrated"
+    },
+    "CostOfMoney": {
+      "disposition": "excluded_unused"
+    },
+    "CreateAwtDistsType": {
+      "disposition": "direct",
+      "target": "CreateAwtDistsType"
+    },
+    "CreateAwtInvoicesType": {
+      "disposition": "direct",
+      "target": "CreateAwtInvoicesType"
+    },
+    "CreateEmployeeVendorFlag": {
+      "disposition": "legacy_not_migrated"
+    },
+    "DaysBetweenCheckCycles": {
+      "disposition": "direct",
+      "target": "DaysBetweenCheckCycles"
+    },
+    "DefaultAwtGroupName": {
+      "disposition": "reference",
+      "target": "AwtName"
+    },
+    "DiscIsInvLessTaxFlag": {
+      "disposition": "direct",
+      "target": "DiscIsInvLessTaxFlag"
+    },
+    "DiscountDistributionMethod": {
+      "disposition": "direct",
+      "target": "DiscountDistributionMethod"
+    },
+    "EftUserNumber": {
+      "disposition": "direct",
+      "target": "EftUserNumber"
+    },
+    "EmployeePayGroupLookupCode": {
+      "disposition": "direct",
+      "target": "EmployeePayGroupLookupCode"
+    },
+    "EmployeePaymentPriority": {
+      "disposition": "direct",
+      "target": "EmployeePaymentPriority"
+    },
+    "EmployeeTermsName": {
+      "disposition": "reference",
+      "target": "EmployeeTermName"
+    },
+    "Enable1099OnAwtFlag": {
+      "disposition": "direct",
+      "target": "Enable1099OnAwtFlag"
+    },
+    "EnforceTaxFromAccount": {
+      "disposition": "excluded_unused"
+    },
+    "ExpenseReportType": {
+      "disposition": "excluded_agreed"
+    },
+    "FederalIdentificationNum": {
+      "disposition": "direct",
+      "target": "FederalIdentificationNum"
+    },
+    "FreightCodeCombinationConcat": {
+      "disposition": "common_options",
+      "target": "FreightSegments"
+    },
+    "FutureDatedPmtAcctSource": {
+      "disposition": "excluded_agreed"
+    },
+    "FutureDatedPmtLiabRelief": {
+      "disposition": "direct",
+      "target": "FutureDatedPmtLiabRelief"
+    },
+    "GainCodeCombinationConcat": {
+      "disposition": "common_options",
+      "target": "GainSegments"
+    },
+    "GainLossCalcLevel": {
+      "disposition": "direct",
+      "target": "GainLossCalcLevel"
+    },
+    "GlDateFromReceiptFlag": {
+      "disposition": "direct",
+      "target": "GlDateFromReceiptFlag"
+    },
+    "GlobalAttribute1": {
+      "disposition": "direct",
+      "target": "GlobalAttribute1"
+    },
+    "GlobalAttribute10": {
+      "disposition": "direct",
+      "target": "GlobalAttribute10"
+    },
+    "GlobalAttribute11": {
+      "disposition": "direct",
+      "target": "GlobalAttribute11"
+    },
+    "GlobalAttribute12": {
+      "disposition": "direct",
+      "target": "GlobalAttribute12"
+    },
+    "GlobalAttribute13": {
+      "disposition": "direct",
+      "target": "GlobalAttribute13"
+    },
+    "GlobalAttribute14": {
+      "disposition": "direct",
+      "target": "GlobalAttribute14"
+    },
+    "GlobalAttribute15": {
+      "disposition": "direct",
+      "target": "GlobalAttribute15"
+    },
+    "GlobalAttribute16": {
+      "disposition": "direct",
+      "target": "GlobalAttribute16"
+    },
+    "GlobalAttribute17": {
+      "disposition": "direct",
+      "target": "GlobalAttribute17"
+    },
+    "GlobalAttribute18": {
+      "disposition": "direct",
+      "target": "GlobalAttribute18"
+    },
+    "GlobalAttribute19": {
+      "disposition": "direct",
+      "target": "GlobalAttribute19"
+    },
+    "GlobalAttribute2": {
+      "disposition": "direct",
+      "target": "GlobalAttribute2"
+    },
+    "GlobalAttribute20": {
+      "disposition": "direct",
+      "target": "GlobalAttribute20"
+    },
+    "GlobalAttribute3": {
+      "disposition": "direct",
+      "target": "GlobalAttribute3"
+    },
+    "GlobalAttribute4": {
+      "disposition": "direct",
+      "target": "GlobalAttribute4"
+    },
+    "GlobalAttribute5": {
+      "disposition": "direct",
+      "target": "GlobalAttribute5"
+    },
+    "GlobalAttribute6": {
+      "disposition": "direct",
+      "target": "GlobalAttribute6"
+    },
+    "GlobalAttribute7": {
+      "disposition": "direct",
+      "target": "GlobalAttribute7"
+    },
+    "GlobalAttribute8": {
+      "disposition": "direct",
+      "target": "GlobalAttribute8"
+    },
+    "GlobalAttribute9": {
+      "disposition": "direct",
+      "target": "GlobalAttribute9"
+    },
+    "GlobalAttributeCategory": {
+      "disposition": "direct",
+      "target": "GlobalAttributeCategory"
+    },
+    "GlTransferAllowOverride": {
+      "disposition": "direct",
+      "target": "GlTransferAllowOverride"
+    },
+    "GlTransferMode": {
+      "disposition": "direct",
+      "target": "GlTransferMode"
+    },
+    "GlTransferProcessDays": {
+      "disposition": "excluded_unused"
+    },
+    "GlTransferSubmitJournalImp": {
+      "disposition": "direct",
+      "target": "GlTransferSubmitJournalImp"
+    },
+    "HoldUnmatchedInvoicesFlag": {
+      "disposition": "common_options",
+      "target": "HoldUnmatchedInvoicesFlag"
+    },
+    "IncludeReportingSob": {
+      "disposition": "direct",
+      "target": "IncludeReportingSob"
+    },
+    "IncomeTaxRegion": {
+      "disposition": "direct",
+      "target": "IncomeTaxRegion"
+    },
+    "IncomeTaxRegionFlag": {
+      "disposition": "direct",
+      "target": "IncomeTaxRegionFlag"
+    },
+    "InterestAcctsPayCcidConcat": {
+      "disposition": "excluded_agreed"
+    },
+    "InterestCodeCombinationConcat": {
+      "disposition": "account",
+      "target": "InterestSegments"
+    },
+    "InterestToleranceAmount": {
+      "disposition": "direct",
+      "target": "InterestToleranceAmount"
+    },
+    "InvDocCategoryOverride": {
+      "disposition": "direct",
+      "target": "InvDocCategoryOverride"
+    },
+    "InvoiceCurrencyCode": {
+      "disposition": "direct",
+      "target": "InvoiceCurrencyCode"
+    },
+    "LiabilityPostLookupCode": {
+      "disposition": "common_options",
+      "target": "LiabilityPostLookupCode"
+    },
+    "LiabilityPostOption": {
+      "disposition": "excluded_unused"
+    },
+    "LocationCode": {
+      "disposition": "common_options",
+      "target": "InternalLocationCode"
+    },
+    "LossCodeCombinationConcat": {
+      "disposition": "common_options",
+      "target": "LossSegments"
+    },
+    "MakeRateMandatoryFlag": {
+      "disposition": "common_options",
+      "target": "MakeRateMandatoryFlag"
+    },
+    "MatchOnTaxFlag": {
+      "disposition": "excluded_unused"
+    },
+    "MatchOption": {
+      "disposition": "common_options",
+      "target": "MatchOption"
+    },
+    "MaxOutlay": {
+      "disposition": "direct",
+      "target": "MaxOutlay"
+    },
+    "MrcBaseCurrencyCode": {
+      "disposition": "direct",
+      "target": "MrcBaseCurrencyCode"
+    },
+    "MrcSecondarySetOfBooksId": {
+      "disposition": "excluded_agreed"
+    },
+    "MultiCurrencyFlag": {
+      "disposition": "legacy_not_migrated"
+    },
+    "OnlinePrintFlag": {
+      "disposition": "direct",
+      "target": "OnlinePrintFlag"
+    },
+    "OrgName": {
+      "disposition": "identity",
+      "target": "BuName"
+    },
+    "PayDateBasisLookupCode": {
+      "disposition": "direct",
+      "target": "PayDateBasisLookupCode"
+    },
+    "PayDocCategoryOverride": {
+      "disposition": "direct",
+      "target": "PayDocCategoryOverride"
+    },
+    "PaymentCurrencyCode": {
+      "disposition": "direct",
+      "target": "PaymentCurrencyCode"
+    },
+    "PostDatedPaymentsFlag": {
+      "disposition": "direct",
+      "target": "PostDatedPaymentsFlag"
+    },
+    "PrepaymentTermsName": {
+      "disposition": "reference",
+      "target": "PrepaymentTermName"
+    },
+    "PrepayTaxDiffSegments": {
+      "disposition": "common_options",
+      "target": "PrepayTaxDiffSegments"
+    },
+    "ProrateIntInvAcrossDists": {
+      "disposition": "carry_forward_unused",
+      "target": "ProrateIntInvAcrossDists"
+    },
+    "RecalcPayScheduleFlag": {
+      "disposition": "direct",
+      "target": "RecalcPayScheduleFlag"
+    },
+    "ReceiptAcceptanceDays": {
+      "disposition": "direct",
+      "target": "ReceiptAcceptanceDays"
+    },
+    "ReconAccountingFlag": {
+      "disposition": "payment_timing",
+      "target": "WhenToAccountPmt"
+    },
+    "ReplaceCheckFlag": {
+      "disposition": "legacy_not_migrated"
+    },
+    "RequireTaxEntryFlag": {
+      "disposition": "direct",
+      "target": "RequireTaxEntryFlag"
+    },
+    "RoundingErrorCcidConcat": {
+      "disposition": "excluded_agreed"
+    },
+    "RoundingErrorPostOption": {
+      "disposition": "excluded_unused"
+    },
+    "SecondaryAccountingMethod": {
+      "disposition": "direct",
+      "target": "SecondaryAccountingMethod"
+    },
+    "SecondarySetOfBooksName": {
+      "disposition": "excluded_agreed"
+    },
+    "ServiceToleranceName": {
+      "disposition": "reference",
+      "target": "ServicesToleranceName"
+    },
+    "SetOfBooksName": {
+      "disposition": "identity",
+      "target": "SOBName"
+    },
+    "SortByAlternateField": {
+      "disposition": "legacy_not_migrated"
+    },
+    "StopPrepayAcrossBalFlag": {
+      "disposition": "excluded_unused"
+    },
+    "SummaryJournalsDefault": {
+      "disposition": "excluded_unused"
+    },
+    "TakeVatBeforeDiscountFlag": {
+      "disposition": "excluded_unused"
+    },
+    "TaxFromAccountFlag": {
+      "disposition": "excluded_unused"
+    },
+    "TaxFromInvHeaderFlag": {
+      "disposition": "excluded_unused"
+    },
+    "TaxFromPoFlag": {
+      "disposition": "excluded_unused"
+    },
+    "TaxFromSystemFlag": {
+      "disposition": "excluded_unused"
+    },
+    "TaxFromTemplateFlag": {
+      "disposition": "excluded_unused"
+    },
+    "TaxFromVendorFlag": {
+      "disposition": "excluded_unused"
+    },
+    "TaxFromVendorSiteFlag": {
+      "disposition": "excluded_unused"
+    },
+    "TaxHierAccount": {
+      "disposition": "excluded_unused"
+    },
+    "TaxHierInvoice": {
+      "disposition": "excluded_unused"
+    },
+    "TaxHierPoShipment": {
+      "disposition": "excluded_unused"
+    },
+    "TaxHierSystem": {
+      "disposition": "excluded_unused"
+    },
+    "TaxHierTemplate": {
+      "disposition": "excluded_unused"
+    },
+    "TaxHierVendor": {
+      "disposition": "excluded_unused"
+    },
+    "TaxHierVendorSite": {
+      "disposition": "excluded_unused"
+    },
+    "TaxTolAmtRange": {
+      "disposition": "tax_options",
+      "target": "Tolerance Range Amount"
+    },
+    "TaxTolerance": {
+      "disposition": "tax_options",
+      "target": "Tolerance Percentage"
+    },
+    "TermsDateBasis": {
+      "disposition": "direct",
+      "target": "TermsDateBasis"
+    },
+    "TermsName": {
+      "disposition": "reference",
+      "target": "TermName"
+    },
+    "ToleranceName": {
+      "disposition": "direct",
+      "target": "ToleranceName"
+    },
+    "TransferDescFlexFlag": {
+      "disposition": "direct",
+      "target": "TransferDescFlexFlag"
+    },
+    "UpdatePaySiteFlag": {
+      "disposition": "direct",
+      "target": "UpdatePaySiteFlag"
+    },
+    "UseBankChargeFlag": {
+      "disposition": "direct",
+      "target": "UseBankChargeFlag"
+    },
+    "UseMultipleSupplierBanks": {
+      "disposition": "excluded_unused"
+    },
+    "UserConversionType": {
+      "disposition": "common_options",
+      "target": "UserConversionRateType"
+    },
+    "UssglTransactionCode": {
+      "disposition": "direct",
+      "target": "UssglTransactionCode"
+    },
+    "UssglTrxCodeContext": {
+      "disposition": "direct",
+      "target": "UssglTrxCodeContext"
+    },
+    "ValidateBeforeApprovalFlag": {
+      "disposition": "direct",
+      "target": "ValidateBeforeApprovalFlag"
+    },
+    "VendorAutoIntDefault": {
+      "disposition": "direct",
+      "target": "VendorAutoIntDefault"
+    },
+    "VendorPayGroupLookupCode": {
+      "disposition": "direct",
+      "target": "VendorPayGroupLookupCode"
+    },
+    "WhenToAccountGainLoss": {
+      "disposition": "payment_timing",
+      "target": "WhenToAccountPmt"
+    },
+    "WhenToAccountPmt": {
+      "disposition": "payment_timing",
+      "target": "WhenToAccountPmt"
+    },
+    "XmlPaymentsAutoConfirmFlag": {
+      "disposition": "direct",
+      "target": "XmlPaymentsAutoConfirmFlag"
+    }
+  }
+}

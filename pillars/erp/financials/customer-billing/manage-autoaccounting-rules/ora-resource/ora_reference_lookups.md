@@ -1,6 +1,7 @@
 # Manage AutoAccounting Rules Reference Lookups
 
 
+
 All resolvers are read-only or local normalization. The exact-task FSM resolver remains authoritative.
 
 ## Local Lookups

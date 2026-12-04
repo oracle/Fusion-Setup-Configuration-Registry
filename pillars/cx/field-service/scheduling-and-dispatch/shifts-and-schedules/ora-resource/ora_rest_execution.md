@@ -2,9 +2,7 @@
 
 ## Route Selection
 
-The default direction is `data_loader_execution`. It remains blocked until Core Data Loader establishes a supported import contract; this task has `CSVExportImportSupportedFlag=UNKNOWN`.
-
-`ora_rest_execution` is an explicit alternative using the task-owned adapter and shared REST client. Its sequence is mandatory: create or resolve work schedules, create or resolve shifts, then create/update/delete work-schedule items. An item is never sent to a shift path.
+`ora_rest_execution` is the default and only execution direction. Use the task-owned adapter and shared REST client. Work Schedules and Shifts metadata are independently selectable by populated workbook sheets. Resolve assignment parents before item operations. Reject other execution directions before transport.
 
 ## Machine-Readable Execution Contract
 
@@ -12,15 +10,53 @@ The default direction is `data_loader_execution`. It remains blocked until Core 
 {
   "schemaVersion": "1.1",
   "taskCode": "ORA_FFS_TS_SHIFTS_AND_SCHEDULES",
-  "defaultDirection": "data_loader_execution",
+  "defaultDirection": "ora_rest_execution",
   "executionDirections": {
-    "data_loader_execution": {"orchestration": "core-data-loader", "executorSkill": "core.data-loader"},
-    "ora_rest_execution": {"orchestration": "pillar-direct-rest", "executorSkill": "core.fusion-api.rest-api-client"}
+    "ora_rest_execution": {
+      "orchestration": "pillar-direct-rest",
+      "executorSkill": "core.fusion-api.rest-api-client"
+    }
   },
   "operations": [
-    {"operationId": "work-schedule", "methods": ["GET", "PUT"], "pathTemplate": "/api/field-service/configuration/v1/workSchedules/{label}", "semantics": "upsert", "requiresExactPreview": true},
-    {"operationId": "shift", "methods": ["GET", "PUT"], "pathTemplate": "/api/field-service/configuration/v1/shifts/{label}", "semantics": "upsert", "requiresExactPreview": true},
-    {"operationId": "work-schedule-item", "methods": ["GET", "POST", "PUT", "DELETE"], "readPathTemplate": "/api/field-service/configuration/v1/workSchedules/{label}/items", "writePathTemplate": "/api/field-service/configuration/v1/workSchedules/{label}/items/{itemId}", "requiresCurrentState": true, "requiresExactPreview": true, "requiresExplicitApproval": true, "retryPolicy": "never", "verification": {"method": "GET", "pathTemplate": "/api/field-service/configuration/v1/workSchedules/{label}/items"}}
+    {
+      "operationId": "work-schedule",
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "pathTemplate": "/api/field-service/configuration/v1/workSchedules/{label}",
+      "semantics": "upsert",
+      "requiresExactPreview": true
+    },
+    {
+      "operationId": "shift",
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "pathTemplate": "/api/field-service/configuration/v1/shifts/{label}",
+      "semantics": "upsert",
+      "requiresExactPreview": true
+    },
+    {
+      "operationId": "work-schedule-item",
+      "methods": [
+        "GET",
+        "POST",
+        "PUT",
+        "DELETE"
+      ],
+      "readPathTemplate": "/api/field-service/configuration/v1/workSchedules/{label}/items",
+      "writePathTemplate": "/api/field-service/configuration/v1/workSchedules/{label}/items/{itemId}",
+      "requiresCurrentState": true,
+      "requiresExactPreview": true,
+      "requiresExplicitApproval": true,
+      "retryPolicy": "never",
+      "verification": {
+        "method": "GET",
+        "pathTemplate": "/api/field-service/configuration/v1/workSchedules/{label}/items"
+      }
+    }
   ]
 }
 ```
@@ -44,3 +80,11 @@ The default direction is `data_loader_execution`. It remains blocked until Core 
 The filled workbook retains implementor-friendly columns: `shiftLabel` maps to item `label`; `nonWorkingReasonLabel` maps to item `label`; `repeatType` and `repeatDays` map to `recurrence.type` and full weekday values in `recurrence.weekdays`. `itemId` is OFSC-generated for POST and is used only in PUT and DELETE paths.
 
 Source: Configuration API contract (public source verification pending), Work Schedules and Shifts v1 sections.
+
+Assignment-only input may reference existing schedules and shifts without repeating metadata rows. Resolve each omitted parent through its declared singular GET; a missing parent blocks and requires a metadata row. Copy the verified existing shift type (and on-call decoration) into the item body, include reference baselines in approval, and emit no parent PUT for these references.
+
+## Configuration payload preservation and completeness
+
+For Work Schedule updates, preserve the baseline organization and translations when the source does not author them. Strip response-only translation metadata, update the English name to the requested Name, and verify all preserved fields. Missing baseline translations block replacement. On-call shifts cannot carry Points Limit. Yearly recurrence requires both startDate and endDate before reference reads.
+
+All executable metadata and reference lookups use `/api/field-service/configuration/v1`. Public Metadata API documentation supplies field semantics where applicable; it does not imply an executable alias or override the selected Configuration API contract. The target deployment still requires its normal routed preflight and approval checks.

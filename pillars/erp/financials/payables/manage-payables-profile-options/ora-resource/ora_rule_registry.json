@@ -1,0 +1,281 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "AP_MANAGE_PAYABLES_PROFILE_OPTIONS",
+      "task_name": "Manage Payables Profile Options",
+      "start_node": "PPO.INPUT",
+      "nodes": [
+        {
+          "id": "PPO.INPUT",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PPO.LOOKUPS",
+            "invalid": "PPO.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "A direct profile-value request is selected",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 47
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PPO.LOOKUPS",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PPO.SELECT_OPERATION",
+            "unresolved": "PPO.ERROR"
+          },
+          "prerequisites": [
+            "PPO.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Read applicable metadata, definition, configured scope and optional effective-session evidence through the standard Fusion actor gate after input validation; BOSS reference routing is not applicable",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 71
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PPO.SELECT_OPERATION",
+          "node_type": "step",
+          "sequence": 3,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "selected": "PPO.CREATE_IDENTITY",
+            "unresolved": "PPO.ERROR"
+          },
+          "prerequisites": [
+            "PPO.LOOKUPS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Select the operation from the Operation Selection table using prior-node scoped-state evidence and any explicit restriction",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 72
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PPO.CREATE_IDENTITY",
+          "node_type": "step",
+          "sequence": 4,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PPO.DEPENDENCIES",
+            "unresolved": "PPO.ERROR"
+          },
+          "prerequisites": [
+            "PPO.SELECT_OPERATION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run resolve_payables_profile_user_guid when its selected-operation condition applies; otherwise record the skip and continue as resolved",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 73
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PPO.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 5,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "PPO.DEFAULTS",
+            "blocked": "PPO.ERROR"
+          },
+          "prerequisites": [
+            "PPO.CREATE_IDENTITY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "The selected operation and applicable core lookup evidence have resolved",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 47
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PPO.DEFAULTS",
+          "node_type": "step",
+          "sequence": 6,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "PPO.DESIGN_GATE",
+            "invalid": "PPO.ERROR"
+          },
+          "prerequisites": [
+            "PPO.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Direct profile request has satisfied its applicable dependencies; rows with no applicable default continue normally",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 26
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PPO.DESIGN_GATE",
+          "node_type": "decision",
+          "sequence": 7,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "PPO.HANDOFF_GATE",
+            "fail": "PPO.ERROR"
+          },
+          "prerequisites": [
+            "PPO.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Before handing the validated profile request to Core; write rules apply only to configured-value changes",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 66
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PPO.HANDOFF_GATE",
+          "node_type": "decision",
+          "sequence": 8,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PPO.READY",
+            "blocked": "PPO.ERROR"
+          },
+          "prerequisites": [
+            "PPO.DESIGN_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate the exact request context and declared core executor; require Core explicit-token mode for mutations; mutation approval remains owned by core",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 67
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PPO.READY",
+          "node_type": "terminal",
+          "sequence": 9,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PPO.HANDOFF_GATE"
+          ],
+          "on_failure": "continue",
+          "applies_when": "The request is validated for core handoff; no write is authorized or reported as saved by this terminal",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 68
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PPO.ERROR",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "handled": "PPO.FAILED"
+          },
+          "prerequisites": [],
+          "on_failure": "continue",
+          "applies_when": "Any task validation, resolver, dependency, design or handoff failure",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 69
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PPO.FAILED",
+          "node_type": "terminal",
+          "sequence": 11,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PPO.ERROR"
+          ],
+          "on_failure": "continue",
+          "applies_when": "The direct request has unresolved validation or handoff issues",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 70
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

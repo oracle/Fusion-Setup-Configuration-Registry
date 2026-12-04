@@ -2,8 +2,8 @@
   "schema_version": "1.0",
   "category": "Mileage",
   "status": "prototype_create_pending_common_dom_identity_existing_updates_scoped",
-  "series": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64",
-  "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261028.0600.S",
+  "series": "SOURCE-SNAPSHOT-a832b44f25f2",
+  "label": "SOURCE-SNAPSHOT-0cf51bed08a2",
   "source_root": "fusionapps/fin/components/payables/exm",
   "sources": [
     {

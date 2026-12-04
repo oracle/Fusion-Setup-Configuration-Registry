@@ -34,3 +34,10 @@ whole offering hierarchy. Each association requires `TaskCode`, `TaskName`,
 `FunctionalAreaName`; the referenced names and codes must match the effective
 catalog. An association can include an optional `DisplaySequence` as a positive
 canonical integer to control the task's position in the functional area.
+
+Task records retain `scopeAvailable` from the BOSS catalog extraction. Curated
+hierarchy mappings use the exact context where available, otherwise a unanimous
+value for the same task code across the extracted contexts. `null` means unknown
+or conflicting observations, not `N`. Use the catalog-management
+`refresh_scope_available.py` command to update this attribute without changing
+curated membership.

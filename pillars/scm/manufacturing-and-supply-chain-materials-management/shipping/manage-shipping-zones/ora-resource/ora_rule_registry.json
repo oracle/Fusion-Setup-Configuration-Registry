@@ -1,0 +1,104 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "WSH_MANAGE_SHIPPING_ZONES",
+      "task_name": "Manage Shipping Zones",
+      "start_node": "SHIPZONE.CHECK_INPUT_REPRESENTATION",
+      "nodes": [
+        {
+          "id": "SHIPZONE.CHECK_INPUT_REPRESENTATION",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "SHIPZONE.RETURN_INPUT_READY",
+            "unresolved": "SHIPZONE.CLASSIFY_ISSUE"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Apply Field Validation to requested physical-input transformations; do not run backend or target-data validation. Apply only the defined physical-input contract; delegate target-data validation to Data Loader/Fusion.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 123
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SHIPZONE.CLASSIFY_ISSUE",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "disclosed": "RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Reached only when SHIPZONE.CHECK_INPUT_REPRESENTATION returns unresolved. Apply Error Situations and Error Classifications, disclose the input issue and return without external operations. Data Loader Recovery Guidance is outside this graph.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 64
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SHIPZONE.RETURN_INPUT_READY",
+          "node_type": "terminal",
+          "sequence": 30,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "SHIPZONE.CHECK_INPUT_REPRESENTATION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "The scoped input-representation checks passed; return to the caller without claiming import or target-data success.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 65
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 40,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "An issue was disclosed; return the diagnostic and stop without external actions or retries.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 66
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

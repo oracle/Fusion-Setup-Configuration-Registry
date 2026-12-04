@@ -1,0 +1,253 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "FUN_MANAGE_INTERCOMPANY_CUSTOMER_SUPPLIER_ASSOCIATION",
+      "task_name": "Manage Intercompany Customer Supplier Association",
+      "start_node": "ICCS_INPUT",
+      "nodes": [
+        {
+          "id": "ICCS_INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "success": "ICCS_REFERENCES",
+            "failure": "ICCS_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Normalize requested operation and explicit scope; validate applicable business input without fabricating physical fields",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICCS_REFERENCES",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "success": "ICCS_DEPENDENCIES",
+            "failure": "ICCS_ISSUES"
+          },
+          "prerequisites": [
+            "ICCS_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve scope and exact assigned-party identities, the current baseline and applicable native compatibility/DFF evidence",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 177
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICCS_DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "success": "ICCS_DEFAULTS",
+            "failure": "ICCS_ISSUES"
+          },
+          "prerequisites": [
+            "ICCS_REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require applicable dependency receipts; no dependency creation within this task",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 41
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICCS_DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "success": "ICCS_DESIGN",
+            "failure": "ICCS_ISSUES"
+          },
+          "prerequisites": [
+            "ICCS_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Preserve explicit intent and verified omitted update values; never infer organization scope, flags or clearing",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 17
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICCS_DESIGN",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "success": "ICCS_HANDOFF",
+            "failure": "ICCS_ISSUES"
+          },
+          "prerequisites": [
+            "ICCS_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Enforce native identity, scope, target, package, baseline, intent and DFF guards",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICCS_HANDOFF",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "import_ready": "ICCS_READY",
+            "identical": "ICCS_UNCHANGED",
+            "read_complete": "ICCS_READ",
+            "failure": "ICCS_ISSUES"
+          },
+          "prerequisites": [
+            "ICCS_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Select import-ready only with verified native/package/reference receipts and mandatory guards; reads and ordinary no-op assessments authorize no submission",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 67
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICCS_READY",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "ICCS_HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Preflight passed; Core contextual approval and native execution remain separate",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 68
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICCS_UNCHANGED",
+          "node_type": "terminal",
+          "sequence": 71,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "ICCS_HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Complete requested-definition equivalence proved; no import submitted",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 69
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICCS_READ",
+          "node_type": "terminal",
+          "sequence": 72,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "ICCS_HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Requested read/planning evidence returned with scope exclusions; no import readiness implied",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 70
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICCS_ISSUES",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return actionable blockers and safe resume point without live mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 71
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

@@ -244,3 +244,17 @@ responses in this pillar skill or its project artifacts.
 ## Implementation Notes
 
 Use the parent functional-area skill `cx.field-service.users-and-security` for functional-area sequencing and scope decisions. Track token usage for any generated project artifact or skill-run record using the manifest policy.
+
+### Task-local context file safety
+
+The context helper accepts only a bounded, regular, single-link Run Book response
+inside the selected project. Descendant symlinks, traversal, special files and
+paths outside that project fail before publication. A selected project-root alias
+is resolved once; descendants are opened without following links.
+
+The helper publishes a private `0600` context without overwriting an existing
+file. An identical existing context is reusable; conflicting content fails.
+Directory changes during publication fail closed and remove only the helper's
+own publication. Errors return nonzero status. This local file preparation
+retains the common-security Data Loader/FSM route and does not import the
+Scheduling and Dispatch API runtime or execute a remote operation.

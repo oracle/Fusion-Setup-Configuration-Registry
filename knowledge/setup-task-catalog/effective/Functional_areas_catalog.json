@@ -11,8 +11,8 @@
     "ORA_HXT_TIME_AND_LABOR",
     "ORA_TIME_AND_LABOR_WFM_PROCESSES"
   ],
-  "count": 595,
-  "totalResults": 595,
+  "count": 597,
+  "totalResults": 597,
   "items": [
     {
       "FeatureCode": "CSC_CUST_CENTER",
@@ -6089,6 +6089,32 @@
       "OfferingCode": "ORA_LEARNING_MANAGEMENT",
       "OfferingName": "Learning Management",
       "CustomCodeOverride": true
+    },
+    {
+      "FeatureCode": "CUSTOM_BENEFITS_ALERTS",
+      "FeatureName": "Benefits Alerts",
+      "Classification": "CUSTOM",
+      "EnabledFlag": "Y",
+      "ObsoleteFlag": "N",
+      "SelectedChoices": "[]",
+      "FrozenFlag": "N",
+      "FeatureType": "FUNCTIONAL_AREA",
+      "Pillar": "HCM",
+      "OfferingCode": "ORA_BENEFITS_CONFIG",
+      "OfferingName": "Benefits Configuration"
+    },
+    {
+      "FeatureCode": "CUSTOM_BENEFITS_EXTRACT",
+      "FeatureName": "Benefits Extract",
+      "Classification": "CUSTOM",
+      "EnabledFlag": "Y",
+      "ObsoleteFlag": "N",
+      "SelectedChoices": "[]",
+      "FrozenFlag": "N",
+      "FeatureType": "FUNCTIONAL_AREA",
+      "Pillar": "HCM",
+      "OfferingCode": "ORA_BENEFITS_CONFIG",
+      "OfferingName": "Benefits Configuration"
     }
   ]
 }

@@ -173,3 +173,63 @@ approval; these rules qualify that already declared route.
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
 | CMKSP.EARLY_DESIGN | decision | 1 | design_enforcement | clear->CMKSP.REQUEST_SHAPE;not_applicable->CMKSP.REQUEST_SHAPE;blocked->RETURN_ISSUES | none | stop | First apply FSM-Only Route Enforcement: runbook_rest_operation, export_message_transformation_package and assisted UI setup/execute return blocked locally without any external call. Then apply Early Supplied-Value Design Checks only to explicit invalid combinations already established by the customer inputs. No external call occurs. For customer_acceptance_prepare, customer_acceptance_execute, customer_acceptance_verify, assisted_delivery_setup with no explicit invalid combination, assisted verification and every unrelated/unchanged-import stage return not_applicable without GET. Dynamic design checks remain downstream. |
+
+## Reusable Component Relationship Contracts
+
+Supported construction is defined by the selected component contract, not by
+another customer's project artifacts. It never establishes the current run's
+native acceptance or saved-state result. Reference mechanics and supported
+profile selection belong to ora_reference_lookups.md.
+
+| Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
+|---|---|---|---|---|---|
+| A component uses only verified existing parents | Blocking | qualify_cmk_provider_task_composition | The owning component contract or its current identity, native parent representation, transport fields or eligibility checks did not qualify | Accept supported_component_contract only for the selected existing-parent component after its own resolver passes. Apply this across qualified transports and message modes; do not substitute File Export for Email or another supplied transport. Preserve each profile's unsupported fields and transport restrictions. Historical project evidence and prior import receipts are not prerequisites for an already supported construction contract | No |
+| A package-new provider and delivery method supply the bounded four-component projection | Blocking | qualify_cmk_combined_provider_references | Current reference qualification did not return supported_provider_delivery_connections for exactly the Combined Provider Creation Qualification projection | Use the existing bounded field/transport/document restrictions and exact native names and stored flags. Reject unsupported release/model/schema, collisions, ambiguous parents or extra relationships within the projection. This profile does not qualify another transport or a new message/external-definition parent | No |
+| The four-component projection is supported_provider_delivery_connections | Informational | | None solely because its provider or delivery parent is new | Accept its package-local provider and primary-delivery dependencies without a previous project qualification link or experimental exception. The same projection may be part of the default composition; validate every other requested component separately without splitting the package | No |
+| A supported component or projection reaches package preparation | Blocking | | Current field/reference checks, immutable package validation, Task Hook or Core Data Loader approval is missing, or construction support is being reported as execution success | Keep the selected transport, Inactive connection status, complete scope and normal approval/result/readback requirements. New projects and Run Books require fresh execution context, not repeated historical capability discovery | No |
+
+## Supported Same Package Custom XSL Relationships
+
+The native_custom_xsl_chain_fsm construction profile supports the bounded
+six-component provider projection defined in ora_reference_lookups.md. Native
+acceptance and complete saved-reference comparison qualified its natural-key
+relationships. A new implementation uses current component checks and this
+contract; a previous customer project or test receipt is not a prerequisite.
+This supports preparation, not a prediction of this execution's result.
+
+| Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
+|---|---|---|---|---|---|
+| A new provider, File Export method, custom external definition, custom XSL message and two Inactive connections form the bounded projection | Blocking | qualify_cmk_custom_xsl_chain | Current qualification did not return supported_custom_xsl_chain for the exact release, six native schemas, component identities and natural-key edges | Apply each owning component contract and the bounded profile before classifying its package-new parents. Require one unambiguous intended parent per edge, filename and literal XML validation, complete collision checks and an acyclic graph. No generated parent ID or prior import receipt is needed | No |
+| The selected projection is supported_custom_xsl_chain | Informational | | None solely because its provider, delivery, external definition or message parent is new | Accept the qualified package-local natural-key dependencies without an experimental exception. Keep the entire task composition and evaluate any additional components independently; the projection is a capability boundary, not a mandatory whole-task row count | No |
+| The selected release, schema, transport or message mode is outside the custom XSL profile | Blocking | | A different profile is silently inferred from the bounded qualification | Retain the actual unsupported or unqualified edge finding under Provider Composition Qualification. Do not generalize this evidence to Email, Mapping file, activation, message execution or another release/model/schema | No |
+| A supported custom chain reaches execution or verification | Blocking | | Immutable validation, Task Hook approval, actual native result or complete saved-state comparison is omitted | Keep Core Data Loader approval and all existing result and preservation gates. Observe unspecified importer defaults separately from requested values and explicit clears. A supported profile does not prove import success, rollback or message delivery | No |
+
+## Provider Composition Design
+
+These are FSCR package policy checks, not claims of Oracle importer behavior.
+The invoking Run Book owns the accepted local business row vector and its
+explicit task-rule exception decisions. Current Fusion facts remain owned by
+the existing reference resolvers; a declared row is not proof of saved setup.
+
+| Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
+|---|---|---|---|---|---|
+| A requested package contains related rows | Blocking | | Build a dependency graph using exact typed native parent keys and field mappings. Each edge must resolve to exactly one verified existing parent or one intended parent in this same task package. Missing, duplicate, conflicting or cyclic parents block the complete package. Never equate customer location, physical location, B2B account and master-account identities or invent generated IDs | Retain per-edge parent source, native key/column mapping, exact target/task and evidence fingerprints; report the precise failing row/relationship | No |
+| A package-new parent outside Reusable Component Relationship Contracts is intended in this package | Blocking | | Neither supported construction contract applies, and neither current same-target native relationship qualification nor an explicit recorded task-rule waiver accepting this exact unqualified edge is present. Example counts, graph readiness, metadata order and a broad package request do not qualify same-package parent resolution. Never borrow a cross-task or unfinished-import parent | Apply Reusable Component Relationship Contracts and Supported Same Package Custom XSL Relationships first; unsupported package-new edges retain Provider Composition Qualification and their exact evidence or exception requirements. General CSV documentation alone is not qualification. Keep an unqualified edge blocked unless the existing Task Hook exception path permits the exact experimental attempt; retain its original overridden status through preview and result | No |
+| A component contract supports the requested scope | Blocking | | Another component's defaults, transport, direction or activation choices are copied into this row, or an unrelated row is added to satisfy an example | Apply defaults per component only; retain explicit field states and require all requested connections Inactive and routing Disabled within these composition profiles | No |
+| Any row or reference is blocked | Blocking | | The request is silently split, a row is omitted, or existing configuration is replayed/recreated to satisfy a package shape | Return complete row-level findings and one next action; changing scope requires an explicit user decision and a fresh immutable preview | No |
+
+
+## Provider Composition Qualification
+
+| Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
+|---|---|---|---|---|---|
+| A relationship outside the supported component and custom XSL construction contracts is claimed as verified support | Blocking | | The evidence bundle lacks exact task, supported operation, parent/child BOs, native key and reference columns, parent source, target release/model/schema fingerprints, rule/source fingerprints, immutable package fingerprint, actual terminal native result, per-object diagnostics or complete saved-reference/preservation comparison | Classify each relationship separately. Verified requires compatible inspectable native acceptance and saved-state evidence. Experimental means a permitted exact-scope test lacks that evidence. Unsupported means source-backed rejection or absent mapping; preserve the reason. Keep absent evidence experimental or blocked, never verified from a historical statement or registry readiness | No |
+| A child references an existing parent | Blocking | | The selected component lacks a supported native parent representation, its current parent identity/ownership is unresolved, or an unrequested parent row is copied from the baseline | Use the owning component profile and its current resolver to qualify exact parent keys, eligibility and any required context row. For an existing supported representation, do not require a previous project import receipt or a prior saved instance of the new child. Unsupported context-row variants still need their own contract; do not infer them from another task, metadata order or an upload acceptance | No |
+| A governed experimental relationship is requested | Blocking | | An exact-edge exception is missing, deterministic checks fail, or an exception is being used to waive unsupported mapping, ambiguous identity, authorization, package integrity or immutable approval | Retain the original finding and explicit scope in the existing Task Hook exception workflow. A waiver permits the governed attempt only; it is not capability evidence, execution approval or authority to invent field mappings. Reconcile actual saved references after the attempt | No |
+| Release, model, native mapping or rule source changes | Blocking | | Prior qualification is reused without confirming compatibility with the selected target and operation | Invalidate affected evidence only, retaining unaffected results. Resolve compatibility through existing declared lookup and artifact routes; do not infer release-wide support or issue an additional exploratory call | No |
+
+## Task Nodes
+
+| Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
+|---|---|---|---|---|---|---|---|
+| CMKSP.COMPOSITION_DESIGN | decision | 402 | design_enforcement | passed->CMKSP.COMPOSITION_PACKAGE;blocked->CMKSP.COMPOSITION_ISSUES | CMKSP.COMPOSITION_REFERENCES | stop | Only the selected composition: apply Reusable Component Relationship Contracts, Supported Same Package Custom XSL Relationships, Provider Composition Design and Provider Composition Qualification to the complete requested row dependency graph. Supported component/projection construction needs no historical customer bundle; other package-new edges retain qualification or explicit exact-edge exception requirements. Fixed example counts do not select or split the package; no mutation |

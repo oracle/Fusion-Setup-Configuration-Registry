@@ -1,0 +1,162 @@
+{
+  "purpose": "Observed SSP FSM package schema reference; compare with fresh same-task metadata before assisted preparation. Not an executable adapter or live-readiness assertion.",
+  "task": {
+    "code": "ORA_VRM_MANAGE_REVENUE_PRICE_EFFECTIVE_PERIODS",
+    "csvSupported": true,
+    "functionalArea": "Revenue Management",
+    "importMode": "FSM",
+    "name": "Manage Standalone Selling Price Effective Periods",
+    "offering": "Financials"
+  },
+  "metadataMember": "ASM_SETUP_CSV_METADATA.xml",
+  "objectShortName": "ORA_VRM_MANAGE_REVENUE_PRICE_EFFECTIVE_PERIODS",
+  "entities": [
+    {
+      "name": "ORA_VRM_PRICE_EFFECTIVITY_PERIOD",
+      "member": "ORA_VRM_PRICE_EFFECTIVITY_PERIOD.csv",
+      "headers": [
+        "EndDate",
+        "StartDate",
+        "Attribute1",
+        "Attribute10",
+        "Attribute11",
+        "Attribute12",
+        "Attribute13",
+        "Attribute14",
+        "Attribute15",
+        "Attribute16",
+        "Attribute17",
+        "Attribute18",
+        "Attribute19",
+        "Attribute2",
+        "Attribute20",
+        "Attribute3",
+        "Attribute4",
+        "Attribute5",
+        "Attribute6",
+        "Attribute7",
+        "Attribute8",
+        "Attribute9",
+        "AttributeCategory",
+        "AttributeDate1",
+        "AttributeDate2",
+        "AttributeDate3",
+        "AttributeDate4",
+        "AttributeDate5",
+        "AttributeNumber1",
+        "AttributeNumber2",
+        "AttributeNumber3",
+        "AttributeNumber4",
+        "AttributeNumber5",
+        "Name"
+      ],
+      "keyFields": [
+        "StartDate",
+        "EndDate"
+      ],
+      "nodePath": "/EffectivePeriodVO/EffectivePeriodVORow",
+      "nodeSequence": "1",
+      "requiredFields": [
+        "StartDate",
+        "EndDate",
+        "Name"
+      ],
+      "types": {
+        "Attribute1": "string",
+        "Attribute10": "string",
+        "Attribute11": "string",
+        "Attribute12": "string",
+        "Attribute13": "string",
+        "Attribute14": "string",
+        "Attribute15": "string",
+        "Attribute16": "string",
+        "Attribute17": "string",
+        "Attribute18": "string",
+        "Attribute19": "string",
+        "Attribute2": "string",
+        "Attribute20": "string",
+        "Attribute3": "string",
+        "Attribute4": "string",
+        "Attribute5": "string",
+        "Attribute6": "string",
+        "Attribute7": "string",
+        "Attribute8": "string",
+        "Attribute9": "string",
+        "AttributeCategory": "string",
+        "AttributeDate1": "date",
+        "AttributeDate2": "date",
+        "AttributeDate3": "date",
+        "AttributeDate4": "date",
+        "AttributeDate5": "date",
+        "AttributeNumber1": "decimal",
+        "AttributeNumber2": "decimal",
+        "AttributeNumber3": "decimal",
+        "AttributeNumber4": "decimal",
+        "AttributeNumber5": "decimal",
+        "EndDate": "date",
+        "Name": "string",
+        "StartDate": "date"
+      },
+      "fieldConstraints": {
+        "Name": {
+          "maxLength": 60,
+          "lengthUnit": "characters",
+          "sourceIds": [
+            "SRC-SSP-CODE-REPORT"
+          ],
+          "boundary": "Necessary upper-bound check only: reject more than 60 Unicode code points without truncation. Database byte-versus-character semantics for multibyte names remain unqualified; passing this check does not establish Fusion acceptance."
+        }
+      },
+      "csvDateSerialization": {
+        "format": "YYYY/MM/DD",
+        "sourceIds": [
+          "SRC-SSP_EFF_PRD-CSV-DATE-FORMAT",
+          "SRC-SSP_EFF_PRD-LIVE-EXPORT-20261118"
+        ],
+        "boundary": "Applies only to fields whose exact same-task metadata type is date. Keep ISO business inputs; preserve untouched exported fields. Stop if a fresh baseline uses a different nonblank format."
+      }
+    },
+    {
+      "name": "ORA_VRM_PRICE_EFFECTIVITY_PERIOD_TRANSLATION",
+      "member": "ORA_VRM_PRICE_EFFECTIVITY_PERIOD_TRANSLATION.csv",
+      "headers": [
+        "ORA_VRM_PRICE_EFFECTIVITY_PERIOD.EndDate",
+        "ORA_VRM_PRICE_EFFECTIVITY_PERIOD.StartDate",
+        "Language",
+        "Name",
+        "SourceLang"
+      ],
+      "keyFields": [
+        "ORA_VRM_PRICE_EFFECTIVITY_PERIOD.StartDate",
+        "ORA_VRM_PRICE_EFFECTIVITY_PERIOD.EndDate",
+        "Language"
+      ],
+      "nodePath": "/EffectivePeriodVO/EffectivePeriodVORow/EffectivePeriodTranslation/EffectivePeriodTranslationVORow",
+      "nodeSequence": "1",
+      "requiredFields": [
+        "ORA_VRM_PRICE_EFFECTIVITY_PERIOD.StartDate",
+        "ORA_VRM_PRICE_EFFECTIVITY_PERIOD.EndDate",
+        "Language",
+        "Name",
+        "SourceLang"
+      ],
+      "types": {
+        "Language": "string",
+        "Name": "string",
+        "ORA_VRM_PRICE_EFFECTIVITY_PERIOD.EndDate": "",
+        "ORA_VRM_PRICE_EFFECTIVITY_PERIOD.StartDate": "",
+        "SourceLang": "string"
+      },
+      "fieldConstraints": {
+        "Name": {
+          "maxLength": 60,
+          "lengthUnit": "characters",
+          "sourceIds": [
+            "SRC-SSP-CODE-REPORT"
+          ],
+          "boundary": "Necessary upper-bound check only: reject more than 60 Unicode code points without truncation. Database byte-versus-character semantics for multibyte names remain unqualified; passing this check does not establish Fusion acceptance."
+        }
+      }
+    }
+  ]
+}

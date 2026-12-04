@@ -1,0 +1,306 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_AR_MANAGE_RECEIVABLES_REVERSAL_REASON_TO_CATEGORY_MAPPING",
+      "task_name": "Manage Receivables Reversal Reason to Category Mappings",
+      "start_node": "RMAP.DEFAULT",
+      "nodes": [
+        {
+          "id": "RMAP.DEFAULT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "RMAP.INPUT",
+            "failure": "RMAP.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Record defaults only for omitted optional values in the current requested rows",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 16
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RMAP.INPUT",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "RMAP.LOV",
+            "invalid": "RMAP.ERROR"
+          },
+          "prerequisites": [
+            "RMAP.DEFAULT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Check supplied business fields after eligible defaults. Reference resolution, duplicate receipts and candidate bytes are evaluated at their owning stages",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 29
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RMAP.LOV",
+          "node_type": "decision",
+          "sequence": 25,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "RMAP.CHOICES",
+            "missing": "RMAP.ERROR",
+            "failure": "RMAP.ERROR"
+          },
+          "prerequisites": [
+            "RMAP.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run resolve_reversal_choices for both lookup types. Use documented same-target reference evidence when the reference service is unavailable",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 65
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RMAP.CHOICES",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "RMAP.BOSS",
+            "blocked": "RMAP.ERROR"
+          },
+          "prerequisites": [
+            "RMAP.LOV"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Verify the resolved choices for both lists, report all invalid choices, and reject duplicate canonical reason codes within the batch",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 18
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RMAP.BOSS",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "empty": "RMAP.DESIGN",
+            "existing": "RMAP.ERROR",
+            "failure": "RMAP.EXPORT_SCOPE",
+            "blocked": "RMAP.ERROR"
+          },
+          "prerequisites": [
+            "RMAP.CHOICES"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Run find_reversal_mappings on every candidate key. A wrong target or unsafe path blocks before reads",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 66
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RMAP.EXPORT_SCOPE",
+          "node_type": "decision",
+          "sequence": 45,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "authorized": "RMAP.FSM",
+            "blocked": "RMAP.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "After a recorded BOSS failure, verify an explicit user request for the full mapping data export for duplicate checking in the selected project and environment. Missing, declined or mismatched scope blocks the export",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 67
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RMAP.FSM",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "empty": "RMAP.DESIGN",
+            "existing": "RMAP.ERROR",
+            "unknown": "RMAP.ERROR"
+          },
+          "prerequisites": [
+            "RMAP.EXPORT_SCOPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Pass the verified request to the shared exporter and evaluate find_exported_reversal_mappings for the remaining keys",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 68
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RMAP.DESIGN",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "RMAP.GATE",
+            "blocked": "RMAP.ERROR"
+          },
+          "prerequisites": [
+            "RMAP.CHOICES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require recorded BOSS-empty or BOSS-failure plus qualified FSM-empty for every key. Apply the design and template checks to the candidate prepared by the caller",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 31
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RMAP.GATE",
+          "node_type": "decision",
+          "sequence": 70,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "RMAP.READY",
+            "blocked": "RMAP.ERROR"
+          },
+          "prerequisites": [
+            "RMAP.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return validated candidate and evidence to the Data Loader Task Hook, which owns preview, approval and submission",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 33
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RMAP.ERROR",
+          "node_type": "step",
+          "sequence": 80,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "handled": "RMAP.STOP"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Classify the failure, retain completed evidence and identify the first safe resume stage",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RMAP.STOP",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return blocking findings and per-row outcomes",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RMAP.READY",
+          "node_type": "terminal",
+          "sequence": 100,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "RMAP.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Task validation has passed for the exact target and candidate; return to Data Loader",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

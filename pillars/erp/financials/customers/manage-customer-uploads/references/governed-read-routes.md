@@ -1,6 +1,7 @@
 # Governed customer reads and current availability
 
 
+
 This is the runtime route contract for the task-only cleanup. The inspected
 framework baseline is `erp-pillar-integration` commit
 `efb4b2a0a6d271a3e5b03d23a3d127028e581211`. The task does not install or extend

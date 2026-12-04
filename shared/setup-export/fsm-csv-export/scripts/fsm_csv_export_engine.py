@@ -6,12 +6,14 @@ from __future__ import annotations
 import base64
 import binascii
 import json
+import re
 import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from fusion_skill_paths import FUSION_SKILLS_ROOT, add_auth_scripts_to_path
+from export_artifact_paths import validate_export_directory, validate_export_file, write_export_file
 
 add_auth_scripts_to_path()
 
@@ -453,6 +455,16 @@ def download_result(
     return decode_file_content(raw_content), enclosure_name
 
 
+def preflight_export_destination(props, output_dir, exports_root):
+    """Validate branch export callers before authentication or job creation."""
+    environment = props.get("environment", "")
+    if not isinstance(environment, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", environment):
+        raise ValueError("Unsafe export environment identifier")
+    return validate_export_directory(
+        output_dir or exports_root, project_id=exports_root.parent.name,
+    )
+
+
 def write_export_artifact(
     props: dict[str, str],
     scope: ExportScope,
@@ -469,7 +481,6 @@ def write_export_artifact(
     else:
         area_part = f"_{slug(scope.functional_area_code)}" if scope.functional_area_code else ""
         name = f"{props['environment']}_setup_offering_{export_type}_{slug(scope.primary_code)}{area_part}_{process_id}.{suffix}"
-    output_path = output_dir / name
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_bytes(content)
-    return output_path
+    if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*', props['environment']) or not str(process_id).isdigit():
+        raise ValueError('Unsafe export environment or process identifier')
+    return write_export_file(output_dir / name, content)

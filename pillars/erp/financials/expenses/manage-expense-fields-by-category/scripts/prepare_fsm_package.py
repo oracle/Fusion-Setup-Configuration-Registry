@@ -4,6 +4,10 @@ Input is the normalized operation-planner JSON. Use a workflow-verified fresh
 baseline ZIP and the user's selected createAuditPolicy. Customer data must stay
 in the active untracked project workspace, outside reusable tracked source.
 """
+import sys as _artifact_sys
+from pathlib import Path as _ArtifactPath
+_artifact_sys.path.insert(0, str(_ArtifactPath(__file__).resolve().parent))
+from artifact_publication import publish_files as _publish_artifact_files, publish_json as _publish_artifact_json
 import argparse
 import csv
 import hashlib
@@ -98,14 +102,7 @@ def main():
         if not args.dry_run:
             if args.output.suffix.lower() != '.zip':
                 raise ValueError('Output must be a ZIP')
-            fd = os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-            try:
-                with os.fdopen(fd, 'wb') as stream:
-                    stream.write(payload)
-                    os.fchmod(stream.fileno(), 0o400)
-            except BaseException:
-                args.output.unlink(missing_ok=True)
-                raise
+            _publish_artifact_files({args.output: payload}, mode=0o400)
         print(json.dumps({'status': 'dry_run_passed' if args.dry_run else 'prepared',
                           'counts': counts, 'archiveSha256': hashlib.sha256(payload).hexdigest(),
                           'submission_allowed': False}))

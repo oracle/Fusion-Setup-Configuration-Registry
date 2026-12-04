@@ -126,7 +126,7 @@ whose paramType is BOOLEAN. Do not add callbackSubscription or SYS_className.
 | FROM_PAGE | REVIEW_SUBMIT | Requested scope is primary-only, configuration, or primary-and-related | No |  |
 | FROM_PAGE | SECONDARY_LEDGER | Requested scope is single-secondary | No |  |
 | Positions 10 through 16 | Empty string | FROM_PAGE is REVIEW_SUBMIT | No; related ledgers are product-resolved |  |
-| Approval | No default | Every mutating external step | No; require exact immediate approval |  |
+| Approval | No default | Every mutating external step | No; use each owning service approval contract; core.data-loader owns its own import approval |  |
 | Retry count | Zero automatic POST retries | Every filtered export, ESS submit, and verification export | No |  |
 | Optional secondary name | No default | Scope is not single-secondary | No; reject a supplied value outside single-secondary |  |
 

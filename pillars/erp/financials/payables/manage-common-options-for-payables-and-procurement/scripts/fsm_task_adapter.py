@@ -17,6 +17,7 @@ import re
 import sys
 import tempfile
 import zipfile
+import zlib
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
@@ -32,6 +33,15 @@ MAX_MEMBER_BYTES = 10 * 1024 * 1024
 MAX_TOTAL_BYTES = 100 * 1024 * 1024
 MAX_COMPRESSION_RATIO = 100
 SUCCESS_STATUSES = frozenset({"COMPLETE", "COMPLETED", "SUCCESS", "SUCCEEDED"})
+ZIP_READ_ERRORS = (OSError, zipfile.BadZipFile, RuntimeError, zlib.error)
+
+try:
+    import lzma
+except ImportError:
+    # Match zipfile's optional LZMA support; other ZIP formats remain usable.
+    pass
+else:
+    ZIP_READ_ERRORS += (lzma.LZMAError,)
 
 
 class AdapterError(ValueError):
@@ -251,7 +261,7 @@ def _read_package(path: Path, contract: dict[str, Any]) -> PackageData:
                 raise AdapterError(f"{path.name} contains duplicate ZIP members.")
             member_bytes = {name: archive.read(name) for name in names}
             member_infos = {info.filename: info for info in infos}
-    except (OSError, zipfile.BadZipFile, RuntimeError) as exc:
+    except ZIP_READ_ERRORS as exc:
         if isinstance(exc, AdapterError):
             raise
         raise AdapterError(f"Cannot read FSM ZIP {path}: {exc}") from exc

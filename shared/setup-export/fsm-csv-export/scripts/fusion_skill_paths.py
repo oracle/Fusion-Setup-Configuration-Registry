@@ -24,10 +24,10 @@ PROJECTS_ROOT = FUSION_SKILLS_ROOT / "project"
 
 def resolve_project_id(explicit_project_id: str | None = None) -> str:
     if explicit_project_id:
-        return explicit_project_id
+        return _safe_project_id(explicit_project_id)
     env_project_id = os.environ.get("FDOS_PROJECT_ID")
     if env_project_id:
-        return env_project_id
+        return _safe_project_id(env_project_id)
 
     candidates = [
         path.parent.parent.name
@@ -35,7 +35,7 @@ def resolve_project_id(explicit_project_id: str | None = None) -> str:
         if path.parent.parent.name != "_template"
     ]
     if len(candidates) == 1:
-        return candidates[0]
+        return _safe_project_id(candidates[0])
     if not candidates:
         raise RuntimeError("No project workspace found under project/{project_id}. Pass --project-id.")
     raise RuntimeError(
@@ -48,7 +48,13 @@ def project_artifacts_root(explicit_project_id: str | None = None) -> Path:
 
 
 def project_exports_root(explicit_project_id: str | None = None) -> Path:
-    return PROJECTS_ROOT / resolve_project_id(explicit_project_id) / "exports"
+    from project_export_storage import project_exports_root as exports_root
+    return exports_root(resolve_project_id(explicit_project_id), repository_root=REPO_ROOT)
+
+
+def _safe_project_id(value: str) -> str:
+    from project_export_storage import safe_component
+    return safe_component(value)
 
 
 def add_auth_scripts_to_path() -> None:
@@ -61,3 +67,7 @@ def add_project_mgmt_scripts_to_path() -> None:
     project_mgmt_scripts = str(PROJECT_MGMT_SCRIPTS_PATH)
     if project_mgmt_scripts not in sys.path:
         sys.path.insert(0, project_mgmt_scripts)
+
+
+EXPORT_STORAGE_SCRIPTS = REPO_ROOT / 'core/project-mgmt/artifact-registry-manager/scripts'
+sys.path.insert(0, str(EXPORT_STORAGE_SCRIPTS))

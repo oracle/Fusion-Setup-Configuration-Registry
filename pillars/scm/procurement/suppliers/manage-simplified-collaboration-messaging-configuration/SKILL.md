@@ -167,7 +167,31 @@ route, and approval gates; do not ask twice for the same operation's approval.
 
 Use this skill when planning, sequencing, exporting, importing, or validating setup data for `Manage Simplified Collaboration Messaging Configuration` under `Suppliers`.
 
+## Standard FSM Package Workflow
+
+1. Reuse supplied business requirements and current project evidence. Resolve
+   exact references through the selected task's declared lookups and ask one
+   consolidated question for remaining material business choices.
+2. Retain every requirement in the composition input and classify its intended
+   rows under [Configuration Task Composition](ora-resource/ora_input_validation.md#configuration-task-composition).
+3. Qualify every component and dependency, then prepare one exact-task package
+   through the active Run Book. Validate metadata, row/cell coverage and
+   reproducibility before the immutable Core Data Loader handoff.
+4. Use Core Data Loader and Task Hook for validation, approval and submission.
+   Preserve the Core initiation terminal; follow-up status and verification
+   use their declared routes when requested.
+5. Return [Configuration Composition Results and Recovery](ora-resource/ora_error_handling.md#configuration-composition-results-and-recovery)
+   for every requirement. Reconcile saved state before any recovery import.
+
 ## Supported Operation Matrix
+
+For a business request containing multiple supported records in this task,
+use qualify_configuration_task_composition_fsm as the default package workflow.
+Retain the complete requested scope in one ZIP without adding example rows or
+splitting components into separate imports. An explicitly selected standalone
+or bounded operation retains its declared scope; if the request exceeds that
+scope, return the conflict for clarification rather than dropping records.
+Task boundaries and Core Data Loader's approval lifecycle remain unchanged.
 
 This matrix summarizes existing resource contracts, not live acceptance or new
 execution authority. Every profile needs its declared current request, target and references. Import
@@ -187,7 +211,7 @@ message-definition and connection scope belongs to the
 | Customer location code | create_location_code_fsm | native_customer_party for represented ship-to sites, preserving effective bill-to purpose; native_customer_bill_to with customer_account_finder for physically bill-to-only sites. Thirteen-cell mapping and complete same-site purposes/account joins required. See [Existing CMK Customer Location References](#existing-cmk-customer-location-references) | verify_location_code_fsm |
 | Processing settings, delivery limits and document properties | configure_initial_settings_fsm | Existing selected rows with qualified meanings, units and encodings. Retain identities and unspecified cells. Same-value settings return no change. See [Native FSM Initial Settings Inputs](ora-resource/ora_input_validation.md#native-fsm-initial-settings-inputs) | verify_initial_settings_fsm; distinguish unchanged values from approved changed cells |
 | Default or supplier-site outbound routing | create_document_routing_fsm | One new Disabled top-level rule; existing document/provider/connection and qualified eight-cell native/JSON mapping. Preview any supplier-site communication-method callback. Enabled requests require a separate activation/delivery contract. See [Native FSM Document Routing Creation](ora-resource/ora_input_validation.md#native-fsm-document-routing-creation) | verify_document_routing_fsm; actual rule/coupled effects and prior-state preservation |
-| Seven-row configuration composition | qualify_configuration_task_composition_fsm | Qualification candidate: one account, one physical assignment, supplier and customer-account properties, one customer location and two selected existing settings rows (one messaging parameter and one File Export type limit). Only account-to-assignment may use a new parent. Decision Details and document properties excluded. No prior live pass is established by this contract. See [Configuration Task Composition](ora-resource/ora_input_validation.md#configuration-task-composition) | verify_configuration_task_composition_fsm; five additions, two complete approved settings rows and all-eight-object preservation |
+| Request-derived configuration composition | qualify_configuration_task_composition_fsm | One requested task ZIP with any supported selected rows across the eight configuration-task BOs; validate per-row field contracts and exact dependency graph. Existing parents need not be recreated; intended package parents require qualified native relationships or explicit recorded task-rule exceptions. Example counts are not admission rules. See [Configuration Task Composition](ora-resource/ora_input_validation.md#configuration-task-composition) | verify_configuration_task_composition_fsm; counts from approved intent, per-component outcomes and complete task preservation |
 | Existing supplier-property qualification | qualify_existing_supplier_property | Retained private supplier/site/provider expectation, same target and read-only prerequisites. See [Read-Only Supplier Qualification Inputs](ora-resource/ora_input_validation.md#read-only-supplier-qualification-inputs) | Current scoped property comparison only; no create/import qualification |
 | Existing task-data migration | Shared task export and Core Data Loader task-CSV import | Complete supported members/relationships and All Object Package Validation. Configuration-package requests use their declared project/package workflow | Actual native result plus scoped saved-value/preservation checks |
 
@@ -204,15 +228,11 @@ native field coverage remains a blocker. Offering and functional-area selection
 remain owned by the existing routing workflow; this task does not change the
 selected project context.
 
-**Evidence status:** ordinary rows declare contracts, not a recorded live pass.
-The two-row account/assignment profile has reported historical 26D acceptance
-without a linked reusable evidence bundle; that history cannot be independently
-verified from this package. The seven-row profile remains a qualification
-candidate. Require current-run import and saved-state evidence before reporting
-success. The seven-row profile
-has five creates and two selected complete existing settings rows; same-value
-settings remain separately reported as unchanged. Neither profile permits
-arbitrary row counts or other new-parent relationships.
+**Evidence status:** a declared contract or ready graph is not a live pass.
+Apply [Configuration Composition Qualification](ora-resource/ora_design_enforcement.md#configuration-composition-qualification)
+for each relationship. Historical results without a compatible, inspectable
+evidence bundle cannot establish current support. A governed experimental
+attempt remains experimental until its native result and saved state qualify.
 
 The matrix does not qualify arbitrary batching, master creation, every update
 or clear variant, or transaction delivery. Every requested location cell and
@@ -244,18 +264,19 @@ services own export mechanics and core.data-loader owns every import.
 For create requests, use a completed exact-task header-only template and add
 only the requested new records. Preserve all template members, CSV headers and
 metadata; leave unrelated CSVs headers only. Existing setup rows are not part
-of a create import. Initial-settings and seven-row composition profiles retain
+of a create import. Initial-settings and request-derived composition profiles retain
 only their explicitly selected complete existing settings rows under their own
 contracts; they never reimport the populated baseline. Separate populated exports may qualify an unresolved
 mapping, reference or duplicate check, but are not the import seed. A template
 never proves target uniqueness or supplies missing relationship mappings.
 Keep the existing validation and immutable Data Loader approval gates. This
-is FSCR preparation policy; connection and partner-property import
-qualification remains separate from the successful provider-only import.
+is FSCR preparation policy; every selected component still requires its
+own native import qualification and saved-state verification.
 
-1. Resolve the project, exact task, operation and requested BO. For native
-   greenfield account or physical ship-to creation, select the dedicated
-   Native FSM Account and Ship-To workflow below. For customer or
+1. Resolve the project, exact task, operation and requested scope. Use the
+   standard composition workflow for multi-record business requests. Explicit
+   standalone account or ship-to operations use the dedicated Native FSM
+   Account and Ship-To workflow below. For customer or
    supplier messaging properties, use the Partner Properties Intake below.
    Collect only missing business inputs according to ora_input_validation.md.
 2. Execute applicable reference_lookup nodes using the declared Core client.
@@ -511,23 +532,14 @@ account number against a complete current task export. Its native profile maps
 the four exported business fields; it never asks the customer for generated
 account IDs. A duplicate or conflicting parent stops preparation.
 
-When the customer requests a new account and its physical ship-to assignment
-together, select create_account_ship_to_combined_fsm and the Combined Account
-and Physical Ship-To rules in ora_input_validation.md. Use the existing active
-Run Book's Prepare Combined Account and Ship-To CSV ZIP step and delegate one
-immutable two-row package to Core Data Loader and Task Hook. The new account
-is a package-local parent; do not demand a separate account import for this
-qualified combination. Historical notes report a 26D single-job import and
-saved-state/preservation comparison for this scope; no linked reusable evidence
-bundle establishes that result within this package. The separate seven-row
-qualify_configuration_task_composition_fsm profile composes this pair with two
-property creates, one customer location create and two selected existing
-settings rows under Configuration Task Composition in ora_input_validation.md.
-It is a qualification candidate, not another recorded live pass. Other
-combinations require their own qualified contracts.
-For the requested completed-result follow-up select
-verify_account_ship_to_combined_fsm with approved original intent and complete
-fresh before/after exports. This proves saved setup only.
+For a business request containing a new account and its physical ship-to
+assignment, use the standard composition workflow and qualify the account
+relationship under its existing component contract. The explicitly selected
+create_account_ship_to_combined_fsm operation retains the bounded
+[Combined Account and Physical Ship-To](ora-resource/ora_input_validation.md#combined-account-and-physical-ship-to)
+contract and its existing Run Book preparation step. Its verification operation
+is verify_account_ship_to_combined_fsm. Neither operation qualifies additional
+relationships or proves transaction delivery.
 
 For a physical ship-to assignment to an already saved account, select
 `create_ship_to_assignment_fsm`. Resolve the existing physical location through

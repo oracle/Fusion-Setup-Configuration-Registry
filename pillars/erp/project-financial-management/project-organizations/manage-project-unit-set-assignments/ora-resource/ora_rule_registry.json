@@ -1,0 +1,207 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJF_MANAGE_PROJECT_UNIT_SET_ASSIGNMENTS",
+      "task_name": "Manage Project Unit Set Assignments",
+      "start_node": "PUSA.INPUT",
+      "nodes": [
+        {
+          "id": "PUSA.INPUT",
+          "node_type": "decision",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PUSA.LOOKUPS",
+            "invalid": "PUSA.ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate required groups and field shape for the requested operation",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 27
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PUSA.LOOKUPS",
+          "node_type": "decision",
+          "sequence": 2,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PUSA.DEPENDENCIES",
+            "unresolved": "PUSA.ISSUES"
+          },
+          "prerequisites": [
+            "PUSA.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve project-unit identity, both current assignments, applicable default and requested set membership with the four declared resolvers",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 27
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PUSA.DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 3,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "PUSA.DEFAULTS",
+            "blocked": "PUSA.ISSUES"
+          },
+          "prerequisites": [
+            "PUSA.LOOKUPS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate every applicable prerequisite without creating related setup",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 32
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PUSA.DEFAULTS",
+          "node_type": "step",
+          "sequence": 4,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "PUSA.DESIGN",
+            "failure": "PUSA.ISSUES"
+          },
+          "prerequisites": [
+            "PUSA.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Derive proposed values under the missing-row, omission and supplied-value precedence rules",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 19
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PUSA.DESIGN",
+          "node_type": "decision",
+          "sequence": 5,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "compliant": "PUSA.GATE",
+            "blocked": "PUSA.ISSUES"
+          },
+          "prerequisites": [
+            "PUSA.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply guards, preservation, complete two-group intent, no-op and native-package gates",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PUSA.GATE",
+          "node_type": "decision",
+          "sequence": 6,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PUSA.READY",
+            "blocked": "PUSA.ISSUES"
+          },
+          "prerequisites": [
+            "PUSA.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return verified state/no-op or preparation ready for the declared Run Book/Data Loader approval workflow; never execute a mutation from this graph",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PUSA.READY",
+          "node_type": "terminal",
+          "sequence": 7,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PUSA.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return task-scoped preparation disposition and safe next action; live completion still requires independent verification",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 41
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PUSA.ISSUES",
+          "node_type": "terminal",
+          "sequence": 8,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return actionable issues, verified partial facts and safe resume stage; no write",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 42
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

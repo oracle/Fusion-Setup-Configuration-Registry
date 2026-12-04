@@ -103,6 +103,17 @@ required_privileges: []
 
 Provides task-specific setup planning, routing, export, import, and validation guidance for `Create Payment Process Request Templates` under `Payables`.
 
+Local output publication requires directory-relative filesystem operations and
+no-follow directory handles. Unsupported platforms fail closed. Use a private,
+stable project workspace: output ancestors must be owned by the current account
+or root and must not be group/world writable, except root-owned sticky temporary
+directories. The runtime creates new directories with mode `0700` and files with
+mode `0600`, rejects changed directory bindings, and cleans up through the original
+handles. Same-account and privileged processes remain trusted; do not relocate
+the workspace during a run. A detected relocation fails the operation and rolls
+back its outputs; this is not isolation from a hostile process with the same
+filesystem authority.
+
 Reviewers: the Payables Pillar Development Lead or SME and an FSCR A-Team/core
 reviewer, with functional, automation and QA review for behavior changes.
 

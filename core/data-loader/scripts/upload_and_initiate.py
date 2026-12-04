@@ -4,12 +4,12 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import csv
 import hashlib
 import io
 import json
 import math
-import os
 import re
 import sys
 import urllib.parse
@@ -24,11 +24,13 @@ try:
     import data_loader_report
     import data_loader_metadata as metadata
     import xlsx_sample_workbook
+    import processing_limits as processing
 except ModuleNotFoundError:  # Imported by tests from the skill root.
     from scripts.cx_import_integrity import cx_import_group_bytes
     from scripts import data_loader_report
     from scripts import data_loader_metadata as metadata
     from scripts import xlsx_sample_workbook
+    from scripts import processing_limits as processing
 
 MEDIA_TYPE = "application/vnd.oracle.adf.action+json"
 DOCUMENT_UPLOAD_PATH = "/documents/files/data"
@@ -70,7 +72,7 @@ CX_MAPPING_COLUMNS_HEADER = (
     "target attribute display name",
     "source attribute code",
 )
-IGNORED_MACOS_ARCHIVE_DIRECTORIES = frozenset({"_macosx", "__macosx"})
+IGNORED_MACOS_ARCHIVE_DIRECTORIES = processing.IGNORED_MACOS_ARCHIVE_DIRECTORIES
 DataLoadError = metadata.DataLoadError
 read_config = metadata.read_config
 get_json = metadata.get_json
@@ -100,6 +102,14 @@ class FbdiRoutingEntry(NamedTuple):
     ucm_account: Any
     prefixes: tuple[str, ...]
     load_adapter_interface_id: Any
+
+
+def _guarded_zip(content: bytes, source: str):
+    """Translate corrupt archive failures into the Loader's public error contract."""
+    try:
+        return processing.GuardedZip(content, source)
+    except zipfile.BadZipFile as exc:
+        raise DataLoadError("file-validation", f"Source is not a valid ZIP archive: {source}") from exc
 
 
 def archive_sha256(content: bytes) -> str:
@@ -195,7 +205,7 @@ def project_review_archive_directory(project_root: Path) -> Path:
     """Return the durable review-archive location for one initialized project."""
     try:
         resolved = project_root.resolve(strict=True)
-    except OSError as error:
+    except (OSError, RuntimeError) as error:
         raise DataLoadError("artifact-persistence", f"Project root is not available: {project_root}") from error
     projects_root = (FDOS_ROOT / "project").resolve()
     try:
@@ -214,14 +224,17 @@ def project_review_archive_directory(project_root: Path) -> Path:
             "--project-root must identify an initialized project/<project_id> workspace.",
         )
     directory = resolved / PROJECT_REVIEW_ARCHIVE_DIRECTORY
-    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    try:
+        metadata.ensure_artifact_directory(directory, project_root=resolved)
+    except OSError as error:
+        raise DataLoadError("artifact-persistence", f"Unable to create project review directory: {directory}") from error
     return directory
 
 
 def explicit_review_output_directory(output_dir: Path) -> Path:
     """Create and return an explicitly requested writable review directory."""
     try:
-        output_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+        metadata.ensure_artifact_directory(output_dir)
         resolved = output_dir.resolve(strict=True)
     except OSError as error:
         raise DataLoadError(
@@ -236,6 +249,7 @@ def explicit_review_output_directory(output_dir: Path) -> Path:
     return resolved
 
 
+@processing.scoped
 def persist_prepared_archive(
     prepared: PreparedArchive,
     directory: Path,
@@ -245,11 +259,18 @@ def persist_prepared_archive(
     """Atomically publish a ZIP only after its bytes pass a local integrity check."""
     if not zipfile.is_zipfile(io.BytesIO(prepared.content)):
         raise DataLoadError("archive-preparation", "Prepared archive is not ZIP-valid.")
+    with _guarded_zip(prepared.content, prepared.file_name):
+        pass
+    if (
+        not prepared.file_name
+        or prepared.file_name in {".", ".."}
+        or Path(prepared.file_name).name != prepared.file_name
+        or "\\" in prepared.file_name
+    ):
+        raise DataLoadError("artifact-persistence", "Prepared archive name must be a filename without a directory.")
     output_path = directory / prepared.file_name
-    temporary_path = output_path.with_name(output_path.name + ".tmp")
     try:
-        temporary_path.write_bytes(prepared.content)
-        os.replace(temporary_path, output_path)
+        return metadata.write_private_artifact(output_path, prepared.content)
     except OSError as source_error:
         if project_review_directory is None:
             raise DataLoadError(
@@ -258,15 +279,11 @@ def persist_prepared_archive(
                 "or --project-root to store its validated archive elsewhere.",
             ) from source_error
         output_path = project_review_directory / prepared.file_name
-        output_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-        temporary_path = output_path.with_name(output_path.name + ".tmp")
         try:
-            temporary_path.write_bytes(prepared.content)
-            os.chmod(temporary_path, 0o600)
-            os.replace(temporary_path, output_path)
+            metadata.ensure_artifact_directory(output_path.parent)
+            return metadata.write_private_artifact(output_path, prepared.content)
         except OSError as exc:
             raise DataLoadError("artifact-persistence", f"Unable to save validated ZIP: {output_path}: {exc}") from exc
-    return output_path.resolve()
 
 
 def _canonical_json(value: Any) -> bytes:
@@ -287,18 +304,15 @@ def persist_preflight_envelope(preflight: dict[str, Any], output_path: Path) -> 
     """Atomically persist an internal approval envelope with restrictive permissions."""
     envelope = build_preflight_envelope(preflight)
     try:
-        output_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-        resolved = output_path.resolve()
-        temporary = resolved.with_name(resolved.name + ".tmp")
-        temporary.write_text(json.dumps(envelope, indent=2) + "\n", encoding="utf-8")
-        os.chmod(temporary, 0o600)
-        os.replace(temporary, resolved)
+        metadata.ensure_artifact_directory(output_path.parent)
+        return metadata.write_private_artifact(
+            output_path, (json.dumps(envelope, indent=2) + "\n").encode("utf-8")
+        )
     except OSError as error:
         raise DataLoadError(
             "artifact-persistence",
             f"Unable to save the internal preflight envelope: {output_path}",
         ) from error
-    return resolved
 
 
 def load_preflight_envelope(path: Path) -> dict[str, Any]:
@@ -322,6 +336,7 @@ def load_preflight_envelope(path: Path) -> dict[str, Any]:
     return preflight
 
 
+@processing.scoped
 def require_matching_review_archive(
     prepared: PreparedArchive,
     directory: Path,
@@ -331,7 +346,7 @@ def require_matching_review_archive(
     """Require that approval still covers the exact locally reviewed ZIP bytes."""
     review_path = directory / prepared.file_name
     try:
-        reviewed_content = review_path.read_bytes()
+        reviewed_content = processing.read_source(review_path)
     except OSError as exc:
         if project_review_directory is None:
             raise DataLoadError(
@@ -341,7 +356,7 @@ def require_matching_review_archive(
             ) from exc
         review_path = project_review_directory / prepared.file_name
         try:
-            reviewed_content = review_path.read_bytes()
+            reviewed_content = processing.read_source(review_path)
         except OSError as fallback_exc:
             raise DataLoadError(
                 "approval",
@@ -591,7 +606,7 @@ def _validate_source_path(path: Path) -> str:
 
 def _read_nonempty_file(path: Path) -> bytes:
     try:
-        content = path.read_bytes()
+        content = processing.read_source(path)
     except OSError as exc:
         raise DataLoadError("file-validation", f"Unable to read source file: {path}: {exc}") from exc
     if not content:
@@ -616,46 +631,31 @@ def _validate_dat_field(value: str, *, location: str) -> None:
         )
 
 
+def _iter_validated_csv(path, content):
+    rows = processing.csv_rows(content, str(path))
+    with contextlib.closing(rows):
+        header = next(rows, None)
+        if not header:
+            raise DataLoadError("file-validation", f"CSV header row was not found: {path}")
+        yield header
+        data_row_count = 0
+        for row_number, row in enumerate(rows, start=2):
+            if not row or not any(row):
+                continue
+            if len(row) > len(header):
+                raise DataLoadError("file-validation", f"CSV row {row_number} has more values than headers: {path}")
+            values = row + [""] * (len(header) - len(row))
+            for column_number, value in enumerate(values, start=1):
+                _validate_dat_field(value, location=f"row {row_number}, column {column_number}")
+            data_row_count += 1
+            yield values
+        if data_row_count == 0:
+            raise DataLoadError("file-validation", f"CSV file must include at least one data row: {path}")
+
+
 def _parse_and_validate_csv(path: Path, content: bytes) -> list[list[str]]:
-    try:
-        text = content.decode("utf-8-sig")
-    except UnicodeDecodeError as exc:
-        raise DataLoadError(
-            "file-validation", f"CSV file must contain valid UTF-8 text: {path}"
-        ) from exc
-
-    try:
-        rows = list(csv.reader(io.StringIO(text, newline=""), strict=True))
-    except csv.Error as exc:
-        raise DataLoadError("file-validation", f"Unable to parse CSV file {path}: {exc}") from exc
-
-    while rows and (not rows[-1] or all(value == "" for value in rows[-1])):
-        rows.pop()
-    if not rows or not rows[0]:
-        raise DataLoadError("file-validation", f"CSV header row was not found: {path}")
-
-    header = rows[0]
-
-    data_row_count = 0
-    for row_number, row in enumerate(rows[1:], start=2):
-        if not row or all(value == "" for value in row):
-            continue
-        if len(row) > len(header):
-            raise DataLoadError(
-                "file-validation",
-                f"CSV row {row_number} has more values than headers: {path}",
-            )
-        values = row + [""] * (len(header) - len(row))
-        for column_number, value in enumerate(values, start=1):
-            _validate_dat_field(value, location=f"row {row_number}, column {column_number}")
-        rows[row_number - 1] = values
-        data_row_count += 1
-
-    if data_row_count == 0:
-        raise DataLoadError(
-            "file-validation", f"CSV file must include at least one data row: {path}"
-        )
-    return rows
+    """Compatibility adapter; processing paths consume the iterator directly."""
+    return list(_iter_validated_csv(path, content))
 
 
 def _csv_to_dat(
@@ -666,40 +666,52 @@ def _csv_to_dat(
     mapped_header: tuple[str, ...] | None = None,
     retained_indexes: tuple[int, ...] | None = None,
 ) -> bytes:
-    rows = _parse_and_validate_csv(path, content)
-    discriminator = discriminator or path.stem
-    if not discriminator:
-        raise DataLoadError(
-            "file-validation", f"CSV filename does not provide a business-object discriminator: {path}"
-        )
-
-    header = list(mapped_header or rows[0])
-    indexes = retained_indexes or tuple(range(len(rows[0])))
-    dat_lines = ["METADATA|" + discriminator + "|" + "|".join(header)]
-    for row in rows[1:]:
-        if not row or all(value == "" for value in row):
-            continue
-        dat_lines.append(
-            "MERGE|"
-            + discriminator
-            + "|"
-            + "|".join(
-                xlsx_sample_workbook.escape_dat_value(row[index]) for index in indexes
+    with contextlib.closing(_iter_validated_csv(path, content)) as rows:
+        source_header = next(rows)
+        discriminator = discriminator or path.stem
+        if not discriminator:
+            raise DataLoadError(
+                "file-validation", f"CSV filename does not provide a business-object discriminator: {path}"
             )
-        )
-    return "\n".join(dat_lines).encode("utf-8")
+
+        header = list(mapped_header or source_header)
+        indexes = retained_indexes or tuple(range(len(source_header)))
+        dat_lines = processing.TextOutput(str(path))
+        dat_lines.line("METADATA|" + discriminator + "|" + "|".join(header))
+        for row in rows:
+            if not row or all(value == "" for value in row):
+                continue
+            dat_lines.line(
+                "MERGE|"
+                + discriminator
+                + "|"
+                + "|".join(
+                    xlsx_sample_workbook.escape_dat_value(row[index]) for index in indexes
+                )
+            )
+        return dat_lines.getvalue().encode("utf-8")
 
 
 def _create_zip(members: Iterable[tuple[str, bytes]]) -> bytes:
-    buffer = io.BytesIO()
+    limits = processing.current_limits()
+    buffer = processing.BoundedOutput(limits)
+    total = 0
     with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        for member_name, content in members:
+        for count, (member_name, content) in enumerate(members, start=1):
+            limits.check("zip.maxEntries", count, "generated ZIP")
+            limits.check("file.maxBytes", len(content), member_name)
+            total += len(content)
+            limits.check("zip.maxTotalExpandedBytes", total, "generated ZIP")
             member = zipfile.ZipInfo(member_name, date_time=(1980, 1, 1, 0, 0, 0))
             member.compress_type = zipfile.ZIP_DEFLATED
             archive.writestr(member, content)
-    return buffer.getvalue()
+    content = buffer.getvalue()
+    with _guarded_zip(content, "generated ZIP"):
+        pass
+    return content
 
 
+@processing.scoped
 def prepare_archive(
     path: Path,
     *,
@@ -716,6 +728,8 @@ def prepare_archive(
             raise DataLoadError(
                 "file-validation", f"Source file is not a valid ZIP archive: {path}"
             )
+        with _guarded_zip(content, str(path)):
+            pass
         return PreparedArchive(file_name=path.name, content=content)
 
     if suffix == ".csv":
@@ -752,6 +766,7 @@ def prepare_archive(
     )
 
 
+@processing.scoped
 def validate_local_source(path: Path) -> str:
     suffix = _validate_source_path(path)
     content = _read_nonempty_file(path)
@@ -760,8 +775,11 @@ def validate_local_source(path: Path) -> str:
             raise DataLoadError(
                 "file-validation", f"Source file is not a valid ZIP archive: {path}"
             )
+        with _guarded_zip(content, str(path)):
+            pass
     elif suffix == ".csv":
-        _parse_and_validate_csv(path, content)
+        for _row in _iter_validated_csv(path, content):
+            pass
     elif suffix == ".xlsx":
         _xlsx_to_dat(path)
     else:
@@ -822,24 +840,17 @@ def is_cx_mapping_content(content: bytes, *, member_name: str) -> bool:
     headers, or a metadata header that is not the first nonblank row are
     rejected as malformed mapping candidates instead of being uploaded as data.
     """
-    try:
-        text = content.decode("utf-8-sig")
-    except UnicodeDecodeError:
-        return False
-    try:
-        rows = list(csv.reader(io.StringIO(text, newline=""), strict=True))
-    except csv.Error:
-        return False
-    normalized_rows = [
-        _normalized_cx_csv_row(row)
-        for row in rows
-        if row and any(value.strip() for value in row)
-    ]
-    markers = [
-        (index, kind)
-        for index, row in enumerate(normalized_rows)
-        if (kind := _cx_mapping_header_kind(row)) is not None
-    ]
+    markers = []
+    index = 0
+    for row in processing.csv_rows(content, member_name):
+        if not row or not any(value.strip() for value in row):
+            continue
+        kind = _cx_mapping_header_kind(_normalized_cx_csv_row(row))
+        if kind is not None:
+            markers.append((index, kind))
+            if len(markers) > 2:
+                raise DataLoadError("file-validation", f"CX Import mapping CSV has duplicate headers: {member_name}")
+        index += 1
     if not markers:
         return False
 
@@ -1211,6 +1222,7 @@ def _fbdi_route_from_archive(
     return FbdiRoute(selected_rows[0].business_object, next(iter(accounts)), matched_names, adapters[0])
 
 
+@processing.scoped
 def resolve_fbdi_route(
     path: Path,
     config: dict[str, str],
@@ -1220,7 +1232,7 @@ def resolve_fbdi_route(
 ) -> FbdiRoute:
     """Prefer advertised filename discovery, retaining the existing ZIP matching."""
     try:
-        with zipfile.ZipFile(path) as archive:
+        with _guarded_zip(_read_nonempty_file(path), str(path)) as archive:
             csv_members = [
                 member for member in _meaningful_archive_members(archive)
                 if Path(member.filename).name.casefold().endswith(".csv")
@@ -1234,13 +1246,14 @@ def resolve_fbdi_route(
         raise DataLoadError("file-validation", f"Source file is not a valid ZIP archive: {path}") from exc
 
 
+@processing.scoped
 def archive_source_type(
     path: Path,
     *,
     cx_import: bool = False,
 ) -> str | None:
     """Classify a valid archive without extracting or changing its contents."""
-    with zipfile.ZipFile(path) as archive:
+    with _guarded_zip(_read_nonempty_file(path), str(path)) as archive:
         members = _meaningful_archive_members(archive)
         is_fsm = any(
             member.filename.rsplit("/", 1)[-1] == FSM_METADATA_MEMBER_NAME
@@ -1267,18 +1280,19 @@ def archive_source_type(
 
 def _archive_contains_csv(path: Path) -> bool:
     """Return whether an immutable ZIP has a meaningful CSV member."""
-    with zipfile.ZipFile(path) as archive:
+    with _guarded_zip(_read_nonempty_file(path), str(path)) as archive:
         return any(
             Path(member.filename).name.casefold().endswith(".csv")
             for member in _meaningful_archive_members(archive)
         )
 
 
+@processing.scoped
 def validate_cx_import_archive(path: Path) -> tuple[CxImportFile, ...]:
     """Validate and return immutable CX CSV members in upload order."""
     content = _read_nonempty_file(path)
     try:
-        archive = zipfile.ZipFile(io.BytesIO(content))
+        archive = _guarded_zip(content, str(path))
     except zipfile.BadZipFile as exc:
         raise DataLoadError(
             "file-validation", f"Source file is not a valid ZIP archive: {path}"
@@ -1369,6 +1383,7 @@ def _validate_cx_import_files(
     return mapping_files + data_files
 
 
+@processing.scoped
 def validate_cx_import_files(paths: Iterable[Path]) -> tuple[CxImportFile, ...]:
     """Validate direct CSV sources for one CX Import group."""
     files: list[CxImportFile] = []
@@ -1401,54 +1416,31 @@ def direct_cx_upload_file_name(files: Iterable[CxImportFile]) -> str:
 
 def _mapping_import_object(file: CxImportFile) -> str:
     """Read and validate the authoritative IMPORT OBJECT mapping value."""
-    try:
-        text = file.content.decode("utf-8-sig")
-        rows = list(csv.reader(io.StringIO(text, newline=""), strict=True))
-    except (UnicodeDecodeError, csv.Error) as exc:
-        raise DataLoadError(
-            "file-validation",
-            f"CX Import mapping CSV cannot be parsed: {file.member_name}",
-        ) from exc
-    nonblank_rows = [
-        row for row in rows if row and any(value.strip() for value in row)
-    ]
-    column_header_index = next(
-        (
-            index
-            for index, row in enumerate(nonblank_rows)
-            if _normalized_cx_csv_row(row) == CX_MAPPING_COLUMNS_HEADER
-        ),
-        None,
-    )
-    if column_header_index is None or column_header_index <= 1:
-        raise DataLoadError(
-            "file-validation",
-            "CX Import mapping CSV must include at least one mapping metadata row before "
-            f"the COLUMN HEADER table: {file.member_name}",
-        )
-    object_codes: list[str] = []
-    for row in nonblank_rows[1:column_header_index]:
+    object_code = None
+    metadata_rows = 0
+    found_columns = False
+    nonblank = 0
+    for row in processing.csv_rows(file.content, file.member_name):
+        if not row or not any(value.strip() for value in row):
+            continue
+        nonblank += 1
+        if _normalized_cx_csv_row(row) == CX_MAPPING_COLUMNS_HEADER:
+            found_columns = True
+            continue
+        if nonblank == 1 or found_columns:
+            continue
         if len(row) != len(CX_MAPPING_METADATA_HEADER):
-            raise DataLoadError(
-                "file-validation",
-                "CX Import mapping metadata rows must contain four columns before the "
-                f"COLUMN HEADER table: {file.member_name}",
-            )
-        object_code = row[2].strip()
-        if not object_code:
-            raise DataLoadError(
-                "file-validation",
-                "CX Import mapping metadata rows require a nonblank IMPORT OBJECT value: "
-                f"{file.member_name}",
-            )
-        object_codes.append(object_code)
-    if len(set(object_codes)) != 1:
-        raise DataLoadError(
-            "file-validation",
-            "CX Import mapping metadata rows must use one identical IMPORT OBJECT value: "
-            f"{file.member_name}",
-        )
-    return object_codes[0]
+            raise DataLoadError("file-validation", f"CX Import mapping metadata rows must contain four columns before the COLUMN HEADER table: {file.member_name}")
+        value = row[2].strip()
+        if not value:
+            raise DataLoadError("file-validation", f"CX Import mapping metadata rows require a nonblank IMPORT OBJECT value: {file.member_name}")
+        if object_code is not None and value != object_code:
+            raise DataLoadError("file-validation", f"CX Import mapping metadata rows must use one identical IMPORT OBJECT value: {file.member_name}")
+        object_code = value
+        metadata_rows += 1
+    if not found_columns or not metadata_rows:
+        raise DataLoadError("file-validation", f"CX Import mapping CSV must include at least one mapping metadata row before the COLUMN HEADER table: {file.member_name}")
+    return object_code
 
 
 def resolve_cx_import_object_code(
@@ -1611,7 +1603,9 @@ def _encode_multipart_upload(
 def _ucm_document_account(prepared: PreparedArchive) -> str:
     """Select the UCM account from the immutable archive classification."""
     try:
-        with zipfile.ZipFile(io.BytesIO(prepared.content)) as archive:
+        # Preserve this classification helper's BadZipFile fallback; resource
+        # limits remain DataLoadError failures and must never select a fallback.
+        with processing.GuardedZip(prepared.content, prepared.file_name) as archive:
             is_fsm = any(
                 Path(member.filename).name == FSM_METADATA_MEMBER_NAME
                 for member in _meaningful_archive_members(archive)
@@ -1694,9 +1688,12 @@ def validate_source_attributes(
     content = _read_nonempty_file(source_path)
     converted_content: bytes | None = None
     if suffix == ".csv":
-        rows = _parse_and_validate_csv(source_path, content)
+        rows = _iter_validated_csv(source_path, content)
+        source_header = next(rows)
+        for _row in rows:
+            pass
         mapped_header, indexes, audit = metadata.map_source_headers(
-            business_object or source_path.stem, tuple(rows[0]), schema
+            business_object or source_path.stem, tuple(source_header), schema
         )
         if mapping_audit is not None:
             mapping_audit.extend(audit)
@@ -1748,6 +1745,7 @@ def validate_source_attributes(
     return converted_content
 
 
+@processing.scoped
 def validate_zip_business_objects(
     source_path: Path,
     config: dict[str, str],
@@ -1758,7 +1756,7 @@ def validate_zip_business_objects(
     """Resolve and validate every DAT member in an explicit archive before upload."""
     content = _read_nonempty_file(source_path)
     try:
-        archive = zipfile.ZipFile(io.BytesIO(content))
+        archive = _guarded_zip(content, str(source_path))
     except zipfile.BadZipFile as exc:
         raise DataLoadError(
             "file-validation", f"Source file is not a valid ZIP archive: {source_path}"
@@ -2441,7 +2439,7 @@ def _approved_artifact(preflight: dict[str, Any]) -> PreparedArchive:
     if not isinstance(expected_digest, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", expected_digest):
         raise DataLoadError("approval", "Approved preflight metadata has an invalid artifact integrity value.")
     try:
-        content = Path(artifact_path).read_bytes()
+        content = processing.read_source(Path(artifact_path))
     except OSError as error:
         raise DataLoadError("approval", f"Approved upload artifact is unavailable: {artifact_path}") from error
     if not content:
@@ -2451,6 +2449,8 @@ def _approved_artifact(preflight: dict[str, Any]) -> PreparedArchive:
             "approval",
             "The approved upload artifact no longer matches its integrity value. Validate and approve it again.",
         )
+    with _guarded_zip(content, upload_file_name.strip()):
+        pass
     return PreparedArchive(upload_file_name.strip(), content)
 
 
@@ -2461,7 +2461,7 @@ def _approved_cx_files(
     if not isinstance(entries, list) or not entries:
         raise DataLoadError("approval", "Approved CX preflight metadata has no upload files.")
     try:
-        with zipfile.ZipFile(io.BytesIO(artifact.content)) as archive:
+        with _guarded_zip(artifact.content, artifact.file_name) as archive:
             names = archive.namelist()
             files: list[CxImportFile] = []
             for entry in entries:
@@ -2492,6 +2492,7 @@ def _approved_cx_files(
     return tuple(files)
 
 
+@processing.scoped
 def upload_approved_preflight(
     envelope_path: Path,
     config_path: Path = DEFAULT_CONFIG,
@@ -2629,6 +2630,7 @@ def upload_approved_preflight(
     return result
 
 
+@processing.scoped
 def upload_and_initiate(
     source_path: Path,
     config_path: Path = DEFAULT_CONFIG,
@@ -2916,6 +2918,7 @@ def upload_and_initiate(
     return result
 
 
+@processing.scoped
 def upload_and_initiate_sources(
     source_paths: Iterable[Path],
     config_path: Path = DEFAULT_CONFIG,
@@ -3510,6 +3513,18 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
+    try:
+        with processing.scope():
+            return _run_cli(args)
+    except DataLoadError as exc:
+        data_loader_report.emit_inline_or_markdown(
+            exc, "error", args.inline_output,
+            data_loader_report.render_error_report, stream=sys.stderr,
+        )
+        return 1
+
+
+def _run_cli(args: argparse.Namespace) -> int:
     source_paths: tuple[Path, ...] = ()
     try:
         if args.confirm_upload and args.approve_upload:

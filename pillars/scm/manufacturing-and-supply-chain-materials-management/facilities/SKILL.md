@@ -23,6 +23,7 @@ outputs:
   - "skill_run_record"
   - "token_usage_record"
 depends_on:
+  - "erp.financials.users-and-security.manage-data-access-for-users"
   - "shared.implementation-planning.offering-task-map-builder"
   - "shared.implementation-planning.task-dependency-resolver"
   - "shared.setup-export.functional-area-export"
@@ -87,6 +88,9 @@ required_setup_tasks:
   - "ORA_RCS_MANAGE_MFG_PLANT_PROFILE"
   - "ORA_RCS_MANAGE_CALENDAR_PROFILE_OPTION"
   - "ORA_EDR_ELECTRONIC_SIGN_PREF"
+  - "ORA_FUN_MANAGE_INVENTORY_ORGANIZATION_DATA_ACCESS_FOR_USERS"
+  - "ORA_RCS_MANAGE_SCM_COMMON_LOOKUPS"
+  - "ORA_RCS_MANAGE_DEFAULT_EXPENDITURE_TYPES_LOOKUPS"
 applicability:
   industries:
     - "All"
@@ -127,6 +131,9 @@ Use this functional-area skill after Manufacturing and Supply Chain Materials Ma
 9. [Manage Plant Profiles](manage-plant-profiles.md) (`ORA_RCS_MANAGE_MFG_PLANT_PROFILE`)
 10. [Manage SCM Enterprise Calendar Profile Option](manage-scm-enterprise-calendar-profile-option.md) (`ORA_RCS_MANAGE_CALENDAR_PROFILE_OPTION`)
 11. [Configure Electronic Signature Preferences](configure-electronic-signature-preferences/SKILL.md) (`ORA_EDR_ELECTRONIC_SIGN_PREF`)
+12. [Manage Inventory Organization Data Access for Users](manage-inventory-organization-data-access-for-users.md) (`ORA_FUN_MANAGE_INVENTORY_ORGANIZATION_DATA_ACCESS_FOR_USERS`)
+13. [Manage SCM Common Lookups](manage-scm-common-lookups.md) (`ORA_RCS_MANAGE_SCM_COMMON_LOOKUPS`)
+14. [Manage Default Expenditure Types Lookups](manage-default-expenditure-types-lookups.md) (`ORA_RCS_MANAGE_DEFAULT_EXPENDITURE_TYPES_LOOKUPS`)
 
 ## Inputs
 

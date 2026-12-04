@@ -1,0 +1,232 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_IEX_MANAGE_COLLECTIONS_SCORING",
+      "task_name": "Manage Collections Scoring",
+      "start_node": "SCORING.INPUT",
+      "nodes": [
+        {
+          "id": "SCORING.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "success": "SCORING.REFERENCES",
+            "failure": "SCORING.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Requested create or update within this exact task",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 100
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SCORING.REFERENCES",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "success": "SCORING.DEPENDENCIES",
+            "failure": "SCORING.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "SCORING.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Requested create or update within this exact task",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 32
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SCORING.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "success": "SCORING.DEFAULTS",
+            "failure": "SCORING.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "SCORING.REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Requested create or update within this exact task",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SCORING.DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "success": "SCORING.DESIGN",
+            "failure": "SCORING.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "SCORING.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Requested create or update within this exact task",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 24
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SCORING.DESIGN",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "success": "SCORING.ERRORS",
+            "failure": "SCORING.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "SCORING.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Requested create or update within this exact task",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 41
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SCORING.ERRORS",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "success": "SCORING.HANDOFF",
+            "failure": "SCORING.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "SCORING.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Requested create or update",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 27
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SCORING.HANDOFF",
+          "node_type": "step",
+          "sequence": 70,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "success": "SCORING.DONE",
+            "failure": "SCORING.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "SCORING.ERRORS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "All reached contracts ready; return to governed orchestration without writing Fusion",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 28
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SCORING.DONE",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "SCORING.HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Task-rule validation completed",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 29
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SCORING.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "A reached rule failed or remained incomplete",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 30
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

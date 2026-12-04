@@ -106,6 +106,12 @@ required_setup_tasks:
   - "ORA_INV_POLICY_PROFILE_ASSIGNMENTS"
   - "ORA_INVENTORY_ATTRIBUTE_CONFIGURATION"
   - "ORA_ACCOUNT_ALIASES"
+  - "ORA_INV_MANAGE_INVENTORY_VALUE_SETS"
+  - "INV_MANAGE_INVENTORY_PROFILE_OPTIONS"
+  - "INV_MANAGE_INVENTORY_DESCRIPTIVE_FLEXFIELDS"
+  - "INV_MANAGE_INVENTORY_ACCOUNT_ALIAS_KEY_FLEXFIELD"
+  - "INV_MANAGE_INVENTORY_LOCATOR_KEY_FLEXFIELD"
+  - "ORA_MANAGE_MOVEMENT_REQUEST_APPROVAL"
 applicability:
   industries:
     - "All"
@@ -165,6 +171,13 @@ Use this functional-area skill after Manufacturing and Supply Chain Materials Ma
 28. [Policy Profile Assignments](policy-profile-assignments/SKILL.md) (`ORA_INV_POLICY_PROFILE_ASSIGNMENTS`)
 29. [Inventory Attribute Configurations](inventory-attribute-configurations/SKILL.md) (`ORA_INVENTORY_ATTRIBUTE_CONFIGURATION`)
 30. [Account Aliases](account-aliases/SKILL.md) (`ORA_ACCOUNT_ALIASES`)
+31. [Manage Inventory Value Sets](manage-inventory-value-sets.md) (`ORA_INV_MANAGE_INVENTORY_VALUE_SETS`)
+32. [Manage Inventory Profile Options](manage-inventory-profile-options.md) (`INV_MANAGE_INVENTORY_PROFILE_OPTIONS`)
+33. [Manage Inventory Descriptive Flexfields](manage-inventory-descriptive-flexfields.md) (`INV_MANAGE_INVENTORY_DESCRIPTIVE_FLEXFIELDS`)
+34. [Manage Inventory Account Alias Key Flexfield](manage-inventory-account-alias-key-flexfield.md) (`INV_MANAGE_INVENTORY_ACCOUNT_ALIAS_KEY_FLEXFIELD`)
+35. [Manage Inventory Locator Key Flexfield](manage-inventory-locator-key-flexfield.md) (`INV_MANAGE_INVENTORY_LOCATOR_KEY_FLEXFIELD`)
+36. [Manage Inventory Lookups](manage-inventory-lookups.md) (`INV_MANAGE_INVENTORY_LOOKUPS`)
+37. [Manage Movement Request Approvals](manage-movement-request-approvals.md) (`ORA_MANAGE_MOVEMENT_REQUEST_APPROVAL`)
 
 ## Inputs
 

@@ -1,6 +1,6 @@
 {
   "source_id": "SHARED-FSM-CREATE-SERIALIZATION",
-  "revision": {"series": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64", "label": "261028.0600.S"},
+  "revision": {"series": "SOURCE-SNAPSHOT-a832b44f25f2", "label": "261028.0600.S"},
   "evidence_kind": "Pinned primary compiled implementation plus task-owned Java and XML declarations",
   "libraries": [
     {"path": "fmwtools/BUILD_HOME/atgpf/fsext/modules/oracle.fs.fsext/AdfFunctionalSetupPublicModel.jar", "sha256": "528e6b6cbc653f16a9ce892932f7c461992894c2c925075052ec89510b9cc9a7"},

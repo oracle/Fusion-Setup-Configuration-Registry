@@ -1,0 +1,207 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "FUN_MANAGE_INTERCOMPANY_ORGANIZATIONS",
+      "task_name": "Manage Intercompany Organizations",
+      "start_node": "ICORG_VALIDATE",
+      "nodes": [
+        {
+          "id": "ICORG_VALIDATE",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "ICORG_LOOKUP",
+            "failed": "ICORG_STOP"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Always; primary balancing prevalidation applies to requested associations. Secondary/third balancing values and their value-set IDs pass through supported template fields for Data Loader/Fusion validation",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 125
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICORG_LOOKUP",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "ICORG_DEP",
+            "missing": "ICORG_STOP"
+          },
+          "prerequisites": [
+            "ICORG_VALIDATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve legal entity first; supplied BUs, reporting-unit identity and conversion type use their declared resolvers. Requested associations use resolve_association_metadata and its four primary component resolvers to derive the ledger from that LE before chart/value-set/value resolution. Defer ledger confirmation, primary assignment, tax-registration ownership and existing-record eligibility to Data Loader/Fusion; do not request missing adapters or receipts. Exclude translation records from checks and pending notices. Contact and secondary/third validation remain delegated. Record applicable pending checks through ora_error_handling.md and block failed applicable retained lookups",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 493
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICORG_DEP",
+          "node_type": "step",
+          "sequence": 3,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "ICORG_DEFAULT",
+            "blocked": "ICORG_STOP"
+          },
+          "prerequisites": [
+            "ICORG_LOOKUP"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Always",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 32
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICORG_DEFAULT",
+          "node_type": "step",
+          "sequence": 4,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "ICORG_ENFORCE",
+            "unresolved": "ICORG_STOP"
+          },
+          "prerequisites": [
+            "ICORG_DEP"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Always",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 32
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICORG_ENFORCE",
+          "node_type": "step",
+          "sequence": 5,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "ICORG_GATE",
+            "blocked": "ICORG_STOP"
+          },
+          "prerequisites": [
+            "ICORG_DEFAULT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Always; association-only sources must retain verified unchanged existing-parent context and matching child relationships before preview",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 135
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICORG_GATE",
+          "node_type": "step",
+          "sequence": 6,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "ICORG_DONE",
+            "blocked": "ICORG_STOP"
+          },
+          "prerequisites": [
+            "ICORG_ENFORCE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Always; require applicable validation_deferred_to_import warning issues and task-owned disclosure before the unchanged Core approval preview. Missing adapters for delegated checks do not block; retained validation failures do",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 47
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICORG_DONE",
+          "node_type": "terminal",
+          "sequence": 7,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "ICORG_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Preflight and disclosure complete; delegated native validation remains pending and mutation still requires normal Data Loader approval",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 48
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICORG_STOP",
+          "node_type": "terminal",
+          "sequence": 8,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Any prior blocker",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 49
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

@@ -93,6 +93,7 @@ required_setup_tasks:
   - "CST_MANAGE_COSTING_KEY_FLEXFIELDS"
   - "ORA_CST_OVERHEAD_COST_ELEMENT_GROUPS"
   - "CST_MANAGE_COSTING_DESCRIPTIVE_FLEXFIELDS"
+  - "ORA_CST_MANAGE_COST_ORG_DATA_ACCESS"
 applicability:
   industries:
     - "All"
@@ -139,6 +140,7 @@ Use this functional-area skill after Manufacturing and Supply Chain Materials Ma
 15. [Manage Costing Key Flexfields](manage-costing-key-flexfields/SKILL.md) (`CST_MANAGE_COSTING_KEY_FLEXFIELDS`)
 16. [Overhead Cost Element Groups](overhead-cost-element-groups/SKILL.md) (`ORA_CST_OVERHEAD_COST_ELEMENT_GROUPS`)
 17. [Manage Costing Descriptive Flexfields](manage-costing-descriptive-flexfields/SKILL.md) (`CST_MANAGE_COSTING_DESCRIPTIVE_FLEXFIELDS`)
+18. [Manage Cost Organization Data Access for Users](manage-cost-organization-data-access-for-users/SKILL.md) (`ORA_CST_MANAGE_COST_ORG_DATA_ACCESS`)
 
 ## Inputs
 

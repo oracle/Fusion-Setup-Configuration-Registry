@@ -9,15 +9,15 @@ from pathlib import Path
 import sys
 import tempfile
 
-SHARED = Path(__file__).resolve().parents[3] / "scripts"
+SHARED = Path(__file__).resolve().parents[2] / "scripts"
 sys.path.insert(0, str(SHARED))
-from task_orchestration import REST_SERVICE, add_service_argument, PartialExecutionBlocked, WorkflowBlocked, run
+from task_orchestration import REST_SERVICE, add_service_argument, PartialExecutionBlocked, WorkflowBlocked, progress_after_persistence_failure, run
 from task_adapter import ActivityTypesAdapter
 
 ROOT = Path(__file__).resolve().parents[6]
-PROJECT_MGMT = ROOT / "core" / "project-mgmt" / "scripts"
-sys.path.insert(0, str(PROJECT_MGMT))
 from token_usage_logger import append_token_usage_log, utc_now
+from project_workspace_paths import ProjectWorkspace
+
 
 SKILL_ID = "cx.field-service.scheduling-and-dispatch.activity-types"
 TASK_CODE = "ORA_FFS_TS_ACTIVITY_TYPES"
@@ -37,18 +37,15 @@ def _transient_output(path: Path) -> bool:
     return any(_under(path, root) for root in roots)
 
 
-def _project_workspace(project_id: str) -> Path:
-    if not project_id or Path(project_id).name != project_id:
-        raise WorkflowBlocked("project_id must be a single initialized project workspace name.")
-    workspace = ROOT / "project" / project_id
-    required = (workspace / "state" / "project-state.json", workspace / "artifacts" / "artifact-index.json")
-    if not workspace.is_dir() or any(not item.is_file() for item in required):
-        raise WorkflowBlocked(
-            "project_id must reference an initialized project workspace with state/project-state.json "
-            "and artifacts/artifact-index.json."
-        )
-    return workspace
+def _workspace_io(project_id: str) -> ProjectWorkspace:
+    try:
+        return ProjectWorkspace(project_id, repository_root=ROOT)
+    except (OSError, ValueError) as error:
+        raise WorkflowBlocked("project_id must reference a single initialized project workspace without symlinks.") from error
 
+
+def _project_workspace(project_id: str) -> Path:
+    return _workspace_io(project_id).path
 
 def _environment(properties: Path) -> str:
     try:
@@ -65,30 +62,28 @@ def _environment(properties: Path) -> str:
 def _persist_redacted_evidence(project_id: str, result: dict[str, object], properties: Path) -> Path:
     workspace = _project_workspace(project_id)
     run_root = workspace / "state" / "runs"
-    run_root.mkdir(parents=True, exist_ok=True)
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     evidence = {
         "taskCode": TASK_CODE,
         "skillId": SKILL_ID,
         "status": result.get("status", "blocked"),
-        "stage": result.get("stage", "completed"),
+        "stage": result.get("stage", "preview" if result.get("status") == "approval_required" else "completed"),
         "environment": _environment(properties),
         "executionDirection": result.get("executionDirection"),
         "sha256": result.get("sha256"),
         "requestCount": result.get("requestCount", len(result.get("verified", []))),
         "completedCount": result.get("completedCount", len(result.get("verified", []))),
-        "checksRun": result.get(
-            "checksRun",
-            ["workbook_validation", "design_enforcement", "preflight", "preview", "approval", "put", "get_verification"],
-        ),
+        "checksRun": result.get("checksRun", []),
+        "unchangedCount": result.get("unchangedCount", 0),
+        "designReview": result.get("designReview", {"status": "not_run", "issueCount": 0, "ruleIds": []}),
         "artifactRefs": [],
         "redaction": "No credentials, tokens, request bodies, baselines, labels, response bodies, or customer values persisted.",
     }
-    for key in ("failureClass", "recommendedAction", "message", "errors"):
+    for key in ("failureClass", "recommendedAction", "message", "errors", "safeSummary", "apiFailureClass", "completedSequences"):
         if key in result:
             evidence[key] = result[key]
     path = run_root / f"activity-types-{timestamp}.json"
-    path.write_text(json.dumps(evidence, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+    _workspace_io(project_id).write_json(path, evidence)
     return path
 
 
@@ -97,18 +92,18 @@ def _update_project_state(project_id: str, evidence: Path, status: str) -> None:
     workspace = _project_workspace(project_id)
     path = workspace / "state" / "project-state.json"
     try:
-        state = json.loads(path.read_text(encoding="utf-8"))
+        state = _workspace_io(project_id).read_json("state/project-state.json")
     except (OSError, json.JSONDecodeError) as error:
         raise WorkflowBlocked("Project state could not be read for redacted run recording.") from error
     if not isinstance(state, dict):
         raise WorkflowBlocked("Project state is not a JSON object for redacted run recording.")
-    state["latest_run_ref"] = str(evidence.relative_to(ROOT))
+    state["latest_run_ref"] = str(evidence.relative_to(ROOT.resolve()))
     active = state.get("active_skill_path")
     if isinstance(active, list) and SKILL_ID not in active:
         state["active_skill_path"] = [*active, SKILL_ID]
     state["updated_at"] = utc_now()
     state["status"] = "blocked" if status in {"blocked", "partial_failure"} else "in_progress"
-    path.write_text(json.dumps(state, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+    _workspace_io(project_id).write_json("state/project-state.json", state, replace=True)
 
 
 def _record_token_usage(project_id: str, evidence: Path, status: str) -> None:
@@ -130,7 +125,7 @@ def _blocked_result(error: Exception) -> dict[str, object]:
     if "checksum" in message:
         failure_class, action = "approval_blocker", "Create and approve a fresh immutable preview checksum."
     elif "cannot execute" in message:
-        failure_class, action = "catalog_mismatch", "Select ora_rest_execution; Core Task REST does not support this task's PUT operation."
+        failure_class, action = "catalog_mismatch", "Use the declared ora_rest_execution contract; unsupported directions stop before transport."
     elif message.startswith(("GET ", "PUT ", "POST ")):
         failure_class, action = "fusion_api", "Correct the environment or API issue, then create a fresh preview."
     elif "environment" in message.lower():
@@ -151,7 +146,7 @@ def _safe_result(result: dict[str, object], evidence: Path) -> dict[str, object]
     """Return the exact preview only to the active caller; durable evidence stays redacted."""
     summary = {
         key: result[key]
-        for key in ("status", "taskCode", "sha256", "requestCount", "executionDirection", "stage")
+        for key in ("status", "taskCode", "sha256", "requestCount", "executionDirection", "stage", "unchangedCount", "designReview", "checksRun")
         if key in result
     }
     if isinstance(result.get("verified"), list):
@@ -170,12 +165,13 @@ def main() -> int:
     add_service_argument(parser)
     parser.add_argument("--workbook", type=Path, required=True)
     parser.add_argument("--project-id", required=True)
-    parser.add_argument("--execution-direction", choices=("ora_rest_execution", "core.data-loader.task-rest"))
+    parser.add_argument("--execution-direction", choices=("ora_rest_execution",))
     parser.add_argument("--mode", choices=("preview", "execute"), default="preview")
     parser.add_argument("--approve-checksum")
     parser.add_argument("--properties", type=Path, default=ROOT / "core/auth/fusionEnv.properties")
     parser.add_argument("--output", type=Path, required=True, help="Ephemeral exact preview under the OS temporary directory; never under project/.")
     args = parser.parse_args()
+    result = None
     try:
         _project_workspace(args.project_id)
         if not _transient_output(args.output):
@@ -194,21 +190,22 @@ def main() -> int:
         print(json.dumps(_safe_result(result, evidence), sort_keys=True))
         return 0
     except PartialExecutionBlocked as error:
+        result = error.as_result()
         try:
-            evidence = _persist_redacted_evidence(args.project_id, {
-                "status": "partial_failure", "stage": "put_or_verification", "failureClass": "partial_execution",
-                "sha256": error.sha256, "completedCount": error.completed_count,
-                "message": "A write or verification did not complete; remaining requests were not attempted.",
-                "recommendedAction": "Read back the affected Activity Type and create a new approved continuation preview.",
-                "errors": [{"stage": "put_or_verification", "entity_id": f"request-{error.completed_count + 1}", "failure_class": "partial_execution", "recommended_action": "Read back the affected Activity Type before continuation."}],
-            }, args.properties)
+            evidence = _persist_redacted_evidence(args.project_id, result, args.properties)
             _update_project_state(args.project_id, evidence, "partial_failure")
             _record_token_usage(args.project_id, evidence, "partial_failure")
         except (OSError, ValueError, WorkflowBlocked):
-            pass
+            result["errors"].append({"stage": "project_evidence", "failure_class": "artifact_persistence",
+                "message": "Partial execution evidence could not be saved.", "recommended_action": "Preserve this returned result and repair storage; do not replay verified requests."})
+        print(json.dumps(result, sort_keys=True), file=sys.stderr)
         print(f"Activity Types workflow blocked: {error}", file=sys.stderr)
         return 2
     except (OSError, ValueError, WorkflowBlocked, RuntimeError) as error:
+        retained = progress_after_persistence_failure(result)
+        if retained is not None:
+            print(json.dumps(retained, sort_keys=True), file=sys.stderr)
+            return 2
         try:
             evidence = _persist_redacted_evidence(args.project_id, _blocked_result(error), args.properties)
             _update_project_state(args.project_id, evidence, "blocked")
@@ -217,7 +214,6 @@ def main() -> int:
             pass
         print(f"Activity Types workflow blocked: {error}", file=sys.stderr)
         return 2
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

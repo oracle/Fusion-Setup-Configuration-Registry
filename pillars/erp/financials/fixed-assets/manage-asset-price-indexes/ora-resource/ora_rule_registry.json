@@ -1,0 +1,441 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_FA_MANAGE_ASSET_PRICE_INDEXES",
+      "task_name": "Manage Asset Price Indexes",
+      "start_node": "PINDEX.VALIDATE_INPUT",
+      "nodes": [
+        {
+          "id": "PINDEX.VALIDATE_INPUT",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PINDEX.RESOLVE_REFERENCES",
+            "missing": "PINDEX.HANDLE_INPUT",
+            "invalid": "PINDEX.HANDLE_INPUT"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Apply Operation Scope and Field Validation before external retrieval when an input error or unsupported operation is already known.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 71
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PINDEX.RESOLVE_REFERENCES",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "PINDEX.APPLY_DEFAULTS",
+            "blocked": "PINDEX.HANDLE_REFERENCES",
+            "missing_input": "PINDEX.HANDLE_REFERENCES"
+          },
+          "prerequisites": [
+            "PINDEX.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Execute applicable named resolver contracts through their owners; retain evidence, never infer success.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 134
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PINDEX.APPLY_DEFAULTS",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "PINDEX.CHECK_DEPENDENCIES",
+            "blocked": "PINDEX.HANDLE_DEFAULTS"
+          },
+          "prerequisites": [
+            "PINDEX.RESOLVE_REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only the documented internal mappings and unchanged-state preservation; never invent business defaults.",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 76
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PINDEX.CHECK_DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PINDEX.ENFORCE_DESIGN",
+            "blocked": "PINDEX.HANDLE_DEPENDENCIES",
+            "no_change": "PINDEX.NO_CHANGE"
+          },
+          "prerequisites": [
+            "PINDEX.APPLY_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate applicable dependency results and complete exact comparison; do not create prerequisites.",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 45
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PINDEX.ENFORCE_DESIGN",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "PINDEX.PARENT_GATE",
+            "blocked": "PINDEX.HANDLE_DESIGN"
+          },
+          "prerequisites": [
+            "PINDEX.CHECK_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply Design Rules to exact planned changes and retained state.",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 32
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PINDEX.PARENT_GATE",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "handoff": "PINDEX.READY_FOR_PARENT"
+          },
+          "prerequisites": [
+            "PINDEX.ENFORCE_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return validated facts to existing parent gates; never assemble or submit here.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PINDEX.HANDLE_INPUT",
+          "node_type": "step",
+          "sequence": 70,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "PINDEX.INPUT_PENDING"
+          },
+          "prerequisites": [
+            "PINDEX.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Explain missing/invalid input and retain valid answers.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PINDEX.HANDLE_REFERENCES",
+          "node_type": "step",
+          "sequence": 71,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "PINDEX.REFERENCES_BLOCKED"
+          },
+          "prerequisites": [
+            "PINDEX.RESOLVE_REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Explain the precise reference or required-DFF-input blocker.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 37
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PINDEX.HANDLE_DEFAULTS",
+          "node_type": "step",
+          "sequence": 72,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "PINDEX.DEFAULTS_BLOCKED"
+          },
+          "prerequisites": [
+            "PINDEX.APPLY_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Explain unresolved internal mapping without guessing.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 38
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PINDEX.HANDLE_DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 73,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "PINDEX.DEPENDENCIES_BLOCKED"
+          },
+          "prerequisites": [
+            "PINDEX.CHECK_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the failed applicable dependency and next action.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PINDEX.HANDLE_DESIGN",
+          "node_type": "step",
+          "sequence": 74,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "PINDEX.DESIGN_BLOCKED"
+          },
+          "prerequisites": [
+            "PINDEX.ENFORCE_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Explain exact unsupported or conflicting change.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PINDEX.NO_CHANGE",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PINDEX.CHECK_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return verified no change only after complete exact comparison; no import.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 41
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PINDEX.READY_FOR_PARENT",
+          "node_type": "terminal",
+          "sequence": 81,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PINDEX.PARENT_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Facts ready for parent review, not setup completion.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 42
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PINDEX.INPUT_PENDING",
+          "node_type": "terminal",
+          "sequence": 82,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PINDEX.HANDLE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return missing/invalid input and safe resume context.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 43
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PINDEX.REFERENCES_BLOCKED",
+          "node_type": "terminal",
+          "sequence": 83,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PINDEX.HANDLE_REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return unresolved reference/mapping and next action.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PINDEX.DEFAULTS_BLOCKED",
+          "node_type": "terminal",
+          "sequence": 84,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PINDEX.HANDLE_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return unresolved mapping requirement.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 45
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PINDEX.DEPENDENCIES_BLOCKED",
+          "node_type": "terminal",
+          "sequence": 85,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PINDEX.HANDLE_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return unresolved prerequisite.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 46
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PINDEX.DESIGN_BLOCKED",
+          "node_type": "terminal",
+          "sequence": 86,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PINDEX.HANDLE_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return failed design check and safe correction path.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 47
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

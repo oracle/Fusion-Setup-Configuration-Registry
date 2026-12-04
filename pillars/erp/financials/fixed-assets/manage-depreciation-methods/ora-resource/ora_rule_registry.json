@@ -1,0 +1,559 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "FA_MANAGE_DEPRECIATION_METHOD",
+      "task_name": "Manage Depreciation Methods",
+      "start_node": "DEPM.VALIDATE_INPUT",
+      "nodes": [
+        {
+          "id": "DEPM.VALIDATE_INPUT",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "DEPM.LOOKUP_REFERENCE_SET",
+            "missing_required_input": "DEPM.REQUEST_REQUIRED_INPUT",
+            "invalid": "DEPM.HANDLE_INPUT"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every create/validation request; reject update/delete as out of scope before any lookup. Export-only discovery bypasses this graph.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 211
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DEPM.REQUEST_REQUIRED_INPUT",
+          "node_type": "step",
+          "sequence": 15,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "stopped": "DEPM.ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Missing required inputs with otherwise compatible selections; render Definition Proposal Preview and request only missing inputs. No lookup/package/import.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 212
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DEPM.LOOKUP_REFERENCE_SET",
+          "node_type": "decision",
+          "sequence": 18,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "DEPM.CHECK_BASIS_RULE",
+            "invalid_or_unverified": "DEPM.HANDLE_LOOKUP"
+          },
+          "prerequisites": [
+            "DEPM.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply the Reference Data Set selection rule in Standard Defaults before this lookup. Execute resolve_method_reference_set through the declared shared client and require complete name/code evidence.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 439
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DEPM.CHECK_BASIS_RULE",
+          "node_type": "decision",
+          "sequence": 19,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "resolved_or_not_applicable": "DEPM.RESOLVE_DEPENDENCIES",
+            "invalid": "DEPM.HANDLE_LOOKUP"
+          },
+          "prerequisites": [
+            "DEPM.LOOKUP_REFERENCE_SET"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Use resolve_depreciable_basis_rule only for a supplied Flat-rate rule name. Validate against the packaged fixed list locally; other types or omitted rule are not applicable. This check returns no import ID; package mapping remains with resolve_method_export_metadata.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 440
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DEPM.RESOLVE_DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "DEPM.LOOKUP_EXISTING",
+            "blocked": "DEPM.HANDLE_DEPENDENCY"
+          },
+          "prerequisites": [
+            "DEPM.CHECK_BASIS_RULE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Reference-set and applicable local basis-rule selection checks passed; evaluate only dependencies applicable to the requested action. A new definition skips update-eligibility; non-Flat methods and omitted rule selections skip the Flat-only named-rule dependency. Resolve a supplied rule through the reference file's internal mapping. Route verification_required to blocked; do not perform an undeclared call.",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 62
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DEPM.LOOKUP_EXISTING",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "match": "DEPM.CHECK_DETAIL_SCOPE",
+            "absent": "DEPM.APPLY_DEFAULTS",
+            "different_or_ambiguous": "DEPM.HANDLE_LOOKUP"
+          },
+          "prerequisites": [
+            "DEPM.RESOLVE_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Execute resolve_existing_depreciation_method through the declared core REST client using assetDepreciationMethodsView; classify exact identity only from complete authorized evidence.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 441
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DEPM.CHECK_DETAIL_SCOPE",
+          "node_type": "decision",
+          "sequence": 35,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "definition_only": "DEPM.DONE_MATCH",
+            "details_present": "DEPM.DONE_DETAILS",
+            "details_missing": "DEPM.HANDLE_DETAILS",
+            "blocked": "DEPM.HANDLE_DETAILS"
+          },
+          "prerequisites": [
+            "DEPM.LOOKUP_EXISTING"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Existing parent matches; compare every requested detail. Missing or differing details cannot enter creation or amendment preparation.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 442
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DEPM.APPLY_DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "DEPM.RESOLVE_DFF"
+          },
+          "prerequisites": [
+            "DEPM.LOOKUP_EXISTING"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Identity absent: apply new-definition proposals only. Existing definitions and missing details cannot enter this branch. DFF blanks remain provisional until DFF resolution.",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 179
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DEPM.RESOLVE_DFF",
+          "node_type": "decision",
+          "sequence": 42,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "DEPM.RESOLVE_CREATE_EVIDENCE",
+            "missing_or_invalid_input": "DEPM.HANDLE_INPUT",
+            "unverified": "DEPM.HANDLE_LOOKUP"
+          },
+          "prerequisites": [
+            "DEPM.APPLY_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Create readiness or immutable create-ZIP validation. Execute resolve_method_flexfield_design even when DFF inputs are omitted. Evaluate each DFF scope independently; NO_CONFIGURED_DFF leaves only that scope blank while other configured scopes are validated. Required or invalid business values follow the input route; incomplete metadata or mappings follow the lookup route.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 437
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DEPM.RESOLVE_CREATE_EVIDENCE",
+          "node_type": "decision",
+          "sequence": 44,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "resolved_or_not_applicable": "DEPM.SELECT_PACKAGE_SOURCE",
+            "blocked": "DEPM.HANDLE_DEPENDENCY"
+          },
+          "prerequisites": [
+            "DEPM.RESOLVE_DFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Create only, after DFF resolution. Resolve an applicable Flat import ID through resolve_depreciable_basis_rule_import_value and Formula design through resolve_method_formula_design, including resolve_formula_calculation for supplied/requested calculation examples with separately recorded local-only outcomes. Use the verified serialization profile. Skip nonapplicable contracts; one missing applicable evidence item stops the affected batch before packaging.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 438
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DEPM.SELECT_PACKAGE_SOURCE",
+          "node_type": "decision",
+          "sequence": 45,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "export_contract": "DEPM.ENFORCE_DESIGN",
+            "blocked": "DEPM.HANDLE_DEPENDENCY"
+          },
+          "prerequisites": [
+            "DEPM.RESOLVE_CREATE_EVIDENCE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "New-definition package only: use current schema, complete absence evidence (an empty full-scope data export is valid) and the compatible maintained creation profile; no donor required. Existing-definition amendments cannot enter this node.",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 63
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DEPM.ENFORCE_DESIGN",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "DEPM.IMPORT_GATE",
+            "blocked": "DEPM.HANDLE_DESIGN"
+          },
+          "prerequisites": [
+            "DEPM.SELECT_PACKAGE_SOURCE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Current package source selected; enforce every applicable method/design policy.",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 84
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DEPM.IMPORT_GATE",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "validated": "DEPM.HANDED_OFF_TO_PARENT",
+            "approval_or_readiness_missing": "DEPM.HANDLE_APPROVAL"
+          },
+          "prerequisites": [
+            "DEPM.ENFORCE_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validated scope ready for parent/Data Loader gate; graph performs no submission and cannot infer accepted status.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 85
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DEPM.HANDLE_INPUT",
+          "node_type": "step",
+          "sequence": 70,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "handled": "DEPM.ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Input invalid.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 86
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DEPM.HANDLE_DEPENDENCY",
+          "node_type": "step",
+          "sequence": 80,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "handled": "DEPM.ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Dependency or package source blocked.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 87
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DEPM.HANDLE_LOOKUP",
+          "node_type": "step",
+          "sequence": 90,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "handled": "DEPM.ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Existing identity/evidence differs, is ambiguous, incomplete or unavailable.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 88
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DEPM.HANDLE_DETAILS",
+          "node_type": "step",
+          "sequence": 95,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "handled": "DEPM.ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Requested rate/formula scope cannot be verified or safely changed.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 89
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DEPM.HANDLE_DESIGN",
+          "node_type": "step",
+          "sequence": 100,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "handled": "DEPM.ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Design or schema policy blocks the package.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 90
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DEPM.HANDLE_APPROVAL",
+          "node_type": "step",
+          "sequence": 110,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "handled": "DEPM.ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Readiness or required parent/Data Loader approval absent or stale.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 91
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DEPM.HANDED_OFF_TO_PARENT",
+          "node_type": "terminal",
+          "sequence": 120,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "DEPM.IMPORT_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return validated_for_import for current scope. An actual accepted submission is pending parent verification; no completion inferred.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 92
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DEPM.DONE_MATCH",
+          "node_type": "terminal",
+          "sequence": 125,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "DEPM.CHECK_DETAIL_SCOPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Existing definition matches; definition-only scope; no import.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 93
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DEPM.DONE_DETAILS",
+          "node_type": "terminal",
+          "sequence": 126,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "DEPM.CHECK_DETAIL_SCOPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Existing definition and all requested details/material fields match complete current evidence; no import.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 94
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DEPM.ISSUES",
+          "node_type": "terminal",
+          "sequence": 130,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Blocker disclosed with failure class, retained scope and one safe next action.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 95
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

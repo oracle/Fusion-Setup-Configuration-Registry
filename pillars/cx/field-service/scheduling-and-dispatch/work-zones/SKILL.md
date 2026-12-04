@@ -17,7 +17,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "orchestration"
 execution_mode: "hybrid"
 owner_team: "CX field service pillar team"
-version: "0.1.0"
+version: "0.2.0"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -32,6 +32,8 @@ outputs:
   - "skill_run_record"
   - "token_usage_record"
 uses_core:
+  - "core.runbook"
+  - "core.project-mgmt.project-state-manager"
   - "core.auth.fusion-oauth-authentication"
   - "core.fusion-api.rest-api-client"
   - "core.project-mgmt.artifact-version-manager"
@@ -82,11 +84,11 @@ applicability:
   fusion_releases:
     - "Current Oracle Fusion Cloud release"
 side_effects:
-  - "Performs approval-bound Work Zone POST creates or PUT replacements through the Field Service shared workflow."
+  - "Performs approval-bound Work Zone POST creates; unchanged existing zones are compared read-only and changed existing zones are blocked through the Field Service shared workflow."
 required_privileges:
   - "Access to the selected Oracle Field Service environment and required OAuth scope"
   - "Environment-approved Work Zone metadata read access for preview and verification"
-  - "Environment-approved Work Zone create or replace permission for the exact approved POST or PUT operation"
+  - "Environment-approved Work Zone create permission for the exact approved POST operation"
 ---
 
 # Work Zones Setup Task Guidance
@@ -116,7 +118,7 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 ## Authorization Preconditions
 
 Before execution, require environment-owner evidence that the selected principal
-has Work Zone create or replace permission for the exact approved operation.
+has Work Zone create permission for the exact approved operation.
 Successful GET access and preview approval do not establish write authorization.
 Stop when authorization is missing or uncertain. These are capability prerequisites,
 not assumed Oracle role or privilege-code names. No write probe is permitted to
@@ -142,12 +144,12 @@ scope checks in the existing routed authentication and execution services.
 
 `CSVExportImportSupportedFlag` is `UNKNOWN`, so this task is not marked as CSV export/import supported in the effective setup-task catalog.
 
-Do not route CSV export work to `shared.setup-export.task-level-export` or CSV import work to `core.data-loader` unless live Fusion metadata or Oracle guidance confirms support. Use `shared.validation.setup-data-validator` only when a setup data artifact is available for review. Use `shared.validation.reference-data-validator` when the task depends on cross-pillar reference data.
+CSV package export/import is outside this skill. Do not select a loader or import/export fallback. Use `shared.validation.setup-data-validator` only when a setup data artifact is available for review. Use `shared.validation.reference-data-validator` when the task depends on cross-pillar reference data.
 
 
 ## Shared Field Service Orchestration
 
-Start from `pillars/cx/field-service/SKILL.md`. The reusable lifecycle—route selection, current-state reads, immutable preview/checksum, approval binding, ordered write, redacted evidence, and GET verification—is owned only by `pillars/cx/field-service/scripts/task_orchestration.py`.
+Start from `pillars/cx/field-service/SKILL.md`. The reusable lifecycle—route selection, current-state reads, immutable preview/checksum, approval binding, ordered write, redacted evidence, and GET verification—is owned only by `pillars/cx/field-service/scheduling-and-dispatch/scripts/task_orchestration.py`.
 
 `scripts/task_adapter.py` owns Work Zones workbook mapping, Work Zone validation, OFSC Metadata paths, request payloads, and verification rules. `scripts/run_work_zone.py` is the only task entry point. Do not invoke the adapter or Core REST client directly.
 
@@ -158,9 +160,9 @@ Start from `pillars/cx/field-service/SKILL.md`. The reusable lifecycle—route s
 - `implementation_objective`
 - `project_context`
 - `setup_task_scope`
-- `work_zones_workbook`: a readable `.xlsx` workbook containing the `Work Zones` worksheet and the required yellow design-evidence columns
+- `work_zones_workbook`: a readable `.xlsx` workbook containing the `Work Zones` worksheet and optional yellow design-review columns
 - `assets/Work_Zones_Input_Template.xlsx`: task-local end-user input template; blue columns map to the REST request and yellow columns are design evidence only
-- `execution_direction`: omit or specify `ora_rest_execution` for the documented Work Zones create-or-replace route
+- `execution_direction`: omit or specify `ora_rest_execution` for the documented Work Zones creation and read-only comparison route
 - `project_id`: an existing durable FSCR project workspace; required by `scripts/run_work_zone.py`
 - `setup_data_artifacts`
 
@@ -168,11 +170,11 @@ Start from `pillars/cx/field-service/SKILL.md`. The reusable lifecycle—route s
 
 ### Preflight
 
-Before a preview or write, the runner validates the selected environment identity, the Work Zones workbook, required API fields, active/inactive status, unique case-insensitive keys, and the 50-character key limit. It then executes `WZ.ENFORCE_DESIGN` against the required yellow design-evidence columns before any current-state GET. This is an evidence-completeness gate: it does not falsely claim to prove live geography, assignment, or routing outcomes. `travelArea` is deprecated by OFSC and omitted from the workbook mapping and REST payload. The runner obtains a current-state GET baseline for every label; HTTP 404 selects collection POST creation, while an existing baseline selects singular PUT replacement. It then creates an immutable, redacted preview bound to the target environment and checksum.
+Before a preview or write, the runner validates the selected environment identity, the Work Zones workbook, required API fields, active/inactive status, unique case-insensitive keys, and the 50-character key limit. It then executes `WZ.ENFORCE_DESIGN` against the optional yellow design-review columns before any current-state GET. Missing narrative evidence produces an explicit review warning: it does not falsely claim to prove live geography, assignment, or routing outcomes. `travelArea` has no supported workbook preservation mapping and is hidden in the GET response; omission can reset an existing assignment. It is omitted only for new-zone creation. The runner obtains a current-state GET baseline for every label; HTTP 404 selects collection POST creation. An unchanged existing baseline produces no request; changed existing zones block the whole task with `WZ.TRAVEL_AREA_PRESERVATION` before any write, because GET cannot expose the hidden travelArea assignment that omission resets. Approval cannot override this guard. It then creates an immutable, redacted preview bound to the target environment and checksum.
 
 ### Failure and Retry Behavior
 
-Classify malformed workbook data as input validation, incomplete design evidence as a design-enforcement blocker, unsupported direction or contract gaps as catalog or metadata mismatch, request failures as Fusion API or transport failures, and unmatched approval as an approval blocker. Do not retry a live POST or PUT automatically. Stop on the first write or verification failure, retain only redacted evidence and an append-only run record under the selected project workspace, including only an allowlisted HTTP status, Fusion error code, or field when available, and require a fresh preview and explicit approval before another attempt. See `ora-resource/ora_error_handling.md` for the task-local disclosure and refusal rules.
+Classify malformed workbook data as input validation, incomplete design evidence as a review warning, unsupported direction or contract gaps as catalog or metadata mismatch, request failures as Fusion API or transport failures, and unmatched approval as an approval blocker. Do not retry a live POST or PUT automatically. Stop on the first write or verification failure, retain only redacted evidence and an append-only run record under the selected project workspace, including only an allowlisted HTTP status, Fusion error code, or field when available, and require a fresh preview and explicit approval before another attempt. See `ora-resource/ora_error_handling.md` for the task-local disclosure and refusal rules.
 
 ## Outputs
 
@@ -199,7 +201,7 @@ steps. This service option does not skip those gates or authorize setup writes.
 ## Workbook Intake Service
 
 Workbook adapters use the local guarded XLSX primitive in
-`pillars/cx/field-service/scripts/guarded_xlsx.py` for bounded ZIP/XML parsing.
+`pillars/cx/field-service/scheduling-and-dispatch/scripts/guarded_xlsx.py` for bounded ZIP/XML parsing.
 Task-specific field mapping and business rules remain in this package.
 The reader performs no external calls and does not select an execution route
 or grant load approval.
@@ -213,3 +215,11 @@ Default output and durable evidence remain redacted. Keep captured caller output
 in private OS-temporary storage; never copy request bodies or current-state
 baselines into project evidence. Review the exact target, methods, paths, headers
 and bodies before granting checksum-bound execution approval.
+
+Project evidence uses the Field Service `ProjectWorkspace` interface: reject invalid IDs, symlinked workspace components, unsafe destinations and uninitialized state before execution. Run records are append-only; state replacement and token-log appends use descriptor-based pillar I/O. If diagnostic storage fails after writes, return structured partial progress and both failure classes; never replay successful requests.
+
+## API Run Book Tracking
+
+Follow [the Field Service API tracking contract](../references/api-runbook-tracking.md) for local plan preparation and project-bound Run Book status. This skill uses no Data Loader execution or configuration. Keep Core-generated Run Book task types unchanged; tracking metadata does not select the setup executor. Manual-tracking conversion is optional and must not block the existing project workflow. Execute through this pillar runner with ora_rest_execution after the normal project and approval gates; never replay setup writes to synchronize status.
+
+Follow the payload preservation and completeness rules in [the REST execution contract](ora-resource/ora_rest_execution.md#configuration-payload-preservation-and-completeness) before creating an approval preview.

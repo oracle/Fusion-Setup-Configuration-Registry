@@ -1,0 +1,205 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_PJC_ZERO_QTY_NONBILL_SETUP_TASK",
+      "task_name": "Allow Cost Transactions with Zero Quantity as Nonbillable",
+      "start_node": "PJCZQ.VALIDATE_CONTEXT",
+      "nodes": [
+        {
+          "id": "PJCZQ.VALIDATE_CONTEXT",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJCZQ.READ_PROFILE_OPTION",
+            "invalid": "PJCZQ.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Before review, preview, export, or execution",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCZQ.READ_PROFILE_OPTION",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJCZQ.DEPENDENCY_READINESS",
+            "unresolved": "PJCZQ.ERROR"
+          },
+          "prerequisites": [
+            "PJCZQ.VALIDATE_CONTEXT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Before any current-state review or Site-value mutation",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 21
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCZQ.DEPENDENCY_READINESS",
+          "node_type": "decision",
+          "sequence": 3,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "PJCZQ.APPLY_DEFAULT",
+            "blocked": "PJCZQ.ERROR"
+          },
+          "prerequisites": [
+            "PJCZQ.READ_PROFILE_OPTION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate phase-appropriate read, identity, capability and business prerequisites; allow changed-request preview without approval; exact approval is checked only immediately before delegated execution",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 29
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCZQ.APPLY_DEFAULT",
+          "node_type": "decision",
+          "sequence": 4,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "PJCZQ.DESIGN_GATE",
+            "not_applicable": "PJCZQ.DESIGN_GATE",
+            "blocked": "PJCZQ.ERROR"
+          },
+          "prerequisites": [
+            "PJCZQ.DEPENDENCY_READINESS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "For view, take not_applicable without mapping or defaulting a desired value; otherwise map only an explicit Set/enable/disable value and preserve removal/no-op semantics",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 17
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCZQ.DESIGN_GATE",
+          "node_type": "decision",
+          "sequence": 5,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "PJCZQ.VALIDATED",
+            "fail": "PJCZQ.ERROR"
+          },
+          "prerequisites": [
+            "PJCZQ.APPLY_DEFAULT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate pre-preview scope, identity, value and business policy now; approval rules apply only immediately before delegated execution, never to preparing preview",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 31
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCZQ.ERROR",
+          "node_type": "step",
+          "sequence": 6,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "handled": "PJCZQ.ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "continue",
+          "applies_when": "Any validation, lookup, dependency, design, approval, execution, verification, or persistence failure",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 48
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCZQ.VALIDATED",
+          "node_type": "terminal",
+          "sequence": 7,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJCZQ.DESIGN_GATE"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Return verified view/no-op facts or changed-request facts ready for exact preview; this terminal proves neither approval nor mutation completion",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 49
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJCZQ.ISSUES",
+          "node_type": "terminal",
+          "sequence": 8,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "continue",
+          "applies_when": "Request has unresolved validation, execution, or verification issues",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 50
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

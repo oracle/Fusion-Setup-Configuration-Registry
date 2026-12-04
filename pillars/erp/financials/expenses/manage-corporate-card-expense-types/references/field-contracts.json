@@ -1,0 +1,4343 @@
+[
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+    "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+    "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+    "node_sequence": "1",
+    "attribute": "CreatedBy",
+    "position": 1,
+    "metadata_type": "string",
+    "supplied_by": "System-managed; preserve columns, never accept implementor overrides",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 64,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-TYPE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-ENTITY",
+        "SRC-TYPE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-ENTITY",
+        "SRC-TYPE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "evidence_source": "SRC-TYPE-ENTITY, SRC-TYPE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+    "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+    "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+    "node_sequence": "1",
+    "attribute": "CreationDate",
+    "position": 2,
+    "metadata_type": "dateTime",
+    "supplied_by": "System-managed; preserve columns, never accept implementor overrides",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": null,
+    "create_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-ENTITY",
+        "SRC-TYPE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-ENTITY",
+        "SRC-TYPE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "evidence_source": "SRC-TYPE-ENTITY, SRC-TYPE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+    "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+    "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+    "node_sequence": "1",
+    "attribute": "CustomizationLevel",
+    "position": 3,
+    "metadata_type": "string",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Required for create",
+    "default_rule": "Entity default U; owner SRC-TYPE-ENTITY. Preserve existing values on update.",
+    "lookup_reference": "RESOLVER-CONFIGURATION",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 1,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-TYPE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-ENTITY",
+        "SRC-TYPE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "This fixed-type task requires the existing EXM_CARD_EXPENSE_TYPE; creation of another lookup type is outside the selected task route."
+    },
+    "update_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [],
+      "boundary": "Administrative parent metadata is preserved; ordinary label edits do not authorize configuration, reference-group or security changes."
+    },
+    "evidence_source": "SRC-TYPE-ENTITY, SRC-TYPE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Partial - exact administrative choice domain and requested change remain unresolved; preserve current context",
+    "review_owner": "Product developer / owner",
+    "choice_binding": {
+      "status": "Confirmed",
+      "sourceIds": [
+        "SRC-TYPE-UI-VO"
+      ],
+      "boundary": "UI LOV_CustomizationLevel; administrative domain is not an ordinary workbook input."
+    }
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+    "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+    "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+    "node_sequence": "1",
+    "attribute": "DeleteLookupCode",
+    "position": 4,
+    "metadata_type": "boolean",
+    "supplied_by": "System-managed; preserve columns, never accept implementor overrides",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": null,
+    "create_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-ENTITY",
+        "SRC-TYPE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-ENTITY",
+        "SRC-TYPE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "evidence_source": "SRC-TYPE-ENTITY, SRC-TYPE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+    "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+    "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+    "node_sequence": "1",
+    "attribute": "DeleteLookupType",
+    "position": 5,
+    "metadata_type": "boolean",
+    "supplied_by": "System-managed; preserve columns, never accept implementor overrides",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": null,
+    "create_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-ENTITY",
+        "SRC-TYPE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-ENTITY",
+        "SRC-TYPE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "evidence_source": "SRC-TYPE-ENTITY, SRC-TYPE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+    "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+    "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+    "node_sequence": "1",
+    "attribute": "Description",
+    "position": 6,
+    "metadata_type": "string",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 240,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-TYPE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-ENTITY",
+        "SRC-TYPE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "This fixed-type task requires the existing EXM_CARD_EXPENSE_TYPE; creation of another lookup type is outside the selected task route."
+    },
+    "update_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-ENTITY",
+        "SRC-TYPE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM",
+        "SRC-TYPE-LABEL-PATCH"
+      ],
+      "boundary": "Field intent is supported for the existing fixed parent. Execution is blocked until Apps Common Lookups prerequisites and a registered Data Loader label-update contract are qualified. Direct REST and parent FSM updates are not execution alternatives."
+    },
+    "evidence_source": "SRC-TYPE-ENTITY, SRC-TYPE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Public endpoint and historical readback evidence; current target validation and per-operation approval remain required",
+    "gap_status": "BLOCKED_LOADER_CONTRACT: label intent can be prepared; write execution is not qualified.",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+    "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+    "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+    "node_sequence": "1",
+    "attribute": "InsertLookupCode",
+    "position": 7,
+    "metadata_type": "boolean",
+    "supplied_by": "System-managed; preserve columns, never accept implementor overrides",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": null,
+    "create_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-ENTITY",
+        "SRC-TYPE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-ENTITY",
+        "SRC-TYPE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "evidence_source": "SRC-TYPE-ENTITY, SRC-TYPE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+    "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+    "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+    "node_sequence": "1",
+    "attribute": "LastUpdateDate",
+    "position": 8,
+    "metadata_type": "dateTime",
+    "supplied_by": "System-managed; preserve columns, never accept implementor overrides",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": null,
+    "create_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-ENTITY",
+        "SRC-TYPE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-ENTITY",
+        "SRC-TYPE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "evidence_source": "SRC-TYPE-ENTITY, SRC-TYPE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+    "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+    "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+    "node_sequence": "1",
+    "attribute": "LastUpdateLogin",
+    "position": 9,
+    "metadata_type": "string",
+    "supplied_by": "System-managed; preserve columns, never accept implementor overrides",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 32,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-TYPE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-ENTITY",
+        "SRC-TYPE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-ENTITY",
+        "SRC-TYPE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "evidence_source": "SRC-TYPE-ENTITY, SRC-TYPE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+    "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+    "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+    "node_sequence": "1",
+    "attribute": "LastUpdatedBy",
+    "position": 10,
+    "metadata_type": "string",
+    "supplied_by": "System-managed; preserve columns, never accept implementor overrides",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 64,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-TYPE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-ENTITY",
+        "SRC-TYPE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-ENTITY",
+        "SRC-TYPE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "evidence_source": "SRC-TYPE-ENTITY, SRC-TYPE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+    "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+    "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+    "node_sequence": "1",
+    "attribute": "LookupType",
+    "position": 11,
+    "metadata_type": "string",
+    "supplied_by": "Derived fixed task identity EXM_CARD_EXPENSE_TYPE; SRC-TASK-SEED",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-TYPE",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 30,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-TYPE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-ENTITY",
+        "SRC-TYPE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "This fixed-type task requires the existing EXM_CARD_EXPENSE_TYPE; creation of another lookup type is outside the selected task route."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-ENTITY",
+        "SRC-TYPE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Identity or derived technical context is matched/preserved, never changed as a business-field update."
+    },
+    "evidence_source": "SRC-TYPE-ENTITY, SRC-TYPE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+    "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+    "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+    "node_sequence": "1",
+    "attribute": "Meaning",
+    "position": 12,
+    "metadata_type": "string",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Nonblank for create; at most 80 characters; resulting meaning unique by lookup type/view/set and applicable language.",
+    "length_constraint": {
+      "maxLength": 80,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-TYPE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-ENTITY",
+        "SRC-TYPE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "This fixed-type task requires the existing EXM_CARD_EXPENSE_TYPE; creation of another lookup type is outside the selected task route."
+    },
+    "update_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-ENTITY",
+        "SRC-TYPE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM",
+        "SRC-TYPE-LABEL-PATCH"
+      ],
+      "boundary": "Field intent is supported for the existing fixed parent. Execution is blocked until Apps Common Lookups prerequisites and a registered Data Loader label-update contract are qualified. Direct REST and parent FSM updates are not execution alternatives."
+    },
+    "evidence_source": "SRC-TYPE-ENTITY, SRC-TYPE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Public endpoint and historical readback evidence; current target validation and per-operation approval remain required",
+    "gap_status": "BLOCKED_LOADER_CONTRACT: label intent can be prepared; write execution is not qualified.",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+    "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+    "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+    "node_sequence": "1",
+    "attribute": "ModuleId",
+    "position": 13,
+    "metadata_type": "string",
+    "supplied_by": "Derived or retained verified target context; no workbook-supplied internal identifiers",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-MODULE",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 32,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-TYPE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [],
+      "boundary": "Joined taxonomy/context serialization needs exact target evidence. Retain or derive context; no implementor override or guessed default."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-ENTITY",
+        "SRC-TYPE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Identity or derived technical context is matched/preserved, never changed as a business-field update."
+    },
+    "evidence_source": "SRC-TYPE-ENTITY, SRC-TYPE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Partial - exact administrative choice domain and requested change remain unresolved; preserve current context",
+    "review_owner": "Product developer / owner",
+    "choice_binding": {
+      "status": "Confirmed",
+      "sourceIds": [
+        "SRC-TYPE-UI-VO"
+      ],
+      "boundary": "UI LOV_ModuleId / LOV_UserModuleName; administrative domain is not an ordinary workbook input."
+    }
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+    "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+    "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+    "node_sequence": "1",
+    "attribute": "ReferenceGroupName",
+    "position": 14,
+    "metadata_type": "string",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-REFERENCE-GROUP",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 30,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-TYPE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-ENTITY",
+        "SRC-TYPE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "This fixed-type task requires the existing EXM_CARD_EXPENSE_TYPE; creation of another lookup type is outside the selected task route."
+    },
+    "update_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [],
+      "boundary": "Administrative parent metadata is preserved; ordinary label edits do not authorize configuration, reference-group or security changes."
+    },
+    "evidence_source": "SRC-TYPE-ENTITY, SRC-TYPE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Partial - exact administrative choice domain and requested change remain unresolved; preserve current context",
+    "review_owner": "Product developer / owner",
+    "choice_binding": {
+      "status": "Confirmed",
+      "sourceIds": [
+        "SRC-TYPE-UI-VO"
+      ],
+      "boundary": "UI LOV_ReferenceGroupName; administrative domain is not an ordinary workbook input."
+    }
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+    "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+    "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+    "node_sequence": "1",
+    "attribute": "ViewApplicationId",
+    "position": 15,
+    "metadata_type": "long",
+    "supplied_by": "Derived or retained verified target context; no workbook-supplied internal identifiers",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-TYPE",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": null,
+    "create_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-ENTITY",
+        "SRC-TYPE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "This fixed-type task requires the existing EXM_CARD_EXPENSE_TYPE; creation of another lookup type is outside the selected task route."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-ENTITY",
+        "SRC-TYPE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Identity or derived technical context is matched/preserved, never changed as a business-field update."
+    },
+    "evidence_source": "SRC-TYPE-ENTITY, SRC-TYPE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+    "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+    "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+    "node_sequence": "1",
+    "attribute": "ModuleId1",
+    "position": 16,
+    "metadata_type": "string",
+    "supplied_by": "Derived or retained verified target context; no workbook-supplied internal identifiers",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-MODULE",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": null,
+    "create_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [],
+      "boundary": "Joined taxonomy/context serialization needs exact target evidence. Retain or derive context; no implementor override or guessed default."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-ENTITY",
+        "SRC-TYPE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Identity or derived technical context is matched/preserved, never changed as a business-field update."
+    },
+    "evidence_source": "SRC-TYPE-ENTITY, SRC-TYPE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+    "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+    "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+    "node_sequence": "1",
+    "attribute": "ModuleKey",
+    "position": 17,
+    "metadata_type": "string",
+    "supplied_by": "Derived or retained verified target context; no workbook-supplied internal identifiers",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-MODULE",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": null,
+    "create_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [],
+      "boundary": "Joined taxonomy/context serialization needs exact target evidence. Retain or derive context; no implementor override or guessed default."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-ENTITY",
+        "SRC-TYPE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Identity or derived technical context is matched/preserved, never changed as a business-field update."
+    },
+    "evidence_source": "SRC-TYPE-ENTITY, SRC-TYPE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+    "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+    "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+    "node_sequence": "1",
+    "attribute": "ModuleType",
+    "position": 18,
+    "metadata_type": "string",
+    "supplied_by": "Derived or retained verified target context; no workbook-supplied internal identifiers",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-MODULE",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": null,
+    "create_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [],
+      "boundary": "Joined taxonomy/context serialization needs exact target evidence. Retain or derive context; no implementor override or guessed default."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-ENTITY",
+        "SRC-TYPE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Identity or derived technical context is matched/preserved, never changed as a business-field update."
+    },
+    "evidence_source": "SRC-TYPE-ENTITY, SRC-TYPE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+    "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+    "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+    "node_sequence": "1",
+    "attribute": "ChangeSinceLastRefresh",
+    "position": 19,
+    "metadata_type": "string",
+    "supplied_by": "System-managed; preserve columns, never accept implementor overrides",
+    "required_applies_when": "Required for create",
+    "default_rule": "Entity default N; owner SRC-TYPE-ENTITY. Preserve existing values on update.",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 1,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-TYPE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-ENTITY",
+        "SRC-TYPE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-ENTITY",
+        "SRC-TYPE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "evidence_source": "SRC-TYPE-ENTITY, SRC-TYPE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+    "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+    "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+    "node_sequence": "1",
+    "attribute": "RestAccessSecured",
+    "position": 20,
+    "metadata_type": "string",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Required for create",
+    "default_rule": "Entity default SECURE; owner SRC-TYPE-ENTITY. Preserve existing values on update.",
+    "lookup_reference": "RESOLVER-CONFIGURATION",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 8,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-TYPE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-ENTITY",
+        "SRC-TYPE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "This fixed-type task requires the existing EXM_CARD_EXPENSE_TYPE; creation of another lookup type is outside the selected task route."
+    },
+    "update_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [],
+      "boundary": "Administrative parent metadata is preserved; ordinary label edits do not authorize configuration, reference-group or security changes."
+    },
+    "evidence_source": "SRC-TYPE-ENTITY, SRC-TYPE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION",
+    "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.csv",
+    "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow/LooupTypeGenericTranslation/LookupTypeGenericTranslationVORow",
+    "node_sequence": "1",
+    "attribute": "CreatedBy",
+    "position": 1,
+    "metadata_type": "string",
+    "supplied_by": "System-managed; preserve columns, never accept implementor overrides",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 64,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-TYPE-TRANSLATION-EO"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-TRANSLATION-EO",
+        "SRC-TYPE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-TRANSLATION-EO",
+        "SRC-TYPE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "evidence_source": "SRC-TYPE-TRANSLATION-EO, SRC-TYPE-TRANSLATION-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION",
+    "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.csv",
+    "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow/LooupTypeGenericTranslation/LookupTypeGenericTranslationVORow",
+    "node_sequence": "1",
+    "attribute": "CreationDate",
+    "position": 2,
+    "metadata_type": "dateTime",
+    "supplied_by": "System-managed; preserve columns, never accept implementor overrides",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": null,
+    "create_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-TRANSLATION-EO",
+        "SRC-TYPE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-TRANSLATION-EO",
+        "SRC-TYPE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "evidence_source": "SRC-TYPE-TRANSLATION-EO, SRC-TYPE-TRANSLATION-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION",
+    "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.csv",
+    "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow/LooupTypeGenericTranslation/LookupTypeGenericTranslationVORow",
+    "node_sequence": "1",
+    "attribute": "Description",
+    "position": 3,
+    "metadata_type": "string",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 240,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-TYPE-TRANSLATION-EO"
+      ]
+    },
+    "create_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-TRANSLATION-EO",
+        "SRC-TYPE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "update_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-TRANSLATION-EO",
+        "SRC-TYPE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "evidence_source": "SRC-TYPE-TRANSLATION-EO, SRC-TYPE-TRANSLATION-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION",
+    "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.csv",
+    "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow/LooupTypeGenericTranslation/LookupTypeGenericTranslationVORow",
+    "node_sequence": "1",
+    "attribute": "Language",
+    "position": 4,
+    "metadata_type": "string",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-LANGUAGE",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 4,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-TYPE-TRANSLATION-EO"
+      ]
+    },
+    "create_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-TRANSLATION-EO",
+        "SRC-TYPE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-TRANSLATION-EO",
+        "SRC-TYPE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Identity or derived technical context is matched/preserved, never changed as a business-field update."
+    },
+    "evidence_source": "SRC-TYPE-TRANSLATION-EO, SRC-TYPE-TRANSLATION-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION",
+    "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.csv",
+    "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow/LooupTypeGenericTranslation/LookupTypeGenericTranslationVORow",
+    "node_sequence": "1",
+    "attribute": "LastUpdateDate",
+    "position": 5,
+    "metadata_type": "dateTime",
+    "supplied_by": "System-managed; preserve columns, never accept implementor overrides",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": null,
+    "create_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-TRANSLATION-EO",
+        "SRC-TYPE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-TRANSLATION-EO",
+        "SRC-TYPE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "evidence_source": "SRC-TYPE-TRANSLATION-EO, SRC-TYPE-TRANSLATION-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION",
+    "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.csv",
+    "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow/LooupTypeGenericTranslation/LookupTypeGenericTranslationVORow",
+    "node_sequence": "1",
+    "attribute": "LastUpdateLogin",
+    "position": 6,
+    "metadata_type": "string",
+    "supplied_by": "System-managed; preserve columns, never accept implementor overrides",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 32,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-TYPE-TRANSLATION-EO"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-TRANSLATION-EO",
+        "SRC-TYPE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-TRANSLATION-EO",
+        "SRC-TYPE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "evidence_source": "SRC-TYPE-TRANSLATION-EO, SRC-TYPE-TRANSLATION-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION",
+    "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.csv",
+    "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow/LooupTypeGenericTranslation/LookupTypeGenericTranslationVORow",
+    "node_sequence": "1",
+    "attribute": "LastUpdatedBy",
+    "position": 7,
+    "metadata_type": "string",
+    "supplied_by": "System-managed; preserve columns, never accept implementor overrides",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 64,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-TYPE-TRANSLATION-EO"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-TRANSLATION-EO",
+        "SRC-TYPE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-TRANSLATION-EO",
+        "SRC-TYPE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "evidence_source": "SRC-TYPE-TRANSLATION-EO, SRC-TYPE-TRANSLATION-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION",
+    "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.csv",
+    "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow/LooupTypeGenericTranslation/LookupTypeGenericTranslationVORow",
+    "node_sequence": "1",
+    "attribute": "LookupType",
+    "position": 8,
+    "metadata_type": "string",
+    "supplied_by": "Derived fixed task identity EXM_CARD_EXPENSE_TYPE; SRC-TASK-SEED",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-TYPE",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 30,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-TYPE-TRANSLATION-EO"
+      ]
+    },
+    "create_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-TRANSLATION-EO",
+        "SRC-TYPE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-TRANSLATION-EO",
+        "SRC-TYPE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Identity or derived technical context is matched/preserved, never changed as a business-field update."
+    },
+    "evidence_source": "SRC-TYPE-TRANSLATION-EO, SRC-TYPE-TRANSLATION-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION",
+    "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.csv",
+    "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow/LooupTypeGenericTranslation/LookupTypeGenericTranslationVORow",
+    "node_sequence": "1",
+    "attribute": "Meaning",
+    "position": 9,
+    "metadata_type": "string",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Nonblank for create; at most 80 characters; resulting meaning unique by lookup type/view/set and applicable language.",
+    "length_constraint": {
+      "maxLength": 80,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-TYPE-TRANSLATION-EO"
+      ]
+    },
+    "create_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-TRANSLATION-EO",
+        "SRC-TYPE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "update_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-TRANSLATION-EO",
+        "SRC-TYPE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "evidence_source": "SRC-TYPE-TRANSLATION-EO, SRC-TYPE-TRANSLATION-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION",
+    "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.csv",
+    "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow/LooupTypeGenericTranslation/LookupTypeGenericTranslationVORow",
+    "node_sequence": "1",
+    "attribute": "SourceLang",
+    "position": 10,
+    "metadata_type": "string",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-LANGUAGE",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 4,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-TYPE-TRANSLATION-EO"
+      ]
+    },
+    "create_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-TRANSLATION-EO",
+        "SRC-TYPE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "update_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [],
+      "boundary": "Original-language meaning and data type are proven; exact FSM propagation and mutation behavior needs qualification for the requested translation change."
+    },
+    "evidence_source": "SRC-TYPE-TRANSLATION-EO, SRC-TYPE-TRANSLATION-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION",
+    "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.csv",
+    "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow/LooupTypeGenericTranslation/LookupTypeGenericTranslationVORow",
+    "node_sequence": "1",
+    "attribute": "ViewApplicationId",
+    "position": 11,
+    "metadata_type": "long",
+    "supplied_by": "Derived or retained verified target context; no workbook-supplied internal identifiers",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-TYPE",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": null,
+    "create_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-TRANSLATION-EO",
+        "SRC-TYPE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-TRANSLATION-EO",
+        "SRC-TYPE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Identity or derived technical context is matched/preserved, never changed as a business-field update."
+    },
+    "evidence_source": "SRC-TYPE-TRANSLATION-EO, SRC-TYPE-TRANSLATION-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION",
+    "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.csv",
+    "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow/LooupTypeGenericTranslation/LookupTypeGenericTranslationVORow",
+    "node_sequence": "1",
+    "attribute": "ChangeSinceLastRefresh",
+    "position": 12,
+    "metadata_type": "string",
+    "supplied_by": "System-managed; preserve columns, never accept implementor overrides",
+    "required_applies_when": "Required for create",
+    "default_rule": "Entity default N; owner SRC-TYPE-TRANSLATION-EO. Preserve existing values on update.",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 1,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-TYPE-TRANSLATION-EO"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-TRANSLATION-EO",
+        "SRC-TYPE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-TYPE-TRANSLATION-EO",
+        "SRC-TYPE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "evidence_source": "SRC-TYPE-TRANSLATION-EO, SRC-TYPE-TRANSLATION-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "CreatedBy",
+    "position": 1,
+    "metadata_type": "string",
+    "supplied_by": "System-managed; preserve columns, never accept implementor overrides",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 64,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "CreationDate",
+    "position": 2,
+    "metadata_type": "dateTime",
+    "supplied_by": "System-managed; preserve columns, never accept implementor overrides",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": null,
+    "create_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "Description",
+    "position": 3,
+    "metadata_type": "string",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 240,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "update_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "DisplaySequence",
+    "position": 4,
+    "metadata_type": "long",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Signed integer within source Long/18-digit precision; no source-supported positive-only or unique-sequence restriction is invented.",
+    "length_constraint": null,
+    "create_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "update_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "EnabledFlag",
+    "position": 5,
+    "metadata_type": "string",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Required for create",
+    "default_rule": "Entity default Y; owner SRC-CODE-ENTITY. Preserve existing values on update.",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 1,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "update_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner",
+    "choice_binding": {
+      "status": "Confirmed",
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-FRONTEND-PAGE"
+      ],
+      "boundary": "Boolean UI checkbox; package uses literal Y/N validated by the EO."
+    },
+    "value_contract": {
+      "constraintKind": "fixed-enumeration",
+      "sourceKind": "fixed_enumeration",
+      "allowedValues": [
+        {
+          "code": "Y",
+          "label": "Yes"
+        },
+        {
+          "code": "N",
+          "label": "No"
+        }
+      ],
+      "normalization": "trim-case-insensitive-label-or-exact-code",
+      "valuePopulation": "fixed_enumeration",
+      "extensibility": "not extensible",
+      "environmentVerificationRequired": false,
+      "publicPreflightPolicy": "not_applicable",
+      "authoritativeFallback": "none",
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-FRONTEND-PAGE"
+      ]
+    }
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "EndDateActive",
+    "position": 6,
+    "metadata_type": "date",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Strict calendar date; if both resulting dates exist require StartDateActive <= EndDateActive. Validate retained values and scope-sensitive editing separately.",
+    "length_constraint": null,
+    "create_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "update_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "LastUpdateDate",
+    "position": 7,
+    "metadata_type": "dateTime",
+    "supplied_by": "System-managed; preserve columns, never accept implementor overrides",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": null,
+    "create_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "LastUpdateLogin",
+    "position": 8,
+    "metadata_type": "string",
+    "supplied_by": "System-managed; preserve columns, never accept implementor overrides",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 32,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "LastUpdatedBy",
+    "position": 9,
+    "metadata_type": "string",
+    "supplied_by": "System-managed; preserve columns, never accept implementor overrides",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 64,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "LookupCode",
+    "position": 10,
+    "metadata_type": "string",
+    "supplied_by": "Implementor literal text identity; preserve leading zeroes and spaces",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 30,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Identity or derived technical context is matched/preserved, never changed as a business-field update."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "LookupType",
+    "position": 11,
+    "metadata_type": "string",
+    "supplied_by": "Derived fixed task identity EXM_CARD_EXPENSE_TYPE; SRC-TASK-SEED",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-TYPE",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 30,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Identity or derived technical context is matched/preserved, never changed as a business-field update."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "Meaning",
+    "position": 12,
+    "metadata_type": "string",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Nonblank for create; at most 80 characters; resulting meaning unique by lookup type/view/set and applicable language.",
+    "length_constraint": {
+      "maxLength": 80,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "update_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "StartDateActive",
+    "position": 13,
+    "metadata_type": "date",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Strict calendar date; if both resulting dates exist require StartDateActive <= EndDateActive. Validate retained values and scope-sensitive editing separately.",
+    "length_constraint": null,
+    "create_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "update_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "Tag",
+    "position": 14,
+    "metadata_type": "string",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 150,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "update_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "UpdateStartDate",
+    "position": 15,
+    "metadata_type": "boolean",
+    "supplied_by": "System-managed; preserve columns, never accept implementor overrides",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": null,
+    "create_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "ViewApplicationId",
+    "position": 16,
+    "metadata_type": "long",
+    "supplied_by": "Derived or retained verified target context; no workbook-supplied internal identifiers",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-TYPE",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": null,
+    "create_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Identity or derived technical context is matched/preserved, never changed as a business-field update."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "SetCode",
+    "position": 17,
+    "metadata_type": "string",
+    "supplied_by": "Implementor reference data set code; resolve exactly to target SetId",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-SET",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": null,
+    "create_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Identity or derived technical context is matched/preserved, never changed as a business-field update."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "ModuleKey",
+    "position": 18,
+    "metadata_type": "string",
+    "supplied_by": "Derived or retained verified target context; no workbook-supplied internal identifiers",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-MODULE",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": null,
+    "create_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [],
+      "boundary": "Joined taxonomy/context serialization needs exact target evidence. Retain or derive context; no implementor override or guessed default."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Identity or derived technical context is matched/preserved, never changed as a business-field update."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "ModuleType",
+    "position": 19,
+    "metadata_type": "string",
+    "supplied_by": "Derived or retained verified target context; no workbook-supplied internal identifiers",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-MODULE",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": null,
+    "create_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [],
+      "boundary": "Joined taxonomy/context serialization needs exact target evidence. Retain or derive context; no implementor override or guessed default."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Identity or derived technical context is matched/preserved, never changed as a business-field update."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "ModuleId",
+    "position": 20,
+    "metadata_type": "string",
+    "supplied_by": "Derived or retained verified target context; no workbook-supplied internal identifiers",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-MODULE",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": null,
+    "create_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [],
+      "boundary": "Joined taxonomy/context serialization needs exact target evidence. Retain or derive context; no implementor override or guessed default."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Identity or derived technical context is matched/preserved, never changed as a business-field update."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "ChangeSinceLastRefresh",
+    "position": 21,
+    "metadata_type": "string",
+    "supplied_by": "Generator-owned create serialization; not an implementor workbook input",
+    "required_applies_when": "Required for every created row of this entity; blank CSV cells do not preserve the EO default",
+    "default_rule": "Serialize N explicitly on create from the EO default; preserve existing state on update.",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Reject a created row whose generator-owned refresh flag is blank or differs from N. Do not widen this initialization contract to implementor updates.",
+    "length_constraint": {
+      "maxLength": 1,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY"
+      ],
+      "boundary": "Only generator-owned N initialization is supported. This is not a configurable business field or update permission."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY",
+        "SRC-CODE-IMPORT-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Entity requiredness/default confirmed in source and missing-value failure observed; corrected live round trip remains pending.",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner",
+    "create_requirement": {
+      "required": true,
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-CODE-ENTITY"
+      ]
+    },
+    "create_default": {
+      "value": "N",
+      "sourceIds": [
+        "SRC-CODE-ENTITY"
+      ]
+    },
+    "value_contract": {
+      "constraintKind": "fixed-enumeration",
+      "sourceKind": "fixed_enumeration",
+      "allowedValues": [
+        {
+          "code": "N",
+          "label": "N"
+        }
+      ],
+      "normalization": "trim-case-insensitive-label-or-exact-code",
+      "valuePopulation": "fixed_enumeration",
+      "extensible": false,
+      "environmentVerificationRequired": false,
+      "publicPreflightPolicy": "not_applicable",
+      "authoritativeFallback": "none",
+      "sourceIds": [
+        "SRC-CODE-ENTITY"
+      ]
+    },
+    "notes": "This narrow value contract governs generated create initialization only; it does not assert the entire backend domain. No translation row is synthesized by this correction."
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "Attribute1",
+    "position": 22,
+    "metadata_type": "string",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-DFF",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 150,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [],
+      "boundary": "Context-sensitive DFF definition and configured value sets are not qualified for this workbook. Preserve existing segments; a requested change needs its exact contract."
+    },
+    "update_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [],
+      "boundary": "Context-sensitive DFF definition and configured value sets are not qualified for this workbook. Preserve existing segments; a requested change needs its exact contract."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "Attribute10",
+    "position": 23,
+    "metadata_type": "string",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-DFF",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 150,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [],
+      "boundary": "Context-sensitive DFF definition and configured value sets are not qualified for this workbook. Preserve existing segments; a requested change needs its exact contract."
+    },
+    "update_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [],
+      "boundary": "Context-sensitive DFF definition and configured value sets are not qualified for this workbook. Preserve existing segments; a requested change needs its exact contract."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "Attribute11",
+    "position": 24,
+    "metadata_type": "string",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-DFF",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 150,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [],
+      "boundary": "Context-sensitive DFF definition and configured value sets are not qualified for this workbook. Preserve existing segments; a requested change needs its exact contract."
+    },
+    "update_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [],
+      "boundary": "Context-sensitive DFF definition and configured value sets are not qualified for this workbook. Preserve existing segments; a requested change needs its exact contract."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "Attribute12",
+    "position": 25,
+    "metadata_type": "string",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-DFF",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 150,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [],
+      "boundary": "Context-sensitive DFF definition and configured value sets are not qualified for this workbook. Preserve existing segments; a requested change needs its exact contract."
+    },
+    "update_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [],
+      "boundary": "Context-sensitive DFF definition and configured value sets are not qualified for this workbook. Preserve existing segments; a requested change needs its exact contract."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "Attribute13",
+    "position": 26,
+    "metadata_type": "string",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-DFF",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 150,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [],
+      "boundary": "Context-sensitive DFF definition and configured value sets are not qualified for this workbook. Preserve existing segments; a requested change needs its exact contract."
+    },
+    "update_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [],
+      "boundary": "Context-sensitive DFF definition and configured value sets are not qualified for this workbook. Preserve existing segments; a requested change needs its exact contract."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "Attribute14",
+    "position": 27,
+    "metadata_type": "string",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-DFF",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 150,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [],
+      "boundary": "Context-sensitive DFF definition and configured value sets are not qualified for this workbook. Preserve existing segments; a requested change needs its exact contract."
+    },
+    "update_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [],
+      "boundary": "Context-sensitive DFF definition and configured value sets are not qualified for this workbook. Preserve existing segments; a requested change needs its exact contract."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "Attribute15",
+    "position": 28,
+    "metadata_type": "string",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-DFF",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 150,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [],
+      "boundary": "Context-sensitive DFF definition and configured value sets are not qualified for this workbook. Preserve existing segments; a requested change needs its exact contract."
+    },
+    "update_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [],
+      "boundary": "Context-sensitive DFF definition and configured value sets are not qualified for this workbook. Preserve existing segments; a requested change needs its exact contract."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "Attribute2",
+    "position": 29,
+    "metadata_type": "string",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-DFF",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 150,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [],
+      "boundary": "Context-sensitive DFF definition and configured value sets are not qualified for this workbook. Preserve existing segments; a requested change needs its exact contract."
+    },
+    "update_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [],
+      "boundary": "Context-sensitive DFF definition and configured value sets are not qualified for this workbook. Preserve existing segments; a requested change needs its exact contract."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "Attribute3",
+    "position": 30,
+    "metadata_type": "string",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-DFF",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 150,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [],
+      "boundary": "Context-sensitive DFF definition and configured value sets are not qualified for this workbook. Preserve existing segments; a requested change needs its exact contract."
+    },
+    "update_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [],
+      "boundary": "Context-sensitive DFF definition and configured value sets are not qualified for this workbook. Preserve existing segments; a requested change needs its exact contract."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "Attribute4",
+    "position": 31,
+    "metadata_type": "string",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-DFF",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 150,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [],
+      "boundary": "Context-sensitive DFF definition and configured value sets are not qualified for this workbook. Preserve existing segments; a requested change needs its exact contract."
+    },
+    "update_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [],
+      "boundary": "Context-sensitive DFF definition and configured value sets are not qualified for this workbook. Preserve existing segments; a requested change needs its exact contract."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "Attribute5",
+    "position": 32,
+    "metadata_type": "string",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-DFF",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 150,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [],
+      "boundary": "Context-sensitive DFF definition and configured value sets are not qualified for this workbook. Preserve existing segments; a requested change needs its exact contract."
+    },
+    "update_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [],
+      "boundary": "Context-sensitive DFF definition and configured value sets are not qualified for this workbook. Preserve existing segments; a requested change needs its exact contract."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "Attribute6",
+    "position": 33,
+    "metadata_type": "string",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-DFF",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 150,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [],
+      "boundary": "Context-sensitive DFF definition and configured value sets are not qualified for this workbook. Preserve existing segments; a requested change needs its exact contract."
+    },
+    "update_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [],
+      "boundary": "Context-sensitive DFF definition and configured value sets are not qualified for this workbook. Preserve existing segments; a requested change needs its exact contract."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "Attribute7",
+    "position": 34,
+    "metadata_type": "string",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-DFF",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 150,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [],
+      "boundary": "Context-sensitive DFF definition and configured value sets are not qualified for this workbook. Preserve existing segments; a requested change needs its exact contract."
+    },
+    "update_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [],
+      "boundary": "Context-sensitive DFF definition and configured value sets are not qualified for this workbook. Preserve existing segments; a requested change needs its exact contract."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "Attribute8",
+    "position": 35,
+    "metadata_type": "string",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-DFF",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 150,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [],
+      "boundary": "Context-sensitive DFF definition and configured value sets are not qualified for this workbook. Preserve existing segments; a requested change needs its exact contract."
+    },
+    "update_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [],
+      "boundary": "Context-sensitive DFF definition and configured value sets are not qualified for this workbook. Preserve existing segments; a requested change needs its exact contract."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "Attribute9",
+    "position": 36,
+    "metadata_type": "string",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-DFF",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 150,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [],
+      "boundary": "Context-sensitive DFF definition and configured value sets are not qualified for this workbook. Preserve existing segments; a requested change needs its exact contract."
+    },
+    "update_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [],
+      "boundary": "Context-sensitive DFF definition and configured value sets are not qualified for this workbook. Preserve existing segments; a requested change needs its exact contract."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "AttributeCategory",
+    "position": 37,
+    "metadata_type": "string",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-DFF",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 30,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [],
+      "boundary": "Context-sensitive DFF definition and configured value sets are not qualified for this workbook. Preserve existing segments; a requested change needs its exact contract."
+    },
+    "update_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [],
+      "boundary": "Context-sensitive DFF definition and configured value sets are not qualified for this workbook. Preserve existing segments; a requested change needs its exact contract."
+    },
+    "evidence_source": "SRC-CODE-ENTITY, SRC-CODE-IMPORT-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP_TRANSLATION",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP_TRANSLATION.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow/LookupGenericTranslation/LookupGenericTranslationVORow",
+    "node_sequence": "3",
+    "attribute": "CreatedBy",
+    "position": 1,
+    "metadata_type": "string",
+    "supplied_by": "System-managed; preserve columns, never accept implementor overrides",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 64,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO",
+        "SRC-CODE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO",
+        "SRC-CODE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "evidence_source": "SRC-CODE-TRANSLATION-EO, SRC-CODE-TRANSLATION-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP_TRANSLATION",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP_TRANSLATION.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow/LookupGenericTranslation/LookupGenericTranslationVORow",
+    "node_sequence": "3",
+    "attribute": "CreationDate",
+    "position": 2,
+    "metadata_type": "dateTime",
+    "supplied_by": "System-managed; preserve columns, never accept implementor overrides",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": null,
+    "create_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO",
+        "SRC-CODE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO",
+        "SRC-CODE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "evidence_source": "SRC-CODE-TRANSLATION-EO, SRC-CODE-TRANSLATION-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP_TRANSLATION",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP_TRANSLATION.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow/LookupGenericTranslation/LookupGenericTranslationVORow",
+    "node_sequence": "3",
+    "attribute": "Description",
+    "position": 3,
+    "metadata_type": "string",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 240,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO"
+      ]
+    },
+    "create_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO",
+        "SRC-CODE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "update_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO",
+        "SRC-CODE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "evidence_source": "SRC-CODE-TRANSLATION-EO, SRC-CODE-TRANSLATION-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP_TRANSLATION",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP_TRANSLATION.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow/LookupGenericTranslation/LookupGenericTranslationVORow",
+    "node_sequence": "3",
+    "attribute": "Language",
+    "position": 4,
+    "metadata_type": "string",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-LANGUAGE",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 30,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO"
+      ]
+    },
+    "create_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO",
+        "SRC-CODE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO",
+        "SRC-CODE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Identity or derived technical context is matched/preserved, never changed as a business-field update."
+    },
+    "evidence_source": "SRC-CODE-TRANSLATION-EO, SRC-CODE-TRANSLATION-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP_TRANSLATION",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP_TRANSLATION.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow/LookupGenericTranslation/LookupGenericTranslationVORow",
+    "node_sequence": "3",
+    "attribute": "LastUpdateDate",
+    "position": 5,
+    "metadata_type": "dateTime",
+    "supplied_by": "System-managed; preserve columns, never accept implementor overrides",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": null,
+    "create_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO",
+        "SRC-CODE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO",
+        "SRC-CODE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "evidence_source": "SRC-CODE-TRANSLATION-EO, SRC-CODE-TRANSLATION-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP_TRANSLATION",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP_TRANSLATION.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow/LookupGenericTranslation/LookupGenericTranslationVORow",
+    "node_sequence": "3",
+    "attribute": "LastUpdateLogin",
+    "position": 6,
+    "metadata_type": "string",
+    "supplied_by": "System-managed; preserve columns, never accept implementor overrides",
+    "required_applies_when": "Optional; existing-record blank preserves value",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 32,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO",
+        "SRC-CODE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO",
+        "SRC-CODE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "evidence_source": "SRC-CODE-TRANSLATION-EO, SRC-CODE-TRANSLATION-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP_TRANSLATION",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP_TRANSLATION.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow/LookupGenericTranslation/LookupGenericTranslationVORow",
+    "node_sequence": "3",
+    "attribute": "LastUpdatedBy",
+    "position": 7,
+    "metadata_type": "string",
+    "supplied_by": "System-managed; preserve columns, never accept implementor overrides",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 64,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO"
+      ]
+    },
+    "create_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO",
+        "SRC-CODE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO",
+        "SRC-CODE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "evidence_source": "SRC-CODE-TRANSLATION-EO, SRC-CODE-TRANSLATION-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP_TRANSLATION",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP_TRANSLATION.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow/LookupGenericTranslation/LookupGenericTranslationVORow",
+    "node_sequence": "3",
+    "attribute": "LookupCode",
+    "position": 8,
+    "metadata_type": "string",
+    "supplied_by": "Implementor literal text identity; preserve leading zeroes and spaces",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 30,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO"
+      ]
+    },
+    "create_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO",
+        "SRC-CODE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO",
+        "SRC-CODE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Identity or derived technical context is matched/preserved, never changed as a business-field update."
+    },
+    "evidence_source": "SRC-CODE-TRANSLATION-EO, SRC-CODE-TRANSLATION-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP_TRANSLATION",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP_TRANSLATION.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow/LookupGenericTranslation/LookupGenericTranslationVORow",
+    "node_sequence": "3",
+    "attribute": "LookupType",
+    "position": 9,
+    "metadata_type": "string",
+    "supplied_by": "Derived fixed task identity EXM_CARD_EXPENSE_TYPE; SRC-TASK-SEED",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-TYPE",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 30,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO"
+      ]
+    },
+    "create_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO",
+        "SRC-CODE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO",
+        "SRC-CODE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Identity or derived technical context is matched/preserved, never changed as a business-field update."
+    },
+    "evidence_source": "SRC-CODE-TRANSLATION-EO, SRC-CODE-TRANSLATION-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP_TRANSLATION",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP_TRANSLATION.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow/LookupGenericTranslation/LookupGenericTranslationVORow",
+    "node_sequence": "3",
+    "attribute": "Meaning",
+    "position": 10,
+    "metadata_type": "string",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Nonblank for create; at most 80 characters; resulting meaning unique by lookup type/view/set and applicable language.",
+    "length_constraint": {
+      "maxLength": 80,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO"
+      ]
+    },
+    "create_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO",
+        "SRC-CODE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "update_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO",
+        "SRC-CODE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "evidence_source": "SRC-CODE-TRANSLATION-EO, SRC-CODE-TRANSLATION-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP_TRANSLATION",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP_TRANSLATION.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow/LookupGenericTranslation/LookupGenericTranslationVORow",
+    "node_sequence": "3",
+    "attribute": "SourceLang",
+    "position": 11,
+    "metadata_type": "string",
+    "supplied_by": "Implementor value or retained target value",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-LANGUAGE",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": {
+      "maxLength": 4,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO"
+      ]
+    },
+    "create_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO",
+        "SRC-CODE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "update_contract": {
+      "disposition": "unresolved",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [],
+      "boundary": "Original-language meaning and data type are proven; exact FSM propagation and mutation behavior needs qualification for the requested translation change."
+    },
+    "evidence_source": "SRC-CODE-TRANSLATION-EO, SRC-CODE-TRANSLATION-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP_TRANSLATION",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP_TRANSLATION.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow/LookupGenericTranslation/LookupGenericTranslationVORow",
+    "node_sequence": "3",
+    "attribute": "ViewApplicationId",
+    "position": 12,
+    "metadata_type": "long",
+    "supplied_by": "Derived or retained verified target context; no workbook-supplied internal identifiers",
+    "required_applies_when": "Required for create",
+    "default_rule": "No invented default",
+    "lookup_reference": "RESOLVER-TYPE",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Apply source validators, resulting-state checks and exact package integrity.",
+    "length_constraint": null,
+    "create_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO",
+        "SRC-CODE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Source-mapped business field; apply its validators and target context. Static source support is not live import qualification."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO",
+        "SRC-CODE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Identity or derived technical context is matched/preserved, never changed as a business-field update."
+    },
+    "evidence_source": "SRC-CODE-TRANSLATION-EO, SRC-CODE-TRANSLATION-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Current source reviewed; controlled import qualification pending",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP_TRANSLATION",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP_TRANSLATION.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow/LookupGenericTranslation/LookupGenericTranslationVORow",
+    "node_sequence": "3",
+    "attribute": "ChangeSinceLastRefresh",
+    "position": 13,
+    "metadata_type": "string",
+    "supplied_by": "Generator-owned create serialization; not an implementor workbook input",
+    "required_applies_when": "Required for every created row of this entity; blank CSV cells do not preserve the EO default",
+    "default_rule": "Serialize N explicitly on create from the EO default; preserve existing state on update.",
+    "lookup_reference": "",
+    "dependency": "Resolve the fixed lookup and complete parent identity before candidate creation.",
+    "validation_error": "Reject a created row whose generator-owned refresh flag is blank or differs from N. Do not widen this initialization contract to implementor updates.",
+    "length_constraint": {
+      "maxLength": 1,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO"
+      ]
+    },
+    "create_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO"
+      ],
+      "boundary": "Only generator-owned N initialization is supported. This is not a configurable business field or update permission."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO",
+        "SRC-CODE-TRANSLATION-VO",
+        "SRC-CODE-IMPORT-AM"
+      ],
+      "boundary": "Not an implementor input: audit, framework-maintained state or read-only permission value."
+    },
+    "evidence_source": "SRC-CODE-TRANSLATION-EO, SRC-CODE-TRANSLATION-VO, SRC-CODE-IMPORT-AM",
+    "confidence": "Entity requiredness/default confirmed in source and missing-value failure observed; corrected live round trip remains pending.",
+    "gap_status": "Confirmed source contract; controlled import qualification pending",
+    "review_owner": "Product developer / owner",
+    "create_requirement": {
+      "required": true,
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO"
+      ]
+    },
+    "create_default": {
+      "value": "N",
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO"
+      ]
+    },
+    "value_contract": {
+      "constraintKind": "fixed-enumeration",
+      "sourceKind": "fixed_enumeration",
+      "allowedValues": [
+        {
+          "code": "N",
+          "label": "N"
+        }
+      ],
+      "normalization": "trim-case-insensitive-label-or-exact-code",
+      "valuePopulation": "fixed_enumeration",
+      "extensible": false,
+      "environmentVerificationRequired": false,
+      "publicPreflightPolicy": "not_applicable",
+      "authoritativeFallback": "none",
+      "sourceIds": [
+        "SRC-CODE-TRANSLATION-EO"
+      ]
+    },
+    "notes": "This narrow value contract governs generated create initialization only; it does not assert the entire backend domain. No translation row is synthesized by this correction."
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION",
+    "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+    "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+    "node_sequence": "1",
+    "attribute": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.LookupType",
+    "position": 11,
+    "metadata_type": "string",
+    "supplied_by": "Derived structural parent-reference coordinate from the complete portable parent key; not a new business input.",
+    "required_applies_when": "Required for create; mirror the exact resolved parent key.",
+    "default_rule": "No default; derive the same coordinate from the qualified parent identity.",
+    "lookup_reference": "RESOLVER-TYPE",
+    "dependency": "Exact parent key from the same-task CSV metadata and reviewed AM/VO mapping.",
+    "validation_error": "Reject inconsistent parent/child coordinates or incomplete contextual identity.",
+    "length_constraint": {
+      "maxLength": 30,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-TYPE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-FSM-PACKAGE",
+        "SRC-CODE-AM-DEFINITION",
+        "SRC-BO-REFERENCE-ATTRIBUTES"
+      ],
+      "boundary": "Required structural parent-reference coordinate; derive from the matching complete parent key. No authority to create a different parent or modify its identity."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-FSM-PACKAGE",
+        "SRC-CODE-AM-DEFINITION"
+      ],
+      "boundary": "Immutable parent identity coordinate; matched/preserved, never a business-field mutation."
+    },
+    "evidence_source": "SRC-FSM-PACKAGE, SRC-CODE-AM-DEFINITION, SRC-BO-REFERENCE-ATTRIBUTES",
+    "confidence": "Exact six prefixed parent-reference columns in task metadata and template; not extra business inputs",
+    "gap_status": "Confirmed structural parent-coordinate mapping; translation round trip remains unqualified",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION",
+    "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+    "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+    "node_sequence": "1",
+    "attribute": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.ViewApplicationId",
+    "position": 15,
+    "metadata_type": "long",
+    "supplied_by": "Derived structural parent-reference coordinate from the complete portable parent key; not a new business input.",
+    "required_applies_when": "Required for create; mirror the exact resolved parent key.",
+    "default_rule": "No default; derive the same coordinate from the qualified parent identity.",
+    "lookup_reference": "RESOLVER-TYPE",
+    "dependency": "Exact parent key from the same-task CSV metadata and reviewed AM/VO mapping.",
+    "validation_error": "Reject inconsistent parent/child coordinates or incomplete contextual identity.",
+    "length_constraint": null,
+    "create_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-FSM-PACKAGE",
+        "SRC-CODE-AM-DEFINITION",
+        "SRC-BO-REFERENCE-ATTRIBUTES"
+      ],
+      "boundary": "Required structural parent-reference coordinate; derive from the matching complete parent key. No authority to create a different parent or modify its identity."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-FSM-PACKAGE",
+        "SRC-CODE-AM-DEFINITION"
+      ],
+      "boundary": "Immutable parent identity coordinate; matched/preserved, never a business-field mutation."
+    },
+    "evidence_source": "SRC-FSM-PACKAGE, SRC-CODE-AM-DEFINITION, SRC-BO-REFERENCE-ATTRIBUTES",
+    "confidence": "Exact six prefixed parent-reference columns in task metadata and template; not extra business inputs",
+    "gap_status": "Confirmed structural parent-coordinate mapping; translation round trip remains unqualified",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP_TRANSLATION",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "FUN_APP_GENERIC_LOOKUP.LookupType",
+    "position": 11,
+    "metadata_type": "string",
+    "supplied_by": "Derived structural parent-reference coordinate from the complete portable parent key; not a new business input.",
+    "required_applies_when": "Required for create; mirror the exact resolved parent key.",
+    "default_rule": "No default; derive the same coordinate from the qualified parent identity.",
+    "lookup_reference": "RESOLVER-TYPE",
+    "dependency": "Exact parent key from the same-task CSV metadata and reviewed AM/VO mapping.",
+    "validation_error": "Reject inconsistent parent/child coordinates or incomplete contextual identity.",
+    "length_constraint": {
+      "maxLength": 30,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-FSM-PACKAGE",
+        "SRC-CODE-AM-DEFINITION",
+        "SRC-BO-REFERENCE-ATTRIBUTES"
+      ],
+      "boundary": "Required structural parent-reference coordinate; derive from the matching complete parent key. No authority to create a different parent or modify its identity."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-FSM-PACKAGE",
+        "SRC-CODE-AM-DEFINITION"
+      ],
+      "boundary": "Immutable parent identity coordinate; matched/preserved, never a business-field mutation."
+    },
+    "evidence_source": "SRC-FSM-PACKAGE, SRC-CODE-AM-DEFINITION, SRC-BO-REFERENCE-ATTRIBUTES",
+    "confidence": "Exact six prefixed parent-reference columns in task metadata and template; not extra business inputs",
+    "gap_status": "Confirmed structural parent-coordinate mapping; translation round trip remains unqualified",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP_TRANSLATION",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "FUN_APP_GENERIC_LOOKUP.LookupCode",
+    "position": 10,
+    "metadata_type": "string",
+    "supplied_by": "Derived structural parent-reference coordinate from the complete portable parent key; not a new business input.",
+    "required_applies_when": "Required for create; mirror the exact resolved parent key.",
+    "default_rule": "No default; derive the same coordinate from the qualified parent identity.",
+    "lookup_reference": "",
+    "dependency": "Exact parent key from the same-task CSV metadata and reviewed AM/VO mapping.",
+    "validation_error": "Reject inconsistent parent/child coordinates or incomplete contextual identity.",
+    "length_constraint": {
+      "maxLength": 30,
+      "lengthUnit": "characters",
+      "sourceIds": [
+        "SRC-CODE-ENTITY"
+      ]
+    },
+    "create_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-FSM-PACKAGE",
+        "SRC-CODE-AM-DEFINITION",
+        "SRC-BO-REFERENCE-ATTRIBUTES"
+      ],
+      "boundary": "Required structural parent-reference coordinate; derive from the matching complete parent key. No authority to create a different parent or modify its identity."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-FSM-PACKAGE",
+        "SRC-CODE-AM-DEFINITION"
+      ],
+      "boundary": "Immutable parent identity coordinate; matched/preserved, never a business-field mutation."
+    },
+    "evidence_source": "SRC-FSM-PACKAGE, SRC-CODE-AM-DEFINITION, SRC-BO-REFERENCE-ATTRIBUTES",
+    "confidence": "Exact six prefixed parent-reference columns in task metadata and template; not extra business inputs",
+    "gap_status": "Confirmed structural parent-coordinate mapping; translation round trip remains unqualified",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP_TRANSLATION",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "FUN_APP_GENERIC_LOOKUP.ViewApplicationId",
+    "position": 16,
+    "metadata_type": "long",
+    "supplied_by": "Derived structural parent-reference coordinate from the complete portable parent key; not a new business input.",
+    "required_applies_when": "Required for create; mirror the exact resolved parent key.",
+    "default_rule": "No default; derive the same coordinate from the qualified parent identity.",
+    "lookup_reference": "RESOLVER-TYPE",
+    "dependency": "Exact parent key from the same-task CSV metadata and reviewed AM/VO mapping.",
+    "validation_error": "Reject inconsistent parent/child coordinates or incomplete contextual identity.",
+    "length_constraint": null,
+    "create_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-FSM-PACKAGE",
+        "SRC-CODE-AM-DEFINITION",
+        "SRC-BO-REFERENCE-ATTRIBUTES"
+      ],
+      "boundary": "Required structural parent-reference coordinate; derive from the matching complete parent key. No authority to create a different parent or modify its identity."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-FSM-PACKAGE",
+        "SRC-CODE-AM-DEFINITION"
+      ],
+      "boundary": "Immutable parent identity coordinate; matched/preserved, never a business-field mutation."
+    },
+    "evidence_source": "SRC-FSM-PACKAGE, SRC-CODE-AM-DEFINITION, SRC-BO-REFERENCE-ATTRIBUTES",
+    "confidence": "Exact six prefixed parent-reference columns in task metadata and template; not extra business inputs",
+    "gap_status": "Confirmed structural parent-coordinate mapping; translation round trip remains unqualified",
+    "review_owner": "Product developer / owner"
+  },
+  {
+    "task_code": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES",
+    "task_name": "Manage Corporate Card Expense Types",
+    "entity": "FUN_APP_GENERIC_LOOKUP_TRANSLATION",
+    "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+    "node_path": "/LookupGenericVO/LookupGenericVORow",
+    "node_sequence": "3",
+    "attribute": "FUN_APP_GENERIC_LOOKUP.SetCode",
+    "position": 17,
+    "metadata_type": "string",
+    "supplied_by": "Derived structural parent-reference coordinate from the complete portable parent key; not a new business input.",
+    "required_applies_when": "Required for create; mirror the exact resolved parent key.",
+    "default_rule": "No default; derive the same coordinate from the qualified parent identity.",
+    "lookup_reference": "RESOLVER-SET",
+    "dependency": "Exact parent key from the same-task CSV metadata and reviewed AM/VO mapping.",
+    "validation_error": "Reject inconsistent parent/child coordinates or incomplete contextual identity.",
+    "length_constraint": null,
+    "create_contract": {
+      "disposition": "supported",
+      "appliesTo": [
+        "create"
+      ],
+      "sourceIds": [
+        "SRC-FSM-PACKAGE",
+        "SRC-CODE-AM-DEFINITION",
+        "SRC-BO-REFERENCE-ATTRIBUTES"
+      ],
+      "boundary": "Required structural parent-reference coordinate; derive from the matching complete parent key. No authority to create a different parent or modify its identity."
+    },
+    "update_contract": {
+      "disposition": "unsupported",
+      "appliesTo": [
+        "update"
+      ],
+      "sourceIds": [
+        "SRC-FSM-PACKAGE",
+        "SRC-CODE-AM-DEFINITION"
+      ],
+      "boundary": "Immutable parent identity coordinate; matched/preserved, never a business-field mutation."
+    },
+    "evidence_source": "SRC-FSM-PACKAGE, SRC-CODE-AM-DEFINITION, SRC-BO-REFERENCE-ATTRIBUTES",
+    "confidence": "Exact six prefixed parent-reference columns in task metadata and template; not extra business inputs",
+    "gap_status": "Confirmed structural parent-coordinate mapping; translation round trip remains unqualified",
+    "review_owner": "Product developer / owner"
+  }
+]

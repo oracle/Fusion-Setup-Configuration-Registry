@@ -1,0 +1,377 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "FA_MANAGE_BONUS_RULE",
+      "task_name": "Manage Bonus Rules",
+      "start_node": "BONUS.VALIDATE_INPUT",
+      "nodes": [
+        {
+          "id": "BONUS.VALIDATE_INPUT",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "BONUS.RESOLVE_REFERENCES",
+            "out_of_scope": "BONUS.HANDLE_ISSUES",
+            "missing_required_input": "BONUS.REQUEST_INPUT",
+            "invalid": "BONUS.HANDLE_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Apply Creation Scope before any lookup, then Required Groups and Field Validation; use the Definition Proposal Preview from Defaulting Rules.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 84
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BONUS.RESOLVE_REFERENCES",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "BONUS.CHECK_DEPENDENCIES",
+            "missing_business_values": "BONUS.REQUEST_INPUT",
+            "unresolved": "BONUS.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "BONUS.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve the supplied or defaulted reference set first, then the task contract and exact parent/rate identity through their declared routes. Run DFF resolution for each new rule and its rate rows, package validation, and comparisons with supplied additional information. Run Period resolution only when applicable. Missing required DFF values on a new proposal use Input Conversation; immutable-package corrections and metadata failures use Error Handling. No undocumented external call.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 186
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BONUS.REQUEST_INPUT",
+          "node_type": "step",
+          "sequence": 25,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "requested": "BONUS.INPUT_PENDING"
+          },
+          "prerequisites": [
+            "BONUS.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply Input Conversation and render Definition Proposal Preview, including discovered additional fields. Request only missing or conflicting business inputs and return without further lookup or package work. Preserve completed checks when reached after reference discovery.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 85
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BONUS.CHECK_DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "BONUS.CLASSIFY_CHANGE",
+            "blocked": "BONUS.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "BONUS.RESOLVE_REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate applicable dependency rules without creating prerequisite master data.",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 51
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BONUS.CLASSIFY_CHANGE",
+          "node_type": "decision",
+          "sequence": 35,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "new_rule": "BONUS.APPLY_DEFAULTS",
+            "matched": "BONUS.DONE_MATCH",
+            "decision_required": "BONUS.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "BONUS.CHECK_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Classify complete current definition and requested rate evidence using Existing Rule Retrieval.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 187
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BONUS.APPLY_DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "checked": "BONUS.SELECT_PACKAGE_SOURCE"
+          },
+          "prerequisites": [
+            "BONUS.CLASSIFY_CHANGE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Rule absence is established. Apply proposals only to the new rule and its new rate rows.",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 86
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BONUS.SELECT_PACKAGE_SOURCE",
+          "node_type": "decision",
+          "sequence": 45,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "BONUS.ENFORCE_DESIGN",
+            "blocked": "BONUS.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "BONUS.APPLY_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply Package Source Readiness for new-rule creation using current reference evidence. Select the source before design enforcement; do not require a completed design check or immutable ZIP at this stage.",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 52
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BONUS.ENFORCE_DESIGN",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "checked": "BONUS.CHECK_FINAL_READINESS",
+            "blocked": "BONUS.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "BONUS.SELECT_PACKAGE_SOURCE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Enforce applicable identity, lifecycle and package rules before parent preview.",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 25
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BONUS.CHECK_FINAL_READINESS",
+          "node_type": "decision",
+          "sequence": 55,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "BONUS.IMPORT_GATE",
+            "blocked": "BONUS.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "BONUS.ENFORCE_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply Final Import Readiness after parent-owned package preparation and review. Require the exact immutable artifact, target and scope before handoff; submission approval remains with Data Loader.",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 53
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BONUS.IMPORT_GATE",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "validated": "BONUS.HANDOFF",
+            "blocked": "BONUS.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "BONUS.CHECK_FINAL_READINESS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Consume the passed Final Import Readiness result from Dependency Readiness for the unchanged target, scope and immutable artifact. Missing or stale evidence follows Error Situations. Return validated_for_import without requesting submission approval or inferring an upload receipt; Data Loader owns submission and this graph performs no mutation.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 38
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BONUS.HANDOFF",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "BONUS.IMPORT_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return validated_for_import to the parent only after all applicable checks pass; no accepted initiation or completion is inferred.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BONUS.DONE_MATCH",
+          "node_type": "terminal",
+          "sequence": 71,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "BONUS.CLASSIFY_CHANGE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return verified existing match for the complete requested scope without package or import.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 42
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BONUS.INPUT_PENDING",
+          "node_type": "terminal",
+          "sequence": 72,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "BONUS.REQUEST_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the proposal and missing business inputs; retain context for the next answer.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 43
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BONUS.HANDLE_ISSUES",
+          "node_type": "step",
+          "sequence": 80,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "disclosed": "BONUS.ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Disclose failure class, affected request, retained evidence and one safe next action.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BONUS.ISSUES",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "BONUS.HANDLE_ISSUES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the unresolved/failed scope without mutation or automatic retry.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 41
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

@@ -5,8 +5,6 @@
   },
   "scope": {
     "table": "AP_INCOME_TAX_TYPES",
-    "environmentValidated": false,
-    "releaseQualification": "Reference snapshot; no deployed Fusion release coverage asserted.",
     "blankInactiveDateMeaning": "No inactive date in this source snapshot; not proof of current target availability."
   },
   "recordCount": 51,

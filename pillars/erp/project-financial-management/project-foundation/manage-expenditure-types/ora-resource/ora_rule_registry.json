@@ -1,0 +1,280 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJF_MANAGE_EXPENDITURE_TYPES",
+      "task_name": "Manage Expenditure Types",
+      "start_node": "ETYPE.INPUT",
+      "nodes": [
+        {
+          "id": "ETYPE.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "ETYPE.NATIVE",
+            "invalid": "ETYPE.ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every first-create request; reject held operations and validate shape before lookups",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 30
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ETYPE.NATIVE",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "ETYPE.IDENTITY",
+            "issues": "ETYPE.ISSUES"
+          },
+          "prerequisites": [
+            "ETYPE.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run inspect_expenditure_type_native_evidence for current schema and authoritative name absence",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ETYPE.IDENTITY",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "absent": "ETYPE.REFERENCES",
+            "conflict": "ETYPE.REFUSAL",
+            "issues": "ETYPE.ISSUES"
+          },
+          "prerequisites": [
+            "ETYPE.NATIVE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run find_expenditure_type_header; only native-confirmed absence plus no visible conflict continues",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ETYPE.REFERENCES",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "ETYPE.DEFAULTS",
+            "issues": "ETYPE.ISSUES"
+          },
+          "prerequisites": [
+            "ETYPE.IDENTITY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run resolve_expenditure_type_references for the requested category, revenue, Projects UOM, class and set",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 41
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ETYPE.DEFAULTS",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "ETYPE.DEPENDENCIES",
+            "issues": "ETYPE.ISSUES"
+          },
+          "prerequisites": [
+            "ETYPE.REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Normalize omitted flags/class start and native UOM mapping after current reference resolution",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 29
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ETYPE.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "ETYPE.DESIGN",
+            "blocked": "ETYPE.ISSUES"
+          },
+          "prerequisites": [
+            "ETYPE.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require verified baseline/references and compatible UOM/flags; Y and N require no rate-schedule setup",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 51
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ETYPE.DESIGN",
+          "node_type": "decision",
+          "sequence": 70,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "ETYPE.HANDOFF",
+            "blocked": "ETYPE.REFUSAL",
+            "issues": "ETYPE.ISSUES"
+          },
+          "prerequisites": [
+            "ETYPE.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Check business rules before local assembly and exact native package after assembly; pass only when both phases pass",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ETYPE.HANDOFF",
+          "node_type": "decision",
+          "sequence": 80,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "prepared": "ETYPE.DONE",
+            "not_ready": "ETYPE.ISSUES",
+            "declined": "ETYPE.REFUSAL"
+          },
+          "prerequisites": [
+            "ETYPE.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return locally assembled preparation after DESIGN; shared validators and core Data Loader immutable approval remain required before any later write",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 51
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ETYPE.DONE",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "ETYPE.HANDOFF"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Preparation is complete; this terminal does not claim a Fusion submission or runtime success",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 52
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ETYPE.ISSUES",
+          "node_type": "terminal",
+          "sequence": 100,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "continue",
+          "applies_when": "Return actionable validation/read/dependency/evidence issues without a write",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 53
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ETYPE.REFUSAL",
+          "node_type": "terminal",
+          "sequence": 110,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "continue",
+          "applies_when": "Held operation, identity conflict, failed design gate or declined execution",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 54
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

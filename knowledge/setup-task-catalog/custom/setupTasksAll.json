@@ -1,6 +1,6 @@
 {
-  "count": 109,
-  "totalResults": 109,
+  "count": 111,
+  "totalResults": 111,
   "customTaskRequiredFields": [
     "TaskCode",
     "TaskName",
@@ -1371,6 +1371,30 @@
       "OfferingName": "Manufacturing and Supply Chain Materials Management",
       "FunctionalAreaCode": "ORA_MNT_MGMT",
       "FunctionalAreaName": "Maintenance Management"
+    },
+    {
+      "TaskCode": "CUSTOM_BENEFITS_ALERTS",
+      "TaskName": "Benefits Alerts",
+      "AvailableFlag": "Y",
+      "ExportImportSupportedFlag": "N",
+      "CSVExportImportSupportedFlag": "N",
+      "Pillar": "HCM",
+      "OfferingCode": "ORA_BENEFITS_CONFIG",
+      "OfferingName": "Benefits Configuration",
+      "FunctionalAreaCode": "CUSTOM_BENEFITS_ALERTS",
+      "FunctionalAreaName": "Benefits Alerts"
+    },
+    {
+      "TaskCode": "CUSTOM_BENEFITS_EXTRACT",
+      "TaskName": "Benefits Extract",
+      "AvailableFlag": "Y",
+      "ExportImportSupportedFlag": "N",
+      "CSVExportImportSupportedFlag": "N",
+      "Pillar": "HCM",
+      "OfferingCode": "ORA_BENEFITS_CONFIG",
+      "OfferingName": "Benefits Configuration",
+      "FunctionalAreaCode": "CUSTOM_BENEFITS_EXTRACT",
+      "FunctionalAreaName": "Benefits Extract"
     }
   ]
 }

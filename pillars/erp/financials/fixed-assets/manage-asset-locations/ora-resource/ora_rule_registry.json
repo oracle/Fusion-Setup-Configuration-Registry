@@ -19,11 +19,11 @@
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Local checks of supplied identity, shape, formats and dates before reference discovery.",
+          "applies_when": "Validate supplied identity, flags, dates, formats and required fields for the requested mode.",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 79
+            "line": 71
           },
           "readiness": {
             "status": "ready",
@@ -46,11 +46,11 @@
             "MAL.VALIDATE_INPUT"
           ],
           "on_failure": "stop",
-          "applies_when": "Resolve System Controls and LOC# structure; stop on missing required segment input. For location creation, execute resolve_location_dff_segments using one definition export per immutable batch. Check required DFF input before value-set verification, then validate every supplied DFF value read-only. Missing input, invalid values, and unverified evidence stop before prerequisite preparation.",
+          "applies_when": "Required identity is present; apply Lookup Operations and DFF checks for the requested mode.",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 180
+            "line": 123
           },
           "readiness": {
             "status": "ready",
@@ -72,11 +72,11 @@
             "MAL.RESOLVE_REFERENCES"
           ],
           "on_failure": "stop",
-          "applies_when": "After both KFF and DFF input gates pass, validate mapped segment values. Send confirmed missing value-set members to dependency evaluation; stop on unverified evidence.",
+          "applies_when": "Applicable KFF/DFF input gates passed; verify the batch segment values.",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 181
+            "line": 124
           },
           "readiness": {
             "status": "ready",
@@ -97,11 +97,11 @@
             "MAL.RESOLVE_SEGMENT_VALUES"
           ],
           "on_failure": "stop",
-          "applies_when": "Evaluate dependencies after the DFF input gate and segment-value findings; route only confirmed missing values through the approved prerequisite workflow.",
+          "applies_when": "Input and value checks passed; evaluate dependencies for the requested mode and apply the prerequisite handoff rules.",
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 166
+            "line": 111
           },
           "readiness": {
             "status": "ready",
@@ -127,7 +127,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 182
+            "line": 125
           },
           "readiness": {
             "status": "ready",
@@ -151,7 +151,7 @@
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 34
+            "line": 35
           },
           "readiness": {
             "status": "ready",
@@ -172,11 +172,11 @@
             "MAL.APPLY_DEFAULTS"
           ],
           "on_failure": "stop",
-          "applies_when": "Validation, dependencies, and defaults are complete.",
+          "applies_when": "References, dependencies and defaults passed; apply Design Rules.",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 57
+            "line": 61
           },
           "readiness": {
             "status": "ready",
@@ -197,7 +197,7 @@
             "MAL.ENFORCE_DESIGN"
           ],
           "on_failure": "stop",
-          "applies_when": "Verify the completed validation sequence and batch-current DFF-definition evidence, then obtain and inspect the template/spec package for the immutable artifact.",
+          "applies_when": "Design passed; verify ordered evidence and the inspected template, then prepare the complete requested artifact.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
@@ -222,7 +222,7 @@
             "MAL.PREPARE_ARCHIVE"
           ],
           "on_failure": "stop",
-          "applies_when": "Read-only design validation and immutable archive preparation are complete. Approval is owned by the surrounding Data Loader workflow.",
+          "applies_when": "Complete immutable artifact and read-only checks are ready for Data Loader approval.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",

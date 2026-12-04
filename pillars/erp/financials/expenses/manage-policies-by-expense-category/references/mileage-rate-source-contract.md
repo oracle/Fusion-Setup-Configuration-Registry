@@ -6,7 +6,7 @@ MILEAGE, PASSENGER and ADDITIONAL. Resulting-state validation uses the complete
 proposed row and resolved parent; an omitted update cell does not clear a stored
 calculation method, passenger range or company code.
 
-Reviewed source is the FPH `FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64` label
+Reviewed source is the FPH `SOURCE-SNAPSHOT-a832b44f25f2` label
 `261028.0600.S`, under `fusionapps/fin/components/payables/exm/policy/`:
 
 - `shared/model/src/oracle/apps/financials/expenses/policy/shared/model/entity/MileagePolLineEO.xml`:

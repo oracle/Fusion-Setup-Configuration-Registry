@@ -146,7 +146,7 @@ Sources reviewed (implementation findings retain file/line provenance without in
 - [Oracle 26D Capture Attendee Information](https://docs.oracle.com/en/cloud/saas/financials/26d/faiex/capture-attendee-information-for-expense-categories.html): Entertainment policy may capture attendee data for any expense category; assign it under the expense type's Attendees Policy section.
 - [Oracle 26D Mileage policy](https://docs.oracle.com/en/cloud/saas/financials/26d/faiex/how-you-set-up-a-mileage-expense-policy.html): policy ownership is Manage Policies by Expense Category.
 - [Oracle 26D Oracle Maps setup](https://docs.oracle.com/en/cloud/saas/financials/26d/faiex/use-oracle-maps-for-trip-distance-calculation.html): Manage Expenses System Options enables Maps; policy/type setup is additional. This does not equate Maps enablement to the EBS distance-method flag.
-- Implementation review, project FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64: EntertainmentPolicyEO.xml, lines 1198–1242 binds count/amount/currency attributes to EXM_ENTERTAINMENT_POLICIES; count-enabled amount validation requires greater than zero. This does not prove an unconditional required-count equivalent.
+- Implementation review, project SOURCE-SNAPSHOT-a832b44f25f2: EntertainmentPolicyEO.xml, lines 1198–1242 binds count/amount/currency attributes to EXM_ENTERTAINMENT_POLICIES; count-enabled amount validation requires greater than zero. This does not prove an unconditional required-count equivalent.
 - Implementation review, same project: MileagePolicyEO.xml, line 281 exposes UnitOfMeasureCode. Category-specific code evidence is not target qualification.
 
 A user's conditional permission to skip fields **only when another FSM task is

@@ -43,3 +43,7 @@
 |---|---|---|---|---|---|---|---|
 | TS.DESIGN_BLOCKED | terminal | 12 | terminal | none | none | continue | Workbook validation, dependency, lookup, or any design-enforcement rule fails. |
 | TS.DESIGN_PASSED | terminal | 13 | terminal | none | TS.DESIGN_CHANGE_IMPACT | continue | All applicable design-enforcement rules pass. |
+
+## Diagnostic retention
+
+The shared runner saves allow-listed HTTP status/code/field and standard problem titles before temporary execution cleanup, including a failure at the first write. Project evidence includes the approval digest, failing sequence, completed count and failure class; no raw request or response body is copied there. A bounded, redacted problem-detail record is retained separately in a fresh private directory outside the repository, with directory mode 0700 and file mode 0600. The failure message identifies this private troubleshooting path. Request values, URLs and credential patterns are masked; do not publish this diagnostic as a reusable repository artifact. If the client provides no structured response, record responseAvailable=false and do not invent an API cause. No failed write is retried automatically. Previously discarded responses cannot be reconstructed by this fix.

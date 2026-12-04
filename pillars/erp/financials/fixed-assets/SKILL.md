@@ -84,10 +84,14 @@ required_setup_tasks:
   - "FA_MANAGE_FISCAL_YEAR"
   - "FA_MANAGE_CALENDAR"
   - "FA_MANAGE_PRORATE_CONVENTION"
+  - "FA_MANAGE_DEPRECIATION_METHOD"
   - "FA_MANAGE_ASSET_BOOK"
   - "FA_MANAGE_ASSET_CATEGORY"
   - "FA_MANAGE_ASSET_KEY"
   - "FA_MANAGE_FIXED_ASSET_LOCATION"
+  - "FA_MANAGE_BONUS_RULE"
+  - "FA_MANAGE_CEILING"
+  - "ORA_FA_MANAGE_ASSET_PRICE_INDEXES"
 applicability:
   industries:
     - "All"
@@ -130,10 +134,14 @@ prerequisites and route missing setup through its owning task's approval workflo
 4. [Manage Fiscal Years](manage-fiscal-years/SKILL.md) (`FA_MANAGE_FISCAL_YEAR`)
 5. [Manage Asset Calendars](manage-asset-calendars/SKILL.md) (`FA_MANAGE_CALENDAR`)
 6. [Manage Prorate Conventions](manage-prorate-conventions/SKILL.md) (`FA_MANAGE_PRORATE_CONVENTION`)
-7. [Manage Asset Books](manage-asset-books/SKILL.md) (`FA_MANAGE_ASSET_BOOK`)
-8. [Manage Asset Categories](manage-asset-categories/SKILL.md) (`FA_MANAGE_ASSET_CATEGORY`)
-9. [Manage Asset Keys](manage-asset-keys/SKILL.md) (`FA_MANAGE_ASSET_KEY`)
-10. [Manage Asset Locations](manage-asset-locations/SKILL.md) (`FA_MANAGE_FIXED_ASSET_LOCATION`)
+7. [Manage Depreciation Methods](manage-depreciation-methods/SKILL.md) (`FA_MANAGE_DEPRECIATION_METHOD`)
+8. [Manage Asset Books](manage-asset-books/SKILL.md) (`FA_MANAGE_ASSET_BOOK`)
+9. [Manage Asset Categories](manage-asset-categories/SKILL.md) (`FA_MANAGE_ASSET_CATEGORY`)
+10. [Manage Asset Keys](manage-asset-keys/SKILL.md) (`FA_MANAGE_ASSET_KEY`)
+11. [Manage Asset Locations](manage-asset-locations/SKILL.md) (`FA_MANAGE_FIXED_ASSET_LOCATION`)
+12. [Manage Bonus Rules](manage-bonus-rules/SKILL.md) (`FA_MANAGE_BONUS_RULE`)
+13. [Manage Ceilings](manage-ceilings/SKILL.md) (`FA_MANAGE_CEILING`)
+14. [Manage Asset Price Indexes](manage-asset-price-indexes/SKILL.md) (`ORA_FA_MANAGE_ASSET_PRICE_INDEXES`)
 
 
 ## Inputs
@@ -188,6 +196,40 @@ Do not create a ZIP before design approval. Do not submit it before final ZIP
 review and execution approval. If its contents change, repeat the final review
 and execution approval. An approval never transfers to another artifact,
 environment, or operation.
+
+## Shared Fixed Assets DFF Rules
+
+Validate exact task/target, successful completion, expected CSV headers and
+complete data scope first. Evaluate each application/DFF scope independently.
+If that scope has no configuration rows or no applicable enabled segments,
+and no context or values were supplied for it, return NO_CONFIGURED_DFF for
+that scope: use an empty field map, leave only its DFF fields blank and continue
+validating the other scopes. Rows for other DFFs do not make this scope configured.
+A wholly empty complete data export satisfies this rule for every applicable
+scope. Do not require a nonexistent definition row or repeat the export.
+Enabled segments in an unselected context do not become requirements; required
+global segments still apply to every owning record. Blank business-data values
+and a template-only, failed, malformed, partial or unavailable definition export
+cannot establish no configured DFF. Supplied DFF input without a definition
+mapping remains unverified.
+
+This outcome describes exported configuration, not absence of a seeded DFF
+registration. Apply the shared export workflow's eligibility and authorization
+checks, then handle input for each owning record as follows:
+
+| DFF outcome | Action |
+| --- | --- |
+| Optional segments are configured | Offer applicable business prompts together once during intake, identifying the context and owning record. Reuse supplied answers or an earlier skip; omitted or skipped optional values do not block creation. Do not reopen intake during immutable-ZIP validation. |
+| Required segments are configured | Recover supplied values first, then ask together for missing required business values, including hidden required segments. Block readiness until validated. Required globals apply with blank context; unselected contexts add no requirements. |
+| A context or segment value is supplied | Resolve its enabled definition and validate mapping, datatype/format and the child task’s supported value-set rules, including for optional values. Unmapped input is not an empty configuration. |
+| Identity or mapping is ambiguous or conflicting, or a parent is missing with matching child definitions | Return unverified for the affected scope, even without selected enabled segments; do not classify inconsistent definitions as empty. |
+
+Each child task retains its DFF codes, regional-context gates, record ownership
+and field mappings. Preserve omitted existing values under the update contract, including for an empty
+configuration outcome; never clear them or copy values between records or
+contexts. Read-only reuse keeps its criteria-only path without create prompts.
+Show outcomes and supplied values in the existing review. This validation does
+not create/deploy definitions or value-set members or add an approval gate.
 
 ## CSV Encoding Fidelity
 

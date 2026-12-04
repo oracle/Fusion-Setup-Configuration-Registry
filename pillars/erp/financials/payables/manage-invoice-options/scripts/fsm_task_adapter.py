@@ -32,6 +32,15 @@ from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
 
+# Shared Payables context policy. Ship the parent scripts directory with tasks.
+_PAYABLES_SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
+if str(_PAYABLES_SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(_PAYABLES_SCRIPTS))
+from resolve_enterprise_context import (  # noqa: E402
+    resolve_operations as _shared_resolve_enterprise_operations,
+    select_enterprise_id as _shared_select_enterprise_id,
+)
+
 SCHEMA_VERSION = "fscr-fsm-task-adapter-v1"
 MAX_MEMBER_BYTES = 10 * 1024 * 1024
 MAX_TOTAL_BYTES = 100 * 1024 * 1024
@@ -183,6 +192,13 @@ def _validate_blueprint_reference_provenance(blueprint: dict[str, Any], baseline
                  if isinstance(op, dict) and isinstance(op.get("setResolution"), dict)]
     for receipt in receipts:
         _validate_reference_provenance(receipt.get("provenance"), blueprint.get("referenceContext"), baseline)
+
+
+def _resolve_payables_enterprise_context(contract, blueprint, baseline):
+    try:
+        return _shared_resolve_enterprise_operations(contract, blueprint, baseline)
+    except ValueError as exc:
+        raise AdapterError(str(exc)) from exc
 
 
 def _sha256_bytes(value: bytes) -> str:
@@ -1362,6 +1378,8 @@ def _normalized_blueprint(
         "prerequisites": design.get("prerequisites", []),
         "warnings": design.get("warnings", []),
     }
+    if "enterpriseContext" in design:
+        blueprint["enterpriseContext"] = design["enterpriseContext"]
     return blueprint
 
 
@@ -1394,90 +1412,24 @@ def _business_unit_preflight_entry(
     return matches[0]
 
 
-# Local EnterpriseId portion of `resolve_business_unit_by_name_and_enterprise`.
-# It combines an explicit row value, a run-level default, or one unambiguous
-# value from the fresh baseline; it does not perform a BU-to-enterprise lookup.
-def _create_enterprise_resolution(
-    contract: dict[str, Any],
-    blueprint: dict[str, Any],
-    baseline: PackageData | None,
-) -> dict[str, Any]:
-    """Resolve EnterpriseId for create rows without CRM or BU-to-enterprise calls.
-
-    The resolution deliberately has a narrow precedence: an explicit create-row
-    value wins for that row; the first explicit value becomes the current-run
-    default; and a fresh FSM baseline supplies a default only when it contains
-    exactly one nonblank EnterpriseId.  A later conflicting explicit value is
-    valid for its own row but makes subsequent blank create rows ambiguous.
-    """
-    entities = _entity_map(contract)
-    baseline_ids: set[str] = set()
-    if baseline is not None:
-        for entity in entities.values():
-            if "EnterpriseId" not in entity["headers"]:
-                continue
-            baseline_ids.update(
-                str(row.get("EnterpriseId", "")).strip()
-                for row in baseline.rows.get(entity["name"], [])
-                if str(row.get("EnterpriseId", "")).strip()
-            )
-
-    default = next(iter(baseline_ids)) if len(baseline_ids) == 1 else None
-    default_source = "baseline" if default is not None else None
-    ambiguous = False
-    operation_values: dict[str, str] = {}
-    operation_sources: dict[str, str] = {}
-
-    for operation in blueprint["operations"]:
-        entity = entities[operation["entity"]]
-        if operation["action"] != "create" or "EnterpriseId" not in entity["headers"]:
-            continue
-        operation_id = operation["id"]
-        supplied = operation["values"].get("EnterpriseId")
-        if supplied is not None:
-            value = str(supplied).strip()
-            if not value:
-                raise AdapterError(
-                    f"Operation {operation_id} supplies a blank EnterpriseId."
-                )
-            _validate_field_value(entity, "EnterpriseId", value, operation_id)
-            operation_values[operation_id] = value
-            operation_sources[operation_id] = "requester"
-            if default is None and not ambiguous:
-                default = value
-                default_source = "requester"
-            elif default is not None and value != default:
-                # The explicit row remains valid; only a later omitted value is
-                # unsafe because there is no longer one unambiguous run default.
-                default = None
-                default_source = None
-                ambiguous = True
-            continue
-        if default is None:
-            reason = (
-                "a prior create supplied a different EnterpriseId"
-                if ambiguous
-                else "the fresh FSM export has no single nonblank EnterpriseId"
-            )
-            raise AdapterError(
-                f"Operation {operation_id} omits EnterpriseId and {reason}. "
-                "Ask the requester which EnterpriseId to use for this and later blank create rows."
-            )
-        operation_values[operation_id] = default
-        operation_sources[operation_id] = f"current-run-default:{default_source}"
-
+# Offline EnterpriseId portion of `resolve_business_unit_by_name_and_enterprise`.
+# Selection is owned by the shared Payables policy; CRM stays in preflight.
+def _create_enterprise_resolution(contract, blueprint, baseline):
+    """Delegate selection; retain the existing portable resolution envelope."""
+    import copy
+    selected = copy.deepcopy(blueprint)
+    receipts = _resolve_payables_enterprise_context(contract, selected, baseline)
+    creates = {op["id"] for op in blueprint["operations"] if op["action"] == "create"}
+    ids = sorted({str(row.get("EnterpriseId")).strip()
+                  for rows in (baseline.rows.values() if baseline else [])
+                  for row in rows if str(row.get("EnterpriseId") or "").strip()})
     return {
-        "baselineDistinctEnterpriseIds": sorted(baseline_ids),
-        "currentRunDefaultEnterpriseId": default,
-        "state": "ambiguous" if ambiguous else "resolved",
-        "operations": [
-            {
-                "operationId": operation_id,
-                "enterpriseId": operation_values[operation_id],
-                "source": operation_sources[operation_id],
-            }
-            for operation_id in sorted(operation_values)
-        ],
+        "baselineDistinctEnterpriseIds": ids,
+        "currentRunDefaultEnterpriseId": ids[0] if len(ids) == 1 else None,
+        "state": "resolved",
+        "operations": [{"operationId": item["operationId"],
+                        "enterpriseId": item["enterpriseId"], "source": item["source"]}
+                       for item in receipts if item["operationId"] in creates],
     }
 
 
@@ -1773,7 +1725,7 @@ def _validate_blueprint_failfast(
         if action == "create":
             _validate_create_ui_required_fields(values, operation_id)
         # EnterpriseId is required by the FSM create row.  It can be supplied
-        # explicitly by the requester, inherited from the current-run default,
+        # selected by the shared Payables create-context policy,
         # or defaulted only from one distinct nonblank value in the baseline.
         # Updates retain the value already present in the fresh export.
         if action == "create" and "EnterpriseId" in entity["headers"]:
@@ -1914,8 +1866,7 @@ def _validate_blueprint_failfast(
                     entity, action, resulting_row, operation_id
                 )
         _validate_interest_account_receipt(blueprint, entity, operation, baseline)
-    # Resolve all creates together because an explicit EnterpriseId on one row
-    # establishes (or conflicts with) the current-run default for later rows.
+    # Recheck creates against the same baseline; IDs never become row defaults.
     resolution = _create_enterprise_resolution(contract, blueprint, baseline)
     persisted = blueprint.get("enterpriseIdResolution")
     if persisted is not None and persisted not in ({}, resolution):
@@ -2064,6 +2015,7 @@ def normalize_design(
     baseline = _read_package(baseline_path, contract)
     design = _read_json(design_path)
     blueprint = _normalized_blueprint(contract, design)
+    _resolve_payables_enterprise_context(contract, blueprint, baseline)
     _validate_blueprint(contract, blueprint, baseline)
     blueprint["enterpriseIdResolution"] = _create_enterprise_resolution(
         contract, blueprint, baseline

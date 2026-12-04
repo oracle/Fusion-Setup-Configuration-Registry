@@ -309,3 +309,20 @@ requirements, not an execution order or a request to run both workflows.
 Dependency collection should include each skill once. A missing sibling runtime
 or descriptor blocks validation with an actionable error; do not replace it with
 weaker local checks. Keep both components together when distributing this pair.
+
+## EBS Migration to Fusion
+
+Apply the [Common EBS Migration Rules](../SKILL.md#common-ebs-migration-rules)
+and follow [EBS Migration to Fusion in Manage Invoice Options](../manage-invoice-options/SKILL.md#ebs-migration-to-fusion).
+That section owns the shared source XML structure, mappings, exclusions,
+transformations, validation, user decisions, import and verification guidance.
+
+Use its [shared migration workflow](../manage-invoice-options/references/ebs-migration.md)
+for the assessment and combined Invoice/Payment Options handoff. The combined
+migration uses one Invoice Options package writer; do not create a competing
+full-row Payment Options package. Payment-only requests retain this task's
+existing route and field validation.
+
+## Shared Enterprise ID resolution
+
+For creates and updates, follow the [Payables enterprise-context policy](../references/enterprise-context-resolution.md). Export first. Preserve the matching exported EnterpriseId for updates; resolve missing context only for creates. Run the shared `../scripts/resolve_enterprise_context.py` preflight before task normalization for any create needing Enterprise ID resolution. An unresolved result is a request for user input, not a failed import. The task adapter uses the same offline selection policy. Ship the Payables parent `scripts/` and `references/` directories with these task skills. Retain the existing task-specific reference checks, Data Loader preview/approval, and post-import reconciliation.

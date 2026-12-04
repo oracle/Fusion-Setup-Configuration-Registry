@@ -7,7 +7,9 @@
 | TransactingEntityFlag | Y | User omits the optional flag | Yes when target UI supports the choice |  |
 | PsuFlag | N | User omits payroll statutory-unit selection | Yes only with supported HCM validation |  |
 | LegalEmployerFlag | N | User omits legal-employer selection | Yes only with supported HCM validation |  |
-| EffectiveFrom and EffectiveTo | Null | User omits dates | Yes |  |
+| Root XLE_ENTITY_PROFILE.EffectiveFrom | Supplied Legal Entity Start Date normalized to the existing CSV date format; otherwise null | CREATE; optional even when PsuFlag is Y | Preserve the supplied date; do not substitute today's date |  |
+| Main LRU XLE_ETB_PROFILE.EffectiveFrom | Same date as the candidate parent XLE_ENTITY_PROFILE.EffectiveFrom, including null | Explicit UI-equivalent aggregate CREATE; select the child by XLE_ENTITY_PROFILE.LegalEntityIdentifier, exact same Name, and MainEstablishmentFlag Y; applies with either PsuFlag value | No independent child default; a conflicting supplied child date blocks under ora_design_enforcement.md |  |
+| EffectiveTo and registration EffectiveFrom | Null | User omits these optional dates on CREATE | Yes; do not derive them from the LE start date |  |
 | ParentPsuLeIdentifier | Null | No parent PSU applies | Yes only through exact resolver | resolve_entity_parent_psu |
 | AttributeCategory and LeInformationContext | Resolved country or deployed localization context; otherwise null | Runtime metadata requires the country-derived context | No | resolve_entity_country_geography |
 | Main LRU Name | Exact legal-entity Name | Explicit UI-equivalent aggregate CREATE | No |  |
@@ -32,9 +34,17 @@
 | Both registration IdentifyingFlag values | Y in the existing CSV encoding, from the resolved jurisdiction's true identifying flag | Both explicit identifying children | No | resolve_entity_identifying_jurisdiction |
 | PartyName, IssuingFormattedAddress, hidden authority/site values | Null | Every supported registration child | No |  |
 | Both function child files | Zero candidate rows | Every supported aggregate | No |  |
-| Optional place, dates, DFF and localization segments | Null | Not supplied and no active context requires them | Yes |  |
+| Optional place, DFF and localization segments | Null | Not supplied and no active context requires them | Yes |  |
 
 Apply mappings only to columns already present in each target CSV; do not add headers. Keep normal and transient values consistent. TerritoryShortName remains the territory display name and is not a substitute for GeographyName.
+
+The main-LRU start date is an authorized parent-to-child business-value mapping,
+not a value copied from an unrelated baseline row. Fusion's aggregate creation
+copies the LE start date to its new main establishment regardless of the PSU
+flag; retaining that date also supports an LE that becomes a PSU later. A null
+LE start date remains valid and does not require a user prompt. Do not apply
+this mapping to existing LRUs, independent LRU creation, registration dates,
+EffectiveTo, or MainEffectiveFrom/MainEffectiveTo.
 
 GeographyElement1 = GeographyName is the agreed country-level derivation supported by the existing US export evidence. It is not returned by addressGeographies and is not claimed as a universally proven database invariant. Preserve that limitation in preview evidence.
 

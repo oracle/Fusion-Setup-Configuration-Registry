@@ -5,7 +5,7 @@
 | Situation | What Should Happen |
 |---|---|
 | License, product-model applicability, or consultant approval is missing | Stop before package preparation and disclose the missing applicability evidence. |
-| Parent, existing-class identity, or explicit reference resolution returns zero, many, inactive, incompatible, cyclic, or unavailable | Stop and show normalized natural keys, match counts, eligibility result, and safe correction. |
+| Parent resolution across target and proposed classes, existing-class identity, or explicit reference resolution fails | Stop and show the affected row, normalized natural keys, source-specific match counts, canonical resolved identity count, eligibility, blocking reason, and safe correction. A parent absent only from the export is not a failure when the proposal resolves it validly. |
 | A required field, flag, integer key, generation method, or NIR parent-child identity is invalid | Classify as input validation, identify the affected row and field, and stop before package preparation. |
 | An inherited lifecycle phase or attachment category is supplied as a child override | Preserve inheritance, remove the row from the child delta, and rerun validation. |
 | EGO_ITEM_USER_DEF_ATTRS is supplied as a route association | Return Unsupported EFF Association; remove it from this package and route the EFF work to Manage Item Attribute Groups and Attributes followed by EGO_ITEM_EFF deployment. |
@@ -40,14 +40,14 @@
 | Target identity | Exact target environment, release, and task identity for EGO_MANAGE_ITEM_CLASSES |
 | Applicability | Licensed offering, non-Common Product Model design, and consultant approval when a new class is requested |
 | Baseline | Fresh same-target successful Manage Item Classes task export receipt |
-| Hierarchy and identity | Exact eligible parent plus create, reuse, or explicit update classification |
-| Supported scope | Only supported item-class and NIR rows; inherited phases and categories are excluded from the child delta |
+| Hierarchy and identity | Valid per-row target/proposed parent resolution and complete hierarchy receipt plus create, reuse, or explicit update classification |
+| Supported scope | Only requested supported item-class and NIR rows; all required fields including class Description validated; inherited phases and categories excluded from the child delta |
 | EFF separation | No EGO_ITEM_USER_DEF_ATTRS candidate association; separate attribute-group workflow and EGO_ITEM_EFF deployment are recorded when required |
 | Package structure | Current ASM metadata, expected member hierarchy, exact CSV headers, order, and encoding |
-| Preservation | Every unrelated row and untouched member is preserved |
+| Preservation | verify_item_class_package_baseline confirms the separate unchanged baseline and requested delta-package scope; unrelated exported rows are excluded from submission |
 | Archive validity | Final immutable archive is a valid ZIP |
 | Fingerprint | SHA-256 of the exact final archive |
-| Review evidence | Final member inventory and row/member semantic diff against the baseline |
+| Review evidence | Final member inventory, approved-delta comparison, per-member submitted/excluded baseline row counts, and no unintended writes or delete instructions |
 | Freshness | No source, mapping, package member, target identity, or fingerprint changed after validation |
 
 ## Disclosure Rules
@@ -57,7 +57,7 @@
 | Input or reference failure | Affected row, normalized field or natural key, sanitized value, match count or accepted values, and safe correction. |
 | Design failure | Blocking rule, downstream impact, delegated workflow when applicable, and required decision. |
 | Broader export exception | Overall process state and ID, every failed object from the exact log, required-member states and row counters, archive fingerprint, and task-scope decision. |
-| Package readiness | Target and task, supported delta, inheritance treatment, EFF separation, inventory, semantic diff, and fingerprint. |
+| Package readiness | Target and task, baseline and final-package fingerprints, supported delta, submitted/excluded baseline counts, inheritance treatment, EFF separation, and inventory. |
 | READY_FOR_DATA_LOADER_PREVIEW handoff | State that validation and handoff are complete; the central Data Loader preview has not yet been created or approved. |
 | Import or verification failure | Failure class, environment, task code, stage, redacted evidence, external IDs, verified partial results, and recommended action. |
 

@@ -29,7 +29,7 @@ Each source descriptor has exactly five fields:
 
 Hashes identify report files only. Do not save Data Loader source bytes, payload hashes, approval objects, preview snapshots or encoded payloads. Never add credentials, raw customer records or sensitive screenshot content. No raw Data Loader runtime objects are inputs to this reporter.
 
-Current prevalidation has seven read-only categories; historical reports containing Run Book write verification retain their original eight-category decision rules. The summary does not remove historical write findings or reinterpret them as passing.
+Current version `2.0` prevalidation has five read-only categories and excludes Catalog Readiness and Setup Task Readiness. Unversioned/`1.0` reports retain seven categories; historical reports containing Run Book write verification retain their original eight-category decision rules. The summary does not remove historical write findings or reinterpret them as passing.
 
 For `prevalidation`, JSON is the existing readiness contract (`readiness.json`); stage outcomes are recomputed through its validator. That legacy contract does not require a project ID: the owning skill must verify project membership before selecting it, and the helper confines it to the selected project's local artifacts. Any supplied `project_id` must match. For `validation`, JSON is the published `{ "run": ..., "assessment": ... }` wrapper; the helper reruns the strict implementation-validation contract and requires the stored assessment to agree. Raw unassessed run input is not accepted here.
 
@@ -64,3 +64,11 @@ It also registers two draft artifacts, updates the latest reporting-run referenc
 ## Worked behavior
 
 If prevalidation recorded seven PASS and one NOT_APPLICABLE, implementation review recorded two PASS, one FAIL and one NOT_RUN, and a later transaction recorded one PASS, the index shows **3 reports / 13 recorded results: 10 PASS, 1 FAIL, 1 NOT_RUN, 1 NOT_APPLICABLE**. The implementation stage remains BLOCKED in history. The later transaction reports READY_WITHIN_VERIFIED_SCOPE for that one check. It does not close the old failure or assert that the current implementation is ready. The same rule applies to unknown transaction outcomes and unresolved cleanup.
+
+## Execution object counts
+
+Use [execution-object-evidence.md](execution-object-evidence.md) for the optional
+validation-owned v1.0 extension, detailed object results and top summary counts.
+Object counts remain separate from check outcomes, task completion and cleanup.
+Unknown evidence never becomes zero; repeated execution observations reconcile
+by stable execution/object identity.

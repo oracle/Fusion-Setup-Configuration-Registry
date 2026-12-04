@@ -34,8 +34,8 @@ Collapse a documented name/ID required pair into one required representation.
 
 | Surface | Published contract | Consultant rule |
 |---|---|---|
-| Template collection | GET or POST `/fscmRestApi/resources/11.13.18.05/projectTemplates` | GET is for current identity/baseline discovery. POST uses only the published root create schema. |
-| Template item | GET or PATCH `/fscmRestApi/resources/11.13.18.05/projectTemplates/{projectTemplatesUniqID}` | `projectTemplatesUniqID` is a server-returned item key. Obtain the item URI from a fresh response `self` link; never construct it or replace it with `ProjectTemplateId`. |
+| Template collection | Resource: `/fscmRestApi/resources/11.13.18.05/projectTemplates`; published methods GET and POST | GET is for current identity/baseline discovery. Route create through the task's core.data-loader workflow using only the published root create schema; this table does not select direct REST writes. |
+| Template item | Resource: `/fscmRestApi/resources/11.13.18.05/projectTemplates/{projectTemplatesUniqID}`; published methods GET and PATCH | Route updates through the task's core.data-loader workflow. `projectTemplatesUniqID` is a server-returned item key. Obtain the item URI from a fresh response `self` link; never construct it or replace it with `ProjectTemplateId`. |
 | Root delete | No published DELETE | Unsupported. An end date is a PATCH only when `ProjectTemplateEndDate` is writable in the target schema. |
 
 Collection reads must be fully paginated before concluding identity or absence.

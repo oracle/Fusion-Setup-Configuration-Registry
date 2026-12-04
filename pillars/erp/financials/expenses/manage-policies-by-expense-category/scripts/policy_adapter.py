@@ -8,14 +8,13 @@ from pathlib import Path
 import copy
 import hashlib
 import json
-import tempfile
 
 from build_fsm_from_workbook import candidate, field_value
 from workbook_intake import ROOT, read_workbook, load_catalog, read_package
 from metadata_contract import compare, verify_submission_metadata
 from environment_identity import same_environment
 from accepted_meals_profile import rate_date
-from project_artifact_paths import validate_artifact_path
+from project_artifact_paths import validate_artifact_path, artifact_directory, publish_bytes
 
 CONTEXT_KEYS = {
     'workbook', 'runtime_contract', 'project_root', 'environment',
@@ -70,9 +69,9 @@ def kwargs(ctx):
     return result
 
 
-def prepare(ctx, baseline, output=None):
+def prepare(ctx, baseline, output=None, *, _candidate_bytes=None):
     return candidate(ctx['workbook'], baseline, ctx['runtime_contract'], output,
-                     dry_run=output is None, **kwargs(ctx))
+                     dry_run=output is None, _candidate_bytes=_candidate_bytes, **kwargs(ctx))
 
 
 def lookup_bindings(ctx):
@@ -322,22 +321,27 @@ def normalize(api, protocol, baseline, request, design):
     return blueprint, preview, requirements
 
 
+def prepared_bytes(ctx, baseline, review):
+    """Return the exact ordinary candidate without temporary output paths."""
+    payload = []
+    built = prepare(ctx, baseline, _candidate_bytes=payload)
+    if len(payload) != 1:
+        raise ValueError('Ordinary preparation did not return one candidate')
+    data = payload[0]
+    if hashlib.sha256(data).hexdigest() != review['candidate_sha256'] or built['candidate_sha256'] != review['candidate_sha256']:
+        raise ValueError('Repeated ordinary preparation changed candidate bytes')
+    return data
+
+
 def build(api, protocol, template, baseline, blueprint_path, requirements_path, output):
     api['_validate_new_outputs']([output], [template, baseline, blueprint_path, requirements_path])
     source_pair(api, protocol, template, baseline)
     blueprint = api['_read_json'](blueprint_path); requirements = api['_read_json'](requirements_path)
     ctx, review = checked(api, protocol, baseline, blueprint, requirements)
     validate_artifact_path(output, ctx['project_root'])
-    # The ordinary builder owns output destination validation and exact sparse CSV shape.
-    with tempfile.TemporaryDirectory(prefix='policy-adapter-', dir=Path(ctx['project_root'])/'artifacts') as temp:
-        built = prepare(ctx, baseline, Path(temp)/'build')
-        data = (Path(temp)/'build/candidate.zip').read_bytes()
-        if hashlib.sha256(data).hexdigest() != review['candidate_sha256'] or built['candidate_sha256'] != review['candidate_sha256']:
-            raise ValueError('Repeated ordinary preparation changed candidate bytes')
-        output.parent.mkdir(parents=True, exist_ok=True)
-        # Exclusive creation keeps a conflicting candidate immutable.
-        with output.open('xb') as stream:
-            stream.write(data)
+    data = prepared_bytes(ctx, baseline, review)
+    with artifact_directory(output.parent, ctx['project_root']) as directory:
+        publish_bytes(directory, output.name, data)
     return validate(api, protocol, template, baseline, blueprint_path, requirements_path, output)
 
 
@@ -361,13 +365,10 @@ def validate(api, protocol, template, baseline, blueprint_path, requirements_pat
 
 
 def determinism(api, protocol, template, baseline, blueprint_path, requirements_path):
+    source_pair(api, protocol, template, baseline)
     blueprint = api['_read_json'](blueprint_path); requirements = api['_read_json'](requirements_path)
-    ctx, _ = checked(api, protocol, baseline, blueprint, requirements)
-    with tempfile.TemporaryDirectory(prefix='policy-determinism-', dir=Path(ctx['project_root'])/'artifacts') as temp:
-        root = Path(temp)
-        for name in ('one', 'two'):
-            build(api, protocol, template, baseline, blueprint_path, requirements_path, root/(name+'.zip'))
-        first, second = digest(root/'one.zip'), digest(root/'two.zip')
+    ctx, review = checked(api, protocol, baseline, blueprint, requirements)
+    first, second = [hashlib.sha256(prepared_bytes(ctx, baseline, review)).hexdigest() for _ in range(2)]
     return {'schemaVersion': api['SCHEMA_VERSION'], 'status': 'PASS' if first == second else 'FAIL',
             'firstSha256': first, 'secondSha256': second, 'identical': first == second}
 

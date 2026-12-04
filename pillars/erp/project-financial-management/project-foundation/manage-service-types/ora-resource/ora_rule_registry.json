@@ -1,0 +1,441 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJF_MANAGE_SERVICE_TYPES",
+      "task_name": "Manage Service Types",
+      "start_node": "PJFST.ROUTE",
+      "nodes": [
+        {
+          "id": "PJFST.ROUTE",
+          "node_type": "decision",
+          "sequence": 1,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "rest": "PJFST.VALIDATE",
+            "fsm": "PJFST.FSM_VALIDATE",
+            "unsupported": "PJFST.UNSUPPORTED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Select FSM for create/update and read-only Apps Common for review; explicit REST mutation is unsupported",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "native-fsm-gate",
+            "line": 16
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFST.FSM_VALIDATE",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJFST.FSM_DEPENDENCIES",
+            "issues": "PJFST.ISSUES"
+          },
+          "prerequisites": [
+            "PJFST.ROUTE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Native exact business input and captured schema checks",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "native-fsm-branch",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFST.FSM_DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 3,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PJFST.FSM_MAPPING",
+            "issues": "PJFST.ISSUES"
+          },
+          "prerequisites": [
+            "PJFST.FSM_VALIDATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Native source provenance, current references and target verified",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "native-fsm-branch",
+            "line": 16
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFST.FSM_MAPPING",
+          "node_type": "step",
+          "sequence": 4,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "PJFST.FSM_READY",
+            "issues": "PJFST.ISSUES"
+          },
+          "prerequisites": [
+            "PJFST.FSM_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Exact captured mapping, defaults and preservation checked",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "native-fsm-mapping-and-preservation",
+            "line": 18
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFST.FSM_READY",
+          "node_type": "terminal",
+          "sequence": 5,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJFST.FSM_MAPPING"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Native eligible for Data Loader preview; no success claim",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "native-fsm-gate",
+            "line": 17
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFST.VALIDATE",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJFST.DEPENDENCIES",
+            "issues": "PJFST.ISSUES",
+            "unsupported": "PJFST.UNSUPPORTED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every request; approval is not an input prerequisite",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 70
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFST.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PJFST.DEFAULTS",
+            "issues": "PJFST.ISSUES"
+          },
+          "prerequisites": [
+            "PJFST.VALIDATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Supported request after core project/capability preflight; missing evidence is issues",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFST.DEFAULTS",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "PJFST.PARENT",
+            "not_applicable": "PJFST.PARENT",
+            "issues": "PJFST.ISSUES"
+          },
+          "prerequisites": [
+            "PJFST.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every supported request; not_applicable for review or explicit EnabledFlag",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 26
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFST.PARENT",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "matched": "PJFST.CODES",
+            "failure": "PJFST.FAILED"
+          },
+          "prerequisites": [
+            "PJFST.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Supported create/review; resolve_service_type_parent",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFST.CODES",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJFST.DESIGN",
+            "failure": "PJFST.FAILED"
+          },
+          "prerequisites": [
+            "PJFST.PARENT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Supported create/review; find_service_type_codes",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 41
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFST.DESIGN",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "PJFST.GATE",
+            "issues": "PJFST.ISSUES"
+          },
+          "prerequisites": [
+            "PJFST.CODES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every supported request; classify per-code create/no_op/review, hold all creates on any blocker",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 55
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFST.GATE",
+          "node_type": "decision",
+          "sequence": 70,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "create_ready": "PJFST.CREATE_READY",
+            "review_complete": "PJFST.REVIEW_COMPLETE",
+            "no_op": "PJFST.NO_OP",
+            "issues": "PJFST.ISSUES"
+          },
+          "prerequisites": [
+            "PJFST.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Create_ready when at least one absent eligible code and no blockers; no_op when every requested create already matches; review_complete for review",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 75
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFST.CREATE_READY",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJFST.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Local comparison ready only; REST mutation is retired, not approved or executed; a separately selected native write must pass its own FSM rules and owning Data Loader approval",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 76
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFST.REVIEW_COMPLETE",
+          "node_type": "terminal",
+          "sequence": 81,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJFST.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Requested read completed, including verified not-found",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 77
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFST.NO_OP",
+          "node_type": "terminal",
+          "sequence": 82,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJFST.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "All requested create values already match; no write or approval needed",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 78
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFST.ISSUES",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Missing input/evidence, conflicting existing code, optional-policy hold or approval issue; no write",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 79
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFST.FAILED",
+          "node_type": "terminal",
+          "sequence": 91,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Failed or incomplete live read; no eligible preview",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 80
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFST.UNSUPPORTED",
+          "node_type": "terminal",
+          "sequence": 92,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Operation outside create/review; no alternate execution route",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 81
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

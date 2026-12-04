@@ -1,70 +1,116 @@
 # Post-import verification
 
-The offline helpers compare values and row preservation. A matching file alone
-does not establish that Fusion saved the changes. `comparisonStatus: PASS` with
-`status: PENDING` means content matches but persistence is unproven.
+The agent coordinates Core Data Loader, Core REST Client and Shared Task Level
+Export. The Bank Charges adapter runs offline: it compares values and checks
+recorded evidence, without authenticating, polling or creating exports. Import
+completion and saved-value verification are separate outcomes.
 
-## Collect the observation
+## Observe the import and export
 
-At the routed post-import verification step, retain the exact submitted candidate,
-its original baseline, the unmodified Core preflight envelope and the structured
-result returned by Core's upload/initiation call. The latter must contain
-`RequestId`, `ContentId`, `archiveSha256`, `sourceType`, `uploadStatus` and
-`initiationStatus`. Do not reconstruct missing execution evidence from a candidate
-or a summary. Missing evidence leaves verification pending.
+1. Retain the approved candidate, original baseline, Core preflight envelope and
+   upload/initiation result. Through `core.data-loader`, check the exact request,
+   content ID and `ORA_AP_MANAGE_BANK_CHARGES` task. Require `ORA_SUCCESS`, zero
+   dataset/object errors and the FSM import process ID. Record the observation
+   time and source files; do not reconstruct missing execution evidence.
+2. Use `shared.setup-export.task-level-export` for a task **data** export in the
+   same environment. Present its target and payload and follow its approval gate
+   before a new export. Import approval does not authorize a new export. For an
+   existing export, retain its task, process ID and recorded start time; a
+   requested status/download check must not create another export.
+3. At this read-only step, use `core.fusion-api.rest-api-client` to retrieve the
+   process and its specific result. Follow that client's standard Fusion REST
+   instructions, configured target and OAuth authentication. These are the
+   declared diagnostic/result GET paths:
 
-From this task folder, preview the operation using real project artifact paths:
+   ```text
+   /fscmRestApi/resources/11.13.18.05/setupTaskCSVExports/{TaskCode}/child/SetupTaskCSVExportProcess/{ProcessId}
+   /fscmRestApi/resources/11.13.18.05/setupTaskCSVExports/{TaskCode}/child/SetupTaskCSVExportProcess/{ProcessId}/child/SetupTaskCSVExportProcessResult/{ProcessId}
+   ```
 
-```sh
-python3 scripts/readback_evidence.py \
-  --task-code ORA_AP_MANAGE_BANK_CHARGES \
-  --baseline baseline.zip --candidate submitted.zip \
-  --preflight core-preflight.json --initiation core-initiation.json \
-  --properties /absolute/path/to/fusionEnv.properties \
-  --output-dir /absolute/path/to/project/exports/readback-run
-```
+   Use `TaskCode=ORA_AP_MANAGE_BANK_CHARGES` and the actual export process ID.
+   Supply `onlyData=true` through the client's query option if needed. The agent
+   interprets responses under the rules below; no task-owned live observer runs.
+4. Once the specific result has a successful status, invoke Shared's existing-process
+   download through `scripts/download_export_artifact.py`. Supply `--project-root`,
+   `--properties`, `--process-id`, `--kind data` and an absolute `--output` under
+   the project's `exports/financials/payables/manage-bank-charges/` directory.
+   Select an initialized project under this checkout's `project/` directory.
+   The wrapper forwards its exact project ID to Shared, overriding ambient project
+   selection. It gives Shared a new pathname in an owner-only directory inside
+   that project's exports, so Shared's normal path and no-overwrite checks apply.
+   The private download pathname is separate from the final destination.
+   The wrapper checks staging-directory identity, private single-link file identity,
+   nonempty content and ZIP format, then copies from the held source descriptor
+   into its separately reserved output. Final publication remains atomic and
+   refuses existing destinations. Successful downloads remove their temporary
+   directories; failures retain private partial files for diagnosis.
+   Do not call Shared's pathname-based download
+   directly for this task. Use `--kind template` for a previously approved template
+   export or `--kind log` for ProcessLog. Both use the same guarded destination.
+   Authentication and retrieval remain with Shared; the wrapper does not poll,
+   interpret result status, start an export, or retry a failed request.
+   On failure, retain its structured `diagnostic` in the project run: failure
+   category, HTTP status when identifiable, process/task identity, child exit
+   code, timeout and recommended action. Raw stdout/stderr, URLs, headers and
+   response bodies are deliberately omitted. Unknown failures remain explicitly
+   unclassified rather than being assigned an invented cause.
+5. Record the observation below from actual responses and files, then run the
+   existing comparison. Report requested-value and row-preservation differences.
 
-Preview and execution reject existing or linked output files and aliases of any
-input. Resume permits only the validated regular checkpoint as an existing output.
-The preview makes no Fusion calls. Present its environment, task, candidate hash
-and export payload, then obtain the existing workflow's approval to start this
-data export. Run the same command with `--execute` only after that approval.
-Import approval alone does not authorize a new export operation.
+## Interpret export responses
 
-The helper delegates status retrieval to Core Data Loader. It requires the exact
-request, content ID and task to have succeeded without object errors. It then
-starts a new task data export through Shared, checks completion and downloads
-`FileContent`. It records UTC times around these operations and hashes the actual
-downloaded bytes. Authentication and HTTP remain owned by Core; no import is
-submitted by this helper.
+- Require returned process IDs to match the requested export ID; numeric and
+  string forms of the same ID are equivalent. Missing or conflicting process
+  identity is a blocker.
+- Bind the task using the selected environment, original export request and
+  task-scoped URL. A missing or null response `TaskCode` does not conflict with
+  that binding. An explicitly different task code is a blocker. Preserve raw
+  null/omission in diagnostics; do not claim Fusion returned the task code.
+- An empty result collection does not prove no result exists. Retrieve the
+  specific result by process ID. A completed process flag alone is not a
+  successful result status. Preserve both observations when collection and
+  detail differ; do not invent a result or select an unrelated export.
+- Require process completion and result `COMPLETED` or `COMPLETED_WARNINGS`
+  before downloading for comparison. Report warnings. For `COMPLETED_ERRORS`,
+  `ERROR` or `FAILED`, obtain the supported ProcessLog and report failure.
+- If result status is missing or pending, check the same process and direct
+  result for at most 60 seconds with 10-second intervals. Then report verification
+  pending, last responses and the next read-only check. Do not automatically
+  repeat the import or create another export.
+- On authentication, API or identity failure, report the exact sanitized stage,
+  endpoint, HTTP status and failed field/check, rather than a generic validation
+  message. Credentials and tokens never enter artifacts.
 
-The output directory contains `readback-run.json` and, after a successful
-download, `readback.zip` and `readback-observation.json`. Each invocation uses a
-polling window of at most 60 seconds. On timeout or failure, the run records the
-failure class, stage, process identity, last known status and elapsed wait. Terminal export
-failures also retain a ProcessLog digest, byte count and sanitized diagnostic
-codes when available; free-text log contents are not saved. A pending run does
-not prove persistence.
+## Record the workflow observation
 
-### Resume an existing export
+Write `readback-observation.json` from the observed responses. This is a workflow
+record, not a server attestation. Retain source response references in the project
+run and compute hashes from actual bytes. Use the task's `artifact_io.artifact_scope`
+with the selected project and `fsm_task_adapter._write_json` to publish this record
+without following linked paths or replacing an existing file.
 
-When the user requests another status/download check, run the same command with
-the same input files and output directory plus `--resume`. This local preview
-checks the saved task, target, import request, input hashes and export process ID.
-Continue with `--execute --resume` only at the active workflow's selected
-read-only status/download step. It polls and downloads the recorded export; it
-does not create another export or repeat the import. Resuming this read-only
-step does not require approval for a new export.
+| Field | Value/source |
+| --- | --- |
+| `schemaVersion` | `payables.readback-observation.v1` |
+| `producer` | `payables.bank-charges-workflow` |
+| `taskCode` | Task bound by the original request and scoped GET |
+| `environment.name`, `environment.host` | Selected environment and HTTPS origin |
+| `baselineSha256`, `candidateSha256`, `exportSha256` | SHA-256 of original baseline, approved candidate and downloaded ZIP |
+| `import.requestId`, `import.contentId`, `import.processId` | Matching Core request, UCM content and FSM import process IDs |
+| `import.status`, `import.observedAt` | Successful import status and its recorded UTC observation time |
+| `import.preflightSha256`, `import.initiationSha256` | Hashes of the original Core evidence files |
+| `export.processId`, `export.status` | Matching export ID and actual specific-result status |
+| `export.startedAt`, `export.observedAt` | Recorded export start and completed download observation times, in UTC |
+| `export.enclosure` | `FileContent` |
 
-If the export remains pending, keep the checkpoint and report its status and
-next-check command. Do not poll again automatically after the bounded wait.
-Do not edit the checkpoint, substitute files, or overwrite complete or partially
-written output artifacts. Resume rejects terminally failed exports, exports
-started more than 24 hours ago, and runs without a recorded export process ID.
-Preserve these runs for investigation. Starting a new export requires a new
-output directory, preview and approval.
+The adapter computes the observation fingerprint; workflow records need no
+self-hash. Historical `payables.shared-export-observer` records remain readable
+with their original fingerprint. Never relabel old records or replace their
+timestamps to make them current. A fresh observation of an existing export does
+not prove no setup changes occurred since generation; obtain a new approved
+export when current state is required.
 
-## Verify the requested values
+## Compare the requested values
 
 Use `prepare_charge_group_create.py --before baseline.zip --snapshot readback.zip`
 for a create, or `fsm_task_adapter.py update --snapshot baseline.zip
@@ -77,22 +123,14 @@ Add:
 --import-request-id CURRENT_REQUEST_ID --target-url https://TARGET_HOST
 ```
 
-The All-scope inspector's before/after mode accepts the same evidence arguments.
-Snapshot-only inspection remains a content check and reports
-`persistenceVerified: false`.
+The All-scope inspector's before/after mode accepts the same arguments. Existing
+range, charge and row-preservation comparisons remain authoritative. The offline
+adapter checks task, target, import ID, package hashes, successful statuses and
+ordered observation times. Observations older than 24 hours remain stale;
+candidate/baseline archives cannot substitute for the downloaded export.
 
-The observation must match the task, target name and URL, current import request,
-baseline, submitted candidate and downloaded archive. It must identify a
-successful import and completed data export, with export observation after the
-import check, no future timestamps and an observation no older than 24 hours.
-Candidate/baseline archives cannot serve as read-back proof.
-
-`PASS` and `persistenceVerified: true` require both valid observation binding and
-matching business values. Missing evidence is `PENDING`; invalid evidence is
-`BLOCKED`; content differences are `FAIL`. These outcomes return a nonzero exit
-code except `PASS`. Preparation and its approval gates are unchanged.
-
-The observation is recorded local workflow evidence, not a signed server
-attestation. Do not hand-write, rebind or reuse it for another request. Persist the
-result and artifact references under the project run using the manifest's
-artifact, run and token-usage policies.
+`PASS` and `persistenceVerified: true` require matching values and valid recorded
+evidence. Missing evidence is `PENDING`, invalid evidence is `BLOCKED`, and value
+differences are `FAIL`. Report import success separately while verification is
+pending. Persist results and source references using the skill's project run and
+token-usage policies.

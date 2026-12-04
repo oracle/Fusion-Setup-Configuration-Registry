@@ -193,7 +193,8 @@ case aliases, automatic closing/deleting rates or automatic batch splitting.
 
 The [profile definition](references/accepted-meals-profile.json) preserves the
 accepted basic CREATE/UPDATE observations separately from the user-authorized
-expansion. Historical observations are from the profile's observation_target;
+expansion. Historical observations retain their release and result hashes;
+private observation-target identity is omitted and cannot establish qualification;
 they do not restrict runtime to that pod or release. Runtime has no release
 allowlist; it requires the exact task schema and verified selected-target
 baseline/reference evidence, including baseline release provenance. Schema drift
@@ -265,6 +266,11 @@ Every local writer requires `--project-root` for the active initialized
 capture outputs must be new descendants of that project's `artifacts/` directory.
 The task-local `scripts/project_artifact_paths.py` validates containment, project state and
 absence of symlinks in the destination and its ancestors before persistence.
+Intake JSON, CSV projections and candidate packages use its pinned no-follow
+directory handles and private temporary files. Complete files are flushed and
+published atomically without overwrite; failed bundle writes clean up this run's
+files so the same destination can be retried. Saving failures are reported as
+`artifact_persistence`, independently of input errors.
 Other projects, `_template`, traversal, dangling links and existing outputs fail
 closed, including on a dry-run with a requested output. Read-only rule evaluation
 that generates no local output needs no writable destination. Developer tests

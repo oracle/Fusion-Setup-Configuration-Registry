@@ -86,6 +86,7 @@ required_setup_tasks:
   - "GL_ASSIGN_LEGAL_ENTITIES"
   - "GL_MANAGE_REPORTING_CURRENCIES"
   - "GL_MANAGE_LEDGER_SETS"
+  - "GL_MANAGE_JOURNAL_CATEGORIES"
 applicability:
   industries:
     - "All"
@@ -126,6 +127,7 @@ Use this functional-area skill after Financials scope is confirmed and the proje
 9. [Assign Legal Entities](assign-legal-entities/SKILL.md) (`GL_ASSIGN_LEGAL_ENTITIES`)
 10. [Manage Reporting Currencies](manage-reporting-currencies/SKILL.md) (`GL_MANAGE_REPORTING_CURRENCIES`)
 11. [Manage Ledger Sets](manage-ledger-sets/SKILL.md) (`GL_MANAGE_LEDGER_SETS`)
+12. [Manage Journal Categories](manage-journal-categories/SKILL.md) (`GL_MANAGE_JOURNAL_CATEGORIES`)
 
 ## Inputs
 

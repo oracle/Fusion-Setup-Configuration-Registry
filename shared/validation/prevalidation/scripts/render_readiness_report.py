@@ -9,12 +9,18 @@ from pathlib import Path
 import sys
 from urllib.parse import urlsplit
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import resolve_custom_mappings as custom_mappings
+
 CATEGORIES = (
     "environment_authentication", "catalog_readiness",
     "offering_functional_area_readiness", "setup_task_readiness",
     "data_loader_readiness", "runbook_read_readiness",
     "privilege_connectivity",
 )
+# Unversioned inputs retain their historical seven/eight-category semantics.
+CURRENT_CONTRACT_VERSION = "2.0"
+CURRENT_CATEGORIES = tuple(category for category in CATEGORIES if category not in {"catalog_readiness", "setup_task_readiness"})
 STATUSES = ("PASS", "REVIEW NEEDED", "NOT APPLICABLE")
 LEGACY_REVIEW_STATUSES = ("FAIL", "BLOCKED", "POTENTIAL BLOCKER")
 REVIEW_REASONS = ("confirmed_issue", "verification_incomplete", "framework_limitation")
@@ -38,7 +44,12 @@ def check_status(check):
 
 
 def report_categories(report):
-    """Keep historical write-check reports under their original coverage rules."""
+    """Use five categories for new reports; preserve historical coverage rules."""
+    version = report.get("validation_contract_version", "1.0")
+    if version == CURRENT_CONTRACT_VERSION:
+        return CURRENT_CATEGORIES
+    if version != "1.0":
+        raise ValueError("Unsupported validation_contract_version")
     if any(isinstance(check, dict) and check.get("category") == "runbook_write_verification"
            for check in report.get("checks", [])):
         return CATEGORIES[:-1] + ("runbook_write_verification", CATEGORIES[-1])
@@ -46,6 +57,29 @@ def report_categories(report):
 
 
 def validate_report(report):
+    if not isinstance(report, dict):
+        raise ValueError("Report must be an object")
+    report_categories(report)
+    if report.get("validation_contract_version") == CURRENT_CONTRACT_VERSION and "custom_mapping_evidence" in report:
+        raise ValueError("Catalog mapping evidence is outside current prevalidation")
+    if "assessment_notes" in report and not isinstance(report["assessment_notes"], list):
+        raise ValueError("assessment_notes must be a text array")
+    for note in report.get("assessment_notes", []):
+        require_text(note, "assessment_notes entry")
+    if 'custom_mapping_evidence' in report:
+        snapshot = report['custom_mapping_evidence']
+        if not isinstance(snapshot, dict) or set(snapshot) != {'selected_identities', 'registry'}:
+            raise ValueError('custom_mapping_evidence requires selected_identities and registry')
+        if not isinstance(snapshot['selected_identities'], list):
+            raise ValueError('selected custom identities must be an array')
+        resolution = custom_mappings.resolve(snapshot['selected_identities'], snapshot['registry'])
+        for expected in custom_mappings.findings(resolution):
+            matches = [check for check in report.get('checks', []) if isinstance(check, dict)
+                       and check.get('custom_mapping_identity') == expected['custom_mapping_identity']]
+            if not any(check.get('status') == 'REVIEW NEEDED' and check.get('required') is True
+                       and check.get('category') == 'catalog_readiness'
+                       and check.get('review_reason') == 'framework_limitation' for check in matches):
+                raise ValueError('unresolved custom mapping requires a scoped required REVIEW NEEDED finding')
     if not isinstance(report, dict):
         raise ValueError("Report must be an object")
     stage = report.get("assessment_stage", "full_readiness")
@@ -173,29 +207,31 @@ def summarize_report(report):
     }
 
 
-def metric(label, value, note, tone="neutral"):
+def metric(label, value, note, tone="neutral", links=()):
     return (f'<div class="metric {tone}"><dt>{e(label)}</dt><dd>{e(value)}</dd>'
-            f'<p>{e(note)}</p></div>')
+            + ('<p class="metric-links">' + ' · '.join(f'<a href="#{e(target)}">{e(label)}</a>' for target, label in links) + '</p>' if links else '')
+            + f'<p>{e(note)}</p></div>')
 
 
 def executive_summary(report, metrics):
     counts = metrics["status_counts"]
     cards = [
-        metric("Recorded checks", metrics["recorded_checks"], "Check rows in this assessment; not tasks executed."),
-        metric("Passed checks", counts["PASS"], "Recorded evidence supports the stated check.", "pass"),
-        metric("Review needed", counts["REVIEW NEEDED"], "Review the finding and choose a next step.", "blocked"),
-        metric("Not applicable", counts["NOT APPLICABLE"], "Declared scope or stage exclusions; not passes."),
+        metric("Recorded checks", metrics["recorded_checks"], "Check rows in this assessment; not tasks executed.", links=(("checks-all", "View all checks"),)),
+        metric("Passed checks", counts["PASS"], "Recorded evidence supports the stated check.", "pass", (("checks-pass", "View passed checks"),)),
+        metric("Review needed", counts["REVIEW NEEDED"], "Review the finding and choose a next step.", "blocked", (("checks-review-needed", "View checks needing review"),)),
+        metric("Not applicable", counts["NOT APPLICABLE"], "Declared scope or stage exclusions; not passes.", links=(("checks-not-applicable", "View excluded checks"),)),
         metric("Required categories", f'{metrics["required_categories_recorded"]} / {metrics["required_categories_expected"]}',
-               "Categories with at least one required result; not a pass rate."),
+               "Categories with at least one required result; not a pass rate.", links=(("required-category-table", "View category coverage"),)),
     ]
     scope_cards = [
         metric("Planned task occurrences", metrics["planned_task_count"] if metrics["planned_task_count"] is not None else "Not enumerated",
-               "Planned scope only. Task execution and completion are not measured here."),
+               "Planned scope only. Task execution and completion are not measured here.", links=(("setup-task-table", "View planned tasks"),)),
         metric("Functional areas", metrics["functional_area_count"] if metrics["functional_area_count"] is not None else "Not enumerated",
-               "Selected scope entries; empty input means full offering scope."),
+               "Selected scope entries; empty input means full offering scope.", links=(("functional-area-table", "View functional areas"),)),
         metric("Required applicable checks passed",
                f'{metrics["required_applicable_passes"]} / {metrics["required_applicable_checks"]}',
-               "Excludes NOT APPLICABLE rows; zero applicable checks cannot establish readiness."),
+               "Excludes NOT APPLICABLE rows; zero applicable checks cannot establish readiness.",
+               links=(("checks-required-passed", "View passed required checks"), ("checks-required-applicable", "View all applicable required checks"))),
     ]
     return ('<section aria-labelledby="metrics-heading"><h2 id="metrics-heading">Readiness at a glance</h2>'
             '<dl class="metrics">' + "".join(cards) + '</dl>'
@@ -244,6 +280,48 @@ def findings_table(report, metrics):
         content += '<h3>Excluded checks</h3><ul>' + "".join(
             f'<li><strong>{e(check["check_name"])}</strong> — {e(check["notes"])}</li>' for check in excluded) + '</ul>'
     return '<section id="findings"><h2>Findings and next actions</h2>' + content + '</section>'
+
+
+def filtered_tables(report):
+    """Each summary link selects exactly the rows used by its counter."""
+    checks = report["checks"]
+    selections = [
+        ("checks-all", "Recorded checks", checks),
+        ("checks-pass", "Passed checks", [c for c in checks if check_status(c) == "PASS"]),
+        ("checks-review-needed", "Checks needing review", [c for c in checks if check_status(c) == "REVIEW NEEDED"]),
+        ("checks-not-applicable", "Not applicable checks", [c for c in checks if check_status(c) == "NOT APPLICABLE"]),
+        ("checks-required-passed", "Passed required checks", [c for c in checks if c["required"] and check_status(c) == "PASS"]),
+        ("checks-required-applicable", "Applicable required checks", [c for c in checks if c["required"] and check_status(c) != "NOT APPLICABLE"]),
+    ]
+    panels = []
+    for identifier, title, selected in selections:
+        rows = "".join(
+            f'<tr><th scope="row">{e(c.get("implementation_message", c["check_name"]))}</th>'
+            f'<td>{e(check_status(c))}<small>{"Required" if c["required"] else "Advisory"}</small></td>'
+            f'<td>{e(c["category"].replace("_", " ").title())}</td>'
+            f'<td>{e(c["recommended_remediation"])}<details><summary>Evidence and notes</summary>'
+            + lines(c["live_environment_evidence"]) + lines(c["repository_evidence"])
+            + lines(c["artifact_references"]) + f'<p>{e(c["notes"])}</p>'
+            + f'<p>{e(c.get("support_action", "None required"))}</p></details></td></tr>' for c in selected)
+        panels.append(filtered_panel(identifier, f"{title} ({len(selected)})",
+                      ("Check", "Status", "Category", "Action and evidence"), rows))
+    rows = "".join(
+        f'<tr><th scope="row">{e(category.replace("_", " ").title())}</th>'
+        f'<td>{sum(c["required"] and c["category"] == category for c in checks)}</td>'
+        f'<td>{"Recorded" if any(c["required"] and c["category"] == category for c in checks) else "Missing required result"}</td></tr>'
+        for category in report_categories(report))
+    panels.append(filtered_panel("required-category-table", "Required category coverage",
+                                 ("Category", "Required checks", "Coverage"), rows))
+    return "".join(panels)
+
+
+def filtered_panel(identifier, title, headings, rows):
+    content = ('<div class="scroll"><table class="scope-table"><thead><tr>'
+               + ''.join(f'<th scope="col">{e(heading)}</th>' for heading in headings)
+               + '</tr></thead><tbody>' + rows + '</tbody></table></div>') if rows else '<p>No recorded checks match this filter.</p>'
+    return (f'<section id="{identifier}" class="scope-panel filtered-panel">'
+            f'<h2>{e(title)}</h2><p><a href="#report-summary">Close filtered list and return to summary</a></p>'
+            + content + '</section>')
 
 
 def scope_tables(scope):
@@ -346,7 +424,7 @@ h1{margin:0 0 12px;font-size:34px;line-height:1.2}h2{font-size:21px;margin-top:0
         '<p>Give your choice to the agent. No override is assumed or executed by this report. '
         'The agent records your explicit decision separately, preserving the original assessment. '
         'An override does not establish PASS or waive authentication, target identity, supported routes, '
-        'payload validation or operation-specific approval requirements.</p></section>') + executive_summary(report, metrics) + findings_table(report, metrics) + scope_tables(scope) + "".join(sections) + (
+        'payload validation or operation-specific approval requirements.</p></section>') + ('<section><h2>Assessment notes</h2>' + lines(report["assessment_notes"]) + '</section>' if report.get("assessment_notes") else '') + executive_summary(report, metrics) + filtered_tables(report) + findings_table(report, metrics) + scope_tables(scope) + "".join(sections) + (
         '<footer>Readiness reflects the recorded scope and evidence at assessment time. The renderer computes counts and '
         'checks the supplied decision; it does not contact Fusion, collect evidence or independently verify observations. '
         'Evidence references remain text. See JSON and run diagnostics for provenance and observation times.</footer></main></body></html>')

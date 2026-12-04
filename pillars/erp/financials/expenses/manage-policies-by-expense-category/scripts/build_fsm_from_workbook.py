@@ -15,6 +15,7 @@ from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
 from workbook_intake import ROOT, TASK, IntakeError, artifact_output, checked_zip, csv_bytes, load_catalog, read_package, read_workbook, sha256, xml
+from project_artifact_paths import publish_artifacts, ArtifactPersistenceError
 from category_scope import (ENTITIES, PARENTS, require_scoped_records, require_target_rate_identities,
                             owning_policy, submitted_identity_records)
 from no_default_inputs import enforce_no_default_inputs
@@ -177,7 +178,7 @@ def validate_create_empties(row, entity_contract, contract, entity, input_fields
 def candidate(workbook, baseline_zip, contract_path, output_dir, *, dry_run=False, expected_environment=None, expected_process_id=None,
               baseline_receipt=None, baseline_export_plan=None, baseline_export_approval=None,
               currency_receipt=None, target_origin=None, validation_date=None, project_root=None,
-              lookup_receipts=None, field_acceptances=None):
+              lookup_receipts=None, field_acceptances=None, _candidate_bytes=None):
     catalog=load_catalog()
     model=read_workbook(workbook,catalog)
     if model['status']!='local_shape_valid':
@@ -607,11 +608,11 @@ def candidate(workbook, baseline_zip, contract_path, output_dir, *, dry_run=Fals
         review['native_preflight_ready']=True
         review['live_qualified']=not profile_review['requires_live_qualification']
     directory = artifact_output(output_dir, project_root) if output_dir is not None or not dry_run else None
+    if _candidate_bytes is not None:
+        _candidate_bytes.append(data)
     if not dry_run:
-        artifact_output(directory, project_root)
-        directory.mkdir(parents=True)
-        (directory/'candidate.zip').write_bytes(data)
-        (directory/'candidate-build-review.json').write_text(json.dumps(review,indent=2)+'\n')
+        publish_artifacts(directory, project_root, {'candidate.zip':data,
+            'candidate-build-review.json':(json.dumps(review,indent=2)+'\n').encode('utf-8')})
     return review
 
 
@@ -678,9 +679,8 @@ def main():
     except field_uncertainty.FieldAcceptanceRequired as exc:
         try:
             directory=artifact_output(args.output_dir,args.project_root)
-            directory.mkdir(parents=True,exist_ok=False)
-            with (directory/'field-uncertainty-plan.json').open('x') as stream:
-                stream.write(json.dumps(exc.plan,indent=2)+'\n')
+            publish_artifacts(directory,args.project_root,
+                {'field-uncertainty-plan.json':(json.dumps(exc.plan,indent=2)+'\n').encode('utf-8')})
         except (OSError,ValueError) as error:
             print(json.dumps({'status':'blocked','stage':'field_review_persistence',
                 'failure_class':'artifact_persistence' if isinstance(error,OSError) else 'input_validation',
@@ -693,7 +693,7 @@ def main():
         print(json.dumps({'status':'blocked','failure_class':'catalog_mismatch','message':str(exc)}))
         return 2
     except (IntakeError, OSError, ValueError, KeyError, BadZipFile, subprocess.TimeoutExpired) as exc:
-        failure={'status':'blocked','failure_class':'input_validation','message':str(exc)}
+        failure={'status':'blocked','failure_class':'artifact_persistence' if isinstance(exc,ArtifactPersistenceError) else 'input_validation','message':str(exc)}
         if getattr(exc,'issues',None):
             failure['issues']=exc.issues
         print(json.dumps(failure))
