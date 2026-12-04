@@ -1,0 +1,304 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "AR_MANAGE_STANDARD_MEMO_LINES",
+      "task_name": "Manage Standard Memo Lines",
+      "start_node": "SML.DEFAULTS",
+      "nodes": [
+        {
+          "id": "SML.DEFAULTS",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "SML.INPUT",
+            "invalid": "SML.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Record omission-only defaults before validating supplied business values",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 25
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SML.INPUT",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "SML.CHECK_BOSS",
+            "invalid": "SML.ERROR"
+          },
+          "prerequisites": [
+            "SML.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Check the requested business input. Reserve target lookups and package verification for later stages",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SML.CHECK_BOSS",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "empty": "SML.REFERENCES",
+            "existing": "SML.ERROR",
+            "infeasible": "SML.CHECK_ADF",
+            "failure": "SML.CHECK_FSM"
+          },
+          "prerequisites": [
+            "SML.INPUT"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Resolve the set and qualify BOSS GET then RODS for the requested keys. On a failed selected read go directly to FSM",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 82
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SML.CHECK_ADF",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "empty": "SML.REFERENCES",
+            "existing": "SML.ERROR",
+            "failure": "SML.CHECK_FSM"
+          },
+          "prerequisites": [
+            "SML.CHECK_BOSS"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Use find_memo_line_adf only after BOSS infeasibility. An inconclusive result is failure",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 83
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SML.CHECK_FSM",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "empty": "SML.REFERENCES",
+            "existing": "SML.ERROR",
+            "unknown": "SML.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "On a failed primary decision evaluate the caller's fresh fallback data export using find_memo_line_export",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 84
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SML.REFERENCES",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "SML.READINESS",
+            "blocked": "SML.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Enter only after a qualified empty outcome. Require selected-source absence for every key and positive target reference receipts for all requested choices",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 85
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SML.READINESS",
+          "node_type": "decision",
+          "sequence": 70,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "SML.DESIGN",
+            "blocked": "SML.ERROR"
+          },
+          "prerequisites": [
+            "SML.REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require current template and project, source and business reference receipts",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 33
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SML.DESIGN",
+          "node_type": "decision",
+          "sequence": 80,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "SML.GATE",
+            "blocked": "SML.ERROR"
+          },
+          "prerequisites": [
+            "SML.READINESS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate candidate scope and requested behavior against the resolved template and references",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 33
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SML.GATE",
+          "node_type": "decision",
+          "sequence": 90,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "SML.READY",
+            "blocked": "SML.ERROR"
+          },
+          "prerequisites": [
+            "SML.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return complete candidate evidence to the Data Loader Task Hook",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SML.ERROR",
+          "node_type": "step",
+          "sequence": 100,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "handled": "SML.ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Preserve the blocking cause and safe resume point",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SML.ISSUES",
+          "node_type": "terminal",
+          "sequence": 110,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return issues without submission",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 41
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SML.READY",
+          "node_type": "terminal",
+          "sequence": 120,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "SML.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return validation evidence for the owning Data Loader preview",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 42
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

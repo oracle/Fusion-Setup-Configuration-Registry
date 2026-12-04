@@ -77,6 +77,18 @@ workspace_outputs:
     versioning_policy: "append-only"
 required_setup_tasks:
   - "PER_MANAGE_USERS"
+  - "PER_USER_AND_ROLES_SYNCHRONIZE_DETAILS"
+  - "ORA_ASE_MANAGE_SECURITY_PREFERENCES"
+  - "ORA_ASE_IMPORT_USERS_AND_ROLES"
+  - "ORA_ASE_IMPORT_USER_LOGIN_HISTORY"
+  - "PER_MANAGE_JOB"
+  - "PER_MANAGE_HCM_ROLE_PROVISIONING_RULES"
+  - "ASXS_MANAGE_JOB_ROLES"
+  - "ASXS_MANAGE_DUTIES"
+  - "ASXS_MANAGE_DATA_SECURITY_POLICIES"
+  - "PER_MANAGE_DATA_ROLE_AND_SECURITY_PROFILES"
+  - "HZ_MANAGE_RESOURCE_ROLES"
+  - "PER_MANAGE_ENTERPRISE_HCM_INFORMATION"
 applicability:
   industries:
     - "All"
@@ -96,10 +108,8 @@ Provides CX Service implementation guidance for the Users and Security functiona
 ## When to Use
 
 Use this functional-area skill after Service scope is confirmed and the project
-needs ResourceUser planning, import/export sequencing, direct resource
-operations, or validation checkpoints. The Service task identity is retained;
-the operational use cases are reused from the Customer Data Management Manage
-Resources skill.
+needs Users and Security task planning, sequencing, or routing. Each task delegates
+to its existing Security Console, HCM, or Customer Data Management owner.
 
 ## Catalog Metadata
 
@@ -109,6 +119,18 @@ Resources skill.
 ## Setup Tasks
 
 1. [Manage Users](manage-users/SKILL.md) (`PER_MANAGE_USERS`)
+2. [Run User and Roles Synchronization Process](run-user-and-roles-synchronization-process.md) (`PER_USER_AND_ROLES_SYNCHRONIZE_DETAILS`)
+3. [Manage Applications Security Preferences](manage-applications-security-preferences.md) (`ORA_ASE_MANAGE_SECURITY_PREFERENCES`)
+4. [Import Users and Roles into Application Security](import-users-and-roles-into-application-security.md) (`ORA_ASE_IMPORT_USERS_AND_ROLES`)
+5. [Import User Login History](import-user-login-history.md) (`ORA_ASE_IMPORT_USER_LOGIN_HISTORY`)
+6. [Manage Job](manage-job.md) (`PER_MANAGE_JOB`)
+7. [Manage HCM Role Provisioning Rules](manage-hcm-role-provisioning-rules.md) (`PER_MANAGE_HCM_ROLE_PROVISIONING_RULES`)
+8. [Manage Job Roles](manage-job-roles.md) (`ASXS_MANAGE_JOB_ROLES`)
+9. [Manage Duties](manage-duties.md) (`ASXS_MANAGE_DUTIES`)
+10. [Manage Data Security Policies](manage-data-security-policies.md) (`ASXS_MANAGE_DATA_SECURITY_POLICIES`)
+11. [Manage Data Role and Security Profiles](manage-data-role-and-security-profiles.md) (`PER_MANAGE_DATA_ROLE_AND_SECURITY_PROFILES`)
+12. [Manage Resource Roles](manage-resource-roles.md) (`HZ_MANAGE_RESOURCE_ROLES`)
+13. [Manage Enterprise HCM Information](manage-enterprise-hcm-information.md) (`PER_MANAGE_ENTERPRISE_HCM_INFORMATION`)
 
 ## Inputs
 
@@ -125,9 +147,9 @@ Resources skill.
 - `token_usage_record`
 ## Implementation Notes
 
-Use the generated nested setup-task skills for task-level planning, sequencing,
-setup-data routing, and validation. For every ResourceUser operation, route
-through [Manage Users](manage-users/SKILL.md), which reuses
-`cx.customer-data-management.resources.manage-resources` rather than copying
-its operation contracts or `ora-resource/` guidance. Track token usage for any
-generated project artifact or skill-run record using the manifest policy.
+Use the flat task metadata files for task identity and routing. Manage Users remains
+a nested task skill and delegates to
+`cx.customer-data-management.resources.manage-resources`. Follow each task's Route To
+section and retain the originating Service task identity and project context.
+Execution, approvals, and resource contracts belong to the receiving skill.
+Track token usage for project artifacts and skill runs using the manifest policy.

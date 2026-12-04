@@ -1,0 +1,1089 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "AR_MANAGE_INTEREST_TIERS",
+      "task_name": "Manage Interest Tiers",
+      "start_node": "IT.VALIDATE",
+      "nodes": [
+        {
+          "id": "IT.VALIDATE",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "IT.LOOKUPS",
+            "unresolved": "RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Create/update supported statically; unresolved candidate-specific capability blocks readiness",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 43
+          },
+          "readiness": {
+            "status": "incomplete",
+            "blocking_reasons": [
+              {
+                "file": "ora_input_validation.md",
+                "line": 15,
+                "column": "Accepted Fields",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_input_validation.md",
+                "line": 17,
+                "column": "How to Resolve",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_input_validation.md",
+                "line": 24,
+                "column": "What Happens",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_input_validation.md",
+                "line": 25,
+                "column": "What Happens",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_input_validation.md",
+                "line": 27,
+                "column": "What Happens",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_input_validation.md",
+                "line": 28,
+                "column": "What Happens",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_input_validation.md",
+                "line": 30,
+                "column": "What Happens",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_input_validation.md",
+                "line": 31,
+                "column": "What Happens",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_input_validation.md",
+                "line": 37,
+                "column": "Next Action",
+                "message": "Value is TBD"
+              }
+            ]
+          }
+        },
+        {
+          "id": "IT.LOOKUPS",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "IT.DEPENDENCIES",
+            "unresolved": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "IT.VALIDATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Named resolver required; all six contracts currently Partial",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 33
+          },
+          "readiness": {
+            "status": "incomplete",
+            "blocking_reasons": [
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 9,
+                "column": "Source Values",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 9,
+                "column": "Match Rule",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 9,
+                "column": "If No Match or Many Matches",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 10,
+                "column": "Source Values",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 10,
+                "column": "Match Rule",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 10,
+                "column": "If No Match or Many Matches",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 10,
+                "column": "Values to Fill",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 11,
+                "column": "Source Values",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 11,
+                "column": "Match Rule",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 11,
+                "column": "If No Match or Many Matches",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 17,
+                "column": "Match Rule",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 17,
+                "column": "Requested Fields",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 17,
+                "column": "If No Match or Many Matches",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 17,
+                "column": "Values to Fill",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 17,
+                "column": "Request Path or URL",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 18,
+                "column": "Match Rule",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 18,
+                "column": "Requested Fields",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 18,
+                "column": "If No Match or Many Matches",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 18,
+                "column": "Request Path or URL",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 19,
+                "column": "Match Rule",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 19,
+                "column": "Requested Fields",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 19,
+                "column": "If No Match or Many Matches",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 19,
+                "column": "Request Path or URL",
+                "message": "Value is TBD"
+              }
+            ]
+          }
+        },
+        {
+          "id": "IT.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "IT.DEFAULTS",
+            "unresolved": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "IT.LOOKUPS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Named dependencies apply to selected operation",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "incomplete",
+            "blocking_reasons": [
+              {
+                "file": "ora_dependency_readiness.md",
+                "line": 17,
+                "column": "Value Source",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_dependency_readiness.md",
+                "line": 17,
+                "column": "Values to Fill",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_dependency_readiness.md",
+                "line": 18,
+                "column": "Value Source",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_dependency_readiness.md",
+                "line": 18,
+                "column": "Values to Fill",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_dependency_readiness.md",
+                "line": 19,
+                "column": "Value Source",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_dependency_readiness.md",
+                "line": 19,
+                "column": "Values to Fill",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_dependency_readiness.md",
+                "line": 20,
+                "column": "Value Source",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_dependency_readiness.md",
+                "line": 20,
+                "column": "Values to Fill",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_dependency_readiness.md",
+                "line": 21,
+                "column": "Value Source",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_dependency_readiness.md",
+                "line": 21,
+                "column": "Values to Fill",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_dependency_readiness.md",
+                "line": 22,
+                "column": "Value Source",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_dependency_readiness.md",
+                "line": 22,
+                "column": "Values to Fill",
+                "message": "Value is TBD"
+              }
+            ]
+          }
+        },
+        {
+          "id": "IT.DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "qualified": "IT.DESIGN",
+            "unresolved": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "IT.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Default or omission behavior relevant; no FSM default currently qualified",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 19
+          },
+          "readiness": {
+            "status": "incomplete",
+            "blocking_reasons": [
+              {
+                "file": "ora_defaulting_rules.md",
+                "line": 9,
+                "column": "Default Value",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_defaulting_rules.md",
+                "line": 10,
+                "column": "Default Value",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_defaulting_rules.md",
+                "line": 11,
+                "column": "Default Value",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_defaulting_rules.md",
+                "line": 12,
+                "column": "Applies When",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_defaulting_rules.md",
+                "line": 13,
+                "column": "Default Value",
+                "message": "Value is TBD"
+              }
+            ]
+          }
+        },
+        {
+          "id": "IT.DESIGN",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "qualified": "IT.GATE",
+            "unresolved": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "IT.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Before any preview; execution-time data authority remains unresolved",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 33
+          },
+          "readiness": {
+            "status": "incomplete",
+            "blocking_reasons": [
+              {
+                "file": "ora_design_enforcement.md",
+                "line": 23,
+                "column": "Required Lookup",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_design_enforcement.md",
+                "line": 24,
+                "column": "Required Lookup",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_design_enforcement.md",
+                "line": 25,
+                "column": "Required Lookup",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_design_enforcement.md",
+                "line": 26,
+                "column": "Required Lookup",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_design_enforcement.md",
+                "line": 27,
+                "column": "Required Lookup",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_design_enforcement.md",
+                "line": 23,
+                "column": "Required Lookup",
+                "message": "Required Lookup is TBD"
+              },
+              {
+                "file": "ora_design_enforcement.md",
+                "line": 24,
+                "column": "Required Lookup",
+                "message": "Required Lookup is TBD"
+              },
+              {
+                "file": "ora_design_enforcement.md",
+                "line": 25,
+                "column": "Required Lookup",
+                "message": "Required Lookup is TBD"
+              },
+              {
+                "file": "ora_design_enforcement.md",
+                "line": 26,
+                "column": "Required Lookup",
+                "message": "Required Lookup is TBD"
+              },
+              {
+                "file": "ora_design_enforcement.md",
+                "line": 27,
+                "column": "Required Lookup",
+                "message": "Required Lookup is TBD"
+              }
+            ]
+          }
+        },
+        {
+          "id": "IT.GATE",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "blocked": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "IT.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Static create/update supported; candidate/runtime qualification still blocks live readiness; no mutation transition",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "incomplete",
+            "blocking_reasons": [
+              {
+                "file": "ora_error_handling.md",
+                "line": 11,
+                "column": "What Should Happen",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_error_handling.md",
+                "line": 15,
+                "column": "What Should Happen",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_error_handling.md",
+                "line": 16,
+                "column": "What Should Happen",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_error_handling.md",
+                "line": 24,
+                "column": "Next Action",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_error_handling.md",
+                "line": 31,
+                "column": "What Must Be Shown",
+                "message": "Value is TBD"
+              }
+            ]
+          }
+        },
+        {
+          "id": "RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return MISSING or FAILED with named blockers and safe next action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 45
+          },
+          "readiness": {
+            "status": "incomplete",
+            "blocking_reasons": [
+              {
+                "file": "ora_error_handling.md",
+                "line": 11,
+                "column": "What Should Happen",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_error_handling.md",
+                "line": 15,
+                "column": "What Should Happen",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_error_handling.md",
+                "line": 16,
+                "column": "What Should Happen",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_error_handling.md",
+                "line": 24,
+                "column": "Next Action",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_error_handling.md",
+                "line": 31,
+                "column": "What Must Be Shown",
+                "message": "Value is TBD"
+              }
+            ]
+          }
+        }
+      ],
+      "readiness": {
+        "status": "incomplete",
+        "blocking_reasons": [
+          {
+            "node_id": "IT.VALIDATE",
+            "file": "ora_input_validation.md",
+            "line": 15,
+            "column": "Accepted Fields",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.VALIDATE",
+            "file": "ora_input_validation.md",
+            "line": 17,
+            "column": "How to Resolve",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.VALIDATE",
+            "file": "ora_input_validation.md",
+            "line": 24,
+            "column": "What Happens",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.VALIDATE",
+            "file": "ora_input_validation.md",
+            "line": 25,
+            "column": "What Happens",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.VALIDATE",
+            "file": "ora_input_validation.md",
+            "line": 27,
+            "column": "What Happens",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.VALIDATE",
+            "file": "ora_input_validation.md",
+            "line": 28,
+            "column": "What Happens",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.VALIDATE",
+            "file": "ora_input_validation.md",
+            "line": 30,
+            "column": "What Happens",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.VALIDATE",
+            "file": "ora_input_validation.md",
+            "line": 31,
+            "column": "What Happens",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.VALIDATE",
+            "file": "ora_input_validation.md",
+            "line": 37,
+            "column": "Next Action",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.LOOKUPS",
+            "file": "ora_reference_lookups.md",
+            "line": 9,
+            "column": "Source Values",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.LOOKUPS",
+            "file": "ora_reference_lookups.md",
+            "line": 9,
+            "column": "Match Rule",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.LOOKUPS",
+            "file": "ora_reference_lookups.md",
+            "line": 9,
+            "column": "If No Match or Many Matches",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.LOOKUPS",
+            "file": "ora_reference_lookups.md",
+            "line": 10,
+            "column": "Source Values",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.LOOKUPS",
+            "file": "ora_reference_lookups.md",
+            "line": 10,
+            "column": "Match Rule",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.LOOKUPS",
+            "file": "ora_reference_lookups.md",
+            "line": 10,
+            "column": "If No Match or Many Matches",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.LOOKUPS",
+            "file": "ora_reference_lookups.md",
+            "line": 10,
+            "column": "Values to Fill",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.LOOKUPS",
+            "file": "ora_reference_lookups.md",
+            "line": 11,
+            "column": "Source Values",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.LOOKUPS",
+            "file": "ora_reference_lookups.md",
+            "line": 11,
+            "column": "Match Rule",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.LOOKUPS",
+            "file": "ora_reference_lookups.md",
+            "line": 11,
+            "column": "If No Match or Many Matches",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.LOOKUPS",
+            "file": "ora_reference_lookups.md",
+            "line": 17,
+            "column": "Match Rule",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.LOOKUPS",
+            "file": "ora_reference_lookups.md",
+            "line": 17,
+            "column": "Requested Fields",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.LOOKUPS",
+            "file": "ora_reference_lookups.md",
+            "line": 17,
+            "column": "If No Match or Many Matches",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.LOOKUPS",
+            "file": "ora_reference_lookups.md",
+            "line": 17,
+            "column": "Values to Fill",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.LOOKUPS",
+            "file": "ora_reference_lookups.md",
+            "line": 17,
+            "column": "Request Path or URL",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.LOOKUPS",
+            "file": "ora_reference_lookups.md",
+            "line": 18,
+            "column": "Match Rule",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.LOOKUPS",
+            "file": "ora_reference_lookups.md",
+            "line": 18,
+            "column": "Requested Fields",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.LOOKUPS",
+            "file": "ora_reference_lookups.md",
+            "line": 18,
+            "column": "If No Match or Many Matches",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.LOOKUPS",
+            "file": "ora_reference_lookups.md",
+            "line": 18,
+            "column": "Request Path or URL",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.LOOKUPS",
+            "file": "ora_reference_lookups.md",
+            "line": 19,
+            "column": "Match Rule",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.LOOKUPS",
+            "file": "ora_reference_lookups.md",
+            "line": 19,
+            "column": "Requested Fields",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.LOOKUPS",
+            "file": "ora_reference_lookups.md",
+            "line": 19,
+            "column": "If No Match or Many Matches",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.LOOKUPS",
+            "file": "ora_reference_lookups.md",
+            "line": 19,
+            "column": "Request Path or URL",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.DEPENDENCIES",
+            "file": "ora_dependency_readiness.md",
+            "line": 17,
+            "column": "Value Source",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.DEPENDENCIES",
+            "file": "ora_dependency_readiness.md",
+            "line": 17,
+            "column": "Values to Fill",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.DEPENDENCIES",
+            "file": "ora_dependency_readiness.md",
+            "line": 18,
+            "column": "Value Source",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.DEPENDENCIES",
+            "file": "ora_dependency_readiness.md",
+            "line": 18,
+            "column": "Values to Fill",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.DEPENDENCIES",
+            "file": "ora_dependency_readiness.md",
+            "line": 19,
+            "column": "Value Source",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.DEPENDENCIES",
+            "file": "ora_dependency_readiness.md",
+            "line": 19,
+            "column": "Values to Fill",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.DEPENDENCIES",
+            "file": "ora_dependency_readiness.md",
+            "line": 20,
+            "column": "Value Source",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.DEPENDENCIES",
+            "file": "ora_dependency_readiness.md",
+            "line": 20,
+            "column": "Values to Fill",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.DEPENDENCIES",
+            "file": "ora_dependency_readiness.md",
+            "line": 21,
+            "column": "Value Source",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.DEPENDENCIES",
+            "file": "ora_dependency_readiness.md",
+            "line": 21,
+            "column": "Values to Fill",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.DEPENDENCIES",
+            "file": "ora_dependency_readiness.md",
+            "line": 22,
+            "column": "Value Source",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.DEPENDENCIES",
+            "file": "ora_dependency_readiness.md",
+            "line": 22,
+            "column": "Values to Fill",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.DEFAULTS",
+            "file": "ora_defaulting_rules.md",
+            "line": 9,
+            "column": "Default Value",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.DEFAULTS",
+            "file": "ora_defaulting_rules.md",
+            "line": 10,
+            "column": "Default Value",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.DEFAULTS",
+            "file": "ora_defaulting_rules.md",
+            "line": 11,
+            "column": "Default Value",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.DEFAULTS",
+            "file": "ora_defaulting_rules.md",
+            "line": 12,
+            "column": "Applies When",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.DEFAULTS",
+            "file": "ora_defaulting_rules.md",
+            "line": 13,
+            "column": "Default Value",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.DESIGN",
+            "file": "ora_design_enforcement.md",
+            "line": 23,
+            "column": "Required Lookup",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.DESIGN",
+            "file": "ora_design_enforcement.md",
+            "line": 24,
+            "column": "Required Lookup",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.DESIGN",
+            "file": "ora_design_enforcement.md",
+            "line": 25,
+            "column": "Required Lookup",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.DESIGN",
+            "file": "ora_design_enforcement.md",
+            "line": 26,
+            "column": "Required Lookup",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.DESIGN",
+            "file": "ora_design_enforcement.md",
+            "line": 27,
+            "column": "Required Lookup",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.DESIGN",
+            "file": "ora_design_enforcement.md",
+            "line": 23,
+            "column": "Required Lookup",
+            "message": "Required Lookup is TBD"
+          },
+          {
+            "node_id": "IT.DESIGN",
+            "file": "ora_design_enforcement.md",
+            "line": 24,
+            "column": "Required Lookup",
+            "message": "Required Lookup is TBD"
+          },
+          {
+            "node_id": "IT.DESIGN",
+            "file": "ora_design_enforcement.md",
+            "line": 25,
+            "column": "Required Lookup",
+            "message": "Required Lookup is TBD"
+          },
+          {
+            "node_id": "IT.DESIGN",
+            "file": "ora_design_enforcement.md",
+            "line": 26,
+            "column": "Required Lookup",
+            "message": "Required Lookup is TBD"
+          },
+          {
+            "node_id": "IT.DESIGN",
+            "file": "ora_design_enforcement.md",
+            "line": 27,
+            "column": "Required Lookup",
+            "message": "Required Lookup is TBD"
+          },
+          {
+            "node_id": "IT.GATE",
+            "file": "ora_error_handling.md",
+            "line": 11,
+            "column": "What Should Happen",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.GATE",
+            "file": "ora_error_handling.md",
+            "line": 15,
+            "column": "What Should Happen",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.GATE",
+            "file": "ora_error_handling.md",
+            "line": 16,
+            "column": "What Should Happen",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.GATE",
+            "file": "ora_error_handling.md",
+            "line": 24,
+            "column": "Next Action",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "IT.GATE",
+            "file": "ora_error_handling.md",
+            "line": 31,
+            "column": "What Must Be Shown",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "RETURN_ISSUES",
+            "file": "ora_error_handling.md",
+            "line": 11,
+            "column": "What Should Happen",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "RETURN_ISSUES",
+            "file": "ora_error_handling.md",
+            "line": 15,
+            "column": "What Should Happen",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "RETURN_ISSUES",
+            "file": "ora_error_handling.md",
+            "line": 16,
+            "column": "What Should Happen",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "RETURN_ISSUES",
+            "file": "ora_error_handling.md",
+            "line": 24,
+            "column": "Next Action",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "RETURN_ISSUES",
+            "file": "ora_error_handling.md",
+            "line": 31,
+            "column": "What Must Be Shown",
+            "message": "Value is TBD"
+          }
+        ]
+      }
+    }
+  ]
+}

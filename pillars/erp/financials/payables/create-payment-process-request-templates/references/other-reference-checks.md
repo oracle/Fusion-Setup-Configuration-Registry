@@ -37,7 +37,7 @@ for `CrossCurrencyRateType`, use `resolve_cross_currency_rate_type`:
 
 ```text
 GET /fscmRestApi/resources/11.13.18.05/currencyConversionTypesLOV
-fields=UserConversionType,ConversionType
+fields=UserConversionType,ConversionTypeId
 ```
 
 Read advancing pages and compare the returned `UserConversionType` exactly with

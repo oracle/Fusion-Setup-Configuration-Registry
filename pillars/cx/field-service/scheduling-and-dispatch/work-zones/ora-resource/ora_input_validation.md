@@ -13,7 +13,7 @@
 
 | Applies When | Result | Next Action | Resolver |
 |---|---|---|---|
-| A row has no Work_Zone_Name | Ignore the blank template row | Do not treat it as configuration data | |
+| A row is entirely blank, or has only a positive integer ID row counter and an optional active/inactive default status | Ignore template scaffolding | Any other populated field makes the row a candidate; missing label/name then fails validation, including explicit false/zero values | |
 | A row has a Work_Zone_Name | Candidate Work Zone | Apply field and design validation before preview | |
 
 ## Field Validation
@@ -30,3 +30,9 @@
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
 | WZ.VALIDATE_WORKBOOK | decision | 1 | validate_input | valid->WZ.ENFORCE_DESIGN;invalid->WZ.RETURN_ISSUES | none | stop | Before validating or previewing any Work Zone configuration from the workbook. |
+
+## Oracle source boundary (checked 2026-11-09)
+
+The latest release linked by the Field Service Help Center is [26D](https://docs.oracle.com/en/cloud/saas/readiness/service/26d/fscv-26d/index.html). The current cumulative [Add a Work Zone](https://docs.oracle.com/en/cloud/saas/field-service/faadu/add-a-work-zone-in-ffs.html) topic permits comma or newline delimiters and requires keys to be unique across work zones, including different organizations. Parse either delimiter without converting postal-code strings to numbers. Trailing empty delimiter lines are ignored; duplicates, including case-insensitive duplicates across zones, still block preview. Do not silently assign shared keys to one zone or remove coverage to pass validation.
+
+Keys and shapes must be unique within each zone and case-insensitively across active proposed zones. Inactive zones are ignored for cross-zone collisions. Report every conflicting key/shape and affected zone; never enable autoResolveConflicts implicitly. Source: [Oracle create Work Zone contract](https://docs.oracle.com/en/cloud/saas/field-service/cxfsc/op-rest-ofscmetadata-v1-workzones-post.html), checked 2026-11-14 (latest portal: 26D).

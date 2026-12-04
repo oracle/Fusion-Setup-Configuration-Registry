@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import io
 import json
 import os
 import posixpath
@@ -20,8 +21,10 @@ from xml.etree import ElementTree as ET
 
 try:
     import data_loader_metadata as metadata
+    import processing_limits as processing
 except ModuleNotFoundError:
     from scripts import data_loader_metadata as metadata
+    from scripts import processing_limits as processing
 
 
 MAX_SHEET_NAME_LENGTH = 30
@@ -63,6 +66,8 @@ _DISPLAY_DATE_TOKEN = re.compile(
 )
 _CELL_REF = re.compile(r"^([A-Z]+)([1-9][0-9]*)$")
 _ARTIFACT_WRITER = Path(__file__).with_name("artifact_xlsx_writer.cjs")
+_ARTIFACT_RUNTIME_TIMEOUT_SECONDS = 5 * 60
+_ARTIFACT_WORKBOOK_TIMEOUT_SECONDS = 30 * 60
 
 _STYLE_XML = base64.b64decode(
     "PHN0eWxlU2hlZXQgeG1sbnM9Imh0dHA6Ly9zY2hlbWFzLm9wZW54bWxmb3JtYXRzLm9yZy9zcHJlYWRzaGVldG1sLzIwMDYvbWFp"
@@ -248,6 +253,40 @@ class _Sheet:
     rows: tuple[tuple[str, ...], ...]
     # Parsed sheets omit empty rows; generated sheets use contiguous numbering.
     source_row_numbers: tuple[int, ...] = ()
+
+    @property
+    def row_numbers(self) -> tuple[int, ...]:
+        return self.source_row_numbers
+
+
+
+class SparseRow(list):
+    """Read-only, JSON-compatible row without allocating missing cell slots."""
+    def __init__(self, values, width=None):
+        self._values = dict(values)
+        self._width = width if width is not None else max(self._values, default=-1) + 1
+
+    def __len__(self): return self._width
+    def __iter__(self): return (self._values.get(i, "") for i in range(self._width))
+    def __getitem__(self, index):
+        if isinstance(index, slice):
+            return tuple(self[i] for i in range(*index.indices(self._width)))
+        if index < 0: index += self._width
+        if not 0 <= index < self._width: raise IndexError(index)
+        return self._values.get(index, "")
+    def __bool__(self): return bool(self._width)
+    def __contains__(self, value): return any(item == value for item in self)
+    def count(self, value): return sum(item == value for item in self)
+    def index(self, value, start=0, stop=None):
+        return tuple(self).index(value, start, self._width if stop is None else stop)
+    def copy(self): return list(self)
+    def __eq__(self, other): return tuple(self) == tuple(other)
+    def __ne__(self, other): return not self == other
+    def __repr__(self): return repr(tuple(self))
+    def __deepcopy__(self, memo): return self
+    def _immutable(self, *args, **kwargs): raise TypeError("Captured rows are immutable")
+    append = extend = insert = pop = remove = clear = sort = reverse = _immutable
+    __setitem__ = __delitem__ = __iadd__ = __imul__ = _immutable
 
 
 @dataclass(frozen=True)
@@ -490,6 +529,22 @@ def _app_properties_xml(sheet_list: tuple[_Sheet, ...]) -> bytes:
     return _xml_bytes(root)
 
 
+def _run_artifact_subprocess(
+    command: list[str], *, timeout: int, operation: str, **kwargs: Any
+) -> subprocess.CompletedProcess[str]:
+    try:
+        return subprocess.run(command, timeout=timeout, **kwargs)
+    except subprocess.TimeoutExpired as exc:
+        # Never expose the command or captured output: it may identify a private
+        # payload. subprocess.run terminates and waits for the timed-out child.
+        raise metadata.DataLoadError(
+            "process-timeout",
+            f"{operation} timed out after {timeout} seconds. "
+            "Workbook generation stopped; check the local workbook writer before trying again.",
+            response={"failureClass": "process_timeout", "timeoutSeconds": timeout},
+        ) from exc
+
+
 def _artifact_runtime_available(node: Path, node_modules: Path) -> bool:
     """Fall back only for missing dependencies; propagate broken-runtime errors."""
     try:
@@ -499,7 +554,7 @@ def _artifact_runtime_available(node: Path, node_modules: Path) -> bool:
         return False
     environment = os.environ.copy()
     environment["NODE_PATH"] = str(node_modules)
-    probe = subprocess.run(
+    probe = _run_artifact_subprocess(
         [str(node), "-e", """
 try {
     require.resolve("@oai/artifact-tool");
@@ -516,6 +571,8 @@ try {
         text=True,
         capture_output=True,
         check=False,
+        timeout=_ARTIFACT_RUNTIME_TIMEOUT_SECONDS,
+        operation="Workbook writer availability check",
     )
     if probe.returncode == 3:
         return False
@@ -598,13 +655,18 @@ def _write_generic_workbook(sheets: tuple[_Sheet, ...], output_path: Path) -> No
             archive.writestr("xl/_rels/workbook.xml.rels", _xml_bytes(relationships))
             for target, (content, _) in parts.items():
                 archive.writestr(target, content)
-        temporary_path.replace(output_path)
+        metadata.write_private_artifact(output_path, temporary_path.read_bytes())
     finally:
         temporary_path.unlink(missing_ok=True)
 
 
 def _write_workbook(sheets: Iterable[_Sheet], output_path: Path) -> None:
     sheet_list = tuple(sheets)
+    metadata.ensure_artifact_directory(output_path.parent)
+    if output_path.is_symlink():
+        raise metadata.DataLoadError(
+            "artifact-persistence", f"Refusing a symlink artifact destination: {output_path}"
+        )
     node_path = Path.home() / ".cache" / "codex-runtimes" / "codex-primary-runtime" / "dependencies" / "node"
     node = Path(os.environ.get("DATA_LOADER_ARTIFACT_NODE", node_path / "bin" / "node"))
     node_modules = Path(os.environ.get("DATA_LOADER_ARTIFACT_NODE_MODULES", node_path / "node_modules"))
@@ -614,7 +676,17 @@ def _write_workbook(sheets: Iterable[_Sheet], output_path: Path) -> None:
     if not _ARTIFACT_WRITER.is_file():
         raise OSError(f"Missing XLSX serializer: {_ARTIFACT_WRITER}")
 
-    output_path.parent.mkdir(parents=True, exist_ok=True)
+    # Serialize into a private staging directory; never give the external writer
+    # a final destination that could resolve through a file symlink.
+    with tempfile.TemporaryDirectory(prefix=".data-loader-workbook-", dir=output_path.parent) as directory:
+        staged_path = Path(directory) / output_path.name
+        _write_artifact_workbook(sheet_list, staged_path, node, node_modules)
+        metadata.write_private_artifact(output_path, staged_path.read_bytes())
+
+
+def _write_artifact_workbook(
+    sheet_list: tuple[_Sheet, ...], output_path: Path, node: Path, node_modules: Path
+) -> None:
     payload = {
         "outputPath": str(output_path.resolve()),
         "sheets": [
@@ -628,13 +700,15 @@ def _write_workbook(sheets: Iterable[_Sheet], output_path: Path) -> None:
     try:
         environment = os.environ.copy()
         environment["NODE_PATH"] = str(node_modules)
-        completed = subprocess.run(
+        completed = _run_artifact_subprocess(
             [str(node), str(_ARTIFACT_WRITER), str(input_path)],
             cwd=str(_ARTIFACT_WRITER.parent),
             env=environment,
             text=True,
             capture_output=True,
             check=False,
+            timeout=_ARTIFACT_WORKBOOK_TIMEOUT_SECONDS,
+            operation="Workbook creation",
         )
         if completed.returncode:
             detail = (completed.stderr or completed.stdout).strip()
@@ -805,6 +879,8 @@ def _safe_target(source: str, target: str) -> str:
         resolved = posixpath.normpath(posixpath.join(posixpath.dirname(source), target))
     if resolved in {"", ".", ".."} or resolved.startswith("../") or resolved.startswith("/"):
         raise metadata.DataLoadError("file-validation", "XLSX workbook contains an unsafe relationship target.")
+    if processing._is_ignored_normal_archive_member(resolved):
+        raise metadata.DataLoadError("file-validation", "XLSX relationship targets ignored OS metadata.")
     return resolved
 
 
@@ -818,53 +894,83 @@ def _relationship_source(name: str) -> str:
 
 def _xml(archive: zipfile.ZipFile, name: str) -> ET.Element:
     try:
-        return ET.fromstring(archive.read(name))
+        with archive.open(name) as stream:
+            return ET.parse(stream).getroot()
     except KeyError as exc:
         raise metadata.DataLoadError("file-validation", f"XLSX workbook is missing required part: {name}") from exc
     except (ET.ParseError, OSError, RuntimeError, zipfile.BadZipFile) as exc:
         raise metadata.DataLoadError("file-validation", f"Unable to parse XLSX workbook part {name}: {exc}") from exc
 
 
+def _metadata_elements(archive, name, wanted):
+    """Read attributes without retaining unrelated metadata element trees."""
+    with archive.open(name) as stream:
+        stack = []
+        for event, element in ET.iterparse(stream, events=("start", "end")):
+            if event == "start":
+                stack.append(element)
+                continue
+            tag = element.tag.rsplit("}", 1)[-1]
+            parent = stack[-2].tag.rsplit("}", 1)[-1] if len(stack) > 1 else None
+            if tag in wanted:
+                yield parent, tag, dict(element.attrib)
+            stack.pop()
+            if stack: stack[-1].remove(element)
+            element.clear()
+
+
+
 def _relationships(archive: zipfile.ZipFile, name: str) -> dict[str, tuple[str, str]]:
-    root = _xml(archive, name)
     source = _relationship_source(name)
-    return {rel.get("Id", ""): (rel.get("Type", ""), _safe_target(source, rel.get("Target", ""))) for rel in root.findall("pr:Relationship", _NS) if rel.get("TargetMode") != "External"}
+    return {item.get("Id", ""): (item.get("Type", ""), _safe_target(source, item.get("Target", "")))
+            for _parent, _tag_name, item in _metadata_elements(archive, name, {"Relationship"})
+            if item.get("TargetMode") != "External"}
 
 
 def _shared_strings(archive: zipfile.ZipFile) -> tuple[str, ...]:
     if "xl/sharedStrings.xml" not in archive.namelist(): return ()
-    root = _xml(archive, "xl/sharedStrings.xml")
-    return tuple("".join(node.text or "" for node in item.findall(".//x:t", _NS)) for item in root.findall("x:si", _NS))
+    values, fragments, stack = [], [], []
+    with archive.open("xl/sharedStrings.xml") as stream:
+        for event, item in ET.iterparse(stream, events=("start", "end")):
+            if event == "start":
+                stack.append(item)
+                if item.tag == _tag("si"): fragments = []
+                continue
+            if item.tag == _tag("t"): fragments.append(item.text or "")
+            if item.tag == _tag("si"):
+                values.append("".join(fragments))
+                fragments = []
+            stack.pop()
+            if stack: stack[-1].remove(item)
+            item.clear()
+    return tuple(values)
+
+
+def _date_styles(archive):
+    if "xl/styles.xml" not in archive.namelist(): return frozenset(), {}
+    formats, cell_formats = {}, []
+    for parent, tag, item in _metadata_elements(archive, "xl/styles.xml", {"numFmt", "xf"}):
+        if tag == "numFmt" and item.get("numFmtId", "").isdigit():
+            formats[int(item["numFmtId"])] = item.get("formatCode", "")
+        elif tag == "xf" and parent == "cellXfs":
+            cell_formats.append(int(item.get("numFmtId", "0")))
+    indexes, display = set(), {}
+    for index, number in enumerate(cell_formats):
+        code = formats.get(number, "")
+        normalized = re.sub(r'"[^"]*"|\\\\.|\[[^]]*\]', "", code.lower())
+        if number in _DATE_FORMAT_IDS or bool(re.search(r"[ymdhss]", normalized)):
+            indexes.add(index)
+        display[index] = formats.get(number, _BUILTIN_DATE_FORMATS.get(number, ""))
+    return frozenset(indexes), display
+
 
 
 def _date_style_indexes(archive: zipfile.ZipFile) -> frozenset[int]:
-    if "xl/styles.xml" not in archive.namelist(): return frozenset()
-    root = _xml(archive, "xl/styles.xml")
-    formats = {int(item.get("numFmtId", "-1")): item.get("formatCode", "") for item in root.findall("x:numFmts/x:numFmt", _NS) if item.get("numFmtId", "").isdigit()}
-    indexes: set[int] = set()
-    for index, xf in enumerate(root.findall("x:cellXfs/x:xf", _NS)):
-        num_fmt = int(xf.get("numFmtId", "0"))
-        code = formats.get(num_fmt, "")
-        normalized = re.sub(r'"[^"]*"|\\\\.|\[[^]]*\]', "", code.lower())
-        if num_fmt in _DATE_FORMAT_IDS or bool(re.search(r"[ymdhss]", normalized)):
-            indexes.add(index)
-    return frozenset(indexes)
+    return _date_styles(archive)[0]
 
 
 def _date_style_formats(archive: zipfile.ZipFile) -> dict[int, str]:
-    if "xl/styles.xml" not in archive.namelist():
-        return {}
-    root = _xml(archive, "xl/styles.xml")
-    custom = {
-        int(item.get("numFmtId", "-1")): item.get("formatCode", "")
-        for item in root.findall("x:numFmts/x:numFmt", _NS)
-        if item.get("numFmtId", "").isdigit()
-    }
-    return {
-        index: custom.get(int(xf.get("numFmtId", "0")),
-                          _BUILTIN_DATE_FORMATS.get(int(xf.get("numFmtId", "0")), ""))
-        for index, xf in enumerate(root.findall("x:cellXfs/x:xf", _NS))
-    }
+    return _date_styles(archive)[1]
 
 
 def _adf_rest_date_text(value: date | datetime, format_code: str) -> str:
@@ -993,62 +1099,82 @@ def _cell_value(
     raise metadata.DataLoadError("file-validation", f"XLSX workbook contains unsupported cell type: {cell_type}")
 
 
-def _read_sheet(
-    archive: zipfile.ZipFile,
-    name: str,
-    shared: tuple[str, ...],
-    date_styles: frozenset[int],
-    date_1904: bool,
-    *,
-    adf_rest_dates: bool = False,
-    date_formats: dict[int, str] | None = None,
-    enforce_header_width: bool = True,
-) -> tuple[tuple[tuple[str, ...], ...], tuple[int, ...]]:
-    root = _xml(archive, name)
-    rows: dict[int, dict[int, str]] = {}
-    for row in root.findall("x:sheetData/x:row", _NS):
-        for cell in row.findall("x:c", _NS):
-            reference = cell.get("r")
-            if not reference: raise metadata.DataLoadError("file-validation", "XLSX workbook contains a cell without a reference.")
-            row_number, column_number = _cell_coordinates(reference)
-            values = rows.setdefault(row_number, {})
-            if column_number in values:
-                raise metadata.DataLoadError("file-validation", f"Worksheet {name} contains duplicate cell {reference}.")
-            values[column_number] = _cell_value(
-                cell, shared, date_styles, date_1904,
-                adf_rest_dates=adf_rest_dates, date_formats=date_formats,
-            )
-    # A styled/explicitly empty cell must not enlarge the output rectangle.
-    populated = {
-        number: {column: value for column, value in values.items() if value != ""}
-        for number, values in rows.items()
-    }
-    populated = {number: values for number, values in populated.items() if values}
-    if not populated:
-        return (), ()
-    header_width = max(populated.get(1, {}), default=0)
-    result: list[tuple[str, ...]] = []
-    source_rows: list[int] = []
-    output_cells = 0
-    # Keep a missing header at physical row 1; never promote the first data row.
-    for number in sorted(populated.keys() | {1}):
-        values = populated.get(number, {})
-        last_column = max(values, default=0)
-        if enforce_header_width and header_width and last_column > header_width:
-            raise metadata.DataLoadError(
-                "file-validation",
-                f"Worksheet {name} cell {_column_name(last_column)}{number} contains data beyond the header columns.",
-            )
-        width = max(header_width, last_column)
-        output_cells += width
-        if output_cells > _MAX_SHEET_OUTPUT_CELLS:
-            raise metadata.DataLoadError(
-                "file-validation",
-                f"Worksheet {name} exceeds the output cell limit ({_MAX_SHEET_OUTPUT_CELLS}).",
-            )
-        result.append(tuple(values.get(column, "") for column in range(1, width + 1)))
-        source_rows.append(number)
-    return tuple(result), tuple(source_rows)
+def _sheet_events(archive, name, shared, date_styles, date_1904, *, adf_rest_dates=False, date_formats=None):
+    """Yield stored rows while releasing each cell as soon as it is decoded."""
+    previous = 0
+    seen_rows = set()
+    values = {}
+    row_number = None
+    with archive.open(name) as stream:
+        stack = []
+        for event, element in ET.iterparse(stream, events=("start", "end")):
+            if event == "start":
+                stack.append(element)
+                if element.tag == _tag("row"):
+                    values = {}
+                    row_number = int(element.get("r")) if element.get("r") else None
+                continue
+            if element.tag == _tag("c"):
+                _cell_coordinates(element.get("r", ""))
+                actual_row, column = processing._coordinates(element.get("r", ""), processing.current_limits(), name)
+                if row_number is None: row_number = actual_row
+                if actual_row != row_number:
+                    raise metadata.DataLoadError("file-validation", f"{name}: cell coordinate does not match its row.")
+                if column - 1 in values:
+                    raise metadata.DataLoadError("file-validation", f"Worksheet {name} contains duplicate cell {element.get('r')}.")
+                values[column - 1] = _cell_value(element, shared, date_styles, date_1904,
+                    adf_rest_dates=adf_rest_dates, date_formats=date_formats)
+                element.clear()
+                if len(stack) > 1: stack[-2].remove(element)
+            elif element.tag == _tag("row"):
+                row_number = row_number if row_number is not None else previous + 1
+                if row_number in seen_rows:
+                    raise metadata.DataLoadError("file-validation", f"{name}: duplicate row coordinate.")
+                seen_rows.add(row_number)
+                previous = row_number
+                yield {"number": row_number, "values": values}
+                element.clear()
+                if len(stack) > 1: stack[-2].remove(element)
+            elif not any(parent.tag == _tag("c") for parent in stack[:-1]):
+                element.clear()
+                if len(stack) > 1: stack[-2].remove(element)
+            stack.pop()
+
+
+
+def _workbook_events(content, source, adf_rest_dates=False):
+    """Worker-only parser; the entire immutable package has passed scan_zip."""
+    with zipfile.ZipFile(io.BytesIO(content)) as archive:
+        workbook_rels = _relationships(archive, "xl/_rels/workbook.xml.rels")
+        shared = _shared_strings(archive)
+        date_styles, date_formats = _date_styles(archive)
+        items, date_1904 = [], False
+        for _parent, tag, attributes in _metadata_elements(archive, "xl/workbook.xml", {"workbookPr", "sheet"}):
+            if tag == "workbookPr":
+                date_1904 = attributes.get("date1904") in {"1", "true", "True"}
+            else:
+                items.append(attributes)
+        seen_titles, seen_targets = set(), set()
+        for item in items:
+            relationship = workbook_rels.get(item.get(f"{{{_REL_NS}}}id", ""))
+            if not relationship or not relationship[0].endswith("/worksheet"):
+                raise metadata.DataLoadError("file-validation", "XLSX workbook has a worksheet without a valid relationship.")
+            title = item.get("name", "").casefold()
+            if title in seen_titles or relationship[1] in seen_targets:
+                raise metadata.DataLoadError("file-validation", "XLSX workbook has duplicate worksheet names or shared worksheet targets.")
+            seen_titles.add(title)
+            seen_targets.add(relationship[1])
+        for item in items:
+            relationship = workbook_rels.get(item.get(f"{{{_REL_NS}}}id", ""))
+            if not relationship or not relationship[0].endswith("/worksheet"):
+                raise metadata.DataLoadError("file-validation", "XLSX workbook has a worksheet without a valid relationship.")
+            title, state = item.get("name", ""), item.get("state", "visible")
+            yield {"sheet": title, "state": state}
+            for row in _sheet_events(archive, relationship[1], shared, date_styles, date_1904,
+                    adf_rest_dates=adf_rest_dates and state == "visible" and title != LEGACY_MAP_SHEET
+                        and not _is_set_commands_sheet(title), date_formats=date_formats):
+                yield row
+            yield {"end_sheet": True}
 
 
 def _is_set_commands_sheet(title: str) -> bool:
@@ -1056,36 +1182,46 @@ def _is_set_commands_sheet(title: str) -> bool:
     return " ".join(title.split()).casefold() in (SET_COMMANDS_SHEET, "setcommands")
 
 
+@processing.scoped
 def _read_workbook(path: Path, *, adf_rest_dates: bool = False) -> _Workbook:
-    try:
-        with zipfile.ZipFile(path) as archive:
-            if any(info.flag_bits & 0x1 for info in archive.infolist()): raise metadata.DataLoadError("file-validation", "Encrypted XLSX workbooks are not supported.")
-            workbook_rels = _relationships(archive, "xl/_rels/workbook.xml.rels")
-            shared, date_styles = _shared_strings(archive), _date_style_indexes(archive)
-            date_formats = _date_style_formats(archive) if adf_rest_dates else {}
-            workbook = _xml(archive, "xl/workbook.xml")
-            date_1904 = workbook.find("x:workbookPr", _NS) is not None and workbook.find("x:workbookPr", _NS).get("date1904") in {"1", "true", "True"}
-            sheets: list[_Sheet] = []
-            for item in workbook.findall("x:sheets/x:sheet", _NS):
-                relationship_id = item.get(f"{{{_REL_NS}}}id", "")
-                relationship = workbook_rels.get(relationship_id)
-                if not relationship or not relationship[0].endswith("/worksheet"): raise metadata.DataLoadError("file-validation", "XLSX workbook has a worksheet without a valid relationship.")
-                title = item.get("name", "")
-                state = item.get("state", "visible")
-                sheet_rows, source_rows = _read_sheet(
-                    archive, relationship[1], shared, date_styles, date_1904,
-                    adf_rest_dates=(
-                        adf_rest_dates and state == "visible" and title != LEGACY_MAP_SHEET
-                        and not _is_set_commands_sheet(title)
-                    ),
-                    date_formats=date_formats,
-                    enforce_header_width=(state == "visible" or title == LEGACY_MAP_SHEET),
-                )
-                sheets.append(_Sheet(title, state, sheet_rows, source_rows))
-            return _Workbook(tuple(sheets))
-    except metadata.DataLoadError: raise
-    except (OSError, zipfile.BadZipFile) as exc:
-        raise metadata.DataLoadError("file-validation", f"Unable to open XLSX workbook: {path}: {exc}") from exc
+    content = processing.read_source(path)
+    sheets = []
+    rows, numbers = [], []
+    import contextlib
+    with contextlib.closing(processing.worker_events("xlsx", content, str(path), adf_rest_dates=adf_rest_dates)) as events:
+        for event in events:
+            if "sheet" in event:
+                title, state = event["sheet"], event["state"]
+                rows, numbers = [], []
+            elif "number" in event:
+                values = {int(key): value for key, value in event["values"].items() if value != ""}
+                if values:
+                    numbers.append(event["number"])
+                    rows.append(SparseRow(values.items()))
+            elif "end_sheet" in event:
+                ordered = sorted(zip(numbers, rows))
+                if ordered and ordered[0][0] != 1:
+                    ordered.insert(0, (1, SparseRow(())))
+                numbers, rows = [], []
+                header_width = len(ordered[0][1]) if ordered else 0
+                output_cells = 0
+                for number, row in ordered:
+                    if (state == "visible" or title == LEGACY_MAP_SHEET) and header_width and len(row) > header_width:
+                        raise metadata.DataLoadError(
+                            "file-validation",
+                            f"Worksheet {title} cell {_column_name(len(row))}{number} contains data beyond the header columns.",
+                        )
+                    width = max(header_width, len(row))
+                    output_cells += width
+                    if output_cells > _MAX_SHEET_OUTPUT_CELLS:
+                        raise metadata.DataLoadError(
+                            "file-validation",
+                            f"Worksheet {title} exceeds the output cell limit ({_MAX_SHEET_OUTPUT_CELLS}).",
+                        )
+                    numbers.append(number)
+                    rows.append(SparseRow(row._values.items(), width))
+                sheets.append(_Sheet(title, state, tuple(rows), tuple(numbers)))
+    return _Workbook(tuple(sheets))
 
 
 HeaderMapper = Callable[[str, tuple[str, ...]], tuple[tuple[str, ...], tuple[int, ...], tuple[metadata.ColumnMapping, ...]]]
@@ -1145,6 +1281,7 @@ def _read_set_commands(workbook: _Workbook) -> tuple[tuple[str, str], ...]:
     return tuple(commands.items())
 
 
+@processing.scoped
 def read_xlsx_source(
     path: Path,
     *,
@@ -1156,7 +1293,7 @@ def read_xlsx_source(
 ) -> tuple[str, tuple[metadata.SourceSection, ...], str | None]:
     workbook = _read_workbook(path, adf_rest_dates=object_type == "ADF_REST")
     visible_sheets = [
-        sheet for sheet in workbook.sheets
+        _Sheet(sheet.title, sheet.state, ()) for sheet in workbook.sheets
         if sheet.state == "visible" and sheet.title != LEGACY_MAP_SHEET
         and not _is_set_commands_sheet(sheet.title)
     ]
@@ -1212,10 +1349,15 @@ def read_xlsx_source(
                 raise metadata.DataLoadError("file-validation", "The first visible XLSX worksheet must identify the top-level business object.")
         else:
             mappings = [(sheet.title, sheet.title) for sheet in visible_sheets]
-    converted_sections: list[tuple[str, tuple[str, ...], list[str]]] = []
+    lines = processing.TextOutput(str(path))
+    for parameter, value in _read_set_commands(workbook):
+        lines.line(f"SET {parameter} {value}")
+    root = business_object_name or root_discriminator
+    have_records = False
     sections: list[metadata.SourceSection] = []
     for sheet_name, discriminator in mappings:
         sheet = workbook.sheet(sheet_name)
+        workbook = _Workbook(tuple(item for item in workbook.sheets if item.title != sheet_name))
         rows = sheet.rows
         header = tuple(value.strip() for value in (rows[0] if rows else ()))
         if not header:
@@ -1245,7 +1387,9 @@ def read_xlsx_source(
             normalized = tuple(metadata.normalize_attribute_name(value) for value in data_header)
             retained_indexes = tuple(range(len(data_header)))
         if len(set(normalized)) != len(normalized): raise metadata.DataLoadError("file-validation", f"Sheet {sheet_name} has duplicate attribute columns.")
-        records: list[str] = []
+        emitted_header = discriminator != root
+        if emitted_header:
+            lines.line("METADATA|" + discriminator + "|" + "|".join(normalized))
         row_numbers = sheet.source_row_numbers or range(1, len(rows) + 1)
         for row_number, row in zip(row_numbers[1:], rows[1:]):
             source_values = tuple((list(row) + [""] * len(header))[:len(header)])
@@ -1261,7 +1405,11 @@ def read_xlsx_source(
                 raise metadata.DataLoadError(
                     "file-validation", f"Sheet {sheet_name} contains a line break."
                 )
-            records.append(
+            if not emitted_header:
+                lines.line("METADATA|" + discriminator + "|" + "|".join(normalized))
+                emitted_header = True
+            have_records = True
+            lines.line(
                 (("DELETE" if action == "DELETE" else "MERGE") if object_type == "ADF_VO"
                  else dat_record_directive(normalized, values))
                 + "|"
@@ -1269,18 +1417,10 @@ def read_xlsx_source(
                 + "|"
                 + "|".join(escape_dat_value(value) for value in values)
             )
-        converted_sections.append((discriminator, normalized, records))
         sections.append(metadata.SourceSection(discriminator, normalized))
-    root = business_object_name or root_discriminator
-    if not any(records for _discriminator, _header, records in converted_sections):
+    if not have_records:
         raise metadata.DataLoadError("file-validation", "XLSX workbook must include at least one data row.")
-    lines: list[str] = [f"SET {parameter} {value}" for parameter, value in _read_set_commands(workbook)]
-    for discriminator, header, records in converted_sections:
-        if discriminator == root and not records:
-            continue
-        lines.append("METADATA|" + discriminator + "|" + "|".join(header))
-        lines.extend(records)
-    return "\n".join(lines), tuple(sections), business_object_name
+    return lines.getvalue(), tuple(sections), business_object_name
 
 
 def xlsx_to_dat(

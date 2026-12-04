@@ -23,6 +23,7 @@ outputs:
   - "skill_run_record"
   - "token_usage_record"
 depends_on:
+  - "erp.financials.users-and-security.manage-data-access-for-users"
   - "shared.implementation-planning.offering-task-map-builder"
   - "shared.implementation-planning.task-dependency-resolver"
   - "shared.setup-export.functional-area-export"
@@ -91,6 +92,7 @@ required_setup_tasks:
   - "ORA_WIE_SMART_OPERATIONS_CONFIGURATIONS"
   - "CUSTOM_MANUFACTURING_WD_NAME"
   - "CUSTOM_MANUFACTURING_STD_OPERATIONS"
+  - "ORA_RCS_MANAGE_MFG_PLANT_DATA_ACCESS_FOR_USERS"
 applicability:
   industries:
     - "All"
@@ -135,6 +137,7 @@ Use this functional-area skill after Manufacturing and Supply Chain Materials Ma
 13. [Smart Operations Configurations](smart-operations-configurations/SKILL.md) (`ORA_WIE_SMART_OPERATIONS_CONFIGURATIONS`)
 14. [Manufacturing Work Definition Names](manufacturing-work-definition-names/SKILL.md) (`CUSTOM_MANUFACTURING_WD_NAME`)
 15. [Manufacturing Standard Operations](manufacturing-standard-operations/SKILL.md) (`CUSTOM_MANUFACTURING_STD_OPERATIONS`)
+16. [Manage Manufacturing Plant Data Access for Users](manage-manufacturing-plant-data-access-for-users.md) (`ORA_RCS_MANAGE_MFG_PLANT_DATA_ACCESS_FOR_USERS`)
 
 ## Inputs
 

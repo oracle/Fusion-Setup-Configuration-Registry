@@ -14,7 +14,6 @@ Pillar teams should consume core skills instead of duplicating authentication, A
 | `fusion-api` | REST, FSM REST, ESS, and API error handling primitives. |
 | `data-loaders` | FBDI, HDL, spreadsheet loader, and file-transfer primitives. |
 | `diagnostics` | Environment health, role access, and instance capability checks. |
-| `fusion-dev` | Fusion development utilities, repository onboarding, catalog and hierarchy-browser management (`fusion-dev/catalog-management/`), and skill generation helpers. |
 | `project-mgmt` | Local project state, artifact registry, artifact versioning, and configuration baseline management. |
 
 ## Local Validation Reporting

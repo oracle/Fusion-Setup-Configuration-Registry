@@ -60,6 +60,6 @@ Do not rewrite a supplied ZIP, fabricate consent, or guess its source system.
 ## Scope of implementation
 
 This gate covers declared EBS period-create designs in the existing offline
-normalization/build/validation path. It is not an automatic EBS source detector
-or an executable R12 XML converter. Post-import updates preserve the actual
+normalization/build/validation path. It is not an automatic EBS source detector.
+Post-import updates preserve the actual
 existing Fusion identity; this rule adds no rename/update capability.

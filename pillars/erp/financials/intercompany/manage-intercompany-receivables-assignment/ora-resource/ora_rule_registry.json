@@ -1,0 +1,230 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "FUN_MANAGE_INTERCOMPANY_RECEIVABLES_ASSIGNMENT",
+      "task_name": "Manage Intercompany Receivables Assignment",
+      "start_node": "ICRA_INPUT",
+      "nodes": [
+        {
+          "id": "ICRA_INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "success": "ICRA_REFERENCES",
+            "failure": "ICRA_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate observed package shape and assignment-specific source constraints; classify delegated native checks separately and refuse unsupported clearing",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICRA_REFERENCES",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "success": "ICRA_DEPENDENCIES",
+            "failure": "ICRA_ISSUES"
+          },
+          "prerequisites": [
+            "ICRA_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve assignment and reference contracts; incomplete lookup rows block execution",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 114
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICRA_DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "success": "ICRA_DEFAULTS",
+            "failure": "ICRA_ISSUES"
+          },
+          "prerequisites": [
+            "ICRA_REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require source-backed dependency evidence; no inferred local authority",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICRA_DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "success": "ICRA_DESIGN",
+            "failure": "ICRA_ISSUES"
+          },
+          "prerequisites": [
+            "ICRA_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only evidenced native representations; no silent reference or business default",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 24
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICRA_DESIGN",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "success": "ICRA_HANDOFF",
+            "failure": "ICRA_ISSUES"
+          },
+          "prerequisites": [
+            "ICRA_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Enforce supported assignment operation, references and native readiness without inferred authority",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 48
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICRA_HANDOFF",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "import_ready": "ICRA_READY",
+            "identical": "ICRA_UNCHANGED",
+            "failure": "ICRA_ISSUES"
+          },
+          "prerequisites": [
+            "ICRA_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require retained preflight, applicable validation_deferred_to_import warnings and task-owned disclosure before unchanged Core preview; identical outcome requires complete comparison",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 83
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICRA_READY",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "ICRA_HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Preflight complete; Core approval and native execution remain separate",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 84
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICRA_UNCHANGED",
+          "node_type": "terminal",
+          "sequence": 71,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "ICRA_HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Proven equivalent definition; return no-op without submission",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 85
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICRA_ISSUES",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Stop with actionable blockers; do not represent incomplete task as ready",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 86
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

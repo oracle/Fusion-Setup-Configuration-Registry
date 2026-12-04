@@ -1,6 +1,7 @@
 # Selected persisted-value evidence
 
 
+
 `scripts/customer_value_review.py:analyze` is an offline comparison function.
 Pass the candidate ZIP bytes, declared create/update/mixed intent, environment,
 identity evidence, after-phase ownership evidence and value evidence. It

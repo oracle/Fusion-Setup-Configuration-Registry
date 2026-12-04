@@ -12,7 +12,6 @@
 
 | Situation | What Happens |
 |---|---|
-| data_loader_execution is selected | The REST baseline lookup is not run; Core Data Loader selects its own documented read-only metadata checks. |
 | ora_rest_execution is selected | GET parents first, then GET the work-schedule item collection; do not use stale workbook values as a substitute for a current baseline. |
 
 ## Task Nodes

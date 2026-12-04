@@ -7,6 +7,7 @@ import importlib.util
 import json
 from pathlib import Path
 import sys
+from types import ModuleType
 
 TASK_ROOT = Path(__file__).resolve().parents[1]
 CONTRACT_PATH = TASK_ROOT / "e2e-adapter.json"
@@ -29,7 +30,10 @@ def _load_runtime():
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
-    return module
+    bound = ModuleType(spec.name + "_bound")
+    bound.__dict__["__builtins__"] = module.__dict__["__builtins__"]
+    module.bind_runtime(vars(bound), contract_path=CONTRACT_PATH)
+    return bound
 
 
 try:

@@ -1,0 +1,229 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "AP_MANAGE_PAYABLES_LOOKUPS",
+      "task_name": "Manage Payables Lookups",
+      "start_node": "APLKP.INPUT",
+      "nodes": [
+        {
+          "id": "APLKP.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "APLKP.LOOKUPS",
+            "missing_or_invalid": "APLKP.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Read, type/code create or existing type update; reject code updates before lookup",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APLKP.LOOKUPS",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "APLKP.DEPENDENCIES",
+            "unresolved": "APLKP.ERROR"
+          },
+          "prerequisites": [
+            "APLKP.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "For type create resolve absence and module ownership through the bounded split-scope BOSS reference route; otherwise discover omitted view and use resolve_payables_lookup_parent_context: sufficient current export evidence skips parent REST for view-200 code creation, missing or incomplete evidence uses the exact REST resolver; resolve other applicable resources through core",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 53
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APLKP.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "APLKP.DEFAULTS",
+            "unresolved": "APLKP.ERROR"
+          },
+          "prerequisites": [
+            "APLKP.LOOKUPS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate references required by the selected operation; reuse sufficient exported parent context for view-200 FSM code creation without repeating parent REST resolution",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 31
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APLKP.DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "APLKP.DESIGN",
+            "unresolved": "APLKP.ERROR"
+          },
+          "prerequisites": [
+            "APLKP.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only the selected type/code create default; keep type updates minimal",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 27
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APLKP.DESIGN",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "APLKP.GATE",
+            "blocked": "APLKP.ERROR"
+          },
+          "prerequisites": [
+            "APLKP.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate business policy for the selected REST effect or view-200 FSM package preflight; code-only preparation is not import readiness",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 61
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APLKP.GATE",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "APLKP.RETURN_VALIDATION",
+            "blocked": "APLKP.ERROR"
+          },
+          "prerequisites": [
+            "APLKP.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return rule readiness to the selected REST workflow or Core Data Loader FSM preflight; preparation alone is not readiness to import",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 68
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APLKP.RETURN_VALIDATION",
+          "node_type": "terminal",
+          "sequence": 65,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "APLKP.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return validation results; the selected caller retains package validation, preview, approval, execution and verification",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 69
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APLKP.ERROR",
+          "node_type": "step",
+          "sequence": 70,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "disclosed": "APLKP.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Disclose the exact rule, reference, approval or REST failure",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 70
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APLKP.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return blocking issues and a safe resume action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 71
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

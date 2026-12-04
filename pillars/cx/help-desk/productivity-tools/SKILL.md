@@ -135,28 +135,30 @@ Use this functional-area skill after Help Desk scope is confirmed and the projec
 Use the generated setup-task metadata files for task-level planning and sequencing. Track token usage for any generated project artifact or skill-run record using the manifest policy.
 
 
-## Assisted Task Handoff
+## Standalone Help Desk Dynamic Links Read
 
-Load the exact Service task and five rule resources named in each Help Desk
-flat task's Guard Rails. Those handoff rules take precedence over generic
-CSV/FSM package instructions. Evaluate only the requested operation as assisted
-guidance while preserving Help Desk offering, task identity/sequence, project,
-environment, source provenance and Run Book binding.
+For an explicit fetch, delegate to `cx.service.productivity-tools`, exact
+`manage-service-request-dynamic-links.md` use case `view_help_desk_dynamic_links`.
+The Service skill owns the Help Desk-specific discovery, scope checks, pagination,
+error handling and core REST transport. Pass the original Help Desk offering,
+functional area, task/sequence, environment, optional project and Run Book binding
+unchanged; select neither the native CRM branch nor an independent HTTP route.
+Return transient results when no Help Desk project is selected. Requested
+persistence uses the existing selected Help Desk workspace only.
 
-The current core resolver reports these tasks as skipped because this overlay
-has no local ora-resource directory. It does not select the Service registry.
-Never report that result as canonical validation or use it to continue a load.
-Missing guidance or unresolved Help Desk applicability blocks readiness.
+## Assisted Task Handoff and Mutation Boundary
 
-This overlay enables guidance/readiness only. Create, update, delete and import
-stop before source preparation, preview or external writes until a supported
-Help Desk task-validation path, operation-specific same-task contract and owning
-workflow are separately established. ZIP shape, catalog flags, prior approval
-and historical runs do not clear these prerequisites. Do not rewrite source
-context, request duplicate approval or substitute REST, browser or importer.
-Live reads also require a separately selected supported project read step.
+Tags remain assisted guidance/readiness only. For Dynamic Links operations other
+than the named read, load the exact inherited task and five Service resources for
+assisted applicability review while preserving Help Desk identity; incompatible
+CRM scope blocks rather than rewriting source context.
 
-Preserve explicit Tag boolean intent and exported update flags. Default only
-omitted create intent to true for explicit administrator intent, otherwise
-false; FSM encoding still requires exact same-task export/XML evidence. Record
-sanitized review results through the existing Help Desk project services.
+This overlay has no local ora-resource directory. Core canonical task validation
+therefore remains skipped, not passed. The explicitly delegated Service read
+workflow does not use that result as validation or execution authority.
+
+All create, update, delete, export/import, profile changes and load-source preparation
+remain blocked until an independently supported Help Desk contract, task-validation
+path and owning workflow are selected. Do not substitute REST/browser/importer
+writes, reuse old approval or request duplicate load approval. Successful reads
+prove no write readiness. Preserve Tag intent/default rules in its task guidance.

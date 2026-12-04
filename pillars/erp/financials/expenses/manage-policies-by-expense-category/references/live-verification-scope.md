@@ -1,7 +1,7 @@
 # Live verification scope
 
 The selected five-category creation case passed native import and independently
-captured fresh-export reconciliation on cptcwxaqy, release 11.13.27.04.0. All
+captured fresh-export reconciliation on historical-target-withheld, release 11.13.27.04.0. All
 110 requirements passed with zero mismatches. Baseline business-row preservation
 passed across all 19 entities. The FSM process log reported 18 successful objects,
 zero failed objects and zero warnings; those object counts are not physical-row

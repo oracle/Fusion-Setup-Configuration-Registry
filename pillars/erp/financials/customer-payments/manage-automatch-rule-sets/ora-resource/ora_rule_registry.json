@@ -1,0 +1,304 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "AR_MANAGE_AUTOMATCH_RULE_SETS",
+      "task_name": "Manage AutoMatch Rule Sets",
+      "start_node": "AM.DEFAULT",
+      "nodes": [
+        {
+          "id": "AM.DEFAULT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "AM.INPUT",
+            "missing": "AM.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Apply only omission defaults and record their origin",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 21
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AM.INPUT",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "AM.DESIGN",
+            "invalid": "AM.ERROR"
+          },
+          "prerequisites": [
+            "AM.DEFAULT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate each normalized header and its own two ordered lists",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 30
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AM.DESIGN",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "AM.SET",
+            "invalid": "AM.ERROR"
+          },
+          "prerequisites": [
+            "AM.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate effective design and compute the two exact expressions before resolving target identities",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 50
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AM.SET",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "AM.NAMES",
+            "unresolved": "AM.SET_SNAPSHOT"
+          },
+          "prerequisites": [
+            "AM.DESIGN"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Execute resolve_automatch_set for each distinct requested set",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 30
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AM.SET_SNAPSHOT",
+          "node_type": "decision",
+          "sequence": 45,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "AM.NAMES",
+            "unknown": "AM.ERROR"
+          },
+          "prerequisites": [
+            "AM.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "On the unresolved AM.SET outcome, evaluate verify_automatch_set_snapshot. Advance only for a uniquely confirmed set.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 31
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AM.NAMES",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "empty": "AM.PACKAGE",
+            "existing": "AM.ERROR",
+            "failure": "AM.FSM"
+          },
+          "prerequisites": [
+            "AM.DESIGN"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Require resolved set evidence and execute find_automatch_name for every candidate",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 32
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AM.FSM",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "empty": "AM.PACKAGE",
+            "existing": "AM.ERROR",
+            "unknown": "AM.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "On failed primary branch delegate the data export and evaluate verify_automatch_data_export for all unresolved keys",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 33
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AM.PACKAGE",
+          "node_type": "decision",
+          "sequence": 70,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "AM.GATE",
+            "blocked": "AM.ERROR"
+          },
+          "prerequisites": [
+            "AM.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require resolved sets and exactly the selected successful absence path for every key, then verify the prepared two-object package",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AM.GATE",
+          "node_type": "decision",
+          "sequence": 80,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "AM.READY",
+            "blocked": "AM.ERROR"
+          },
+          "prerequisites": [
+            "AM.PACKAGE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return validated candidate and ordered results to Data Loader for its approval preview",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 42
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AM.ERROR",
+          "node_type": "step",
+          "sequence": 90,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "handled": "AM.ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Record failure class, evidence and resume action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 43
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AM.ISSUES",
+          "node_type": "terminal",
+          "sequence": 100,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return actionable issues",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AM.READY",
+          "node_type": "terminal",
+          "sequence": 110,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "AM.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return success to the owning Task Hook",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 45
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

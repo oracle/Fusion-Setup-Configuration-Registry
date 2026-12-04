@@ -31,6 +31,15 @@ from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
 
+# Shared Payables context policy. Ship the parent scripts directory with tasks.
+_PAYABLES_SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
+if str(_PAYABLES_SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(_PAYABLES_SCRIPTS))
+from resolve_enterprise_context import (  # noqa: E402
+    resolve_operations as _shared_resolve_enterprise_operations,
+    select_enterprise_id as _shared_select_enterprise_id,
+)
+
 SCHEMA_VERSION = "fscr-fsm-task-adapter-v1"
 MAX_MEMBER_BYTES = 10 * 1024 * 1024
 MAX_TOTAL_BYTES = 100 * 1024 * 1024
@@ -117,6 +126,13 @@ def _validate_blueprint_reference_provenance(blueprint: dict[str, Any], baseline
                  if isinstance(op, dict) and isinstance(op.get("setResolution"), dict)]
     for receipt in receipts:
         _validate_reference_provenance(receipt.get("provenance"), blueprint.get("referenceContext"), baseline)
+
+
+def _resolve_payables_enterprise_context(contract, blueprint, baseline):
+    try:
+        return _shared_resolve_enterprise_operations(contract, blueprint, baseline)
+    except ValueError as exc:
+        raise AdapterError(str(exc)) from exc
 
 
 def _sha256_bytes(value: bytes) -> str:
@@ -1003,6 +1019,8 @@ def _normalized_blueprint(
         "warnings": warnings,
         "evidenceUnresolvedUpdateOverrides": evidence_overrides,
     }
+    if "enterpriseContext" in design:
+        blueprint["enterpriseContext"] = design["enterpriseContext"]
     return blueprint
 
 
@@ -1160,6 +1178,7 @@ def _validate_blueprint(
     operations = blueprint.get("operations")
     if not isinstance(operations, list) or not operations:
         raise AdapterError("Blueprint must contain at least one operation.")
+    _resolve_payables_enterprise_context(contract, blueprint, baseline)
     entities = _entity_map(contract)
     allowed = set(contract["normalization"]["supportedOperations"])
     _validate_blueprint_reference_provenance(blueprint, baseline)
@@ -1600,6 +1619,7 @@ def normalize_design(
     baseline = _read_package(baseline_path, contract)
     design = _read_json(design_path)
     blueprint = _normalized_blueprint(contract, design)
+    _resolve_payables_enterprise_context(contract, blueprint, baseline)
     _validate_blueprint(contract, blueprint, baseline)
     _validate_shared_invoice_contract(contract, blueprint, baseline)
     requirements = _requirements(contract, blueprint)

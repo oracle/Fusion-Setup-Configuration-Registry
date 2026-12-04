@@ -1,6 +1,7 @@
 # Before-state target intent
 
 
+
 For the supported existing-target API route, use the raw collection/replay and
 `customer_api_target_review` contract in [assisted evidence](assisted-evidence.md).
 Its explicit plan binds the collection hash and contains one intent per row/entity.

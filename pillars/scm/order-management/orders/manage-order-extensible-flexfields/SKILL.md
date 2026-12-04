@@ -19,7 +19,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "SCM order management pillar team"
-version: "0.1.5"
+version: "0.1.6"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -146,6 +146,18 @@ Pass the exact flexfield code and task context to the core skill. The core EFF
 workflow owns read-before-write checks, setup-data export and import routing,
 deployment status, and the explicit approval gate immediately before a
 mutating operation. Do not infer, substitute, or broaden the code list.
+
+## Defaulting Rules
+
+Apply these during source preparation, before Data Loader captures the archive.
+Preserve nonblank existing values. An unfinished export is not missing setup data.
+
+| Field | Default Value | Applies When |
+|---|---|---|
+| FlexfieldUsageCode | DOO_HEADERS_ADD_INFO | Header usage code or parent row is absent; include the parent using validated application/root keys and the current CSV schema. |
+| FlexfieldUsageCode | DOO_FULFILL_LINES_ADD_INFO | Line usage code or parent row is absent; include the parent using validated application/root keys and the current CSV schema. |
+| Root Delimiter | - | Exported value is blank. |
+| Context AdvancedQueryFlag | Blank/null (empty CSV cell) | Creating a single-row context; do not default to N. Leave existing and multirow contexts unchanged. |
 
 ## Oracle Order Management EFF Guidelines
 
@@ -289,8 +301,8 @@ application flexfield-usage parent row; never leave
 1. Export the current setup data for the exact approved flexfield code and
    application ID. Copy the exact matching row from
    `ORA_FND_APP_DESCRIPTIVE_FLEXFIELD_USAGE.csv` into the immutable import
-   archive. For Order Management EFFs, retain the exported
-   `FlexfieldUsageCode`; do not invent or substitute it.
+   archive. Preserve a nonblank `FlexfieldUsageCode`; otherwise apply the
+   defaulting rules and include the resolved usage parent.
 2. Include the matching `FND_APP_DESCRIPTIVE_FLEXFIELD.csv` root row with the
    usage row. Validate the root code and application ID match every child row.
 3. For a context usage change, include the usage parent plus the exact
@@ -301,13 +313,13 @@ application flexfield-usage parent row; never leave
    the required context usage/category rows, the
    `ORA_FND_APP_DESCRIPTIVE_FLEXFIELD_PAGE.csv` row, and the
    `ORA_FND_APP_DESCRIPTIVE_FLEXFIELD_PAGE_TASK_FLOW.csv` row. Preserve the
-   exported category and usage codes, and validate page and context sequence
-   values before archive creation.
+   exported category code and the resolved usage code, and validate page and
+   context sequence values before archive creation.
 5. Check the live export for the exact usage, page code, and page/context
    association first. If it already matches the requested values, return a
    no-change result instead of importing a duplicate. If the usage parent is
-   missing or ambiguous, stop with `catalog_or_metadata_mismatch`; do not build
-   an orphan page or context-usage row.
+   still missing after defaulting, or is ambiguous, stop with
+   `catalog_or_metadata_mismatch`; do not build an orphan page or context-usage row.
 
 
 

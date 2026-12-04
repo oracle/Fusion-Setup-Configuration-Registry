@@ -82,6 +82,7 @@ required_setup_tasks:
   - "ORA_RCS_MANAGE_TRANSIT_TIMES_DESCRIPTIVE_FLEXFIELDS"
   - "ORA_RCS_MANAGE_CARRIERS_VALUE_SETS"
   - "ORA_RCS_MANAGE_TRANSIT_TIMES_VALUE_SETS"
+  - "ORA_RCS_MANAGE_SHIPPING_LOOKUPS"
 applicability:
   industries:
     - "All"
@@ -117,6 +118,7 @@ Use this functional-area skill after Manufacturing and Supply Chain Materials Ma
 4. [Manage Transit Times Descriptive Flexfields](manage-transit-times-descriptive-flexfields.md) (`ORA_RCS_MANAGE_TRANSIT_TIMES_DESCRIPTIVE_FLEXFIELDS`)
 5. [Manage Carriers Value Sets](manage-carriers-value-sets.md) (`ORA_RCS_MANAGE_CARRIERS_VALUE_SETS`)
 6. [Manage Transit Times Value Sets](manage-transit-times-value-sets.md) (`ORA_RCS_MANAGE_TRANSIT_TIMES_VALUE_SETS`)
+7. [Manage Carriers Lookups](manage-carriers-lookups.md) (`ORA_RCS_MANAGE_SHIPPING_LOOKUPS`)
 
 ## Inputs
 

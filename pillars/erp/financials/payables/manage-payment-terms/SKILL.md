@@ -122,8 +122,8 @@ This task supports creating and updating Payment Terms setup records. It does no
   parent is absent from both the explicit operations and the fresh baseline;
   validation must reject missing or changed supporting parents.
   Fusion can mark a child-only archive as successfully imported while skipping
-  its update. The non-production `AP_TERM_LINE` test proved this behavior:
-  a child-only `DueDays` change remained unpersisted after a successful import.
+  its update. For example, a child-only `DueDays` change can leave the installment's
+  existing value unchanged even when the import reports success.
 - A new `AP_TERM_HEADER` must include at least one explicitly requested
   `AP_TERM_LINE` installment for that same header in the package. This applies
   to enabled and disabled new terms. A set assignment or translation does not
@@ -285,35 +285,126 @@ an API path, query or fragment. A template-only label requires an empty package.
 
 ## EBS Migration to Fusion
 
-Use this section for user-declared EBS / E-Business Suite / R12 payment-term
-migration. These names are synonymous for this workflow; XML view names and
-minimum API/patch metadata do not prove a particular EBS release. Treat the XML
-as source data, keep it unchanged, and build a separate target-format candidate.
+Before processing this migration, read and apply the
+[Common EBS Migration Rules](../SKILL.md#common-ebs-migration-rules).
 
-### Review and map EBS payment terms to Fusion
+### Source XML structure
 
-An `APTermsTLVO` XML record can combine header settings, translated text and
-nested `APTermsLinesVO` installments. Its view-object name does not mean every
+Inventory source headers, language rows, installments and populated fields.
+   Record every source-to-target mapping and any user decisions; preserve dates,
+   blanks, zeros and names without cleanup. All fields having a destination is
+   a mapping result, not an import-validity claim.
+
+### XML tag-to-CSV mapping
+
+An XML record within an `APTermsTLVO` tag can combine header settings, translated
+text and installments within nested `APTermsLinesVO` XML tags. The tag name does not mean every
 field must load into Fusion `AP_TERMS_TL`. The 22 header settings absent from
 Fusion TL have exact-name locations in Fusion B; these are stored values, not
 derived replacements. Use the following business mapping through FSM entities,
 not direct table writes:
 
-| Source content | Fusion storage / FSM destination | Handling |
+#### Header — `AP_TERM_HEADER.csv` (`AP_TERMS_B`)
+
+| EBS XML tag | Fusion CSV field | Treatment |
 | --- | --- | --- |
-| `EnabledFlag`, `DueCutoffDay`, `Type`, `StartDateActive`, `EndDateActive`, `Rank`, `AttributeCategory`, `Attribute1`…`Attribute15` on the EBS header/TL representation | `AP_TERMS_B` / `AP_TERM_HEADER.csv` | Map the 22 settings to their same-named FSM header fields; do not discard them as missing from TL. Validate their target meaning and values, including `Type=STD` and supported enabled flags, even if an EBS schema description labels a source field unused. |
-| `Name`, `Description`, `Language`, `SourceLang` | `AP_TERMS_TL` / `AP_TERM_HEADER_TRANSLATION.csv`, with `Name` also the logical header key and `Description` represented on `AP_TERM_HEADER.csv` | Preserve source-language text and translation identity. Keep header/translation names and descriptions consistent with the approved language mapping and existing US-alias behavior. Do not move language columns into B. |
-| Nested `APTermsLinesVO` installment fields | `AP_TERMS_LINES` / `AP_TERM_LINE.csv` | Preserve `SequenceNum`, due basis/method, discount tiers, attributes, `FixedDate` and `Calendar`; bind each line to `AP_TERM_HEADER.Name`. |
-| Selected Fusion reference-data set assignments | `AP_TERMS_ST` / `AP_TERM_SUBSCRIPTION.csv` | Obtain the user's intended sets and resolve their SetCodes under the existing reference rules. Do not invent a set assignment when the XML supplies none. |
+| `Name` | `Name` | Same-name mapping; existing header/defaulting rules apply. |
+| `Description` | `Description` | Same-name mapping; existing header/defaulting rules apply. |
+| `EnabledFlag` | `EnabledFlag` | Same-name mapping; existing header/defaulting rules apply. |
+| `DueCutoffDay` | `DueCutoffDay` | Same-name mapping; existing header/defaulting rules apply. |
+| `Type` | `Type` | Same-name mapping; existing header/defaulting rules apply. |
+| `StartDateActive` | `StartDateActive` | Same-name mapping; existing header/defaulting rules apply. |
+| `EndDateActive` | `EndDateActive` | Same-name mapping; existing header/defaulting rules apply. |
+| `Rank` | `Rank` | Same-name mapping; existing header/defaulting rules apply. |
+| `AttributeCategory` | `AttributeCategory` | Same-name mapping; existing header/defaulting rules apply. |
+| `Attribute1` | `Attribute1` | Same-name mapping; existing header/defaulting rules apply. |
+| `Attribute2` | `Attribute2` | Same-name mapping; existing header/defaulting rules apply. |
+| `Attribute3` | `Attribute3` | Same-name mapping; existing header/defaulting rules apply. |
+| `Attribute4` | `Attribute4` | Same-name mapping; existing header/defaulting rules apply. |
+| `Attribute5` | `Attribute5` | Same-name mapping; existing header/defaulting rules apply. |
+| `Attribute6` | `Attribute6` | Same-name mapping; existing header/defaulting rules apply. |
+| `Attribute7` | `Attribute7` | Same-name mapping; existing header/defaulting rules apply. |
+| `Attribute8` | `Attribute8` | Same-name mapping; existing header/defaulting rules apply. |
+| `Attribute9` | `Attribute9` | Same-name mapping; existing header/defaulting rules apply. |
+| `Attribute10` | `Attribute10` | Same-name mapping; existing header/defaulting rules apply. |
+| `Attribute11` | `Attribute11` | Same-name mapping; existing header/defaulting rules apply. |
+| `Attribute12` | `Attribute12` | Same-name mapping; existing header/defaulting rules apply. |
+| `Attribute13` | `Attribute13` | Same-name mapping; existing header/defaulting rules apply. |
+| `Attribute14` | `Attribute14` | Same-name mapping; existing header/defaulting rules apply. |
+| `Attribute15` | `Attribute15` | Same-name mapping; existing header/defaulting rules apply. |
 
-Where multiple language records represent one term, consolidate only the shared
-header identity, keeping each requested translation and installment relationship.
-Compare repeated header and line values before consolidation. Disclose identical
-duplicates and conflicts and obtain a user decision before merging, excluding or
-changing source records; never choose first/last silently. A destination name
-match is not permission to overwrite an existing term.
+#### Installments — `AP_TERM_LINE.csv` (`AP_TERMS_LINES`)
 
-### Fields outside this extract and supporting references
+| EBS XML tag | Fusion CSV field | Treatment |
+| --- | --- | --- |
+| Header XML tag `Name` | `AP_TERM_HEADER.Name` | Keep the exact owning header key. |
+| `SequenceNum` | `SequenceNum` | Same-name mapping; existing installment/discount rules apply. |
+| `DuePercent` | `DuePercent` | Same-name mapping; existing installment/discount rules apply. |
+| `DueAmount` | `DueAmount` | Same-name mapping; existing installment/discount rules apply. |
+| `DueDays` | `DueDays` | Same-name mapping; existing installment/discount rules apply. |
+| `DueDayOfMonth` | `DueDayOfMonth` | Same-name mapping; existing installment/discount rules apply. |
+| `DueMonthsForward` | `DueMonthsForward` | Same-name mapping; existing installment/discount rules apply. |
+| `DiscountPercent` | `DiscountPercent` | Same-name mapping; existing installment/discount rules apply. |
+| `DiscountDays` | `DiscountDays` | Same-name mapping; existing installment/discount rules apply. |
+| `DiscountDayOfMonth` | `DiscountDayOfMonth` | Same-name mapping; existing installment/discount rules apply. |
+| `DiscountMonthsForward` | `DiscountMonthsForward` | Same-name mapping; existing installment/discount rules apply. |
+| `DiscountPercent2` | `DiscountPercent2` | Same-name mapping; existing installment/discount rules apply. |
+| `DiscountDays2` | `DiscountDays2` | Same-name mapping; existing installment/discount rules apply. |
+| `DiscountDayOfMonth2` | `DiscountDayOfMonth2` | Same-name mapping; existing installment/discount rules apply. |
+| `DiscountMonthsForward2` | `DiscountMonthsForward2` | Same-name mapping; existing installment/discount rules apply. |
+| `DiscountPercent3` | `DiscountPercent3` | Same-name mapping; existing installment/discount rules apply. |
+| `DiscountDays3` | `DiscountDays3` | Same-name mapping; existing installment/discount rules apply. |
+| `DiscountDayOfMonth3` | `DiscountDayOfMonth3` | Same-name mapping; existing installment/discount rules apply. |
+| `DiscountMonthsForward3` | `DiscountMonthsForward3` | Same-name mapping; existing installment/discount rules apply. |
+| `FixedDate` | `FixedDate` | Same-name mapping; existing installment/discount rules apply. |
+| `Calendar` | `Calendar` | Same-name mapping; existing installment/discount rules apply. |
+| `AttributeCategory` | `AttributeCategory` | Same-name mapping; existing installment/discount rules apply. |
+| `Attribute1` | `Attribute1` | Same-name mapping; existing installment/discount rules apply. |
+| `Attribute2` | `Attribute2` | Same-name mapping; existing installment/discount rules apply. |
+| `Attribute3` | `Attribute3` | Same-name mapping; existing installment/discount rules apply. |
+| `Attribute4` | `Attribute4` | Same-name mapping; existing installment/discount rules apply. |
+| `Attribute5` | `Attribute5` | Same-name mapping; existing installment/discount rules apply. |
+| `Attribute6` | `Attribute6` | Same-name mapping; existing installment/discount rules apply. |
+| `Attribute7` | `Attribute7` | Same-name mapping; existing installment/discount rules apply. |
+| `Attribute8` | `Attribute8` | Same-name mapping; existing installment/discount rules apply. |
+| `Attribute9` | `Attribute9` | Same-name mapping; existing installment/discount rules apply. |
+| `Attribute10` | `Attribute10` | Same-name mapping; existing installment/discount rules apply. |
+| `Attribute11` | `Attribute11` | Same-name mapping; existing installment/discount rules apply. |
+| `Attribute12` | `Attribute12` | Same-name mapping; existing installment/discount rules apply. |
+| `Attribute13` | `Attribute13` | Same-name mapping; existing installment/discount rules apply. |
+| `Attribute14` | `Attribute14` | Same-name mapping; existing installment/discount rules apply. |
+| `Attribute15` | `Attribute15` | Same-name mapping; existing installment/discount rules apply. |
+
+#### Translations — `AP_TERM_HEADER_TRANSLATION.csv` (`AP_TERMS_TL`)
+
+| EBS XML tag | Fusion CSV field | Treatment |
+| --- | --- | --- |
+| `Name` | `AP_TERM_HEADER.Name` | Bind to the original logical header key. |
+| `Name` | `Name` | Retain the requested translated name and existing US-alias handling. |
+| `Description` | `Description` | Preserve source-language text and translation identity. |
+| `Language` | `Language` | Preserve source-language text and translation identity. |
+| `SourceLang` | `SourceLang` | Preserve source-language text and translation identity. |
+
+Reference-data set assignments use `AP_TERM_SUBSCRIPTION.csv` (`AP_TERMS_ST`).
+The reviewed XML supplies no SetCode tag. Obtain the intended sets from the
+user and resolve their SetCodes under the existing reference rules; do not
+invent an assignment. Keep header/translation names and descriptions consistent
+with the approved language mapping. Do not move language columns into the header CSV.
+
+### Excluded fields
+
+These fields are conditional review items, not automatic exclusions.
+
+| Source field / XML tag | Reason | Treatment or decision required |
+| --- | --- | --- |
+| `DISCOUNT_AMOUNT` (or its supplied XML spelling) | No verified Fusion setup-level replacement. | If absent, no action. If present, disclose its value and stop the affected mapping for a user decision. |
+| `DISCOUNT_AMOUNT_2` (or its supplied XML spelling) | No verified Fusion setup-level replacement. | If absent, no action. If present, disclose its value and stop the affected mapping for a user decision. |
+| `DISCOUNT_AMOUNT_3` (or its supplied XML spelling) | No verified Fusion setup-level replacement. | If absent, no action. If present, disclose its value and stop the affected mapping for a user decision. |
+| `DISCOUNT_CRITERIA` (or its supplied XML spelling) | No verified Fusion setup-level replacement. | If absent, no action. If present, disclose its value and stop the affected mapping for a user decision. |
+| `DISCOUNT_CRITERIA_2` (or its supplied XML spelling) | No verified Fusion setup-level replacement. | If absent, no action. If present, disclose its value and stop the affected mapping for a user decision. |
+| `DISCOUNT_CRITERIA_3` (or its supplied XML spelling) | No verified Fusion setup-level replacement. | If absent, no action. If present, disclose its value and stop the affected mapping for a user decision. |
+
+#### Fields outside this extract and supporting references
 
 Check each actual source for `DISCOUNT_AMOUNT`, `DISCOUNT_AMOUNT_2`,
 `DISCOUNT_AMOUNT_3`, `DISCOUNT_CRITERIA`, `DISCOUNT_CRITERIA_2` and
@@ -324,33 +415,52 @@ they are unused across EBS. If present, disclose the fields and values and stop
 the affected mapping for a user decision; do not silently drop them, convert
 amounts to percentages or map them to `DueAmount`.
 
-### XML to CSV, validation, approval and reconciliation
+### Data transformations
 
-1. Inventory source headers, language rows, installments and populated fields.
-   Record every source-to-target mapping and any user decisions; preserve dates,
-   blanks, zeros and names without cleanup. All fields having a destination is
-   a mapping result, not an import-validity claim.
-2. Obtain the selected target's fresh exact-task current export and template.
-   Resolve creates, updates and already-matching records against that baseline;
-   show conflicts and obtain the intended outcome before changing target values.
-   Use the existing reference helper for set assignments and nonblank Calendars.
-   Validate populated flexfields against the intended target configuration.
-3. Prepare the separate FSM CSVs using the template's exact headers, hierarchy,
+Prepare the separate FSM CSVs using the template's exact headers, hierarchy,
    metadata and target date format. Include the required parent header for every
    child operation and at least one explicitly mapped installment for every new
    term. Preserve unrequested baseline values and rows. Show any applicable
    create defaults; absence in XML does not authorize clearing existing values.
-   Do not relabel an EBS XML or cross-environment ZIP as a compatible Fusion
-   export; retain source provenance separately and apply the existing target and
+   Do not relabel a cross-environment ZIP as a compatible Fusion export;
+   retain source provenance separately and apply the existing target and
    package compatibility rules.
-4. Run existing header, global Rank, due-basis totals, due-date method, discount
+
+### Data validation
+
+Validate the mapped header fields against their Fusion meanings and accepted
+values, including `Type=STD` and the supported `EnabledFlag` values, even if an
+EBS schema description labels a source field unused. Do not discard a field that
+has a documented Fusion destination merely because of that source description.
+
+Obtain the selected target's fresh exact-task current export and template.
+   Resolve creates, updates and already-matching records against that baseline;
+   show conflicts and obtain the intended outcome before changing target values.
+   Use the existing reference helper for set assignments and nonblank Calendars.
+   Validate populated flexfields against the intended target configuration.
+
+Run existing header, global Rank, due-basis totals, due-date method, discount
    completeness/order, translation, reference and final-batch rules. Disclose
    unsupported fields, duplicate resolutions and every proposed transformation.
    Use the active Run Book, core Data Loader and Task Hook workflow; submit only
    after approval of the exact validated immutable candidate. Scope/mapping
    approval alone is not upload approval.
-5. After import, check the actual job outcome and obtain a fresh same-target
+
+### User decisions and unresolved records
+
+Where multiple language records represent one term, consolidate only the shared
+header identity, keeping each requested translation and installment relationship.
+Compare repeated header and line values before consolidation. Disclose identical
+duplicates and conflicts and obtain a user decision before merging, excluding or
+changing source records; never choose first/last silently. A destination name
+match is not permission to overwrite an existing term.
+
+### Import and verification
+
+After import, check the actual job outcome and obtain a fresh same-target
    export. Compare requested, submitted and saved header, installment,
    translation and set-assignment values, including preservation checks. Use the
    existing verification-evidence contract; a successful job or offline match
    alone does not establish saved-state verification.
+
+Use the existing Data Loader workflow for approval of the exact validated package before submission. Mapping decisions alone do not authorize import.

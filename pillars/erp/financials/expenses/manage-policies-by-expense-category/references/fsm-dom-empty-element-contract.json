@@ -1,7 +1,7 @@
 {
   "source_id": "PINNED-FSM-DOM-EMPTY-ELEMENT",
   "status": "CONFIRMED_PINNED_DEFAULT_ORACLE_PROVIDER_NO_CHILD_PATH",
-  "revision": {"series": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64", "label": "261028.0600.S"},
+  "revision": {"series": "SOURCE-SNAPSHOT-a832b44f25f2", "label": "261028.0600.S"},
   "libraries": [
     {"path": "oracle_common/modules/oracle.xdk/xmlparserv2.jar", "sha256": "279256d5a1c975c38cd2e43ef5562aa03dc6990d8306b9d6149f422a443e3981"},
     {"path": "atgpf/fsext/modules/oracle.fs.fsext/AdfFunctionalSetupPublicModel.jar", "sha256": "528e6b6cbc653f16a9ce892932f7c461992894c2c925075052ec89510b9cc9a7"}

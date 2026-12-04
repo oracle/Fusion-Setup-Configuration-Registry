@@ -5,7 +5,7 @@
 | Situation | What Should Happen |
 |---|---|
 | Missing shift name | Stop before preview and request the Name. Do not request any system-generated identifier. |
-| Invalid time format | Stop before preview and request the time again in hh:mm AM or PM format. |
+| Invalid time format | Convert unambiguous AM/PM input to 24-hour HH:mm before preview. If conversion is impossible or ambiguous, stop and request a valid 24-hour time from 00:00 through 23:59, for example 09:00 or 17:00. Never send an AM/PM suffix. |
 | Invalid duration unit, shift type, or shift detail type | Stop before preview and present the accepted values documented in input validation. |
 | Duration conflicts with start and end times | Stop before preview and ask for corrected business values. |
 

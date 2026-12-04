@@ -108,7 +108,7 @@ Data Loader operations.
 Provide the following duty roles:
 
 - `ORA_PER_RUN_BOOK_TEMPLATE_BUILDER_DUTY`
-- `ORA_PER_RUN_BOOKS_EXPLORATION_DUTY`
+- `ORA_PER_RUN_BOOK_EXPLORATION_DUTY`
 - `ORA_PER_MY_RUN_BOOKS_ACCESS_DUTY`
 
 #### Data Loader

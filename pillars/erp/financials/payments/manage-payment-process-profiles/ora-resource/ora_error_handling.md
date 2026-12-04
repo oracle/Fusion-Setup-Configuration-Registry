@@ -1,0 +1,38 @@
+# PPP errors and execution gate
+
+## Error Situations
+
+| Situation | What Should Happen |
+|---|---|
+| Missing or incomplete lookup/operation contract | Return exact unresolved field and evidence; stop affected preview. Do not invent endpoint or business domain. |
+| Import failure or uncertain outcome | Retain FSM process and row diagnostics under active workflow; obtain fresh state. Stop before retry. |
+| Process success | Verify persisted root and affected child subtree against fresh export; do not equate request success with completion. |
+| Live import requested | Route through active Run Book and core.data-loader, using its current preview and approval contract. Static artifacts grant no live mutation authority. |
+
+## Task Nodes
+
+| Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
+|---|---|---|---|---|---|---|---|
+| PPP.GATE | step | 6 | execution_gate | success->PPP.DONE | PPP.DESIGN | stop | Selected PPP create or update; execute required candidate context receipt and ordinary validation before preview |
+| PPP.DONE | terminal | 7 | terminal | none | PPP.GATE | stop | Validation complete; governed execution remains separate |
+
+## Mandatory candidate context receipt
+
+Before Task Hook preview, run `python scripts/validate_payment_profile_context.py --archive <candidate.zip> --expected-sha256 <actual candidate SHA256> --baseline <validated scoped baseline.zip> --baseline-sha256 <actual baseline SHA256> --output <new receipt.json>`. This local, read-only task check is mandatory for every candidate, including description-only updates. Obtain hashes from actual file bytes. Require PASS and bind both hashes and the receipt path in PPP.GATE rule evidence and the candidate archive SHA in the ordinary Task Hook final data. Any BLOCKED result, missing receipt, changed archive/baseline, or unexecuted check stops preview and dispatch; rebuild/revalidate after any change. The normal agent invokes this check; core does not automatically execute task scripts. Host review must verify the actual receipt before dispatch. The byte check also enforces the source-backed UTF-16 string precision in ora_string_precision.json and records that contract's SHA256. This check supplements, never replaces, ordinary adapter validation, field-specific prerequisites, target-scope/raw preservation proofs and execution authority. It does not grant a live import.
+
+Source basis: PaymentProcessProfileEOImpl EndDateDsp getter/setter; AccountPaymentProfileEOImpl EndDateDsp getter/setter; exact FSM CSV parent headers; CSVXmlTransform view-link parent-key construction; account association and translation parent key metadata. Date pairs are checked on actual candidate rows, including EndDate supplied by an Account target key. Every nested root alias must equal its own root code and refer to a candidate/baseline root; account translations must identify an actual candidate/baseline account parent by root, name and dates. Missing/blank/conflicting context is not a default.
+
+For each candidate root row, the byte gate requires exactly one matching Payment Creation Rule, Instruction Creation Rule, Payment Grouping Rule and Remit Advice candidate row, including the qualified root alias. A child present only in the baseline does not satisfy this packet check. Empty single-row accessor wrappers can reach ADF readXML with a null child element. On MISSING_SINGLE_ROW_CHILD_CONTEXT, assemble the required row using source-defined disabled defaults for a create or exact fresh child values for preservation on update, then regenerate the candidate and its normal validation/approval evidence. Do not retry a failed import: preserve its actual status/log and verify persisted state before preparing any separately authorized correction. Sources: SRC-ADF-XML-ROW; SRC-FSM-MODEL-UTIL; SRC-PAYMENTPROCESSPROFILES-PAYMENTPROCESSPROFILESERVICE-VIEW-PAYMENTPROCESSPROFILEVO.
+
+## Complete owner-scope baseline and raw preservation
+
+Keep the completed exact-task export ZIP byte-for-byte as raw evidence. When unrelated legacy duplicates prevent whole-task adapter indexing, a reviewed local transformation may derive a complete owner-scope baseline for the explicitly resolved root codes in the current project/task scope. Bind the raw SHA256, exact selected root codes, source-qualified ownership columns, row counts and derived SHA256 in a provenance receipt. Preserve all original metadata and headers, retain every selected root and child row with full business values and duplicate multiplicity, and retain all business-object members even when empty. The only permitted serialization exception is the source-qualified account date-key conversion described below. Never select by a repeated display name, silently deduplicate, invent a key, label a derivative as raw, or use narrow entity/language/category comparison projections as adapter baselines. UPDATE/end-date requires exactly one current root owner. CREATE requires authoritative absence of that root code in the full raw export and no orphaned selected children; its complete derived closure may correctly contain zero rows. Ambiguous owners or duplicate keys inside an existing selected closure block the operation.
+
+The ordinary adapter constructs candidate rows only from the requested operations; it does not reimport the full raw baseline. This permits scoped indexing without writing unrelated legacy rows. It does not prove global preservation: before dispatch independently verify that the actual candidate contains exactly the intended changes and source-owned children, and after completion compare the full raw before/after row multisets for every entity outside only the roots actually changed in that operation. Preserve every non-target duplicate multiplicity and all unrequested values. An unexplained non-target difference stops further mutation; do not repair or roll back unrelated data. Root/child omission is not a deletion mechanism. This task-owned preparation route neither changes the Builder nor suppresses selected-owner errors.
+
+
+## Calendar representation of account date keys
+
+The ordinary adapter validates typed date inputs as ISO but indexes keys by exact serialized strings. The source export commonly serializes Account StartDate/EndDate as yyyy/MM/dd; that spelling will not index-match an ISO blueprint key. In the labelled complete owner-scope derivative, canonicalize only these two metadata-typed account date-key columns to strict yyyy-MM-dd before normalization and apply the identical transformation to the complete fresh owner closure before ordinary adapter reconciliation. Retain raw archives unchanged and record each old/new spelling and equality of its parsed calendar day in provenance. This changes representation, never the business key/date. Reject blank, invalid or unqualified date-key formats; never truncate timestamps or infer a missing date. Preserve all other cells, including the Account translation parent date-key strings whose exported metadata type is empty; those remain exact source strings. Do not pass the raw slash-key export directly to generic reconciliation against ISO account keys. Narrow per-entity/category/language comparison projections remain separate evidence, never the ordinary adapter baseline or fresh owner-closure input.
+
+The byte gate also checks every nonblank metadata-typed date cell against the qualified canonical ISO/source CSV date-only formats. Python accepting a compact date string does not establish importer support. Audit dateTime/WHO values are outside this date-only conversion/check; preserve them and ordinary validations.

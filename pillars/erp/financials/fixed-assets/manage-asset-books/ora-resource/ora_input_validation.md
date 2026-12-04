@@ -37,6 +37,16 @@ contexts. Qualify repeated segment prompts by flexfield when needed.
 Do not copy ordinary Book Info values into regional information or apply
 ordinary DFF defaults to regional fields.
 
+DFF and GDF use the same definition, context, segment, and value-validation
+procedure in ora_reference_lookups.md, scoped by each flexfield's own code and
+application identity. Read RequiredFlag from the selected segment definitions
+for both; do not use a separate regional-applicability prerequisite.
+Apply the GDF context gate in ora_reference_lookups.md for each book: no supplied
+GDF context and no requested regional values means continue without a regional
+blocker; a supplied context requires definition, context, and required-field
+validation. Resolve regional values supplied without a context as an input
+clarification. Ordinary DFF required global fields remain mandatory.
+
 Preserve supplied DFF context and segment values from every current input.
 Do not hardcode Book Info as the only possible segment or require users to
 supply internal attribute-column names.

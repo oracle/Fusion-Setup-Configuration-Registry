@@ -2,7 +2,7 @@
   "profile_id": "car-rental-single-currency-source-v1",
   "status": "source_qualified_single_currency_create_preparation_existing_updates_scoped_live_create_pending",
   "source_revision": {
-    "series": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64",
+    "series": "SOURCE-SNAPSHOT-a832b44f25f2",
     "label": "261028.0600.S"
   },
   "sources": [
@@ -591,7 +591,7 @@
   "shared_create_serialization": {
     "source_id": "SHARED-FSM-CREATE-SERIALIZATION",
     "path": "references/shared-fsm-create-serialization.json",
-    "sha256": "c9f0cca561d68d9182143737bd653c0b6333baf2ac8087176fa70263711c9d54"
+    "sha256": "107e6404539b428d174e366b35a966f11b6e19e1788dd4ae90e6268bcb52f929"
   },
   "create_preparation": {
     "profile": "SINGLE currency; no Rate Determinants; one exact parent with one or more ordinary daily-limit rates",

@@ -7,7 +7,7 @@ Use this contract for HCM, SCM, and ERP business objects registered with Fusion 
 - Send `REST-Framework-Version: 9` with every Fusion REST request in this workflow, including GET and POST requests.
 - Apply it to business-object metadata, UCM document downloads, FSCM describe and collection probes, uploads, initiation, status monitoring, and error queries.
 - Do not invoke a Fusion REST endpoint without this header and do not substitute another version.
-- Read OAuth properties from `core/auth/fusionEnv.properties`, use `restBaseUrl` as the host, and obtain a Bearer token through `core/auth/fusion-oauth-authentication`. Refresh and retry exactly once after HTTP 401 or 403, except for the FSCR attribute-update finder; do not retry other failures.
+- Read OAuth properties from `core/auth/fusionEnv.properties`, use `restBaseUrl` as the host, and obtain a Bearer token through `core/auth/fusion-oauth-authentication`. For service-managed tokens, retain the existing single refresh and retry after HTTP 401 or 403, except for the FSCR attribute-update finder. For caller-supplied tokens, stop on HTTP 401 or 403 without login, token replacement, or retry; the caller must reauthenticate or check permissions before a new attempt. Do not retry other failures.
 
 ## Sample and attribute metadata lookup
 
@@ -63,6 +63,21 @@ gates still apply.
 - If metadata is unavailable, malformed, or does not declare `runBookTaskCode`, initiate with `runID` only. Fusion's backend updates task status after initiation; Codex does not retrieve assigned Journey tasks or call `updateProgress`.
 
 ## Sample XLSX and explicit DAT generation
+
+Reject existing symbolic links at sample, attribute-details, and key-fields
+destinations, including dangling links. Check every deliverable before writing
+the sample set, and reject linked batch destinations before replacing any batch
+outputs. Publish DAT and XLSX bytes through the private atomic artifact writer;
+the workbook serializer receives only a private staging path. Project output
+directories must remain within the selected project. An ordinary existing file
+continues to follow the selected workflow's existing replacement authorization.
+
+Batch sample publication pins the validated source and output directories through
+backup, replacement, rollback, and cleanup. A changed output alias blocks the
+batch; recovery uses the original directory handles rather than following the
+changed path. Platforms without directory-relative operations and no-follow
+directory opens cannot safely publish a batch and fail before replacing outputs.
+Single-object sample generation retains its existing writer behavior.
 
 Workbook generation prefers the bundled `@oai/artifact-tool` writer, including
 the existing `DATA_LOADER_ARTIFACT_NODE` and `DATA_LOADER_ARTIFACT_NODE_MODULES`
@@ -182,7 +197,23 @@ For CX Import, accept either one CX ZIP or one direct group of CSV files. Resolv
 
 ## Initiate import and load
 
-Read the optional `runID` only from the selected Data Loader run configuration, defaulting to `core/data-loader/config/env.properties`, and trim surrounding whitespace. Send `POST /hcmRestApi/resources/latest/dataLoaderDataSets/action/initiateDataLoad` with the same OAuth authentication and headers, preserving the existing import-and-load options:
+This section documents the internal `core.data-loader` provider contract,
+implemented by `core/data-loader/scripts/upload_and_initiate.py`. Callers use
+the supported Data Loader CLI and its validation, reviewed-artifact, and
+explicit upload-approval checks. These endpoint descriptions do not authorize
+a separate REST-client call or direct invocation of private loader helpers.
+
+On this release branch, approved-preflight submission loads the persisted
+envelope, rechecks the approved artifact's resource safety and SHA-256, and
+verifies the recorded environment and Run Book context. Task-routed loads also
+require the matching Task Hook validation envelope. The provider initiates only
+after the required UCM uploads succeed and return document IDs.
+
+| Owning script | HTTP method | Internal endpoint | Approval prerequisites |
+|---|---|---|---|
+| `core/data-loader/scripts/upload_and_initiate.py` | `POST` | `/hcmRestApi/resources/latest/dataLoaderDataSets/action/initiateDataLoad` | Validated artifact, explicit upload approval, matching Task Hook envelope for task-routed loads, and successful required UCM uploads. Approved-preflight resume also requires the persisted artifact and context checks above. |
+
+The loader reads the optional `runID` only from the selected Data Loader run configuration, defaulting to `core/data-loader/config/env.properties`, and trims surrounding whitespace. The provider retains the same OAuth authentication and headers, preserving the existing import-and-load options:
 
 ```json
 {
@@ -228,7 +259,7 @@ For every resolved non-FSM data set, query both child diagnostic resources after
 1. `GET /hcmRestApi/resources/latest/dataLoaderDataSets/<DataSetId>/child/failedLines?fields=UIName,FileLine,Message,MessageText,MessageUserDetails&finder=findByBusinessObject&q=MessageText!='-1'&onlyData=true&limit=500&offset=<n>`.
 2. `GET /hcmRestApi/resources/latest/dataLoaderDataSets/<DataSetId>/child/dataSetAllObjects?fields=BusObjFileDiscriminator,UIUserKey,Message,MessageText,MessageUserDetails&finder=findErrorMessageDetails&q=OriginatingProcess in ('LOAD','VALIDATION','ORA_ROLLBACK') and MessageText != '-1'&onlyData=true&limit=500&offset=<n>`.
 
-Do not retrieve or write rows whose `MessageText` equals `-1`. For every non-FSM data set, write one atomic `0600` `<safe-data-set-name>-errors-<sequence>.log` with a count summary and separate numbered Failed Line Errors and Data Set Object Errors sections. Label the returned values with business-friendly names, using `MessageText` for the logged problem only when it has no unresolved `{...}` placeholder; otherwise use a nonblank resolved `Message`, retaining the original `MessageText` only when no usable `Message` exists. Omit blank Additional Details, and preserve complete `FileLine` values in a final delimiter-preserving Technical Details section correlated to the failed-line error number. Use friendly empty-section text instead of an empty table. If one child fails, retain the resolved status, continue with the other child, write a partial log with an `Unavailable` section, and expose a Markdown warning. File-write failures also retain status and produce a warning. Save logs under the per-request Codex diagnostics directory by default; `--diagnostic-log-output-dir` and `--fsm-process-log-output-dir` may select any writable destination. Link every saved log in the Markdown report and keep its row-level details out of the report.
+Do not retrieve or write rows whose `MessageText` equals `-1`. For every non-FSM data set, write one atomic `0600` `<safe-data-set-name>-errors-<sequence>.log` with a count summary and separate numbered Failed Line Errors and Data Set Object Errors sections. Label the returned values with business-friendly names, using `MessageText` for the logged problem only when it has no unresolved `{...}` placeholder; otherwise use a nonblank resolved `Message`, retaining the original `MessageText` only when no usable `Message` exists. Omit blank Additional Details, and preserve complete `FileLine` values in a final delimiter-preserving Technical Details section correlated to the failed-line error number. Use friendly empty-section text instead of an empty table. If one child fails, retain the resolved status, continue with the other child, write a partial log with an `Unavailable` section, and expose a Markdown warning. File-write failures also retain status and produce a warning. For project-backed checks, pass `--diagnostic-log-output-dir` inside the active project run artifact directory. For standalone checks, save logs under the per-request Codex diagnostics directory by default; `--diagnostic-log-output-dir` and `--fsm-process-log-output-dir` may select any writable destination. Link every saved log in the Markdown report and keep its row-level details out of the report.
 
 For a resolved data set whose `SourceType` is exactly `ORA_CX_IMPORT`, retain the `dataSetErrors` lookup but do not query `failedLines` or `dataSetAllObjects`. Instead retrieve the paginated `GET /hcmRestApi/resources/latest/dataLoaderDataSets/<DataSetId>/child/cxImportBusinessObjects?expand=all` collection. For each business object with errors, collect embedded `cxImportErrors`; if that child reports more pages, follow its same-host `self` link and paginate it. Write one atomic `0600` CX error log only when one or more errors are collected or a CX diagnostic retrieval fails. Include the business object and file context with each record's file-record number, error code, error type, and error message. Preserve resolved status on partial retrieval or write failure, include a readable `Unavailable` section in a qualifying log, link it in the Markdown report, and keep raw identifiers and REST responses out of chat output.
 
@@ -244,7 +275,7 @@ Run `python3 scripts/get_data_load_info.py <request-id-or-ucm-content-id>` for t
 
 Treat the helper's internal dictionary as implementation evidence. The CLI itself emits the complete Markdown report defined by [user-friendly-output.md](user-friendly-output.md). Do not paste raw API responses into chat unless explicitly requested.
 
-Status lookup is read-only except for applicable FSM ProcessLog downloads, FBDI ESS log downloads, and qualifying non-FSM Data Loader error logs, which are written only to the selected output directory; it creates no run records, summaries, or other diagnostic reports.
+Status lookup is read-only except for applicable FSM ProcessLog downloads, FBDI ESS log downloads, and qualifying non-FSM Data Loader error logs, which are written only to the selected output directory; the helper itself creates no project run records. The calling workflow must complete [Project evidence handoff](../SKILL.md#project-evidence-handoff) for project-backed outcomes.
 
 If `dataLoaderDataSets` returns no item, report that the request has not resolved to a data set. A `dataSetErrors` query requires the server-issued `DataSetId`; do not substitute the request ID.
 

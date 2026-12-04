@@ -17,7 +17,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "hybrid"
 owner_team: "CX field service pillar team"
-version: "0.1.0"
+version: "0.2.0"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -32,7 +32,7 @@ outputs:
   - "token_usage_record"
   - "execution_route"
 uses_core:
-  - "core.data-loader"
+  - "core.runbook"
   - "core.fusion-api.rest-api-client"
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
@@ -121,7 +121,7 @@ The worksheet contains the `Work Schedules` table and the `Shifts` table. Preser
 | Workbook section | Required end-user fields | REST use | Refusal condition |
 |---|---|---|---|
 | Work Schedules | Name, Label, Active | Creates or resolves the parent work schedule by label before any item request | The label, name, or active state is missing |
-| Shifts | Work Schedule Label, Name, Label, Active, Type, Start time, End time, Points, Decoration | Creates or resolves the parent shift by label before any schedule-item request | The shift label, referenced schedule, or required shift fields are missing |
+| Shifts | Name, Label, Active, Type, Start time, End time; Points and Decoration when applicable | Creates or resolves the parent shift by label before any schedule-item request | The shift label or required shift metadata fields are missing |
 | Work-schedule item payload | `work_schedule_label`, `itemId`, `type`, `shiftLabel` or `nonWorkingReasonLabel`, `startDate`, `endDate` when applicable, and repeat fields | Maps the completed workbook row to the documented OFSC item body only after its schedule and shift are planned | Required workbook fields are absent |
 
 The current `Work Schedules` worksheet does not by itself provide every Shift Item payload field. The end user must provide the missing payload fields in the filled template or as a clearly associated workbook table. Do not fabricate `record_type`, dates, recurrence, `shift_id`, `non_working_reason_id`, or internal IDs.
@@ -134,7 +134,7 @@ Before any current-state lookup, preview, or write, the runner validates the fil
 
 Source: Configuration API contract (public source verification pending), Work Schedules and Shifts v1 sections. The REST client uses the documented Configuration API paths below.
 
-Use the documented metadata API in this mandatory dependency order:
+Select populated metadata scopes independently; schedule items execute only after their required parent schedule and shift metadata have been resolved. For combined execution, use this dependency order:
 
 | Operation | Method and path | Identity | Result |
 |---|---|---|---|
@@ -170,21 +170,14 @@ This contract creates or resolves documented parent resources before it handles 
 
 ## Execution Direction
 
-The filled workbook is validated before any route is selected. `execution_direction` is optional; when it is omitted, use the Data Loader-based direction. It is a route preference, not authorization to bypass source, preview, approval, or verification gates.
-
-| execution_direction | Selection | Owner | Route behavior |
-|---|---|---|---|
-| `data_loader_execution` | Default | `core.data-loader` | Validate the workbook and use the Core Data Loader workflow only if its applicable source, metadata, immutable-preview, and approval gates confirm a supported import contract. `CSVExportImportSupportedFlag=UNKNOWN` is a hard stop for an assumed FSM CSV import. |
-| `ora_rest_execution` | Explicit user selection | This pillar task plus `core.fusion-api.rest-api-client` | Resolve/create work schedules, resolve/create shifts, then read and mutate work-schedule items. Bind the full ordered plan to the immutable preview and approval, execute once, then verify with GET. |
-
-The Core `task-rest` executor currently accepts only GET, POST, and PATCH. It cannot execute the documented Shift Item PUT contract. Do not substitute PATCH. For a requested PUT, the selected `ora_rest_execution` route uses the shared `core.fusion-api.rest-api-client` after all task gates pass; it remains subject to explicit approval and read-back verification. DELETE is never selected from a filled workbook unless the user explicitly requests deletion and approves the exact positive `internalId`.
+`execution_direction` is optional and defaults to `ora_rest_execution`, the only supported route. Validate workbook, design, source fields and selected environment before REST preflight. Use the task-owned adapter and shared Core REST client to resolve parents, prepare the exact ordered preview, obtain explicit approval, execute each mutation once and GET-verify it. Reject other directions before transport. DELETE still requires explicit deletion intent and exact approval; no method substitution is allowed.
 
 ## Executable REST Route
 
 The `ora_rest_execution` contract is implemented rather than merely described:
 
 ```text
-pillars/cx/field-service/scripts/task_orchestration.py
+pillars/cx/field-service/scheduling-and-dispatch/scripts/task_orchestration.py
 pillars/cx/field-service/scheduling-and-dispatch/shifts-and-schedules/scripts/task_adapter.py
 pillars/cx/field-service/scheduling-and-dispatch/shifts-and-schedules/scripts/run_shifts_and_schedules.py
 ```
@@ -230,7 +223,7 @@ Do not route CSV export or CSV import work to `shared.setup-export.task-level-ex
 - `project_context`
 - `setup_task_scope`
 - `filled_workbook_template`
-- `execution_direction` — optional; defaults to `data_loader_execution`; accepted alternate is `ora_rest_execution`
+- `execution_direction` — optional; defaults to `ora_rest_execution`; no alternate route is supported
 
 ## Outputs
 
@@ -244,3 +237,11 @@ Do not route CSV export or CSV import work to `shared.setup-export.task-level-ex
 ## Implementation Notes
 
 Use the parent functional-area skill `cx.field-service.scheduling-and-dispatch` for functional-area sequencing and scope decisions. Track token usage for any generated project artifact or skill-run record using the manifest policy.
+
+A workbook may contain only Work Schedules, only Shifts, or a combination with schedule-item rows. Missing scope sheets mean excluded scope, not fabricated associations. Standalone shift metadata does not require a Work Schedule Label. Schedule-item assignments still require explicit schedule/shift references, dates and recurrence. Narratives produce review warnings; malformed API input blocks. Shift times use HH:MM in 00:00–23:59 and may cross midnight; an existing shift type cannot change. Labels use 1–32 characters and are URL-encoded without renaming. Public shift field constraints: [Oracle shift PUT](https://docs.oracle.com/en/cloud/saas/field-service/cxfsc/op-rest-ofscmetadata-v1-shifts-label-put.html), checked 2026-11-14 (latest portal: 26D). Existing Configuration API route provenance remains as declared; this repair does not substitute routes.
+
+## API Run Book Tracking
+
+Follow [the Field Service API tracking contract](../references/api-runbook-tracking.md) for local plan preparation and project-bound Run Book status. This skill uses no Data Loader execution or configuration. Keep Core-generated Run Book task types unchanged; tracking metadata does not select the setup executor. Manual-tracking conversion is optional and must not block the existing project workflow. Execute through this pillar runner with ora_rest_execution after the normal project and approval gates; never replay setup writes to synchronize status.
+
+Follow the payload preservation and completeness rules in [the REST execution contract](ora-resource/ora_rest_execution.md#configuration-payload-preservation-and-completeness) before creating an approval preview.

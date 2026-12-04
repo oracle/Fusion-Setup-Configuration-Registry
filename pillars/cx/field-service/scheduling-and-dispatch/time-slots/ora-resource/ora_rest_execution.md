@@ -8,13 +8,35 @@ route.
 {
   "schemaVersion": "1.0",
   "taskCode": "ORA_FFS_TS_TIME_SLOTS",
-  "defaultDirection": "core.data-loader.task-rest",
+  "defaultDirection": "ora_rest_execution",
   "executionDirections": {
-    "core.data-loader.task-rest": {"orchestration": "core-task-rest", "executorSkill": "core.data-loader.task-rest"},
-    "ora_rest_execution": {"orchestration": "pillar-direct-rest", "executorSkill": "core.fusion-api.rest-api-client"}
+    "ora_rest_execution": {
+      "orchestration": "pillar-direct-rest",
+      "executorSkill": "core.fusion-api.rest-api-client"
+    }
   },
   "operations": [
-    {"operationId": "put-time-slot", "method": "PUT", "pathTemplate": "/api/field-service/configuration/v1/timeSlots/{itemId}", "identityRule": "itemId is the workbook Time Slot Label. Every request sends FS-IDENTIFY-BY: label. A 404 read is a create candidate and sends If-None-Match: {label}; a 200 read is an update candidate and omits If-None-Match to avoid a create-only conflict.", "requiredBodyFields": ["label", "name", "active", "timeStart", "timeEnd"], "requiresCurrentState": true, "requiresExactPreview": true, "requiresExplicitApproval": true, "retryPolicy": "never", "verification": {"method": "GET", "pathTemplate": "/api/field-service/configuration/v1/timeSlots/{itemId}"}}
+    {
+      "operationId": "put-time-slot",
+      "method": "PUT",
+      "pathTemplate": "/api/field-service/configuration/v1/timeSlots/{itemId}",
+      "identityRule": "itemId is the workbook Time Slot Label. Every request sends FS-IDENTIFY-BY: label. A 404 read is a create candidate and sends If-None-Match: {label}; a 200 read is an update candidate and omits If-None-Match to avoid a create-only conflict.",
+      "requiredBodyFields": [
+        "label",
+        "name",
+        "active",
+        "timeStart",
+        "timeEnd"
+      ],
+      "requiresCurrentState": true,
+      "requiresExactPreview": true,
+      "requiresExplicitApproval": true,
+      "retryPolicy": "never",
+      "verification": {
+        "method": "GET",
+        "pathTemplate": "/api/field-service/configuration/v1/timeSlots/{itemId}"
+      }
+    }
   ]
 }
 ```
@@ -36,6 +58,16 @@ and a required payload field. Every PUT sends `FS-IDENTIFY-BY: label` and
 returns `409 Conflict` because the label already exists. Do not send POST,
 PATCH, DELETE, or a metadata v1 item write.
 
+Compare all five writable fields with the authoritative item GET. Omit unchanged
+records from the write preview; an entirely matching input returns `no_changes`
+without a PUT or write approval. Read-only metadata fields are not differences.
+
 Activity Types and Capacity Categories remain validation/design inputs only;
 this task does not call their association APIs. Warehouse Visits has no mapped
 writable field and is rejected.
+
+## Configuration payload preservation and completeness
+
+Every populated row must have a Time Slot Label, explicit Status, Start Time and End Time. Blank Status is an input error; explicit false/0 remains inactive. ID is optional and cannot be used to discard a populated row. Completely empty template rows are ignored.
+
+All executable metadata and reference lookups use `/api/field-service/configuration/v1`. Public Metadata API documentation supplies field semantics where applicable; it does not imply an executable alias or override the selected Configuration API contract. The target deployment still requires its normal routed preflight and approval checks.

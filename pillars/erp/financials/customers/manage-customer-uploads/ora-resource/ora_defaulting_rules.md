@@ -1,6 +1,7 @@
 # Customers Defaulting
 
 
+
 ## Default Rules
 
 | Field | Default | Applies When | Override Behavior | Resolver |

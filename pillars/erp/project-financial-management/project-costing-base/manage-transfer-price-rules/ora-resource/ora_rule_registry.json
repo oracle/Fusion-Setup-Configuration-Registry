@@ -1,0 +1,254 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJF_MANAGE_TRANSFER_PRICE_RULES",
+      "task_name": "Manage Transfer Price Rules",
+      "start_node": "PJFTPR.INPUT",
+      "nodes": [
+        {
+          "id": "PJFTPR.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJFTPR.DEFAULTS",
+            "issues": "PJFTPR.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every selected create or no-op request",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFTPR.DEFAULTS",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "PJFTPR.REFERENCES",
+            "issues": "PJFTPR.ERROR"
+          },
+          "prerequisites": [
+            "PJFTPR.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Valid normalized new-record input",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 21
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFTPR.REFERENCES",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "absent": "PJFTPR.DEPENDENCIES",
+            "identical": "PJFTPR.NOOP",
+            "issues": "PJFTPR.ERROR"
+          },
+          "prerequisites": [
+            "PJFTPR.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve current codes, baseline and applicable schedule using the declared order",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 32
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFTPR.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "PJFTPR.DESIGN",
+            "issues": "PJFTPR.ERROR"
+          },
+          "prerequisites": [
+            "PJFTPR.REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "New names with resolved current references",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 33
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFTPR.DESIGN",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJFTPR.GATE",
+            "issues": "PJFTPR.ERROR"
+          },
+          "prerequisites": [
+            "PJFTPR.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolved new-row design and native package",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 37
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFTPR.GATE",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PJFTPR.READY",
+            "issues": "PJFTPR.ERROR"
+          },
+          "prerequisites": [
+            "PJFTPR.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Exact normalized native artifact is ready for Data Loader preview; no upload is authorized by this node",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 50
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFTPR.READY",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJFTPR.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return VALIDATED; Data Loader still owns immutable preview, approval, submission and runtime verification",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 51
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFTPR.NOOP",
+          "node_type": "terminal",
+          "sequence": 75,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJFTPR.REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return ALREADY_CONFIGURED with matching current-state evidence and no submission",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 52
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFTPR.ERROR",
+          "node_type": "step",
+          "sequence": 80,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "blocked": "PJFTPR.BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Disclose exact failed check and safe next action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 53
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFTPR.BLOCKED",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJFTPR.ERROR"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return BLOCKED; no package submission or inferred business success",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 54
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

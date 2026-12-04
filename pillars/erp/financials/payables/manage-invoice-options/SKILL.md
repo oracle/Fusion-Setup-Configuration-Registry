@@ -120,11 +120,10 @@ This task supports creating a new Invoice Options setup row and updating an exac
   and field count. Do not create a replacement schema. For a create, find the
   business unit in `finBusinessUnitsLOV`, use its `PrimaryLedgerId` to find the
   ledger in `ledgersLOV`, and write that ledger name to `SOBName`.
-  For `EnterpriseId`, use (in order): the value explicitly requested for that
-  row, the current-run default, or the fresh FSM export when it has exactly one
-  nonblank value. Record this choice as `enterpriseIdResolution`. An update
-  keeps the value from its uniquely matched export row. Fusion then resolves
-  `BuName` and `EnterpriseId` to `OrgId`.
+  For `EnterpriseId`, follow the shared Enterprise ID policy below: preserve
+  matching update context; creates use a singleton fresh export ID, otherwise
+  follow the shared policy for multiple-ID selection and missing-ID CRM/direct-ID fallback. Record the
+  selected context and retain FSM's `BuName` + `EnterpriseId` resolution to `OrgId`.
 - The three payment-term fields are separate defaults. In the CSV, the Payment
   Request Payment Terms control is `EmployeeTermName`. Check each supplied name
   with the read-only `payablesPaymentTerms` service and keep the result as
@@ -520,3 +519,236 @@ retain its bound failure receipt and warning. Do not report the account valid.
 Show the waiver in the final preview and record affected Task Hook rules as
 `overridden`; normal Data Loader approval is still required. FSM may accept or
 reject the record, so verify the saved account and its usability afterward.
+
+## EBS Migration to Fusion
+
+Before processing this migration, read and apply the
+[Common EBS Migration Rules](../SKILL.md#common-ebs-migration-rules).
+
+For Payables Options XML, read the
+[EBS migration workflow](references/ebs-migration.md) before preparing a
+candidate. It defines source-field inventory, supported mappings, user decisions,
+remaining setup and the handoff to the existing target validators and governed
+FSM import workflow.
+
+### Source XML structure
+
+Read the source XML structure and record inventory in the [migration workflow](references/ebs-migration.md#source-xml-structure).
+
+### XML tag-to-CSV mapping
+
+The EBS Payables Options XML covers both Invoice and Payment Options. This
+is the shared migration mapping; retain the existing single-package handoff
+and each task's field validation.
+
+#### Shared Invoice/Payment Options — `AP_SYSTEM_PARAMETER.csv`
+
+| EBS XML tag | Fusion CSV field | Treatment |
+| --- | --- | --- |
+| `OrgName` | `BuName` | Use the resolved target business unit. |
+| `SetOfBooksName` | `SOBName` | Use the resolved target primary ledger. |
+| `AccountingMethodOption` | `AccountingMethodOption` | Same-name mapping; existing target validation applies. |
+| `AddDaysSettlementDate` | `AddDaysSettlementDate` | Same-name mapping; existing target validation applies. |
+| `AllowAwtFlag` | `AllowAwtFlag` | Same-name mapping; existing target validation applies. |
+| `AllowAwtOverride` | `AllowAwtOverride` | Same-name mapping; existing target validation applies. |
+| `AllowFinalMatchFlag` | `AllowFinalMatchFlag` | Same-name mapping; existing target validation applies. |
+| `AllowFlexOverrideFlag` | `AllowFlexOverrideFlag` | Same-name mapping; existing target validation applies. |
+| `AllowForceApprovalFlag` | `AllowForceApprovalFlag` | Same-name mapping; existing target validation applies. |
+| `AllowPaidInvoiceAdjust` | `AllowPaidInvoiceAdjust` | Same-name mapping; existing target validation applies. |
+| `AllowSupplierBankOverride` | `AllowSupplierBankOverride` | Same-name mapping; existing target validation applies. |
+| `AlwaysTakeDiscFlag` | `AlwaysTakeDiscFlag` | Same-name mapping; existing target validation applies. |
+| `ApprovalTiming` | `ApprovalTiming` | Same-name mapping; existing target validation applies. |
+| `ApprovalWorkflowFlag` | `ApprovalWorkflowFlag` | Same-name mapping; existing target validation applies. |
+| `AutoCalculateInterestFlag` | `AutoCalculateInterestFlag` | Same-name mapping; existing target validation applies. |
+| `AutoCreateFreightFlag` | `AutoCreateFreightFlag` | Same-name mapping; existing target validation applies. |
+| `AwtIncludeDiscountAmt` | `AwtIncludeDiscountAmt` | Same-name mapping; existing target validation applies. |
+| `AwtIncludeTaxAmt` | `AwtIncludeTaxAmt` | Same-name mapping; existing target validation applies. |
+| `BankChargeBearer` | `BankChargeBearer` | Same-name mapping; existing target validation applies. |
+| `BaseCurrencyCode` | `BaseCurrencyCode` | Use the resolved target ledger currency; do not reassign it from EBS. |
+| `BuildPrepaymentAccountsFlag` | `BuildPrepaymentAccountsFlag` | Same-name mapping; existing target validation applies. |
+| `CombinedFilingFlag` | `CombinedFilingFlag` | Same-name mapping; existing target validation applies. |
+| `CreateAwtDistsType` | `CreateAwtDistsType` | Same-name mapping; existing target validation applies. |
+| `CreateAwtInvoicesType` | `CreateAwtInvoicesType` | Same-name mapping; existing target validation applies. |
+| `DaysBetweenCheckCycles` | `DaysBetweenCheckCycles` | Same-name mapping; existing target validation applies. |
+| `DefaultAwtGroupName` | `AwtName` | Resolve the supplied reference name under the existing target lookup rules. |
+| `DiscIsInvLessTaxFlag` | `DiscIsInvLessTaxFlag` | Same-name mapping; existing target validation applies. |
+| `DiscountDistributionMethod` | `DiscountDistributionMethod` | Same-name mapping; existing target validation applies. |
+| `EftUserNumber` | `EftUserNumber` | Same-name mapping; existing target validation applies. |
+| `EmployeePayGroupLookupCode` | `EmployeePayGroupLookupCode` | Same-name mapping; existing target validation applies. |
+| `EmployeePaymentPriority` | `EmployeePaymentPriority` | Same-name mapping; existing target validation applies. |
+| `EmployeeTermsName` | `EmployeeTermName` | Resolve the supplied reference name under the existing target lookup rules. |
+| `Enable1099OnAwtFlag` | `Enable1099OnAwtFlag` | Same-name mapping; existing target validation applies. |
+| `FederalIdentificationNum` | `FederalIdentificationNum` | Same-name mapping; existing target validation applies. |
+| `FutureDatedPmtLiabRelief` | `FutureDatedPmtLiabRelief` | Same-name mapping; existing target validation applies. |
+| `GainLossCalcLevel` | `GainLossCalcLevel` | Same-name mapping; existing target validation applies. |
+| `GlDateFromReceiptFlag` | `GlDateFromReceiptFlag` | Same-name mapping; existing target validation applies. |
+| `GlTransferAllowOverride` | `GlTransferAllowOverride` | Same-name mapping; existing target validation applies. |
+| `GlTransferMode` | `GlTransferMode` | Same-name mapping; existing target validation applies. |
+| `GlTransferSubmitJournalImp` | `GlTransferSubmitJournalImp` | Same-name mapping; existing target validation applies. |
+| `GlobalAttribute1` | `GlobalAttribute1` | Same-name mapping; existing target validation applies. |
+| `GlobalAttribute10` | `GlobalAttribute10` | Same-name mapping; existing target validation applies. |
+| `GlobalAttribute11` | `GlobalAttribute11` | Same-name mapping; existing target validation applies. |
+| `GlobalAttribute12` | `GlobalAttribute12` | Same-name mapping; existing target validation applies. |
+| `GlobalAttribute13` | `GlobalAttribute13` | Same-name mapping; existing target validation applies. |
+| `GlobalAttribute14` | `GlobalAttribute14` | Same-name mapping; existing target validation applies. |
+| `GlobalAttribute15` | `GlobalAttribute15` | Same-name mapping; existing target validation applies. |
+| `GlobalAttribute16` | `GlobalAttribute16` | Same-name mapping; existing target validation applies. |
+| `GlobalAttribute17` | `GlobalAttribute17` | Same-name mapping; existing target validation applies. |
+| `GlobalAttribute18` | `GlobalAttribute18` | Same-name mapping; existing target validation applies. |
+| `GlobalAttribute19` | `GlobalAttribute19` | Same-name mapping; existing target validation applies. |
+| `GlobalAttribute2` | `GlobalAttribute2` | Same-name mapping; existing target validation applies. |
+| `GlobalAttribute20` | `GlobalAttribute20` | Same-name mapping; existing target validation applies. |
+| `GlobalAttribute3` | `GlobalAttribute3` | Same-name mapping; existing target validation applies. |
+| `GlobalAttribute4` | `GlobalAttribute4` | Same-name mapping; existing target validation applies. |
+| `GlobalAttribute5` | `GlobalAttribute5` | Same-name mapping; existing target validation applies. |
+| `GlobalAttribute6` | `GlobalAttribute6` | Same-name mapping; existing target validation applies. |
+| `GlobalAttribute7` | `GlobalAttribute7` | Same-name mapping; existing target validation applies. |
+| `GlobalAttribute8` | `GlobalAttribute8` | Same-name mapping; existing target validation applies. |
+| `GlobalAttribute9` | `GlobalAttribute9` | Same-name mapping; existing target validation applies. |
+| `GlobalAttributeCategory` | `GlobalAttributeCategory` | Same-name mapping; existing target validation applies. |
+| `IncludeReportingSob` | `IncludeReportingSob` | Same-name mapping; existing target validation applies. |
+| `IncomeTaxRegion` | `IncomeTaxRegion` | Same-name mapping; existing target validation applies. |
+| `IncomeTaxRegionFlag` | `IncomeTaxRegionFlag` | Same-name mapping; existing target validation applies. |
+| `InterestCodeCombinationConcat` | `InterestSegments` | Use reviewed interest-expense segment mapping and ledger-bound validation. |
+| `InterestToleranceAmount` | `InterestToleranceAmount` | Same-name mapping; existing target validation applies. |
+| `InvDocCategoryOverride` | `InvDocCategoryOverride` | Same-name mapping; existing target validation applies. |
+| `InvoiceCurrencyCode` | `InvoiceCurrencyCode` | Same-name mapping; existing target validation applies. |
+| `MaxOutlay` | `MaxOutlay` | Same-name mapping; existing target validation applies. |
+| `MrcBaseCurrencyCode` | `MrcBaseCurrencyCode` | Same-name mapping; existing target validation applies. |
+| `OnlinePrintFlag` | `OnlinePrintFlag` | Same-name mapping; existing target validation applies. |
+| `PayDateBasisLookupCode` | `PayDateBasisLookupCode` | Same-name mapping; existing target validation applies. |
+| `PayDocCategoryOverride` | `PayDocCategoryOverride` | Same-name mapping; existing target validation applies. |
+| `PaymentCurrencyCode` | `PaymentCurrencyCode` | Same-name mapping; existing target validation applies. |
+| `PostDatedPaymentsFlag` | `PostDatedPaymentsFlag` | Same-name mapping; existing target validation applies. |
+| `PrepaymentTermsName` | `PrepaymentTermName` | Resolve the supplied reference name under the existing target lookup rules. |
+| `ProrateIntInvAcrossDists` | `ProrateIntInvAcrossDists` | Apply the agreed carry-forward exception and current interest-option validation. |
+| `RecalcPayScheduleFlag` | `RecalcPayScheduleFlag` | Same-name mapping; existing target validation applies. |
+| `ReceiptAcceptanceDays` | `ReceiptAcceptanceDays` | Same-name mapping; existing target validation applies. |
+| `RequireTaxEntryFlag` | `RequireTaxEntryFlag` | Same-name mapping; existing target validation applies. |
+| `SecondaryAccountingMethod` | `SecondaryAccountingMethod` | Same-name mapping; existing target validation applies. |
+| `ServiceToleranceName` | `ServicesToleranceName` | Resolve the supplied reference name under the existing target lookup rules. |
+| `TermsDateBasis` | `TermsDateBasis` | Same-name mapping; existing target validation applies. |
+| `TermsName` | `TermName` | Resolve the supplied reference name under the existing target lookup rules. |
+| `ToleranceName` | `ToleranceName` | Same-name mapping; existing target validation applies. |
+| `TransferDescFlexFlag` | `TransferDescFlexFlag` | Same-name mapping; existing target validation applies. |
+| `UpdatePaySiteFlag` | `UpdatePaySiteFlag` | Same-name mapping; existing target validation applies. |
+| `UseBankChargeFlag` | `UseBankChargeFlag` | Same-name mapping; existing target validation applies. |
+| `UssglTransactionCode` | `UssglTransactionCode` | Same-name mapping; existing target validation applies. |
+| `UssglTrxCodeContext` | `UssglTrxCodeContext` | Same-name mapping; existing target validation applies. |
+| `ValidateBeforeApprovalFlag` | `ValidateBeforeApprovalFlag` | Same-name mapping; existing target validation applies. |
+| `VendorAutoIntDefault` | `VendorAutoIntDefault` | Same-name mapping; existing target validation applies. |
+| `VendorPayGroupLookupCode` | `VendorPayGroupLookupCode` | Same-name mapping; existing target validation applies. |
+| `XmlPaymentsAutoConfirmFlag` | `XmlPaymentsAutoConfirmFlag` | Same-name mapping; existing target validation applies. |
+| `WhenToAccountPmt` | `WhenToAccountPmt` | Review all three settings together; use the recorded user timing decision, not a separate direct conversion. |
+| `ReconAccountingFlag` | `WhenToAccountPmt` | Review all three settings together; use the recorded user timing decision, not a separate direct conversion. |
+| `WhenToAccountGainLoss` | `WhenToAccountPmt` | Review all three settings together; use the recorded user timing decision, not a separate direct conversion. |
+
+Excluded tags and settings handled by other setup tasks are not direct mappings
+in this table. Follow **Excluded fields** and the [shared migration workflow](references/ebs-migration.md)
+for their treatment. Blank source values do not authorize update clears.
+
+### Excluded fields
+
+#### Excluded tags
+
+| Source field / XML tag | Reason | Treatment or decision required |
+| --- | --- | --- |
+| `AllowDistMatchFlag` | Legacy control not migrated by this workflow. | Do not load through this migration; preserve original XML. |
+| `AllowFuturePayFlag` | Excluded by the documented unused-field policy. | Do not load through this migration; preserve original XML. |
+| `AmountIncludesTaxFlag` | Excluded by the documented unused-field policy. | Do not load through this migration; preserve original XML. |
+| `AmountIncludesTaxOverride` | Excluded by the documented unused-field policy. | Do not load through this migration; preserve original XML. |
+| `ApprovalsOption` | Legacy control not migrated by this workflow. | Do not load through this migration; preserve original XML. |
+| `AutoTaxCalcFlag` | Excluded by the documented unused-field policy. | Do not load through this migration; preserve original XML. |
+| `AutoTaxCalcOverride` | Excluded by the documented unused-field policy. | Do not load through this migration; preserve original XML. |
+| `AutomaticOffsetsChangeFlag` | Legacy control not migrated by this workflow. | Do not load through this migration; preserve original XML. |
+| `BankAccountName` | Excluded by the documented unused-field policy. | Do not load through this migration; preserve original XML. |
+| `BatchControlFlag` | Excluded by the documented unused-field policy. | Do not load through this migration; preserve original XML. |
+| `CalcUserXrate` | Legacy exchange-rate control. | Exclude, including populated values; no replacement or additional setup. |
+| `CeBankAcctUseName` | Agreed bank-account source-field exclusion. | Exclude under the agreed policy; preserve original XML. |
+| `CheckOverflowLookupCode` | Excluded by the documented unused-field policy. | Do not load through this migration; preserve original XML. |
+| `ConfirmDateAsInvNumFlag` | Legacy control not migrated by this workflow. | Do not load through this migration; preserve original XML. |
+| `CostOfMoney` | Excluded by the documented unused-field policy. | Do not load through this migration; preserve original XML. |
+| `CreateEmployeeVendorFlag` | Legacy control not migrated by this workflow. | Do not load through this migration; preserve original XML. |
+| `EnforceTaxFromAccount` | Excluded by the documented unused-field policy. | Do not load through this migration; preserve original XML. |
+| `ExpenseReportType` | Agreed Expenses-template source-field exclusion. | Exclude under the agreed policy; preserve original XML. |
+| `FutureDatedPmtAcctSource` | EBS Bills Payable account-source selector. | Exclude, including populated values; do not map selector text to an account value. |
+| `GlTransferProcessDays` | Excluded by the documented unused-field policy. | Do not load through this migration; preserve original XML. |
+| `InterestAcctsPayCcidConcat` | EBS Interest Liability Account. | Exclude, including populated values; do not substitute the Interest Expense Account mapping. |
+| `LiabilityPostOption` | Excluded by the documented unused-field policy. | Do not load through this migration; preserve original XML. |
+| `MatchOnTaxFlag` | Excluded by the documented unused-field policy. | Do not load through this migration; preserve original XML. |
+| `MrcSecondarySetOfBooksId` | Agreed secondary-ledger source-field exclusion. | Exclude under the agreed policy; preserve original XML. |
+| `MultiCurrencyFlag` | Legacy control not migrated by this workflow. | Do not load through this migration; preserve original XML. |
+| `ReplaceCheckFlag` | Legacy control not migrated by this workflow. | Do not load through this migration; preserve original XML. |
+| `RoundingErrorCcidConcat` | Agreed ledger-rounding source-field exclusion. | Exclude under the agreed policy; preserve original XML. |
+| `RoundingErrorPostOption` | Excluded by the documented unused-field policy. | Do not load through this migration; preserve original XML. |
+| `SecondarySetOfBooksName` | Agreed secondary-ledger source-field exclusion. | Exclude under the agreed policy; preserve original XML. |
+| `SortByAlternateField` | Legacy control not migrated by this workflow. | Do not load through this migration; preserve original XML. |
+| `StopPrepayAcrossBalFlag` | Excluded by the documented unused-field policy. | Do not load through this migration; preserve original XML. |
+| `SummaryJournalsDefault` | Excluded by the documented unused-field policy. | Do not load through this migration; preserve original XML. |
+| `TakeVatBeforeDiscountFlag` | Excluded by the documented unused-field policy. | Do not load through this migration; preserve original XML. |
+| `TaxFromAccountFlag` | Excluded by the documented unused-field policy. | Do not load through this migration; preserve original XML. |
+| `TaxFromInvHeaderFlag` | Excluded by the documented unused-field policy. | Do not load through this migration; preserve original XML. |
+| `TaxFromPoFlag` | Excluded by the documented unused-field policy. | Do not load through this migration; preserve original XML. |
+| `TaxFromSystemFlag` | Excluded by the documented unused-field policy. | Do not load through this migration; preserve original XML. |
+| `TaxFromTemplateFlag` | Excluded by the documented unused-field policy. | Do not load through this migration; preserve original XML. |
+| `TaxFromVendorFlag` | Excluded by the documented unused-field policy. | Do not load through this migration; preserve original XML. |
+| `TaxFromVendorSiteFlag` | Excluded by the documented unused-field policy. | Do not load through this migration; preserve original XML. |
+| `TaxHierAccount` | Excluded by the documented unused-field policy. | Do not load through this migration; preserve original XML. |
+| `TaxHierInvoice` | Excluded by the documented unused-field policy. | Do not load through this migration; preserve original XML. |
+| `TaxHierPoShipment` | Excluded by the documented unused-field policy. | Do not load through this migration; preserve original XML. |
+| `TaxHierSystem` | Excluded by the documented unused-field policy. | Do not load through this migration; preserve original XML. |
+| `TaxHierTemplate` | Excluded by the documented unused-field policy. | Do not load through this migration; preserve original XML. |
+| `TaxHierVendor` | Excluded by the documented unused-field policy. | Do not load through this migration; preserve original XML. |
+| `TaxHierVendorSite` | Excluded by the documented unused-field policy. | Do not load through this migration; preserve original XML. |
+| `UseMultipleSupplierBanks` | Excluded by the documented unused-field policy. | Do not load through this migration; preserve original XML. |
+
+#### Settings handled by other tasks
+
+| Source field / XML tag | Reason | Treatment or decision required |
+| --- | --- | --- |
+| `ApplyAdvancesDefault` | Supported in a separate setup task, not this Invoice/Payment Options package. | Expenses cash-advance application policy — `Methods of Applying Advances`. Retain the existing handoff and approval rules. |
+| `AutomaticOffsetsFlag` | Supported in a separate setup task, not this Invoice/Payment Options package. | Manage Common Options for Payables and Procurement — `LiabilityPostLookupCode`. Retain the existing handoff and approval rules. |
+| `FreightCodeCombinationConcat` | Supported in a separate setup task, not this Invoice/Payment Options package. | Manage Common Options for Payables and Procurement — `FreightSegments`. Retain the existing handoff and approval rules. |
+| `GainCodeCombinationConcat` | Supported in a separate setup task, not this Invoice/Payment Options package. | Manage Common Options for Payables and Procurement — `GainSegments`. Retain the existing handoff and approval rules. |
+| `HoldUnmatchedInvoicesFlag` | Supported in a separate setup task, not this Invoice/Payment Options package. | Manage Common Options for Payables and Procurement — `HoldUnmatchedInvoicesFlag`. Retain the existing handoff and approval rules. |
+| `LiabilityPostLookupCode` | Supported in a separate setup task, not this Invoice/Payment Options package. | Manage Common Options for Payables and Procurement — `LiabilityPostLookupCode`. Retain the existing handoff and approval rules. |
+| `LocationCode` | Supported in a separate setup task, not this Invoice/Payment Options package. | Manage Common Options for Payables and Procurement — `InternalLocationCode`. Retain the existing handoff and approval rules. |
+| `LossCodeCombinationConcat` | Supported in a separate setup task, not this Invoice/Payment Options package. | Manage Common Options for Payables and Procurement — `LossSegments`. Retain the existing handoff and approval rules. |
+| `MakeRateMandatoryFlag` | Supported in a separate setup task, not this Invoice/Payment Options package. | Manage Common Options for Payables and Procurement — `MakeRateMandatoryFlag`. Retain the existing handoff and approval rules. |
+| `MatchOption` | Supported in a separate setup task, not this Invoice/Payment Options package. | Manage Common Options for Payables and Procurement — `MatchOption`. Retain the existing handoff and approval rules. |
+| `PrepayTaxDiffSegments` | Supported in a separate setup task, not this Invoice/Payment Options package. | Manage Common Options for Payables and Procurement — `PrepayTaxDiffSegments`. Retain the existing handoff and approval rules. |
+| `TaxTolAmtRange` | Supported in a separate setup task, not this Invoice/Payment Options package. | Manage Configuration Owner Tax Options (Transaction Tax) — `Tolerance Range Amount`. Retain the existing handoff and approval rules. |
+| `TaxTolerance` | Supported in a separate setup task, not this Invoice/Payment Options package. | Manage Configuration Owner Tax Options (Transaction Tax) — `Tolerance Percentage`. Retain the existing handoff and approval rules. |
+| `UserConversionType` | Supported in a separate setup task, not this Invoice/Payment Options package. | Manage Common Options for Payables and Procurement — `UserConversionRateType`. Retain the existing handoff and approval rules. |
+
+`BusinessGroupName` is retained as source context; it is not loaded as a numeric EnterpriseId.
+`ProrateIntInvAcrossDists` is the existing carry-forward exception, not an excluded tag.
+
+These tags are not migrated, including when they contain values. Their original
+XML values remain unchanged. No replacement value or additional setup is required
+for these exclusions. Other supported settings retain their normal validation
+and import approval requirements.
+
+The migration workflow defines the other agreed exclusions.
+Source-field aliases: `FUTURE_DATED_PMT_ACCT_SOURCE`, `INTEREST_ACCTS_PAY_CCID`
+and `CALC_USER_XRATE` follow the same exclusions as their XML tags above.
+
+### Data transformations
+
+Apply the [data transformations](references/ebs-migration.md#data-transformations), distinguishing agreed conversions, create defaults and derived values from unchanged source values.
+
+### Data validation
+
+Apply the [migration validation](references/ebs-migration.md#data-validation) and the existing task input, reference and design rules before package approval.
+
+### User decisions and unresolved records
+
+Resolve the [user decisions and unresolved records](references/ebs-migration.md#user-decisions-and-unresolved-records) before preparing affected candidates.
+
+### Import and verification
+
+Follow [import and verification](references/ebs-migration.md#import-and-verification) through the existing governed workflow. A mapping decision does not authorize submission or establish saved-state success.
+
+## Shared Enterprise ID resolution
+
+For creates and updates, follow the [Payables enterprise-context policy](../references/enterprise-context-resolution.md). Export first. Preserve the matching exported EnterpriseId for updates; resolve missing context only for creates. Run the shared `../scripts/resolve_enterprise_context.py` preflight before task normalization for any create needing Enterprise ID resolution. An unresolved result is a request for user input, not a failed import. The task adapter uses the same offline selection policy. Ship the Payables parent `scripts/` and `references/` directories with these task skills. Retain the existing task-specific reference checks, Data Loader preview/approval, and post-import reconciliation.

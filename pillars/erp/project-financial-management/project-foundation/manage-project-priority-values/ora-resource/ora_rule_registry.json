@@ -1,0 +1,516 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJF_MANAGE_PROJECT_PRIORITY_VALUES",
+      "task_name": "Manage Project Priority Values",
+      "start_node": "PJFPR.INPUT",
+      "nodes": [
+        {
+          "id": "PJFPR.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJFPR.CONTEXT",
+            "issues": "PJFPR.ISSUES",
+            "unsupported": "PJFPR.UNSUPPORTED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every request; apply task-owned business input schema",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFPR.CONTEXT",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PJFPR.DEFAULTS",
+            "issues": "PJFPR.ISSUES"
+          },
+          "prerequisites": [
+            "PJFPR.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every request; require configured context and declared read owner; retain write-route qualification for DESIGN/GATE without treating reads as write permission; declared reads may establish complete no-op",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 46
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFPR.DEFAULTS",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "PJFPR.PARENT",
+            "issues": "PJFPR.ISSUES"
+          },
+          "prerequisites": [
+            "PJFPR.CONTEXT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only task-owned channel/default/clear normalization to validated request",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 42
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFPR.PARENT",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "matched": "PJFPR.SCHEMA",
+            "failure": "PJFPR.FAILED"
+          },
+          "prerequisites": [
+            "PJFPR.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every code or parent request; resolve_project_priority_parent",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 143
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFPR.SCHEMA",
+          "node_type": "step",
+          "sequence": 45,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "ready": "PJFPR.PARENT_SCHEMA",
+            "not_applicable": "PJFPR.PARENT_SCHEMA",
+            "failure": "PJFPR.FAILED"
+          },
+          "prerequisites": [
+            "PJFPR.PARENT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Code update invokes resolve_project_priority_update_schema; other operations return not_applicable without a child-schema check",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 144
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFPR.PARENT_SCHEMA",
+          "node_type": "step",
+          "sequence": 47,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJFPR.CODES",
+            "not_applicable": "PJFPR.CODES",
+            "failure": "PJFPR.FAILED"
+          },
+          "prerequisites": [
+            "PJFPR.SCHEMA"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Parent operations invoke resolve_project_priority_parent_schema; code operations return not_applicable without a parent-schema check",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 145
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFPR.CODES",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJFPR.DFF_META",
+            "failure": "PJFPR.FAILED"
+          },
+          "prerequisites": [
+            "PJFPR.PARENT_SCHEMA"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every code or parent request invokes find_project_priority_codes; parent operations use the complete collection only for preservation",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 146
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFPR.DFF_META",
+          "node_type": "step",
+          "sequence": 52,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJFPR.DFF_STATE",
+            "not_applicable": "PJFPR.DFF_STATE",
+            "failure": "PJFPR.FAILED"
+          },
+          "prerequisites": [
+            "PJFPR.CODES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "DFF intent invokes resolve_project_priority_dff_metadata; otherwise no external call",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 147
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFPR.DFF_STATE",
+          "node_type": "step",
+          "sequence": 54,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJFPR.DESIGN",
+            "deferred": "PJFPR.DESIGN",
+            "not_applicable": "PJFPR.DESIGN",
+            "failure": "PJFPR.FAILED"
+          },
+          "prerequisites": [
+            "PJFPR.DFF_META"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Existing DFF-bearing codes invoke find_project_priority_dff_state; new absent base defers item resolution until verified; no DFF intent is not_applicable",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 148
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFPR.DESIGN",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "PJFPR.GATE",
+            "issues": "PJFPR.ISSUES"
+          },
+          "prerequisites": [
+            "PJFPR.DFF_STATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply task-owned protection, intent, merged dates, collision, native mapping and DFF policy",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 50
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFPR.GATE",
+          "node_type": "decision",
+          "sequence": 70,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "create_ready": "PJFPR.CREATE_READY",
+            "fsm_ready": "PJFPR.FSM_READY",
+            "update_ready": "PJFPR.UPDATE_READY",
+            "dff_ready": "PJFPR.DFF_READY",
+            "parent_ready": "PJFPR.PARENT_READY",
+            "security_ready": "PJFPR.SECURITY_READY",
+            "no_op": "PJFPR.NO_OP",
+            "issues": "PJFPR.ISSUES"
+          },
+          "prerequisites": [
+            "PJFPR.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Matching complete state is no_op; selected write route not policy-qualified, acquisition blocked under the owning reference contract or conflicting evidence is issues; consume any qualified bounded template-status exception without rewriting the owner result; otherwise any validated native create/code-update/parent operation is fsm_ready; validated REST create is create_ready, REST code update is update_ready, DFF update is dff_ready, REST parent text is parent_ready and REST parent access is security_ready; all are proposals only",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 67
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFPR.CREATE_READY",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJFPR.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Base create proposal only after the selected public workflow's actual prerequisites and write-route qualification pass; unqualified routes return ISSUES",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 68
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFPR.UPDATE_READY",
+          "node_type": "terminal",
+          "sequence": 81,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJFPR.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Non-key sparse standard update proposal only after the selected public workflow's actual prerequisites and write-route qualification pass; local normalization alone returns no execution readiness",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 69
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFPR.NO_OP",
+          "node_type": "terminal",
+          "sequence": 82,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJFPR.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Matching complete requested state; no write",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 70
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFPR.FSM_READY",
+          "node_type": "terminal",
+          "sequence": 83,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJFPR.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Native create, non-key code update or separate parent text/access package ready for persistent Data Loader validation and approval; unchanged records excluded, customer-code and parent Description clears require their separate field-specific native contracts, unqualified clears held; pending DFF still requires its existing qualification and later base verification",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 71
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFPR.DFF_READY",
+          "node_type": "terminal",
+          "sequence": 84,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJFPR.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Existing DFF update proposal only after metadata, complete child state, selected public workflow prerequisites and write-route qualification pass; no mutation yet",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 72
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFPR.PARENT_READY",
+          "node_type": "terminal",
+          "sequence": 85,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJFPR.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Parent text proposal only after parent metadata, complete preservation state, selected public workflow prerequisites and write-route qualification pass; no execution or approval inferred",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 73
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFPR.SECURITY_READY",
+          "node_type": "terminal",
+          "sequence": 86,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJFPR.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Separate parent access proposal only after explicit business choice, actual parent metadata, complete baseline and policy-qualified public workflow; no security change or approval inferred",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 74
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFPR.ISSUES",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Missing prerequisite, input/design conflict or incomplete evidence; no write",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 75
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFPR.FAILED",
+          "node_type": "terminal",
+          "sequence": 91,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Failed/incomplete named reference; no inferred absence",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 76
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFPR.UNSUPPORTED",
+          "node_type": "terminal",
+          "sequence": 92,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Excluded operation/field/channel; no alternate executor",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 77
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

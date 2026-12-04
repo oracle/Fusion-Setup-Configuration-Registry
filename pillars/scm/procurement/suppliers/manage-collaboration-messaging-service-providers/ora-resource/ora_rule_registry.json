@@ -52,11 +52,11 @@
             "CMKSP.EARLY_DESIGN"
           ],
           "on_failure": "stop",
-          "applies_when": "For qualify_provider_task_composition_fsm select task_composition; for verify_provider_task_composition_fsm select task_composition_verification with original immutable intent and actual terminal native result. These independently bounded operations use Provider Task Composition and never broaden the old four-row combined_trial. For update_provider_identifier_fsm select identifier_update only for the bounded Existing Provider Identifier Update Inputs; for post_import_verify_provider_identifier_update select identifier_update_verification with the original approved correction intent and actual terminal result. These operations do not enter provider-create defaults or duplicate-create checks. For qualify_combined_provider_setup apply Combined Provider Creation Qualification and return combined_trial only for its bounded scope; for post_import_verify_combined_provider_setup return combined_verification only with original approved intent, successful terminal job evidence and complete fresh before/after snapshots; all other operations retain their existing paths. Apply Early Business Input Shape before any reference GET. Invalid connection field scope or missing explicit XSL inputs returns issues with the existing field-level customer correction. Do not query a reference merely to reject an already invalid shape. customer_acceptance_prepare, assisted_delivery_setup, assisted_delivery_verify, assisted_task_setup, assisted_task_verify and unrelated/verification/unchanged-import operations return not_applicable without GET. Valid applicable intake still reaches all existing reference, dependency, design and approval gates.",
+          "applies_when": "When no operation is explicitly selected, for a request for one same-task package containing multiple rows or BOs, retain the entire row vector and select qualify_provider_task_composition_fsm with task_composition before narrower component branches; do not infer single-object scope from the first requirement. For qualify_provider_task_composition_fsm select task_composition; for verify_provider_task_composition_fsm select task_composition_verification with original immutable intent and actual terminal native result. These operations use Provider Task Composition; explicit qualify_combined_provider_setup retains its own bounded contract. For update_provider_identifier_fsm select identifier_update only for the bounded Existing Provider Identifier Update Inputs; for post_import_verify_provider_identifier_update select identifier_update_verification with the original approved correction intent and actual terminal result. These operations do not enter provider-create defaults or duplicate-create checks. For qualify_combined_provider_setup apply Combined Provider Creation Qualification and return combined_trial only for its bounded scope; for post_import_verify_combined_provider_setup return combined_verification only with original approved intent, successful terminal job evidence and complete fresh before/after snapshots; all other operations retain their existing paths. Apply Early Business Input Shape before any reference GET. Invalid connection field scope or missing explicit XSL inputs returns issues with the existing field-level customer correction. Do not query a reference merely to reject an already invalid shape. customer_acceptance_prepare, assisted_delivery_setup, assisted_delivery_verify, assisted_task_setup, assisted_task_verify and unrelated/verification/unchanged-import operations return not_applicable without GET. Valid applicable intake still reaches all existing reference, dependency, design and approval gates.",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 943
+            "line": 944
           },
           "readiness": {
             "status": "ready",
@@ -83,7 +83,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 503
+            "line": 510
           },
           "readiness": {
             "status": "ready",
@@ -110,7 +110,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 504
+            "line": 511
           },
           "readiness": {
             "status": "ready",
@@ -137,7 +137,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 505
+            "line": 512
           },
           "readiness": {
             "status": "ready",
@@ -164,7 +164,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 506
+            "line": 513
           },
           "readiness": {
             "status": "ready",
@@ -191,7 +191,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 507
+            "line": 514
           },
           "readiness": {
             "status": "ready",
@@ -218,7 +218,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 508
+            "line": 515
           },
           "readiness": {
             "status": "ready",
@@ -245,7 +245,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 509
+            "line": 516
           },
           "readiness": {
             "status": "ready",
@@ -316,7 +316,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 702
+            "line": 709
           },
           "readiness": {
             "status": "ready",
@@ -341,7 +341,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 715
+            "line": 722
           },
           "readiness": {
             "status": "ready",
@@ -394,7 +394,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 510
+            "line": 517
           },
           "readiness": {
             "status": "ready",
@@ -419,7 +419,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 511
+            "line": 518
           },
           "readiness": {
             "status": "ready",
@@ -447,7 +447,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 647
+            "line": 654
           },
           "readiness": {
             "status": "ready",
@@ -474,7 +474,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 648
+            "line": 655
           },
           "readiness": {
             "status": "ready",
@@ -552,7 +552,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 669
+            "line": 676
           },
           "readiness": {
             "status": "ready",
@@ -602,7 +602,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 512
+            "line": 519
           },
           "readiness": {
             "status": "ready",
@@ -628,7 +628,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 513
+            "line": 520
           },
           "readiness": {
             "status": "ready",
@@ -790,7 +790,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 514
+            "line": 521
           },
           "readiness": {
             "status": "ready",
@@ -816,7 +816,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 515
+            "line": 522
           },
           "readiness": {
             "status": "ready",
@@ -842,7 +842,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 516
+            "line": 523
           },
           "readiness": {
             "status": "ready",
@@ -921,7 +921,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 649
+            "line": 656
           },
           "readiness": {
             "status": "ready",
@@ -1394,7 +1394,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 728
+            "line": 735
           },
           "readiness": {
             "status": "ready",
@@ -1466,7 +1466,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 741
+            "line": 748
           },
           "readiness": {
             "status": "ready",
@@ -1514,7 +1514,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 803
+            "line": 804
           },
           "readiness": {
             "status": "ready",
@@ -1637,7 +1637,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 804
+            "line": 805
           },
           "readiness": {
             "status": "ready",
@@ -1752,7 +1752,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 822
+            "line": 823
           },
           "readiness": {
             "status": "ready",
@@ -1822,7 +1822,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 842
+            "line": 843
           },
           "readiness": {
             "status": "ready",
@@ -1943,7 +1943,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 843
+            "line": 844
           },
           "readiness": {
             "status": "ready",
@@ -2056,7 +2056,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 753
+            "line": 760
           },
           "readiness": {
             "status": "ready",
@@ -2147,7 +2147,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 929
+            "line": 930
           },
           "readiness": {
             "status": "ready",
@@ -2194,7 +2194,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 959
+            "line": 960
           },
           "readiness": {
             "status": "ready",
@@ -2241,7 +2241,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 1133
+            "line": 1134
           },
           "readiness": {
             "status": "ready",
@@ -2288,7 +2288,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 1134
+            "line": 1135
           },
           "readiness": {
             "status": "ready",
@@ -2361,7 +2361,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 1093
+            "line": 1101
           },
           "readiness": {
             "status": "ready",
@@ -2550,7 +2550,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 1071
+            "line": 1079
           },
           "readiness": {
             "status": "ready",
@@ -2685,11 +2685,11 @@
             "CMKSP.REQUEST_SHAPE"
           ],
           "on_failure": "stop",
-          "applies_when": "Only qualify_provider_task_composition_fsm: apply Provider Task Composition exact shape, dependency firewall, literal inputs and per-row field states before any reference GET. Reject new external-to-message and new message-to-connection edges",
+          "applies_when": "Only qualify_provider_task_composition_fsm: apply Provider Task Composition request-derived scope, requirement coverage, supported per-row operations, stages and explicit field states. Do not require a fixed example row count; relationship policy belongs to COMPOSITION_DESIGN",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 1258
+            "line": 1249
           },
           "readiness": {
             "status": "ready",
@@ -2703,18 +2703,43 @@
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
-            "qualified": "CMKSP.COMPOSITION_PACKAGE",
+            "qualified": "CMKSP.COMPOSITION_DESIGN",
             "blocked": "CMKSP.COMPOSITION_ISSUES"
           },
           "prerequisites": [
             "CMKSP.COMPOSITION_INPUT"
           ],
           "on_failure": "stop",
-          "applies_when": "Only qualify_provider_task_composition_fsm: execute qualify_cmk_provider_task_composition using all existing typed component sources and the Provider Task Composition dependency firewall. Graph readiness or a template alone is insufficient",
+          "applies_when": "Only the selected task composition: execute qualify_cmk_provider_task_composition for each requested component, including any selected bounded projection; preserve supported component classifications, current references, exact intended parents and remaining edge findings; no setup writes",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 1135
+            "line": 1165
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CMKSP.COMPOSITION_DESIGN",
+          "node_type": "decision",
+          "sequence": 402,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CMKSP.COMPOSITION_PACKAGE",
+            "blocked": "CMKSP.COMPOSITION_ISSUES"
+          },
+          "prerequisites": [
+            "CMKSP.COMPOSITION_REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Only the selected composition: apply Reusable Component Relationship Contracts, Supported Same Package Custom XSL Relationships, Provider Composition Design and Provider Composition Qualification to the complete requested row dependency graph. Supported component/projection construction needs no historical customer bundle; other package-new edges retain qualification or explicit exact-edge exception requirements. Fixed example counts do not select or split the package; no mutation",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 235
           },
           "readiness": {
             "status": "ready",
@@ -2724,7 +2749,7 @@
         {
           "id": "CMKSP.COMPOSITION_PACKAGE",
           "node_type": "decision",
-          "sequence": 402,
+          "sequence": 403,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -2733,14 +2758,14 @@
             "blocked": "CMKSP.COMPOSITION_ISSUES"
           },
           "prerequisites": [
-            "CMKSP.COMPOSITION_REFERENCES"
+            "CMKSP.COMPOSITION_DESIGN"
           ],
           "on_failure": "stop",
-          "applies_when": "Intake/source_export returns prepare_needed only after every component reference qualifies. prepared_import requires Provider Task Composition exact nine-row package, dependency firewall, round-trip and immutable Core checks; no mutation or approval",
+          "applies_when": "Qualified intake/source_export returns prepare_needed. prepared_import requires Provider Task Composition request-derived changed-row inventory, every component and design result, native metadata/member/header/type preservation, complete requirement coverage, exact round-trip, Reproducible archive and immutable Core preflight. Apply Package path and archive safety to the current stage before a package outcome. Do not auto-split, omit requested rows or write setup",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 1259
+            "line": 1250
           },
           "readiness": {
             "status": "ready",
@@ -2750,7 +2775,7 @@
         {
           "id": "CMKSP.COMPOSITION_PREPARE",
           "node_type": "terminal",
-          "sequence": 403,
+          "sequence": 404,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -2758,11 +2783,11 @@
             "CMKSP.COMPOSITION_PACKAGE"
           ],
           "on_failure": "stop",
-          "applies_when": "Return qualified retained nine-row business intent to active Run Book assisted Prepare Provider Task Composition CSV ZIP. This is preparation-needed, not creation or approval. Continue owning workflow without another proceed question; preserve all blocked components",
+          "applies_when": "Return the qualified requested row vector and per-component results to the active Run Book assisted Prepare Provider Task Composition CSV ZIP step; continue preparation without another proceed question. This is not creation, approval or live qualification",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 611
+            "line": 625
           },
           "readiness": {
             "status": "ready",
@@ -2772,7 +2797,7 @@
         {
           "id": "CMKSP.COMPOSITION_LOAD_READY",
           "node_type": "terminal",
-          "sequence": 404,
+          "sequence": 405,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -2780,11 +2805,11 @@
             "CMKSP.COMPOSITION_PACKAGE"
           ],
           "on_failure": "stop",
-          "applies_when": "Return the one nine-row immutable native ZIP, exact task/target, all component rule outcomes and bound source/intent/reference hashes to Core Data Loader and Task Hook. Preserve their authoritative approvals and initiation terminal. A controlled qualification candidate is not a passed live import",
+          "applies_when": "Return one immutable exact-task ZIP with request-derived changed-row counts, exact target/Run Book, all component/design results and source/intent/reference hashes to Core Data Loader and Task Hook. Preserve their approval and initiation terminal; experimental edges remain overridden, not qualified or verified",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 612
+            "line": 626
           },
           "readiness": {
             "status": "ready",
@@ -2794,7 +2819,7 @@
         {
           "id": "CMKSP.COMPOSITION_STATE",
           "node_type": "decision",
-          "sequence": 405,
+          "sequence": 406,
           "action_type": "evaluate_result",
           "execution_route": "local",
           "transitions": {
@@ -2805,11 +2830,11 @@
             "CMKSP.REQUEST_SHAPE"
           ],
           "on_failure": "stop",
-          "applies_when": "Only verify_provider_task_composition_fsm: apply Provider Task Composition exported-state result to approved intent and actual successful or failed terminal result with private full snapshots. Partial failures remain blocked with per-component comparison; no reference GET, export, preparation or retry",
+          "applies_when": "Only verify_provider_task_composition_fsm: validate Provider Task Composition verification evidence and apply Provider Composition Results and Recovery in ora_error_handling.md to approved intent and actual successful or failed terminal result with private full snapshots. Partial failures remain blocked with per-component comparison; no reference GET, export, preparation or retry",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 1260
+            "line": 1251
           },
           "readiness": {
             "status": "ready",
@@ -2819,7 +2844,7 @@
         {
           "id": "CMKSP.COMPOSITION_VERIFIED",
           "node_type": "terminal",
-          "sequence": 406,
+          "sequence": 407,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -2827,11 +2852,11 @@
             "CMKSP.COMPOSITION_STATE"
           ],
           "on_failure": "stop",
-          "applies_when": "Return actual single-job result, all nine component dispositions, per-object ProcessLog evidence, exact requested/saved cell comparisons and six-object full preservation evidence. Verify saved setup only; no transformation execution, activation, delivery, arbitrary batching or rollback claim",
+          "applies_when": "Apply Provider Composition Results and Recovery. Return actual one-job/per-object processing and every approved component disposition, exact original-intent/saved-cell comparisons and complete six-object preservation coverage. Derive counts from approved intent; report partial failures and unchanged settings separately. No activation, transmission, transformation execution or rollback claim",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 613
+            "line": 627
           },
           "readiness": {
             "status": "ready",
@@ -2841,7 +2866,7 @@
         {
           "id": "CMKSP.COMPOSITION_ISSUES",
           "node_type": "terminal",
-          "sequence": 407,
+          "sequence": 408,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -2849,11 +2874,11 @@
             "CMKSP.REQUEST_SHAPE"
           ],
           "on_failure": "stop",
-          "applies_when": "Return the exact failing composition input/reference/package/job/cell check, actual per-component saved side effects and errors, complete source/request fingerprints and safe resume context. Do not omit scope, infer approval or retry a mutation",
+          "applies_when": "Apply Provider Composition Results and Recovery. Return the exact failing composition input/reference/package/job/cell check, actual per-component saved side effects and errors, complete source/request fingerprints and safe resume context. Do not omit scope, infer approval or retry a mutation",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 614
+            "line": 628
           },
           "readiness": {
             "status": "ready",

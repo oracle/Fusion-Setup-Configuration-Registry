@@ -10,7 +10,7 @@ functional_area_code: "FIN_EXPENSES_DEPLOYED"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "ERP financials pillar team"
-version: "0.2.0"
+version: "0.2.1"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -87,7 +87,14 @@ required_setup_tasks:
   - "ORA_EXM_MANAGE_AUTO_SUBMISSION_AND_MATCHING_OPTIONS"
   - "ORA_EXM_MANAGE_POLICIES_BY_EXPENSE_CATEGORY"
   - "EXM_MANAGE_CORPORATE_CARD_PROGRAMS"
+  - "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES"
+  - "EXM_MANAGE_CORPORATE_CARD_ISSUERS"
   - "EXM_MANAGE_AUDIT_LOOKUP_TYPES"
+  - "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES"
+  - "EXM_MANAGE_MERCHANT_CATEGORY_CODES"
+  - "EXM_MANAGE_MIS_INDUSTRY_CODES"
+  - "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES_MAPPING"
+  - "EXM_MANAGE_DETAIL_TRANSACTION_CODES"
 applicability:
   industries:
     - "All"
@@ -125,6 +132,11 @@ owning task. Do not infer the task from the source filename. Scope, exclusions
 and missing behavior choices require explicit user intent; technical mapping
 evidence and the owning task's import gates remain separate requirements.
 
+Persist EBS intake reports in an initialized project's artifacts directory.
+The Expenses EBS artifact helper validates the workspace, refuses traversal and
+symlinks, and publishes private complete JSON files without overwriting existing
+evidence. Register the report and retain its core token-usage record before handoff.
+
 1. [Manage Expense Fields by Category](manage-expense-fields-by-category/SKILL.md) (`EXM_MANAGE_EXPENSE_FIELDS_BY_CATEGORY`)
 2. [Manage Expense Report Templates](manage-expense-report-templates/SKILL.md) (`EXM_MANAGE_EXPENSE_REPORT_TEMPLATES`)
 3. [Manage Expenses System Options](manage-expenses-system-options/SKILL.md) (`EXM_MANAGE_EXPENSES_SYSTEM_OPTIONS`)
@@ -133,10 +145,36 @@ evidence and the owning task's import gates remain separate requirements.
 6. [Manage Conversion Rates and Policies](manage-conversion-rates-and-policies/SKILL.md) (`EXM_MANAGE_CONVERSION_RATES_AND_POLICIES`)
 7. [Manage Policies by Expense Category](manage-policies-by-expense-category/SKILL.md) (`ORA_EXM_MANAGE_POLICIES_BY_EXPENSE_CATEGORY`)
 8. [Manage Corporate Card Programs](manage-corporate-card-programs/SKILL.md) (`EXM_MANAGE_CORPORATE_CARD_PROGRAMS`)
-9. [Manage Expense Report Auditing Lookup Types](manage-expense-report-auditing-lookup-types/SKILL.md) (`EXM_MANAGE_AUDIT_LOOKUP_TYPES`)
+9. [Manage Corporate Card Expense Types](manage-corporate-card-expense-types/SKILL.md) (`EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES`)
+10. [Manage Corporate Card Issuers](manage-corporate-card-issuers/SKILL.md) (`EXM_MANAGE_CORPORATE_CARD_ISSUERS`)
+11. [Manage Expense Report Auditing Lookup Types](manage-expense-report-auditing-lookup-types/SKILL.md) (`EXM_MANAGE_AUDIT_LOOKUP_TYPES`)
+12. [Manage Standard Industrial Classification Codes](manage-standard-industrial-classification-codes/SKILL.md) (`EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES`)
+13. [Manage Merchant Category Codes](manage-merchant-category-codes/SKILL.md) (`EXM_MANAGE_MERCHANT_CATEGORY_CODES`)
+14. [Manage MIS Industry Codes](manage-mis-industry-codes/SKILL.md) (`EXM_MANAGE_MIS_INDUSTRY_CODES`)
+15. [Manage Corporate Card Expense Types Mapping](manage-corporate-card-expense-types-mapping/SKILL.md) (`EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES_MAPPING`)
+16. [Manage Corporate Card Issuer Product Codes](manage-corporate-card-issuer-product-codes/SKILL.md) (`EXM_MANAGE_DETAIL_TRANSACTION_CODES`)
 
-For Report Templates, System Options, and Conversion Rates and Policies, use each linked skill's task-local
+For Report Templates, System Options, Conversion Rates and Policies, and Merchant Category Codes, use each linked skill's task-local
 input workbook and setup contract.
+
+Issuer Product Codes, System Options, Merchant Category Codes, MIS Industry Codes
+and Policies use the Expenses offline workbook runtime. Provision the versions
+in `scripts/requirements-workbook-runtime.txt` in a Python environment outside
+the repository and set `FSCR_WORKBOOK_PYTHON` to its absolute executable path.
+Use an environment controlled by the running account or a system administrator.
+On Windows, restrict write access to the interpreter and its environment using
+the host's access controls. The runtime
+builds literal-value XLSX workbooks, reads selected ranges and renders PNG
+previews. It does not install packages, evaluate formulas, or contact Fusion.
+The runtime's pinned libraries are installed externally.
+[openpyxl 3.1.5](https://pypi.org/project/openpyxl/3.1.5/) ·
+[et_xmlfile 2.0.0](https://pypi.org/project/et-xmlfile/2.0.0/) ·
+[Pillow 13.0.0 license](https://github.com/python-pillow/Pillow/blob/13.0.0/LICENSE)
+
+The Expenses offline FSM helpers in `scripts/fsm_lookup_runtime.py`,
+`scripts/fsm_typed_lookup_runtime.py`, and `scripts/fsm_package_contract.py`
+use the task contracts and callbacks provided by the nested adapters. Keep the
+Expenses scripts directory with the task packages when materializing a bundle.
 
 ## Inputs
 

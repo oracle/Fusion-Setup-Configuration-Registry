@@ -217,6 +217,16 @@ python3 shared/setup-export/fsm-csv-export/scripts/fsm_csv_export.py \
 
 ## Implementation Notes
 
+All export ZIP and ProcessLog persistence uses `scripts/export_artifact_paths.py`.
+Require an initialized matching project, keep destinations under that project's
+`exports/` directory, and reject traversal, symlinks/reparse points and existing
+files. The task-level caller validates destinations before authentication and
+submission; the engine revalidates immediately before exclusive file creation.
+Ancestor handles protect persistence against concurrent directory replacement
+(descriptor-relative, non-following traversal on POSIX; directory handles without
+delete sharing on Windows). Never retry an export job to recover a local write
+failure; retain its ProcessId and select a new authorized download destination.
+
 This skill is an implementation engine, not the preferred user-facing workflow.
 Hierarchy skills should call these scripts or import `fsm_csv_export_engine.py`
 instead of duplicating REST endpoint construction, process polling, base64 ZIP

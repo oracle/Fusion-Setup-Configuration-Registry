@@ -1,0 +1,310 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "AR_MANAGE_APPROVAL_LIMITS",
+      "task_name": "Manage Approval Limits",
+      "start_node": "APL.APPLY_DEFAULTS",
+      "nodes": [
+        {
+          "id": "APL.APPLY_DEFAULTS",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "APL.VALIDATE_INPUT",
+            "failure": "APL.HANDLE_ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Fill documented omission-only constants and disclose each applied default",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 25
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APL.VALIDATE_INPUT",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "APL.RESOLVE_REFERENCES",
+            "missing": "APL.HANDLE_ERROR",
+            "invalid": "APL.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "APL.APPLY_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate required groups, field shapes and per-row mapping",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 41
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APL.RESOLVE_REFERENCES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "APL.SELECT_DUPLICATE_SOURCE",
+            "missing": "APL.HANDLE_ERROR",
+            "failure": "APL.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "APL.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve user and currency from the two Live Lookups; preserve evidence and authenticated operator comparison",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 137
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APL.SELECT_DUPLICATE_SOURCE",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "rest_empty": "APL.CHECK_PACKAGE",
+            "rest_existing": "APL.HANDLE_ERROR",
+            "rest_failure": "APL.CHECK_FSM_DUPLICATES"
+          },
+          "prerequisites": [
+            "APL.RESOLVE_REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply select_approval_limit_duplicate_source; current standard views select rest_failure with unavailable_contract",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 138
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APL.CHECK_FSM_DUPLICATES",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "empty": "APL.CHECK_PACKAGE",
+            "existing": "APL.HANDLE_ERROR",
+            "unknown": "APL.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "APL.SELECT_DUPLICATE_SOURCE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Caller delegates full data export; apply find_approval_limit_fsm_duplicates to completed evidence",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 139
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APL.CHECK_PACKAGE",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "APL.CHECK_DEPENDENCIES",
+            "invalid": "APL.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "APL.RESOLVE_REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply verify_approval_limit_package after the selected duplicate path established absence",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 140
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APL.CHECK_DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 70,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "APL.ENFORCE_DESIGN",
+            "blocked": "APL.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "APL.CHECK_PACKAGE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require references, selected duplicate source and compatible target package; retain scope limitations",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 42
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APL.ENFORCE_DESIGN",
+          "node_type": "decision",
+          "sequence": 80,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "APL.EXECUTION_GATE",
+            "blocked": "APL.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "APL.CHECK_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate every applicable design gate; warnings remain visible in preview",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APL.EXECUTION_GATE",
+          "node_type": "decision",
+          "sequence": 90,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "APL.READY_FOR_LOADER",
+            "blocked": "APL.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "APL.ENFORCE_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return validated task results to Data Loader Task Hook for final immutable preview; this gate does not submit or grant approval",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 60
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APL.HANDLE_ERROR",
+          "node_type": "step",
+          "sequence": 100,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "APL.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Classify and disclose the reached failure without retrying a mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 61
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APL.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 110,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "APL.HANDLE_ERROR"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return MISSING, UNSUPPORTED or FAILED with blockers, evidence and safe resume stage",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 62
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APL.READY_FOR_LOADER",
+          "node_type": "terminal",
+          "sequence": 120,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "APL.EXECUTION_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Task validation passed; caller continues the separately governed Data Loader workflow; no creation is claimed",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 63
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

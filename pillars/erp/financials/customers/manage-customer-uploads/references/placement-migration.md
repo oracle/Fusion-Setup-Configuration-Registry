@@ -1,6 +1,7 @@
 # Financials / Customers placement
 
 
+
 This revision moves the previous Receivables-owned task and its owned noship
 bundle into the existing catalog-backed Financials / Customers functional area.
 The task code ORA_AR_MANAGE_CUSTOMER_UPLOADS, FBDI business object customers,

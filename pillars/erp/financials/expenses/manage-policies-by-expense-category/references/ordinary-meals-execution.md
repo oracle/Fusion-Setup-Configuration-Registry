@@ -119,8 +119,9 @@ All Rate Determinants remain excluded.
 
 ## Current target and baseline
 
-The historical observation target is retained in accepted-meals-profile.json
-as historical evidence, not a release allowlist. Runtime may use any explicitly
+The historical observation release and result hashes are retained in
+accepted-meals-profile.json; its private target identity is omitted. No target
+receives historical qualification from that redacted identity. Runtime may use any explicitly
 selected environment/release with a fresh approved baseline, exact task schema,
 matching target and release provenance, and operation-bound currency evidence.
 Pod labels compare case-insensitively across exports, reference receipts and the

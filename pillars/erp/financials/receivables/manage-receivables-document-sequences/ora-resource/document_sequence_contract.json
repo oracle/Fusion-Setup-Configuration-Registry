@@ -1,0 +1,15 @@
+{
+  "schema": "receivables-document-sequence-contract-v1",
+  "task": "ORA_AR_MANAGE_RECEIVABLES_DOCUMENT_SEQUENCES",
+  "files": {
+    "SKILL.md": "11a89b871506fcc8d50b523728e120ecf3c168a8cc11bebc3f1cf8643b57aa04",
+    "scripts/document_sequences.py": "be0b2325b439fd5387c2444b7e7b6c34c59b065e6fb4caa69816c6f02778152b",
+    "ora-resource/ora_rule_registry.json": "590eb04c56d3bd733a887b30220cba8b60f8246cd5b3a18c010b01c847b3a461",
+    "ora-resource/ora_input_validation.md": "e519887fbd58888bb16eee909f4b21c3a0731cc6331a8ecf4e9068ba6e152f59",
+    "ora-resource/ora_dependency_readiness.md": "ac14f0e44f0961cd069d22592b26b825c7e49e46858282786fe8b22d50251e4c",
+    "ora-resource/ora_reference_lookups.md": "65bc69642d8c98832bfb2f4d3901e1a86d7948ce601133e756571f14781189b4",
+    "ora-resource/ora_defaulting_rules.md": "53d96bdb02e707e17d6de9902e3350da285ae64bd9ede64ed9f38ea6ea3bc6a1",
+    "ora-resource/ora_design_enforcement.md": "c92d4bc8245b0f26ac88ecc975736332b549c27ceb7bb6bc0b27708acf37674c",
+    "ora-resource/ora_error_handling.md": "bc23ae88e608cedf00962c0abc0073070c1ae70adc20a447f30badb9a675f028"
+  }
+}

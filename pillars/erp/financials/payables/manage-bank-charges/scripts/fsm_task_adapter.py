@@ -18,16 +18,155 @@ import json
 import os
 import re
 import sys
-import tempfile
 import zipfile
+from artifact_io import (ArtifactError, artifact_scope,
+                         staged_output, validate_output, write_bytes)
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from pathlib import Path, PurePosixPath
 from typing import Any
 from xml.etree import ElementTree
+from urllib.parse import urlsplit
 
-from readback_evidence import bind_readback_result, read_observation, _host as _target_origin
+# Offline evidence checks only. The agent workflow owns Fusion response interpretation.
+SCHEMA = "payables.readback-observation.v1"
+PRODUCER = "payables.bank-charges-workflow"
+LEGACY_READBACK_PRODUCER = "payables.shared-export-observer"
+MAX_AGE = timedelta(hours=24)
+
+
+def _fingerprint(value: dict) -> str:
+    unsigned = {key: item for key, item in value.items() if key != "observationSha256"}
+    return _sha256_bytes(json.dumps(unsigned, sort_keys=True, separators=(",", ":")).encode())
+
+
+def _target_origin(value: str) -> str:
+    if (not isinstance(value, str) or any(char.isspace() or ord(char) < 32 or ord(char) == 127 for char in value)
+            or "?" in value or "#" in value):
+        raise ValueError("A complete HTTPS target origin is required.")
+    parsed = urlsplit(value)
+    port, hostname = parsed.port, parsed.hostname
+    if (parsed.scheme != "https" or not hostname or "@" in parsed.netloc
+            or parsed.netloc.endswith(":") or port == 0 or "%" in hostname
+            or parsed.path not in {"", "/"}):
+        raise ValueError("A complete HTTPS target origin is required.")
+    if ":" in hostname:
+        if not parsed.netloc.startswith("["):
+            raise ValueError("An IPv6 target origin must use brackets.")
+        authority = "[" + hostname + "]"
+    else:
+        if len(hostname) > 253 or not all(
+            re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", label)
+            for label in hostname.removesuffix(".").split(".")
+        ):
+            raise ValueError("A valid HTTPS target hostname is required.")
+        authority = hostname
+    return "https://" + authority + (f":{port}" if port not in (None, 443) else "")
+
+
+def _instant(value: str) -> datetime:
+    if not isinstance(value, str):
+        raise ValueError("Observation times must be strings.")
+    result = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if result.tzinfo is None:
+        raise ValueError("Observation times must include a timezone.")
+    return result.astimezone(timezone.utc)
+
+
+def _utc_now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _positive_id(value) -> bool:
+    return isinstance(value, (str, int)) and not isinstance(value, bool) and str(value).isdigit() and int(value) > 0
+
+
+def read_observation(path: Path | None) -> dict | None:
+    if path is None:
+        return None
+    try:
+        value = json.loads(Path(path).read_text(encoding="utf-8"))
+        if isinstance(value, dict):
+            return value
+    except (OSError, ValueError):
+        pass
+    return {"_readError": "Read-back observation is missing, unreadable, or not an object."}
+
+
+def bind_readback_result(
+    comparison: dict, evidence: dict | None, *, task_code: str, environment: str,
+    baseline_sha256: str, candidate_sha256: str, export_sha256: str,
+    import_request_id: str | None = None, target_url: str | None = None,
+    now: datetime | None = None,
+) -> dict:
+    """Keep offline matches pending until the exact current load has read-back evidence."""
+    result = dict(comparison)
+    comparison_status = comparison.get("comparisonStatus", comparison.get("status"))
+    result.update(comparisonStatus=comparison_status, persistenceVerified=False)
+    if comparison_status != "PASS":
+        result["status"] = "FAIL"
+        return result
+    if evidence is None:
+        result.update(status="PENDING", persistenceReason="Fresh governed export observation required.")
+        return result
+    try:
+        if not isinstance(evidence, dict) or evidence.get("_readError"):
+            raise ValueError("Read-back observation is unreadable.")
+        if (evidence.get("schemaVersion") != SCHEMA
+                or evidence.get("producer") not in {PRODUCER, LEGACY_READBACK_PRODUCER}):
+            raise ValueError("Unsupported read-back observation.")
+        fingerprint_required = (evidence.get("producer") == LEGACY_READBACK_PRODUCER
+                                or "observationSha256" in evidence)
+        if fingerprint_required and evidence.get("observationSha256") != _fingerprint(evidence):
+            raise ValueError("Read-back observation integrity mismatch.")
+        if not _positive_id(import_request_id) or not target_url:
+            raise ValueError("The current import request and target URL are required.")
+        expected = {
+            "taskCode": task_code, "baselineSha256": baseline_sha256,
+            "candidateSha256": candidate_sha256, "exportSha256": export_sha256,
+        }
+        if any(evidence.get(key) != value for key, value in expected.items()):
+            raise ValueError("Task or package digest differs from this comparison.")
+        if any(not re.fullmatch(r"[0-9a-f]{64}", value)
+               for value in (baseline_sha256, candidate_sha256, export_sha256)):
+            raise ValueError("Actual baseline, candidate, and export digests are required.")
+        if export_sha256 in {candidate_sha256, baseline_sha256}:
+            raise ValueError("A candidate or baseline archive cannot serve as post-import proof.")
+        context = evidence["environment"]
+        if context["name"] != environment or _target_origin(context["host"]) != _target_origin(target_url):
+            raise ValueError("Read-back observation belongs to a different environment.")
+        imported, exported = evidence["import"], evidence["export"]
+        if (str(imported["requestId"]) != str(import_request_id)
+                or imported["status"] != "ORA_SUCCESS"
+                or not _positive_id(imported["processId"])
+                or not re.fullmatch(r"UCMFA[0-9]+", imported["contentId"])
+                or any(not re.fullmatch(r"[0-9a-f]{64}", imported[key])
+                       for key in ("initiationSha256", "preflightSha256"))):
+            raise ValueError("Successful current import evidence is missing or mismatched.")
+        if (exported["status"] not in {"COMPLETED", "COMPLETED_WARNINGS"}
+                or not _positive_id(exported["processId"])
+                or str(exported["processId"]) == str(imported["processId"])
+                or exported["enclosure"] != "FileContent"):
+            raise ValueError("A completed task-data export is required.")
+        imported_at = _instant(imported["observedAt"])
+        started_at = _instant(exported["startedAt"])
+        observed_at = _instant(exported["observedAt"])
+        current = now or _utc_now()
+        if not imported_at <= started_at <= observed_at <= current:
+            raise ValueError("Export evidence is out of order or dated in the future.")
+        if current - observed_at > MAX_AGE:
+            raise ValueError("Export observation is stale; obtain a new governed export.")
+    except (KeyError, TypeError, ValueError, OverflowError):
+        result.update(status="BLOCKED", persistenceReason=(
+            "Read-back evidence is invalid, stale, or not bound to this task, target, "
+            "current import request, and exact package digests."
+        ))
+        return result
+    result.update(status="PASS", persistenceVerified=True,
+                  persistenceReason="Requested values match a bound post-import export observation.",
+                  readbackObservationSha256=_fingerprint(evidence))
+    return result
 
 
 SCHEMA_VERSION = "fscr-fsm-task-adapter-v1"
@@ -37,7 +176,7 @@ MAX_COMPRESSION_RATIO = 100
 SUCCESS_STATUSES = frozenset({"COMPLETE", "COMPLETED", "SUCCESS", "SUCCEEDED"})
 
 
-class AdapterError(ValueError):
+class AdapterError(ArtifactError):
     """A safe, user-correctable adapter failure."""
 
 
@@ -64,12 +203,7 @@ def _read_json(path: Path) -> Any:
 
 def _write_json(path: Path, value: Any) -> None:
     _validate_new_outputs([path], [])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix=".bank-charge-json-", dir=path.parent) as temporary:
-        staged = Path(temporary) / "report.json"
-        staged.write_text(json.dumps(value, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
-                          encoding="utf-8")
-        os.link(staged, path)
+    write_bytes(path, (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8"))
 
 
 def _default_contract_path() -> Path:
@@ -110,7 +244,7 @@ def _decode_csv(raw: bytes, member: str) -> tuple[list[str], list[dict[str, str]
     except UnicodeDecodeError as exc:
         raise AdapterError(f"{member} is not UTF-8 CSV: {exc}") from exc
     try:
-        reader = csv.reader(io.StringIO(text, newline=""))
+        reader = csv.reader(io.StringIO(text, newline=""), strict=True)
         headers = next(reader, [])
         if (
             not headers
@@ -205,9 +339,10 @@ def _metadata_object_contracts(root: ElementTree.Element) -> dict[str, dict[str,
     return result
 
 
-def _read_package(path: Path, contract: dict[str, Any]) -> PackageData:
+def _read_package(path: Path, contract: dict[str, Any], *, archive_bytes=None) -> PackageData:
     try:
-        archive_bytes = path.read_bytes()
+        if archive_bytes is None:
+            archive_bytes = path.read_bytes()
         with zipfile.ZipFile(io.BytesIO(archive_bytes), "r") as archive:
             infos = archive.infolist()
             names = [info.filename for info in infos]
@@ -372,8 +507,11 @@ def _validate_new_outputs(outputs: list[Path], inputs: list[Path]) -> None:
     for path in resolved_outputs:
         if path in resolved_inputs:
             raise AdapterError(f"Output path overlaps an input: {path}.")
-        if path.exists():
-            raise AdapterError(f"Refusing to overwrite existing output: {path}.")
+    for path in outputs:
+        try:
+            validate_output(path)
+        except ArtifactError as exc:
+            raise AdapterError(str(exc)) from exc
 
 
 def _validate_source_pair(
@@ -1457,12 +1595,14 @@ def _write_candidate(
     rows: dict[str, list[dict[str, str]]],
     output_path: Path,
 ) -> None:
-    entity_by_member = {
-        entity["member"]: entity for entity in contract["package"]["entities"]
-    }
+    with staged_output(output_path) as stream:
+        _write_candidate_stream(template, baseline, contract, rows, stream)
+
+
+def _write_candidate_stream(template, baseline, contract, rows, stream):
+    entity_by_member = {entity["member"]: entity for entity in contract["package"]["entities"]}
     metadata_member = contract["package"]["metadataMember"]
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(output_path, "x") as archive:
+    with zipfile.ZipFile(stream, "w") as archive:
         for member in template.member_names:
             if member in entity_by_member:
                 entity = entity_by_member[member]
@@ -1663,17 +1803,26 @@ def determinism_check(
     blueprint_path: Path,
     requirements_path: Path,
 ) -> dict[str, Any]:
-    with tempfile.TemporaryDirectory(prefix="fscr-adapter-") as directory:
-        first = Path(directory) / "candidate-a.zip"
-        second = Path(directory) / "candidate-b.zip"
-        build_candidate(
-            contract, template_path, baseline_path, blueprint_path, requirements_path, first
-        )
-        build_candidate(
-            contract, template_path, baseline_path, blueprint_path, requirements_path, second
-        )
-        first_sha = _sha256_path(first)
-        second_sha = _sha256_path(second)
+    # Determinism needs no filesystem side effects or temporary output paths.
+    template = _read_package(template_path, contract)
+    baseline = _read_package(baseline_path, contract)
+    _validate_source_pair(contract, template, baseline)
+    blueprint = _read_json(blueprint_path)
+    requirements = _read_json(requirements_path)
+    _validate_blueprint(contract, blueprint, baseline)
+    _requirement_contract(contract, blueprint, requirements)
+    rows = _candidate_rows(contract, baseline, blueprint)
+    _validate_parent_assembly(contract, rows)
+    digests = []
+    for _ in range(2):
+        stream = io.BytesIO()
+        _write_candidate_stream(template, baseline, contract, rows, stream)
+        candidate = _read_package(Path('in-memory.zip'), contract, archive_bytes=stream.getvalue())
+        issues = _semantic_issues(contract, candidate, baseline, blueprint, requirements)
+        if issues:
+            raise AdapterError('Determinism candidate failed semantic validation: ' + str(issues))
+        digests.append(candidate.archive_sha256)
+    first_sha, second_sha = digests
     return {
         "schemaVersion": SCHEMA_VERSION,
         "status": "PASS" if first_sha == second_sha else "FAIL",
@@ -2060,10 +2209,10 @@ def _update_row(entity, row):
     return _row(entity, row)
 
 
-def _read_update_package(path, contract):
+def _read_update_package(path, contract, *, archive_bytes=None):
     from prepare_charge_group_create import read_group_package
 
-    return read_group_package(path, contract)
+    return read_group_package(path, contract, archive_bytes=archive_bytes)
 
 
 REVIEW_FIELDS = frozenset({
@@ -2271,15 +2420,14 @@ def build_update_package(contract, request, snapshot, output):
     if not review['change_count']:
         raise AdapterError('No effective changes; no update package is needed.')
     rows = _update_package_rows(contract, review)
-    output.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix='.bank-charge-update-', dir=output.parent) as temporary:
-        staged = Path(temporary) / 'candidate.zip'
+    with staged_output(output) as stream:
         source = copy.deepcopy(snapshot)
-        _write_candidate(source, source, contract, rows, staged)
-        checked = validate_update_package(contract, request, snapshot, _read_update_package(staged, contract))
-        # Same-directory hard linking publishes complete bytes and refuses an
-        # existing destination, including one created after the preflight.
-        os.link(staged, output)
+        _write_candidate_stream(source, source, contract, rows, stream)
+        stream.flush()
+        stream.seek(0)
+        # Inspect the exact open file, not a pathname that can be redirected.
+        checked = validate_update_package(contract, request, snapshot,
+                                          _read_update_package(output, contract, archive_bytes=stream.read()))
     return {**checked, 'status': 'UPDATE_PACKAGE_PREPARED_NOT_APPROVED',
             'source_path': str(output.resolve()), 'candidate_generated': True}
 
@@ -2358,17 +2506,15 @@ def _run_update_command(args):
             result = prepare_update(contract, request, before)
         encoded = json.dumps(result, indent=2, allow_nan=False) + '\n'
         if args.output:
-            args.output.parent.mkdir(parents=True, exist_ok=True)
-            with tempfile.TemporaryDirectory(prefix='.bank-charge-report-', dir=args.output.parent) as temporary:
-                staged = Path(temporary) / 'report.json'
-                staged.write_text(encoded, encoding='utf-8')
-                os.link(staged, args.output)
-    except (AdapterError, ValueError, KeyError, OSError) as exc:
-        if published_package is not None:
-            published_package.unlink()
+            write_bytes(args.output, encoded.encode('utf-8'))
+    except (ArtifactError, ValueError, KeyError, OSError) as exc:
+        # Keep a successfully published ZIP if the review cannot be published.
+        # Never unlink a pathname that may now refer to someone else's file.
         print(json.dumps({'status': 'UPDATE_REVIEW_REJECTED', 'message': str(exc),
                           'failure_class': 'artifact_persistence' if isinstance(exc, OSError) else 'input_validation',
-                          'candidate_generated': False, 'fusion_calls': 0}))
+                          'candidate_generated': published_package is not None,
+                          'source_path': str(published_package) if published_package else None,
+                          'fusion_calls': 0}))
         return 1
     print(encoded, end='')
     return int(result['status'] in {'FAIL', 'PENDING', 'BLOCKED'})
@@ -2386,6 +2532,7 @@ def _bool_arg(value: str) -> bool:
 def _add_common(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--contract", type=Path, default=_default_contract_path())
     parser.add_argument("--report", type=Path)
+    parser.add_argument("--project-root", type=Path, help="Existing project root required for artifact writes.")
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -2408,6 +2555,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     update.add_argument("--import-request-id")
     update.add_argument("--target-url")
     update.add_argument("--output", type=Path)
+    update.add_argument("--project-root", type=Path)
 
     manifest = sub.add_parser("manifest", help="Normalize one exact-task source ZIP.")
     _add_common(manifest)
@@ -2483,6 +2631,15 @@ def _validate_cli_outputs(args: argparse.Namespace) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
+    try:
+        with artifact_scope(args.project_root):
+            return _main(args)
+    except (ArtifactError, OSError) as exc:
+        print(json.dumps({"status": "FAIL", "errors": [{"code": "OUTPUT_PATH", "message": str(exc)}]}), file=sys.stderr)
+        return 1 if args.command == "update" else 2
+
+
+def _main(args) -> int:
     try:
         # Validate every destination together before reading or writing any output,
         # including failure reports. Never write a failure to a rejected path.

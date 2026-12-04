@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "product-codes-module-export-projection-v1",
+  "ruleId": "CPC.CREATE.MODULE_ID_FROM_EXISTING_TYPE",
+  "taskCode": "EXM_MANAGE_DETAIL_TRANSACTION_CODES",
+  "entity": "FUN_APP_GENERIC_LOOKUP",
+  "operation": "create",
+  "field": "ModuleId",
+  "candidateValue": "",
+  "projection": "Exact existing lookup type and ViewApplicationId select the nonblank ModuleId from the bound fresh destination snapshot.",
+  "sourceIds": ["SRC-CODE-06"],
+  "sourceFile": "LookupGenericVO.xml",
+  "sourceSha256": "91acb893c58a87031fb453df2df668ea2626b3c2da50a29184fa33316fa6c3bf",
+  "sourceContract": "SelectList projects ApplTaxonomyPEO.MODULE_ID; the lookup code joins its exact type/view, then LookupTypeEO.MODULE_ID joins ApplTaxonomyPEO.MODULE_ID. ModuleId ViewAttribute uses ApplTaxonomyPEO.",
+  "boundary": "Export-only anticipated CREATE value. Never author ModuleId in a workbook or candidate, never apply to updates, and never accept a generic blank-to-value equivalence. Actual readback must equal the exact selected parent ModuleId."
+}

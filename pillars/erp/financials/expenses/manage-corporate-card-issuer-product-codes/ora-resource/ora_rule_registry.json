@@ -1,0 +1,204 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "EXM_MANAGE_DETAIL_TRANSACTION_CODES",
+      "task_name": "Manage Corporate Card Issuer Product Codes",
+      "start_node": "CPC_INPUT",
+      "nodes": [
+        {
+          "id": "CPC_INPUT",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "success": "CPC_DEP"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate captured normalized workbook records without reopening input during Task Hook",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 32
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPC_DEP",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "success": "CPC_LOOKUP"
+          },
+          "prerequisites": [
+            "CPC_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Check declared dependencies and artifact identity; a declared Satisfied rule still requires actual evidence",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 15
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPC_LOOKUP",
+          "node_type": "step",
+          "sequence": 3,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "success": "CPC_DEFAULT"
+          },
+          "prerequisites": [
+            "CPC_DEP"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate resolve_product_code_references against complete captured destination evidence",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 26
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPC_DEFAULT",
+          "node_type": "step",
+          "sequence": 4,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "success": "CPC_DESIGN"
+          },
+          "prerequisites": [
+            "CPC_LOOKUP"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only entity-owned create defaults; preserve blank updates",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 20
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPC_DESIGN",
+          "node_type": "step",
+          "sequence": 5,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "success": "CPC_GATE"
+          },
+          "prerequisites": [
+            "CPC_DEFAULT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Verify reference preflight, preservation and exact package integrity before the core preview",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 28
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPC_GATE",
+          "node_type": "step",
+          "sequence": 6,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "approved": "CPC_READY",
+            "pending": "CPC_WAIT"
+          },
+          "prerequisites": [
+            "CPC_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Ordered task checks passed; present exact core preview and obtain contextual approval",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 32
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPC_READY",
+          "node_type": "terminal",
+          "sequence": 7,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CPC_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Hand off once to the active core Data Loader; this terminal does not itself submit",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 33
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPC_WAIT",
+          "node_type": "terminal",
+          "sequence": 8,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CPC_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Leave the candidate unsubmitted while approval is pending",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

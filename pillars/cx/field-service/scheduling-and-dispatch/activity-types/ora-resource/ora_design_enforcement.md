@@ -26,6 +26,37 @@
 | AT.INTERNAL_ACTIVITY_PATTERNS | Mass, repeating, or teamwork activities are proposed | Error | | The type is not internal group or recurrent work for mass or repeating behavior, or teamwork does not represent a contributor or assistant working on an activity owned by another resource | Use mass and repeating activities mainly for internal events such as meetings or breaks; use teamwork only for the documented contributor or assistant model | Yes, before preview |
 | AT.OPTIONAL_FEATURES | An optional feature, color, time slot, mobility, bucket, duration, segmentation, notification, time-zone, inventory, or tracking setting is proposed | Error | find_activity_type_by_label | The applicable Design Decisions row is unassessed, an applicable specific rule fails, or an optional feature is enabled without a documented business need | Record the business decision and enable only features required by the business process; preserve existing optional fields for replacements | Yes, before preview |
 
+## Executable review and evidence limits
+
+The task adapter's `validate_design` hook runs local workbook validation and
+the applicable mapped-feature checks before metadata reads. It blocks known
+contradictions: segmentation together with statistical duration, or required
+inventory together with explicitly disabled inventory support. Preflight checks
+the final replacement again after preserving existing settings and applying
+explicit selections, so a retained setting cannot conceal these contradictions.
+
+Use the same result convention as the other Field Service skills: `passed` when
+the applicable implemented checks return no issues, `review_required` when
+applicable warnings remain, and a blocker for invalid input or contradictory
+settings. A valid manual default duration in the supported 1–1440 minute range
+does not generate an unconditional warning. Basic seeded-group records with
+optional features disabled can therefore pass the implemented checks.
+
+Enabled advanced capabilities, custom-group strategy, slot associations and
+color conventions still produce the applicable review warnings when the current
+mapping cannot establish their operating-model suitability. Check final
+replacement settings as well as authored intent. A `passed` result is scoped
+automated evidence; it does not prove that the duration is realistic, constitute
+business sign-off or certify customer readiness. Explicit contradictions remain
+blocking. These status rules do not change the existing approval gate.
+
+The exact preview includes the final payload's design-validation result in its
+checksum. Request bodies and baseline values are preserved. Diagnostics use
+static messages and rule IDs, excluding workbook labels and narrative values.
+Unchanged runs also report the review through the shared runner's existing
+`no_changes` path. Earlier execution reports remain historical evidence; this
+local fix does not retrospectively mark their design review as run.
+
 ## Source Basis
 
 | Source | Activity Type guidance incorporated |

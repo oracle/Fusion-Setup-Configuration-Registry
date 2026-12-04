@@ -131,7 +131,7 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 
 `CSVExportImportSupportedFlag` is `Y` for this task, so route task setup data work through the relevant skills:
 
-1. Use `shared.setup-export.task-level-export` for governed export creation. Before download/persistence, apply the task-owned [sensitive-field policy](ora-resource/ora_sensitive_fields.md) and `scripts/sanitize_export.py`; do not save raw MTC data or process logs to the project.
+1. Use `shared.setup-export.task-level-export` for governed export creation. Before download/persistence, apply the task-owned [sensitive-field policy](ora-resource/ora_sensitive_fields.md) and `scripts/sanitize_export.py`; do not save raw MTC data or process logs to the project. Pass the explicit initialized `--project-root`; persist the sanitized ZIP/report as new files under its existing `exports/` directory.
 2. Validate setup task data with `shared.validation.setup-data-validator`.
 3. Validate reference data with `shared.validation.reference-data-validator`.
 4. Import setup task data with `core.data-loader`.

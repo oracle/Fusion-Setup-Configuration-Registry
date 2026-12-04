@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "dunning-runtime-qualification-v1",
+  "taskCode": "IEX_MANAGE_DUNNING_CONFIGURATIONS",
+  "executionQualified": false,
+  "portableKeys": {
+    "IEX_DUNNING_PLAN": ["Name"],
+    "IEX_DUN_CONF_DETAIL": ["IEX_DUNNING_PLAN.Name", "StageNumber", "BucketName", "SetCode", "BucketSequenceNum"],
+    "IEX_DUNNING_PLAN_TRANSLATION": ["IEX_DUNNING_PLAN.Name", "Language"]
+  },
+  "holds": [
+    "General field-operation contracts remain unresolved; no verified writable allowlist",
+    "Six dependency contracts remain blocked or partial",
+    "QUAL-SET, QUAL-AGING, QUAL-METHOD, QUAL-TEMPLATE, QUAL-LANGUAGE, QUAL-SWITCHES and QUAL-DEFAULTS remain open",
+    "QUAL-OPERATIONS, QUAL-RUNTIME and QUAL-RELEASE remain open",
+    "Compiled DUN.EXECUTION_BOUNDARY has no success transition"
+  ]
+}

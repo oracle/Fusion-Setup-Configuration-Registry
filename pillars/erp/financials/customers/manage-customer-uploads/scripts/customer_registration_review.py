@@ -177,11 +177,12 @@ def preview_context(candidate, operation, environment, core_envelope, evidence, 
 
 
 def analyze_published(candidate, operation, environment, core_envelope, publication, live, runbook_control):
-    """Bind a reviewed deployment to fresh core routing and the BO change marker.
+    """Bind a reviewed deployment to fresh core routing.
 
     The full recipe is a retained deployment qualification, not a database query
-    required on every implementor run. A later reported BO update requires new
-    deployment review. This does not claim to have fetched the private recipe via REST.
+    required on every implementor run. Public LastUpdateDate belongs to the
+    generated template, not the registration recipe. This does not claim to have
+    fetched the private recipe via REST or established that it is unchanged.
     """
     review = analyze(candidate, operation, environment, core_envelope, publication, runbook_control)
     return _published_review(review, environment, publication, live)
@@ -213,8 +214,16 @@ def _published_review(review, environment, publication, live):
         'BusinessObjectId': 'BUSINESS_OBJECT_ID', 'BusObjTopDiscriminator': 'BUS_OBJ_TOP_DISCRIMINATOR',
         'BusObjFileDiscriminator': 'BUS_OBJ_FILE_DISCRIMINATOR', 'ObjectType': 'OBJECT_TYPE',
         'ProductAreaCode': 'PRODUCT_AREA'}.items()), 'REGISTRATION_LIVE_OBJECT_CHANGED')
-    modified = timestamp(current.get('LastUpdateDate'))
-    require(modified <= qualified, 'REGISTRATION_CHANGED_SINCE_DEPLOYMENT_REVIEW')
+    # TemplatesBusinessObjectVO maps this optional LEFT OUTER JOIN attribute to
+    # TemplatesEO/HRC_DL_TEMPLATES, not the BO holding LOAD_ADAPTER_CONFIG.
+    # Missing or newer template metadata is not registration drift. Retain the
+    # observation and validate its format when supplied; never fabricate a date.
+    template_updated = current.get('LastUpdateDate')
+    if template_updated is not None:
+        try:
+            timestamp(template_updated)
+        except package.InvalidInput as exc:
+            raise package.InvalidInput('REGISTRATION_TEMPLATE_TIMESTAMP_INVALID') from exc
     child = current.get('fbdiMetadata')
     require(isinstance(child, dict) and child.get('hasMore') is False and type(child.get('offset')) is int and child['offset'] == 0
         and isinstance(child.get('items'), list) and type(child.get('count')) is int
@@ -230,16 +239,19 @@ def _published_review(review, environment, publication, live):
     expected_prefixes = parse_config(deployed['LOAD_ADAPTER_CONFIG'])['auxiliaryMetadata']['fileNamePrefixes']
     require(all(isinstance(p, str) for p in prefixes) and len(prefixes) == len(set(prefixes))
         and set(prefixes) == set(expected_prefixes), 'REGISTRATION_LIVE_PREFIXES_CHANGED')
-    binding = {**review['binding'], 'live_registration_evidence_sha256': package.fingerprint(live)}
+    binding = {**review['binding'], 'live_registration_evidence_sha256': package.fingerprint(live),
+        'registration_review_policy': 'template-timestamp-informational-v1'}
     return {**review, 'status': 'REVIEWED_DEPLOYMENT_AND_LIVE_CORE_ROUTE_MATCH', 'binding': binding,
         'registration_captured_at': live['captured_at'], 'deployment_qualified_at': publication['captured_at'],
-        'server_recipe_read_live': False, 'reported_bo_change_since_qualification': False,
+        'server_recipe_read_live': False, 'reported_bo_change_since_qualification': None,
+        'template_last_update_date': template_updated,
         'private_recipe_unchanged_proven': False,
         'final_data': {'archiveSha256': review['final_data']['archiveSha256'], 'customerFbdiBinding': binding},
-        'limits': review['limits'] + ['Private recipe is the retained deployment qualification; fresh REST provides routing and LastUpdateDate only.',
-            'The parent BO marker detects reported parent changes; it does not prove child/private recipe immutability or provide a transactional configuration lock.',
+        'limits': review['limits'] + ['Private recipe is the retained deployment qualification; fresh REST verifies the exposed BO identity and FBDI routing metadata.',
+            'LastUpdateDate describes the generated template, not registration freshness; absent or newer template dates do not establish recipe drift.',
+            'Private recipe changes since qualification remain unknown; no transactional configuration lock is provided.',
             'Deployment qualification and controlled registration changes remain separate from runtime routing; Data Loader resolves the registered recipe.',
-            'A changed or unavailable marker requires deployment review, not an implementor SQL query or guessed recipe.']}
+            'Known registration changes require renewed deployment qualification through the governed workflow, not an implementor SQL query or guessed recipe.']}
 
 
 def published_preview_context(candidate, operation, environment, core_envelope, publication, live, runbook_control, preview):

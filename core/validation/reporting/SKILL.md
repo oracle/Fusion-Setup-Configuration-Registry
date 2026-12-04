@@ -7,7 +7,7 @@ pillar: "Core"
 type: "validation"
 execution_mode: "assisted"
 owner_team: "FSCR framework team"
-version: "0.2.0"
+version: "0.3.0"
 inputs:
   - "sanitized_validation_run_when_publishing_a_stage"
   - "existing_project_workspace"
@@ -128,3 +128,11 @@ The helper's chars/4 estimate covers sanitized input and report bodies only. It 
 Per-run HTML starts with Run Book task ID, title, recorded status and source completion time, followed by calculated scope/status cards, readiness, gaps/blockers, owners and next actions, requirement mappings, expected/observed assertions, evidence provenance and limitations. An absent completion timestamp is **Not recorded**, never the capture timestamp. Planned prevalidation tasks are not execution outcomes. Transactions show the new primary-record count, reuse and cleanup disposition separately; unknown counts remain unknown. Evidence references remain escaped text, not arbitrary executable links.
 
 Executive summaries link only validated local stage-report paths and count all selected historical check results with their denominator and stage. They do not close old findings, prove that all Run Book tasks were supplied, or certify stored values. The caller owns source selection, redaction and environment identity. Preserve allowed core status observations only; never persist Data Loader session payloads, previews, hashes, approval objects or encoded artifacts as report evidence. Source SHA-256 values in the summary identify sanitized report files only.
+
+## Execution object evidence
+
+When reviewed execution evidence supplies object outcomes, use the optional
+[execution-object evidence extension](references/execution-object-evidence.md).
+Both per-run reports and executive indexes show created/failed object counts
+before task tables and reconcile them against detailed object rows. Do not infer
+object outcomes from check status or task completion. Missing totals remain unknown.

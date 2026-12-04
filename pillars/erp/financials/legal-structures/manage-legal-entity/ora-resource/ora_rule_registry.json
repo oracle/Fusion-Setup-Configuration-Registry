@@ -99,7 +99,7 @@
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 47
+            "line": 57
           },
           "readiness": {
             "status": "ready",
@@ -124,7 +124,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 48
+            "line": 50
           },
           "readiness": {
             "status": "ready",
@@ -150,7 +150,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 87
+            "line": 91
           },
           "readiness": {
             "status": "ready",
@@ -172,7 +172,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 88
+            "line": 92
           },
           "readiness": {
             "status": "ready",
@@ -192,7 +192,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 89
+            "line": 93
           },
           "readiness": {
             "status": "ready",
@@ -214,7 +214,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 90
+            "line": 94
           },
           "readiness": {
             "status": "ready",

@@ -2316,7 +2316,22 @@
         ],
         "boundary": "The resolved Virtual card import branch forces CreateInstrsFlag Y. Structural bank/document emptiness is checked separately."
       }
-    ]
+    ],
+    "nodeSequencePolicy": {
+      "mode": "export-local",
+      "sourceEvidence": [
+        "references/metadata-sequencing.md#source-evidence",
+        "references/metadata-sequencing.md#xml-document-group"
+      ],
+      "xmlFileByEntity": {
+        "ORA_PAYMENT_PROCESS_REQUEST_TEMPLATES": "PaymentProcessRequestTemplateVO",
+        "ORA_PPR_BU_GROUP": "PaymentProcessRequestTemplateVO",
+        "ORA_PPR_CURRENCY_GROUP": "PaymentProcessRequestTemplateVO",
+        "ORA_PPR_LE_GROUP": "PaymentProcessRequestTemplateVO",
+        "ORA_PPR_PAY_GROUP": "PaymentProcessRequestTemplateVO",
+        "ORA_PPR_SOURCE_GROUP": "PaymentProcessRequestTemplateVO"
+      }
+    }
   },
   "protocol": {
     "artifacts": {
@@ -2728,6 +2743,6 @@
     "offering": "Financials"
   },
   "runtimeDependencies": {
-    "scripts/fsm_package_primitives.py": "c0a80db65de81efdaca8434af83592a05841cd254d3109685e182e1c85cb6009"
+    "scripts/fsm_package_primitives.py": "7f102e520bce3227404e570b035e3466a915ca3a2a0a4e84d2f55aeeb4c62ff6"
   }
 }

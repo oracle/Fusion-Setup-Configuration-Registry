@@ -17,6 +17,8 @@ from fusion_skill_paths import (
 )
 from fsm_csv_export_engine import (
     ERROR_STATUS_CODES,
+    preflight_export_destination,
+    validate_export_directory,
     ExportScope,
     create_export_process,
     download_result,
@@ -134,6 +136,10 @@ def get_token(props: dict[str, str], args: argparse.Namespace, *, force_login: b
 
 
 def run_export(props: dict[str, str], access_token: str, scope: ExportScope, args: argparse.Namespace) -> int:
+    output_dir = validate_export_directory(
+        Path(args.output_dir) if args.output_dir else project_exports_root(args.project_id) / 'fsm-csv-export',
+        args.project_id,
+    )
     process_id = args.process_id
     if not process_id:
         response = create_export_process(props, access_token, scope, task_export_criteria=args.export_criteria_items)
@@ -169,7 +175,7 @@ def run_export(props: dict[str, str], access_token: str, scope: ExportScope, arg
         scope,
         process_id,
         content,
-        output_dir=Path(args.output_dir) if args.output_dir else project_exports_root(args.project_id) / "fsm-csv-export",
+        output_dir=output_dir,
         is_log=enclosure_name == "ProcessLog",
     )
     project_id = infer_project_id(args.project_id, output_path)
@@ -212,6 +218,10 @@ def main() -> int:
     args.activity_start_time = utc_now()
     props = read_properties(Path(args.properties))
     require_props(props, ["environment", "restBaseUrl"])
+    selected_exports = project_exports_root(args.project_id)
+    preflight_export_destination(
+        props, Path(args.output_dir) if args.output_dir else selected_exports, selected_exports,
+    )
     scope = build_scope(args)
     args.export_criteria_items = load_export_criteria(args, scope)
     access_token = get_token(props, args)

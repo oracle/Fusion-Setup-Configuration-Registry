@@ -4,7 +4,7 @@
 
 | Field | Default Value | Applies When | Override User Value? | Resolver |
 |---|---|---|---|---|
-| execution_direction | data_loader_execution | The end user omits execution_direction | Yes; the only accepted override is ora_rest_execution | |
+| execution_direction | ora_rest_execution | The end user omits execution_direction | No; this is the sole supported direction | |
 
 ## Task Nodes
 

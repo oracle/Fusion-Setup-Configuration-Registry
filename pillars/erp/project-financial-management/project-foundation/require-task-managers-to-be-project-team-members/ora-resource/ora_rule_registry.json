@@ -1,0 +1,403 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJF_TASK_MANAGERS_MUST_BE_PROJECT_MEMBERS_PROFILE_OPTION",
+      "task_name": "Require Task Managers to be Project Team Members",
+      "start_node": "PJFTM.VALIDATE_INPUT",
+      "nodes": [
+        {
+          "id": "PJFTM.VALIDATE_INPUT",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJFTM.READ_PROFILE",
+            "invalid": "PJFTM.HANDLE_ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every supplied request",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFTM.READ_PROFILE",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJFTM.READ_LEVELS",
+            "failure": "PJFTM.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "PJFTM.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Execute resolve_task_manager_profile",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFTM.READ_LEVELS",
+          "node_type": "step",
+          "sequence": 3,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJFTM.READ_SITE_COLLECTION",
+            "failure": "PJFTM.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "PJFTM.READ_PROFILE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Execute resolve_task_manager_profile_levels",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFTM.READ_SITE_COLLECTION",
+          "node_type": "step",
+          "sequence": 4,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJFTM.READ_SITE_ITEM",
+            "failure": "PJFTM.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "PJFTM.READ_LEVELS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Execute resolve_task_manager_site_collection",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFTM.READ_SITE_ITEM",
+          "node_type": "step",
+          "sequence": 5,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJFTM.READ_CAPABILITIES",
+            "failure": "PJFTM.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "PJFTM.READ_SITE_COLLECTION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Execute resolve_task_manager_site_value",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 37
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFTM.READ_CAPABILITIES",
+          "node_type": "step",
+          "sequence": 6,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJFTM.CHECK_DEPENDENCIES",
+            "not_required": "PJFTM.CHECK_DEPENDENCIES",
+            "failure": "PJFTM.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "PJFTM.READ_SITE_ITEM"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Execute resolve_task_manager_profile_capabilities for set; view records not_required without a request",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 38
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFTM.CHECK_DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 7,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PJFTM.APPLY_DEFAULTS",
+            "blocked": "PJFTM.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "PJFTM.READ_CAPABILITIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate completed read evidence without repeating lookup mechanics",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFTM.APPLY_DEFAULTS",
+          "node_type": "step",
+          "sequence": 8,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "PJFTM.ENFORCE_DESIGN",
+            "failure": "PJFTM.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "PJFTM.CHECK_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply fixed identity, intent normalization and omission preservation only",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 23
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFTM.ENFORCE_DESIGN",
+          "node_type": "decision",
+          "sequence": 9,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "PJFTM.CLASSIFY_REQUEST",
+            "blocked": "PJFTM.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "PJFTM.APPLY_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Enforce bounded Site-value policy before view/no-op/preview classification",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 42
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFTM.CLASSIFY_REQUEST",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "view": "PJFTM.VIEW_READY",
+            "noop": "PJFTM.NOOP_READY",
+            "update": "PJFTM.PREVIEW_GATE",
+            "failure": "PJFTM.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "PJFTM.ENFORCE_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Classify validated request and fresh Site state",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFTM.PREVIEW_GATE",
+          "node_type": "step",
+          "sequence": 11,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PJFTM.UPDATE_READY",
+            "blocked": "PJFTM.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "PJFTM.CLASSIFY_REQUEST"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate handoff prerequisites and no prior uncertain write; authorize only the next exact preview, never a mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 52
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFTM.VIEW_READY",
+          "node_type": "terminal",
+          "sequence": 12,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJFTM.CLASSIFY_REQUEST"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return fresh stored value; no write",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 53
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFTM.NOOP_READY",
+          "node_type": "terminal",
+          "sequence": 13,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJFTM.CLASSIFY_REQUEST"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return equal desired/current state; no write",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 54
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFTM.UPDATE_READY",
+          "node_type": "terminal",
+          "sequence": 14,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJFTM.PREVIEW_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return validated delta to the owning skill for exact runtime approval and single provider PATCH",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 55
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFTM.HANDLE_ERROR",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "handled": "PJFTM.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Classify missing, unsupported or failed validation and hold side effects",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 56
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFTM.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 21,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJFTM.HANDLE_ERROR"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return actionable issues; no successful execution claim",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 57
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

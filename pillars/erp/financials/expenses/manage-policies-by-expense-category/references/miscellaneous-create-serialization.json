@@ -1,7 +1,7 @@
 {
   "source_id": "SHARED-FSM-MISC-CREATE-SERIALIZATION",
   "revision": {
-    "series": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64",
+    "series": "SOURCE-SNAPSHOT-a832b44f25f2",
     "label": "261028.0600.S"
   },
   "evidence_kind": "Pinned primary compiled implementation plus task-owned Java and XML declarations",

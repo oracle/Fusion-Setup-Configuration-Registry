@@ -6,6 +6,7 @@ Call again immediately before persistence. Existing output paths are refused.
 import argparse
 import json
 import os
+import stat
 from pathlib import Path
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[4]
@@ -24,9 +25,13 @@ def _absolute(value):
 
 def _reject_symlinks(path):
     for item in (*reversed(path.parents), path):
-        if item.is_symlink():
-            raise ArtifactPathError('Artifact paths must not contain symlinks')
-        if item.exists() and item != path and not item.is_dir():
+        try:
+            info = item.lstat()
+        except FileNotFoundError:
+            continue
+        if stat.S_ISLNK(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 1024:
+            raise ArtifactPathError('Artifact paths must not contain symlinks or reparse points')
+        if item != path and not stat.S_ISDIR(info.st_mode):
             raise ArtifactPathError('Artifact path ancestor is not a directory')
 
 

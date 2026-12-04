@@ -17,7 +17,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "orchestration"
 execution_mode: "hybrid"
 owner_team: "CX field service pillar team"
-version: "0.1.0"
+version: "0.2.0"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -31,7 +31,7 @@ outputs:
   - "skill_run_record"
   - "token_usage_record"
 uses_core:
-  - "core.data-loader.task-rest"
+  - "core.runbook"
   - "core.fusion-api.rest-api-client"
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
@@ -91,6 +91,11 @@ required_privileges:
 
 ## Purpose
 
+The standalone payload builder requires a fresh `--output` under OS temporary
+storage. It uses the Field Service private publication helper, rejects existing
+files and links, and creates mode-0600 JSON without overwriting. Payload files
+must not be written into the repository or project workspace.
+
 Provides task-specific setup planning, routing, export, import, and validation guidance for `Time Slots` under `Scheduling and Dispatch`.
 
 ## Setup Task Skill Contract
@@ -113,28 +118,7 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 
 ## Execution Direction
 
-`execution_direction` is optional and defaults to `core.data-loader.task-rest`.
-That Core route may execute only the operation methods it supports after its
-own task-validation gate. It must reject the Time Slots `PUT` operation rather
-than silently changing route or method.
-
-Set `execution_direction=ora_rest_execution` only when explicitly selecting
-the task-owned Time Slots REST workflow. That route requires read-only
-preflight, describe-backed payload mapping, an immutable preview, and approval
-bound to that preview immediately before the `PUT`. A failed or unsupported
-default route is not permission to fall back automatically to direct REST.
-
-The contract in `ora-resource/ora_rest_execution.md` is the source of truth for
-route selection, supported operations, endpoint paths, refusal behavior, and
-verification. It does not authorize a live call by itself.
-
-## Time Slots REST Execution Contract
-
-| Requested direction | Result | Constraint |
-|---|---|---|
-| Omitted or `core.data-loader.task-rest` | Use the Core Task REST executor | It permits GET, POST, and PATCH only. It must reject the Time Slots `PUT` and must not substitute a route. |
-| `ora_rest_execution` | Use the pillar-owned direct REST workflow | This is the only selected route for a Time Slots `PUT`; it is not a fallback. |
-| Data Loader archive/import | Block | CSV support is `UNKNOWN`; a configuration workbook is not a Data Loader artifact. |
+`execution_direction` is optional and defaults to `ora_rest_execution`, the only supported route. Use the pillar-owned workflow for read-only preflight, describe-backed mapping, immutable preview, exact-checksum approval and GET verification. Unsupported directions block before transport. The contract in `ora-resource/ora_rest_execution.md` owns endpoint, payload and no-retry behavior; it does not authorize a live call by itself.
 
 The direct workflow uses the implementation API: search with
 `GET /api/field-service/configuration/v1/timeSlots/`, read with
@@ -201,7 +185,7 @@ and return `partial_failed`; verify each successful PUT with a same-item GET.
 
 `CSVExportImportSupportedFlag` is `UNKNOWN`, so this task is not marked as CSV export/import supported in the effective setup-task catalog.
 
-Do not route CSV export work to `shared.setup-export.task-level-export` or CSV import work to `core.data-loader` unless live Fusion metadata or Oracle guidance confirms support. Use `shared.validation.setup-data-validator` only when a setup data artifact is available for review. Use `shared.validation.reference-data-validator` when the task depends on cross-pillar reference data.
+CSV package export/import is outside this skill. Do not select a loader or import/export fallback. Use `shared.validation.setup-data-validator` only when a setup data artifact is available for review. Use `shared.validation.reference-data-validator` when the task depends on cross-pillar reference data.
 
 
 ## Inputs
@@ -210,7 +194,7 @@ Do not route CSV export work to `shared.setup-export.task-level-export` or CSV i
 - `project_context`
 - `setup_task_scope`
 - `setup_data_artifacts`
-- `execution_direction` — optional; defaults to `core.data-loader.task-rest`.
+- `execution_direction` — optional; defaults to `ora_rest_execution`.
   Set to `ora_rest_execution` only with an explicit task-owned REST selection.
 
 ## Outputs
@@ -234,3 +218,22 @@ Default output and durable evidence remain redacted. Keep captured caller output
 in private OS-temporary storage; never copy request bodies or current-state
 baselines into project evidence. Review the exact target, methods, paths, headers
 and bodies before granting checksum-bound execution approval.
+
+## Stable identifiers and minute-level windows
+
+Preserve unique supplied labels of 1–40 characters and names up to 40 characters.
+The `HH-HH` label format is an optional convention; it is not a payload rule.
+Half-hour and other minute-level windows use their exact supplied times.
+Control characters, surrounding label whitespace and dot-segment identifiers
+are rejected before preview. Existing all-day, overnight, unsupported-field,
+technical input and approval boundaries remain in force; missing design evidence is reported as a review warning. See
+[design enforcement](ora-resource/ora_design_enforcement.md) for the validation
+policy and the source boundary below.
+
+Narrative purpose, booking-model and change-impact gaps produce `review_required` warnings. They do not block metadata preview. All-day intent remains explicit and blocked until a verified writable representation is available; do not infer full-day time bounds from the read-only `isAllDay` response field.
+
+## API Run Book Tracking
+
+Follow [the Field Service API tracking contract](../references/api-runbook-tracking.md) for local plan preparation and project-bound Run Book status. This skill uses no Data Loader execution or configuration. Keep Core-generated Run Book task types unchanged; tracking metadata does not select the setup executor. Manual-tracking conversion is optional and must not block the existing project workflow. Execute through this pillar runner with ora_rest_execution after the normal project and approval gates; never replay setup writes to synchronize status.
+
+Follow the payload preservation and completeness rules in [the REST execution contract](ora-resource/ora_rest_execution.md#configuration-payload-preservation-and-completeness) before creating an approval preview.

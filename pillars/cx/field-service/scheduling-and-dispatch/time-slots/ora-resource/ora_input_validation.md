@@ -26,3 +26,5 @@
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
 | TS.VALIDATE_WORKBOOK | step | 1 | validate_input | valid->TS.DEPENDENCIES;invalid->TS.DESIGN_BLOCKED | none | stop | Before dependency checks and design validation for a workbook-supplied Time Slots request. |
+
+Template intake ignores fully blank rows and positive integer ID-only row counters. ID is a worksheet counter, not API identity. Any other populated field makes the row a candidate and requires its label, status and times; a blank ID never terminates scanning or hides later records.

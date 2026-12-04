@@ -1,0 +1,207 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_IEX_MANAGE_COLLECTIONS_METHODS",
+      "task_name": "Manage Collections Methods",
+      "start_node": "CMETH_INPUT",
+      "nodes": [
+        {
+          "id": "CMETH_INPUT",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "success": "CMETH_REFS",
+            "failure": "CMETH_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every exact-task request before candidate preparation",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 84
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CMETH_REFS",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "success": "CMETH_DEPENDENCIES",
+            "failure": "CMETH_ISSUES"
+          },
+          "prerequisites": [
+            "CMETH_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate applicability and target evidence for requested changed references only",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CMETH_DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 3,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "success": "CMETH_DEFAULTS",
+            "failure": "CMETH_ISSUES"
+          },
+          "prerequisites": [
+            "CMETH_REFS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every request after applicable reference evidence review",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CMETH_DEFAULTS",
+          "node_type": "step",
+          "sequence": 4,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "success": "CMETH_DESIGN",
+            "failure": "CMETH_ISSUES"
+          },
+          "prerequisites": [
+            "CMETH_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Preserve omissions and apply no invented business defaults",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 25
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CMETH_DESIGN",
+          "node_type": "step",
+          "sequence": 5,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "success": "CMETH_GATE",
+            "failure": "CMETH_ISSUES"
+          },
+          "prerequisites": [
+            "CMETH_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every design before immutable preview",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 31
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CMETH_GATE",
+          "node_type": "step",
+          "sequence": 6,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "success": "CMETH_READY",
+            "failure": "CMETH_ISSUES"
+          },
+          "prerequisites": [
+            "CMETH_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "All applicable task checks passed; hand off to current Core preview/approval, never submit here",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 52
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CMETH_READY",
+          "node_type": "terminal",
+          "sequence": 7,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CMETH_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Task validation ALL_GOOD; this does not claim an import or authorize a mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 53
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CMETH_ISSUES",
+          "node_type": "terminal",
+          "sequence": 8,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return exact MISSING, UNSUPPORTED or FAILED findings and one safe next action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 54
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

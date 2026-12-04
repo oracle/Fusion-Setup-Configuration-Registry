@@ -1,6 +1,7 @@
 # Before/after scoped effect observations
 
 
+
 This is the detailed supplied-evidence comparator contract. Its exhaustive
 column shape remains unchanged for developer or otherwise complete evidence.
 It is not an unconditional runtime prerequisite. For the functional journey use

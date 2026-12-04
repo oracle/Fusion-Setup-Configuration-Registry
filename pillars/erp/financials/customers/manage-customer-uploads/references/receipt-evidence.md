@@ -1,6 +1,7 @@
 # Receipt-assignment evidence
 
 
+
 `scripts/customer_receipt_review.py:analyze` compares supplied after-state receipt
 values for a candidate bound to identity/ownership evidence. It does not submit
 an import or decide that an assignment was created by this attempt. The reviewed

@@ -15,6 +15,7 @@ from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import validation_report as report
+import object_results
 
 spec = importlib.util.spec_from_file_location('prevalidation_report',
     report.ROOT / 'shared/validation/prevalidation/scripts/render_readiness_report.py')
@@ -87,6 +88,7 @@ def collect(manifest, root=report.ROOT):
     used_paths, used_runs, baselines = set(), set(), set()
     cleanup = Counter()
     created_known, created_unknown, reuse_runs = 0, 0, 0
+    object_runs = []
     for entry in manifest['sources']:
         fields(entry, ('kind', 'result_ref', 'result_sha256', 'report_ref', 'report_sha256'))
         if entry['kind'] not in ('prevalidation', 'validation'):
@@ -133,6 +135,7 @@ def collect(manifest, root=report.ROOT):
             fields(payload, ('run', 'assessment'))
             data = payload['run']
             assessment = report.assess(data)
+            object_runs.append(data)
             if assessment != payload['assessment']:
                 raise report.InputError('stored assessment differs from recomputed result; regenerate the source report')
             if data['project_id'] != manifest['project_id'] or data['environment'] != manifest['environment']:
@@ -194,6 +197,7 @@ def collect(manifest, root=report.ROOT):
             'generated_at': manifest['generated_at'], 'environment': manifest['environment'],
             'environment_url': manifest['environment_url'], 'summary_type': 'historical_evidence_index',
             'project_readiness': 'NOT_ASSESSED', 'sources': sources, 'counts': dict(counts),
+            'execution_objects': object_results.summarize(object_runs),
             'recorded_check_results': sum(counts.values()), 'tasks': tasks, 'findings': findings,
             'transaction_counts': {'known_created_records_across_runs': created_known,
                 'runs_with_unknown_created_count': created_unknown, 'runs_reusing_records': reuse_runs,
@@ -250,15 +254,17 @@ def render(summary):
         f'<header><p class="eyebrow">FSCR · VALIDATION EXECUTIVE SUMMARY</p><h1>Evidence at a glance</h1>'
         f'<p>{esc(summary["project_id"])} · {esc(summary["environment"])} · {esc(summary["generated_at"])}</p>'
         '<p>Historical evidence index. Overall project readiness is not assessed by this summary.</p></header>'
-        '<section><h2>Run Book tasks</h2><p>Latest supplied observation per task, selected by capture time. This may combine runs; it is not a live complete Run Book snapshot. Completion time comes from the source.</p>'
+        + object_results.cards(summary.get('execution_objects', object_results.summarize([])))
+        + '<section><h2>Run Book tasks</h2><p>Latest supplied observation per task, selected by capture time. This may combine runs; it is not a live complete Run Book snapshot. Completion time comes from the source.</p>'
         f'<div class="scroll">{task_table}</div></section>'
-        f'<section><h2>Executive summary</h2><p><strong>{len(summary["sources"])} reports · {summary["recorded_check_results"]} recorded check results · {len(summary["tasks"])} distinct observed tasks</strong></p>'
+        + f'<section><h2>Executive summary</h2><p><strong>{len(summary["sources"])} reports · {summary["recorded_check_results"]} recorded check results · {len(summary["tasks"])} distinct observed tasks</strong></p>'
         f'<div class="metrics">{cards}</div><p class="note">Counts include every selected historical result, including repeat checks. They are not unique capability counts or a project success percentage. Missing evidence never becomes PASS.</p>'
         f'<p><strong>Stages without supplied reports:</strong> {esc(", ".join(missing) or "None")}. A missing report does not prove a stage ran or was skipped.</p></section>'
         f'<section><h2>Stage outcomes and report links</h2><div class="stages">{stages}</div></section>'
         '<section><h2>Findings and next actions</h2><p>Historical findings remain visible. A later passing transaction does not close an earlier implementation gap. Reassess the affected requirement and reference the resulting decision. Entries may describe the same underlying issue; they are not an issue-count metric.</p>'
         + (findings or '<p>No findings recorded in these sources. Review each source’s scope and limitations before deciding whether further validation is needed.</p>') + '</section>'
-        '<section><h2>Transaction records and cleanup</h2><p>These are per-run observations, not a count of unique or currently retained Fusion records. A zero known-created count with unknown-count runs does not mean no records were created. Scenario success and cleanup are separate.</p>'
+        + object_results.details(summary.get('execution_objects', object_results.summarize([])))
+        + '<section><h2>Transaction records and cleanup</h2><p>These are per-run observations, not a count of unique or currently retained Fusion records. A zero known-created count with unknown-count runs does not mean no records were created. Scenario success and cleanup are separate.</p>'
         + table(['Metric', 'Value'], list(summary['transaction_counts'].items())) + '</section>'
         '<section><h2>Evidence boundaries</h2><p>This local summary recalculates existing report assessments and checks source hashes; it makes no Fusion calls. It cannot establish that submitted evidence is truthful or still current. Environment labels on implementation/transaction sources must already be bound to the selected environment by the routed workflow. Prevalidation scope remains separate from requirement coverage.</p>'
         '<p>Source versions and checksums, task provenance, and individual historical outcomes are preserved in index.json. Read the stage reports for assertions, manual attribution, limitations, approvals and cleanup evidence.</p></section></main></body></html>\n')

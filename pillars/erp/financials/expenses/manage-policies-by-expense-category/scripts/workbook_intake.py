@@ -15,7 +15,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path, PurePosixPath
 from zipfile import BadZipFile, ZipFile
 from category_scope import ENTITIES, allowed_input, require_scoped_records
-from project_artifact_paths import validate_artifact_path
+from project_artifact_paths import validate_artifact_path, artifact_directory, publish_bytes, publish_artifacts
 
 ROOT = Path(__file__).resolve().parents[1]
 TASK = 'ORA_EXM_MANAGE_POLICIES_BY_EXPENSE_CATEGORY'
@@ -482,7 +482,7 @@ def draft_projection(model, template_zip, output_dir, catalog=None, *, project_r
         if record['entity'] == MEALS:
             values['CurrencyOptionCode'] = MODE
         grouped.setdefault(record['entity'], []).append(values)
-    artifact_output(directory, project_root).mkdir(parents=True)
+    files = {}
     manifest = {'schema_version':'1.0','task_code':TASK,'kind':'offline_csv_projection','import_ready':False,
                 'workbook_sha256':model['workbook_sha256'],'template_sha256':sha256(Path(template_zip).read_bytes()),
                 'encoding_boundary':'Yes/No -> Y/N and ISO dates are draft review conventions. Final serialization requires verified field rules.',
@@ -492,18 +492,18 @@ def draft_projection(model, template_zip, output_dir, catalog=None, *, project_r
     for entity, rows in grouped.items():
         data = csv_bytes(catalog['entities'][entity], rows)
         member = entity+'.csv'
-        (directory / member).write_bytes(data)
+        files[member] = data
         manifest['members'].append({'file':member,'rows':len(rows),'sha256':sha256(data)})
-    (directory / 'projection-review.json').write_text(json.dumps(manifest,indent=2)+'\n')
+    files['projection-review.json'] = (json.dumps(manifest,indent=2)+'\n').encode('utf-8')
+    publish_artifacts(directory, project_root, files)
     return manifest
 
 
 def write_json_new(path, data, *, project_root=None):
     path = artifact_output(path, project_root)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open('x') as stream:
-        json.dump(data, stream, indent=2)
-        stream.write('\n')
+    content = (json.dumps(data, indent=2) + '\n').encode('utf-8')
+    with artifact_directory(path.parent, project_root) as directory:
+        publish_bytes(directory, path.name, content)
 
 
 def main():
@@ -515,11 +515,13 @@ def main():
     parser.add_argument('--template-zip', type=Path)
     parser.add_argument('--dry-run', action='store_true')
     args = parser.parse_args()
+    stage = 'input_validation'
     try:
         artifact_output(args.output, args.project_root)
         model = read_workbook(args.workbook)
         if args.command == 'read':
             if not args.dry_run:
+                stage = 'artifact_persistence'
                 write_json_new(args.output, model, project_root=args.project_root)
             print(json.dumps({'status':model['status'],'row_count':model['row_count'],'issues':model['issues']}))
             return 0 if model['status']=='local_shape_valid' else 2
@@ -529,11 +531,17 @@ def main():
             read_package(args.template_zip, load_catalog())
             print(json.dumps({'status':model['status'],'rows':model['row_count'],'import_ready':False}))
             return 0 if model['status']=='local_shape_valid' else 2
+        stage = 'artifact_persistence'
         review = draft_projection(model,args.template_zip,args.output,project_root=args.project_root)
         print(json.dumps({'status':'offline_csv_projection','import_ready':False,'members':len(review['members'])}))
         return 0
-    except (IntakeError, OSError, ValueError, KeyError, IndexError, ET.ParseError, BadZipFile) as exc:
-        print(json.dumps({'status':'blocked','failure_class':'input validation','message':str(exc)}))
+    except (IntakeError, OSError, ValueError, KeyError, IndexError, ET.ParseError, BadZipFile, KeyboardInterrupt) as exc:
+        if isinstance(exc, KeyboardInterrupt) and stage != 'artifact_persistence':
+            raise
+        persistence = stage == 'artifact_persistence' and isinstance(exc, (OSError, KeyboardInterrupt))
+        print(json.dumps({'status':'blocked','stage':stage,
+            'failure_class':'artifact_persistence' if persistence else 'input validation',
+            'message':'Policy artifact could not be safely persisted; check permissions and available disk space before retrying.' if persistence else str(exc)}))
         return 2
 
 

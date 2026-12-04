@@ -1,0 +1,354 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJF_MANAGE_BURDEN_COST_BASES",
+      "task_name": "Manage Burden Cost Bases",
+      "start_node": "PJFBCB.INPUT",
+      "nodes": [
+        {
+          "id": "PJFBCB.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJFBCB.ARTIFACTS",
+            "issues": "PJFBCB.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Retain and validate business operation intent and supplied fields, including explicit date intervals; no date-default evidence required until a new omitted start is established",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBCB.ARTIFACTS",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "PJFBCB.TYPE",
+            "create_fallback": "PJFBCB.TYPE",
+            "issues": "PJFBCB.ERROR"
+          },
+          "prerequisites": [
+            "PJFBCB.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Inspect native template and available data, or record authorized create fallback after unavailable download",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 93
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBCB.TYPE",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJFBCB.BASELINE",
+            "dependency_required": "PJFBCB.DEPENDENCY_REQUIRED",
+            "issues": "PJFBCB.ERROR"
+          },
+          "prerequisites": [
+            "PJFBCB.ARTIFACTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve parent once and all requested/defaulted types from one complete paginated collection per batch; apply Batch outcome precedence after gathering all findings; never package while any type is unresolved",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 94
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBCB.BASELINE",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJFBCB.DEFAULTS",
+            "create_fallback": "PJFBCB.DEFAULTS",
+            "issues": "PJFBCB.ERROR"
+          },
+          "prerequisites": [
+            "PJFBCB.TYPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Match exact keys with retained create/update/reconcile intent; reject duplicate create or absent update; unknown-state fallback is reconcile-only",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 95
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBCB.DEFAULTS",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "PJFBCB.FINAL",
+            "issues": "PJFBCB.ERROR"
+          },
+          "prerequisites": [
+            "PJFBCB.BASELINE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply confirmed-business-timezone create default or hold missing context; preserve supplied/existing dates and operation intent; record all default provenance",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 73
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBCB.FINAL",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJFBCB.DEPENDENCIES",
+            "issues": "PJFBCB.ERROR"
+          },
+          "prerequisites": [
+            "PJFBCB.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate complete row after defaults and baseline merge",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 41
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBCB.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 70,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "PJFBCB.DESIGN",
+            "issues": "PJFBCB.ERROR"
+          },
+          "prerequisites": [
+            "PJFBCB.FINAL"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate completed artifact, type and baseline resolver evidence; no duplicate lookup calls",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBCB.DESIGN",
+          "node_type": "step",
+          "sequence": 80,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "PJFBCB.HANDOFF",
+            "issues": "PJFBCB.ERROR"
+          },
+          "prerequisites": [
+            "PJFBCB.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Enforce retained operation intent and verified new-start provenance; only permitted updates/reconciliation may be no-op; retain complete changed-row set",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 45
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBCB.HANDOFF",
+          "node_type": "decision",
+          "sequence": 90,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "changed": "PJFBCB.FSM_READY",
+            "unchanged": "PJFBCB.NOOP",
+            "issues": "PJFBCB.ERROR"
+          },
+          "prerequisites": [
+            "PJFBCB.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return changed batch for owning Data Loader preview, or skip write when every row is no-op; approval is not required to build preview",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 69
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBCB.FSM_READY",
+          "node_type": "terminal",
+          "sequence": 100,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJFBCB.HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Rules passed for changed rows; return to owning package/preview workflow, not imported/approved success",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 70
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBCB.NOOP",
+          "node_type": "terminal",
+          "sequence": 101,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJFBCB.HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every permitted update/reconcile row matches baseline; no explicit duplicate create can reach this terminal; no write needed",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 71
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBCB.DEPENDENCY_REQUIRED",
+          "node_type": "terminal",
+          "sequence": 102,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJFBCB.TYPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return unresolved missing custom type facts to the invoking workflow; no mutation, no successful validation, no automatic child invocation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 72
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBCB.ERROR",
+          "node_type": "step",
+          "sequence": 110,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "PJFBCB.BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Classify and disclose prior-node issue without another external operation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 73
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFBCB.BLOCKED",
+          "node_type": "terminal",
+          "sequence": 120,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJFBCB.ERROR"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return blocked/failed facts and the owning workflow next action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 74
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

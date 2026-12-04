@@ -1,0 +1,19 @@
+# Issuer adapter semantics
+
+Both EXM_CORPORATE_CARD_ISSUER and ORA_EXM_SETUP_PARTY_REFERENCE use SetupPartyReferenceVO and the same seeded import XML. The import hook resolves PartyNumber and PartySiteNumber. Usage fields are not additional import identity components. The export VO joins usage assignments and may repeat those keys.
+
+Create requests may target one alias. A repeated logical target across aliases fails. Existing target collisions fail even when the baseline repeats usage rows. The delta repeats the exact same requested issuer rows in BOTH issuer aliases, matching native export shape. They are two serialized representations of one logical target, not two user operations. The other four CSV members keep their exact headers with no imported data. A populated/empty alias pair, divergent values, extra targets or extra fields fails validation. ASM_SETUP_CSV_METADATA.xml remains byte-identical to the matching baseline. This avoids retransmitting unrelated program/download credentials.
+
+Reconciliation compares baseline rows as multisets of every non-audit field, preserving multiplicity without inventing keys for non-target dependencies. Unrelated concurrent inserts are allowed. Missing or changed baseline rows fail. Requested new targets must be unique and exact; absence from the export is a failed export verification, never proof of successful creation. Use independent readback for unassociated issuers.
+
+Ordinary scalar updates, end-date and deletion are not supported by the reviewed issuer hook. No automatic rollback deletes new parties/sites.
+
+Source review: SRC-CS-IMPORT, SRC-CS-VO, SRC-CS-SEED; matching template/current exports from 2026-10-28. Canonical offline tests and issuer-specific regressions cover the separate candidate and preservation semantics. Synthetic references are test-only and cannot qualify live lookups.
+
+A controlled initial import reported business-object success while independent party-number and name reads found no requested issuer. Its candidate contained one populated alias and one empty alias. That candidate is now rejected. Shared-XML overwrite/selection is a plausible mechanism, not yet proven from converter implementation; a subsequent controlled corrected import and independent persisted readback verified issuer/address creation. That scoped test does not qualify every environment or close unresolved reference checks.
+
+Every adapter entry point now enforces the shared static input contract. New-party or new-site collisions against the baseline are rejected independently of the compound key. Use check_issuer_readiness.py verify to combine independent target readback with baseline multiset preservation; the legacy export-only reconcile result remains explicitly limited to export observations. See issuer-evidence-contract.md.
+
+Source package metadata must report exactly `COMPLETED`, the status in the reviewed task exports and manifest contract. Incomplete, unsuccessful, partial-error and unknown statuses are rejected by the shared reader before normalization, compatibility checks or candidate validation. Qualify any additional successful status from source evidence before extending the allowlist.
+
+All adapter CLI output destinations, including reports, are checked together before processing. Existing files, symbolic links, input/contract overlaps, duplicate destinations and nested output paths are rejected. Use a new output directory or filenames for each run. Normalization creates its JSON output set exclusively; an ordinary creation or write failure removes only files created by that attempt, preserving competing files. Unsafe report paths produce stderr diagnostics without overwriting the report. An interrupted process can leave partial files; inspect them and select fresh destinations before retrying.

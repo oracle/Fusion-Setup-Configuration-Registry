@@ -19,7 +19,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "hybrid"
 owner_team: "ERP financials pillar team"
-version: "0.1.0"
+version: "0.1.1"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -96,7 +96,7 @@ applicability:
     - "Current Oracle Fusion Cloud release"
 side_effects:
   - "Writes local preparation, comparison and export-observation artifacts."
-  - "Approved post-import verification queries Core import status and starts/downloads a fresh task data export through Shared."
+  - "The agent workflow checks Core import status, interprets export responses through Core REST Client, and uses Shared for approved task data exports and downloads."
 required_privileges:
   - "Fusion privileges and OAuth scope for task data export and Core Data Loader status retrieval."
 ---
@@ -126,6 +126,9 @@ a live export.
    source rules using the execution checks below. Registry readiness is not a
    passed validation or import approval.
 3. Obtain fresh exact-task state through `shared.setup-export.task-level-export`.
+   Retrieve its existing-process ZIP through `scripts/download_export_artifact.py`
+   as described in [post-import verification](references/readback-verification.md).
+   This file-safety wrapper delegates retrieval to Shared; it never starts an export.
    Creation requires an absent-group assessment; an existing or ambiguous group
    requires an operation decision or further evidence.
 4. For updates, use the update-preparation procedure below. For creates, use
@@ -147,7 +150,11 @@ a live export.
    a fresh export before declaring completion. Record the approved artifact,
    process identity, results and remaining blockers in the project workspace
    using the manifest's run and token-usage policies.
-   Follow [post-import verification](references/readback-verification.md):
+   The agent owns response interpretation through Core/Shared services; the
+   adapter performs offline comparison and observation checks only. Follow
+   [post-import verification](references/readback-verification.md), including
+   task binding for null response task codes and direct result lookup when the
+   collection is empty:
    matching file contents alone report `PENDING`; declare saved values verified
    only when `persistenceVerified` is true and the observation matches the current
    target, import request and exact files.
@@ -160,7 +167,24 @@ diagnostics: retain process identities, artifact hashes and the sanitized failur
 stage; never record credentials, tokens or raw sensitive responses.
 
 Use new, distinct paths for reports and generated artifacts; outputs must not
-overwrite inputs or existing files. Package metadata must use an exact terminal
+overwrite inputs or existing files. Supply `--project-root` for every command that
+writes artifacts, and use absolute output paths inside that existing project.
+The task rejects linked directories and publishes complete files from their open
+descriptors without replacing existing destinations. Safe writes require macOS
+descriptor-based file cloning or Linux procfs and directory descriptors;
+on unsupported filesystems or systems, stop rather than fall back to pathname
+publication. Downloads
+must use the task wrapper, which explicitly selects the initialized project and
+passes Shared a new file path in a private directory inside that project's exports.
+The wrapper validates the returned private regular file and ZIP, then copies it
+into its separately reserved output before descriptor-based final publication.
+Staging uses owner-only directories and verifies the source inode and directory
+identity before publication. Failed writes retain
+`.bank-charges-*.staging/payload.partial` for diagnosis; a published ZIP remains
+available if its review report fails. Download failures return bounded,
+allowlisted diagnostic fields and a next action; persist those fields in the
+project run record, never the raw child output.
+Package metadata must use an exact terminal
 success status: `COMPLETE`, `COMPLETED`, `SUCCESS`, or `SUCCEEDED`
 (case-insensitive). A package manifest's environment must match `ProcessEnv`,
 and its base URL must be a valid HTTPS origin without a path, query, credentials,
@@ -203,8 +227,10 @@ Supply decimal amounts as JSON strings to preserve precision; integers are
 also accepted, but floating-point JSON numbers are rejected.
 
 Run `python3 scripts/fsm_task_adapter.py update --request request.json
---snapshot export.zip --package update.zip --output update-review.json` from this
-task folder. The ZIP contains the selected
+--snapshot export.zip --project-root /absolute/project
+--package /absolute/project/artifacts/update.zip
+--output /absolute/project/artifacts/update-review.json` from this
+task folder. Use the actual selected project path. The ZIP contains the selected
 header and all its charge lines, preserves the export metadata and column order,
 and changes only the requested values. Other groups are excluded from the ZIP.
 The adapter reopens and validates the ZIP before publishing it; existing output

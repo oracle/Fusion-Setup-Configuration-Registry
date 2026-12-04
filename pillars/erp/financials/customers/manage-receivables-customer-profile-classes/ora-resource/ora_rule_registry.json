@@ -1,0 +1,207 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "AR_MANAGE_RECEIVABLES_CUSTOMER_PROFILE_CLASSES",
+      "task_name": "Manage Receivables Customer Profile Classes",
+      "start_node": "ARPC.INPUT",
+      "nodes": [
+        {
+          "id": "ARPC.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "ARPC.DEFAULTS",
+            "fail": "RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Selected task create or update; evaluate applicable rows only",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 388
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ARPC.DEFAULTS",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "ARPC.REFERENCES",
+            "fail": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "ARPC.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Selected task create or update; evaluate applicable rows only",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 38
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ARPC.REFERENCES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "pass": "ARPC.DEPENDENCIES",
+            "fail": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "ARPC.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Selected task create or update; evaluate applicable rows only",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 110
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ARPC.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "ARPC.DESIGN",
+            "fail": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "ARPC.REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Selected task create or update; evaluate applicable rows only",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 66
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ARPC.DESIGN",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "ARPC.GATE",
+            "fail": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "ARPC.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Selected task create or update; evaluate applicable rows only",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 63
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ARPC.GATE",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "ARPC.RETURN_VALIDATED",
+            "fail": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "ARPC.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return validated task results to active Run Book/Data Loader; this gate grants no mutation authority",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 37
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ARPC.RETURN_VALIDATED",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "ARPC.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validation completed; return to invoking workflow without claiming an import",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 38
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "A prior rule failed; return sanitized issues and safe next action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

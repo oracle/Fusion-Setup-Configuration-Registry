@@ -17,8 +17,7 @@ Normalize the reviewed evidence into one JSON snapshot under the current project
 | environment | Exact selected environment name |
 | captured_at | UTC ISO timestamp; preflight accepts at most one hour old, at most one minute in the future |
 | complete, codes_complete, sets_complete | true only after every requested result page is verified |
-| expenses_module_ids | Module IDs proven by fresh task export rows with ModuleKey EXM and ModuleType APPLICATION, or the unique live taxonomy node with moduleKey EXM and moduleType APPLICATION when no mapping is exported; no hardcoded environment ID |
-| scope_kind, module_source_ref | Export- or taxonomy-confirmed application-module scope and its baseline/captured-response reference; descendants are not inferred |
+| expenses_module_ids | Module IDs proven by fresh task export rows with ModuleKey EXM and ModuleType APPLICATION; no hardcoded environment ID |
 | types | Exact genericLookups rows including LookupType, ViewApplicationId, ModuleId, CustomizationLevel, Meaning, Description |
 | sets | Exact setIdSets rows including SetCode, SetId, SetName |
 | codes | Complete code rows with LookupType, LookupCode, ViewApplicationId, SetId, Meaning, EnabledFlag and normalized dates/retained values |
@@ -100,33 +99,7 @@ The shipped workbook contains portable starter guidance and blank input rows.
 
 ### Selected profile preservation
 
-The reference reader accepts --properties for the trusted enrolled private profile;
-the compatible default remains core/auth/fusionEnv.properties. It retains the selected
-configuration in memory and uses the public Core REST/authentication providers for
-its declared GET requests. It does not reread a default profile in a subprocess or
-save a credential-bearing configuration copy. It checks the original profile digest
-before authentication and each request, after responses, and before completing
-reference evidence. Any profile change stops the run; restart through the selected
-workflow. Both services use the selected environment and HTTPS restBaseUrl origin.
-Standard lookup GETs use scope; taxonomy uses boss_scope with a separately acquired,
-scope-bound token and the Core auto cache outside the repository. Core authentication
-may refresh a rejected cached token once for a GET using the same retained service
-configuration. Cross-origin links remain rejected.
-
-### Empty modified-only exports
-
-No exported module mapping means reference discovery is still required, not that
-the seeded lookup is absent. The declared Core BOSS GET reads taxonomyNodes with
-moduleType = 'APPLICATION', stable moduleId ordering and complete $limit/$offset
-pagination. Require explicit hasMore=false, reject repeated or empty continuing
-pages, then require exactly one exact moduleKey EXM node with a nonblank documented
-moduleId. Do not substitute alternativeId, moduleGUID or an opaque key. Missing
-boss_scope, unavailable services and unsupported schemas are blockers, not zero
-matches. Then use that moduleId in the existing genericLookups inventory, followed
-by the same type/view/set/code/DFF checks. Preserve the captured taxonomy response
-under project exports and identify its provenance in the snapshot. Conflicting
-export mappings stop rather than selecting an alternate source. Dry-run reports
-the planned route and references_verified=false without authentication or GETs.
+The reference reader retains the selected configuration in memory and uses the public Core REST/authentication providers for its declared GET requests. It does not reread a default profile in a subprocess or save a credential-bearing configuration copy. It checks the original profile digest before authentication and each request, after responses, and before completing reference evidence. Any profile change stops the run; restart through the selected workflow. Core authentication may refresh a rejected cached token once for a GET using the same retained configuration. Cross-origin child links remain rejected.
 
 ### Reference output containment
 

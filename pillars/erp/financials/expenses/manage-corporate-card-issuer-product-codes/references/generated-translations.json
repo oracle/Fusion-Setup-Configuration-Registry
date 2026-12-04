@@ -1,0 +1,16 @@
+{
+  "schema_version": "product-code-generated-translations-v1",
+  "scope": "Framework-owned translations for new product codes; no independent translation authoring or parent type mutation.",
+  "framework": "oracle.apps.fnd.applcore.oaext.model.OAEntityImpl",
+  "source_ids": ["SRC-CODE-07", "SRC-CODE-08", "SRC-CODE-17", "SRC-PC-TL-ASSOCIATION", "SRC-PC-OA-MLS", "SRC-PC-INSTALLED-LANGUAGES"],
+  "translation_eo_sha256": "c317e51d7f9631f4622f26029f5090da9e8a3d003c148479d07b9bbbb4aa8a86",
+  "association_sha256": "ea034d46e59b5078c081c5f13a7cf0459145154b98ce9a84a0787a583c76ae5d",
+  "framework_documentation": "https://docs.oracle.com/cd/E39540_01/fa_apirefs.1111/e22562/oracle/apps/fnd/applcore/oaext/model/OAEntityImpl.html",
+  "installed_language_documentation": "https://docs.oracle.com/en/cloud/saas/applications-common/26c/farca/op-https-servername-api-boss-data-objects-ora-commonappsinfra-objects-v1-languages-views-installedlanguage-get.html",
+  "documentation_checked": "2026-11-13",
+  "latest_release_checked": "26D",
+  "documentation_gap": "26D current Applications Common index verified; 26D/27A installed-language topic unavailable. Endpoint evidence uses 26C, and framework API is archived 11g. Neither proves current deployed import behavior.",
+  "expected_generated_rows": "One owned translation for every freshly proven installed language per new code, with the complete parent identity and requested Meaning/Description; refresh flag N.",
+  "source_language_rule": "Preserve raw SourceLang and require a nonblank installed language shared by all newly generated rows for that parent. Do not assert equality to an unobserved import-session language.",
+  "qualification_limit": "Source-reviewed framework expectation. Fresh post-import export must prove exact generated identities and values. Missing, extra, conflicting or unobserved rows fail verification; no runtime import is qualified by this policy alone."
+}

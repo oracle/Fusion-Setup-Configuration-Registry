@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import re
 import sys
 import urllib.parse
@@ -474,7 +473,7 @@ def write_fsm_process_logs(result: dict[str, Any], output_dir: Path) -> None:
     logs = [item for item in result.get("fsmProcessLogs") or [] if isinstance(item, dict)]
     if not logs:
         return
-    output_dir.mkdir(parents=True, exist_ok=True)
+    metadata.ensure_artifact_directory(output_dir)
     for index, log in enumerate(logs, start=1):
         try:
             content = log.get("content")
@@ -485,10 +484,9 @@ def write_fsm_process_logs(result: dict[str, Any], output_dir: Path) -> None:
                 str(log.get("fsmMigRequestId") or "unknown"),
                 index,
             )
-            temporary_path = output_path.with_suffix(output_path.suffix + ".tmp")
-            temporary_path.write_text(_readable_fsm_process_log(content), encoding="utf-8")
-            os.chmod(temporary_path, 0o600)
-            temporary_path.replace(output_path)
+            output_path = metadata.write_private_artifact(
+                output_path, _readable_fsm_process_log(content).encode("utf-8")
+            )
             log["outputPath"] = str(output_path.resolve())
             log["fileName"] = output_path.name
         except Exception as exc:
@@ -505,7 +503,7 @@ def write_fbdi_process_logs(result: dict[str, Any], output_dir: Path) -> None:
     logs = [item for item in result.get("fbdiProcessLogs") or [] if isinstance(item, dict)]
     if not logs:
         return
-    output_dir.mkdir(parents=True, exist_ok=True)
+    metadata.ensure_artifact_directory(output_dir)
     for index, log in enumerate(logs, start=1):
         try:
             content = log.get("content")
@@ -519,12 +517,9 @@ def write_fbdi_process_logs(result: dict[str, Any], output_dir: Path) -> None:
                 ),
                 index,
             )
-            temporary_path = output_path.with_suffix(output_path.suffix + ".tmp")
-            temporary_path.write_text(
-                _readable_fsm_process_log(content), encoding="utf-8"
+            output_path = metadata.write_private_artifact(
+                output_path, _readable_fsm_process_log(content).encode("utf-8")
             )
-            os.chmod(temporary_path, 0o600)
-            temporary_path.replace(output_path)
             log["outputPath"] = str(output_path.resolve())
             log["fileName"] = output_path.name
         except Exception as exc:
@@ -543,16 +538,15 @@ def write_non_fsm_error_logs(result: dict[str, Any], output_dir: Path) -> None:
     logs = [item for item in result.get("nonFsmErrorLogs") or [] if isinstance(item, dict)]
     if not logs:
         return
-    output_dir.mkdir(parents=True, exist_ok=True)
+    metadata.ensure_artifact_directory(output_dir)
     for index, log in enumerate(logs, start=1):
         try:
             output_path = output_dir / _safe_non_fsm_error_log_name(
                 str(log.get("dataSetName") or "data-set"), index
             )
-            temporary_path = output_path.with_suffix(output_path.suffix + ".tmp")
-            temporary_path.write_text(_render_non_fsm_error_log(log), encoding="utf-8")
-            os.chmod(temporary_path, 0o600)
-            temporary_path.replace(output_path)
+            output_path = metadata.write_private_artifact(
+                output_path, _render_non_fsm_error_log(log).encode("utf-8")
+            )
             log["outputPath"] = str(output_path.resolve())
             log["fileName"] = output_path.name
         except Exception as exc:
@@ -569,16 +563,15 @@ def write_cx_import_error_logs(result: dict[str, Any], output_dir: Path) -> None
     logs = [item for item in result.get("cxImportErrorLogs") or [] if isinstance(item, dict)]
     if not logs:
         return
-    output_dir.mkdir(parents=True, exist_ok=True)
+    metadata.ensure_artifact_directory(output_dir)
     for index, log in enumerate(logs, start=1):
         try:
             output_path = output_dir / _safe_cx_import_error_log_name(
                 str(log.get("dataSetName") or "cx-import-data-set"), index
             )
-            temporary_path = output_path.with_suffix(output_path.suffix + ".tmp")
-            temporary_path.write_text(_render_cx_import_error_log(log), encoding="utf-8")
-            os.chmod(temporary_path, 0o600)
-            temporary_path.replace(output_path)
+            output_path = metadata.write_private_artifact(
+                output_path, _render_cx_import_error_log(log).encode("utf-8")
+            )
             log["outputPath"] = str(output_path.resolve())
             log["fileName"] = output_path.name
         except Exception as exc:

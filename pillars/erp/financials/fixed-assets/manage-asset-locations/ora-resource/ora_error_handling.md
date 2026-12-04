@@ -6,31 +6,37 @@
 |---|---|
 | System Controls row or matching enabled LOC# structure is unavailable | Stop and report the Asset Location structure setup dependency. |
 | Asset Location segment-value validation is attempted outside the required Fixed Assets value-set workflow | Stop before artifact preparation. Re-run `resolve_location_segment_values` through `manage-fixed-assets-flexfield-value-sets`; do not treat a direct generic value-set REST result as valid evidence. |
-| BOSS Asset Location read is denied, unavailable, malformed, or incomplete | Do not retry BOSS or infer no existing location. Obtain one new same-environment `FA_MANAGE_FIXED_ASSET_LOCATION` setup-data export and inspect its complete Asset Location CSV as the duplicate-check source. Stop when that export fails, is incomplete, or has ambiguous rows. |
-| Value-set evidence is incomplete, stale, or from another environment or structure | Report affected values and CSV records as unverified. Preserve the parent batch and stop before archive preparation until complete current evidence is restored. Do not classify values as missing or create prerequisites from incomplete evidence. |
-| Location KFF value is missing, disabled, ineffective, ambiguous, or parent-unmapped | Identify the exact value set, value, and dependent parent value when applicable. If prerequisite creation is authorized, preserve the parent request fingerprint, route only the missing values through Manage Fixed Assets Flexfield Value Sets, and automatically resume fresh Asset Location validation after verified completion. Otherwise ask once for prerequisite authorization. Do not create the Asset Location until fresh verification passes. |
-| Required FA_LOCATIONS DFF segment is absent or evidence is from another batch | Report the batch-current export process identity plus its Prompt, SegmentCode, ColumnName, and ValueSetCode. Stop before ZIP creation until the user supplies the exact value and the DFF definition is exported for the current immutable batch; do not treat a blank context as a waiver of a global segment or use a prior-batch definition. |
+| BOSS Asset Location read fails or is incomplete | Use the declared fallback in ora_reference_lookups.md. Do not retry BOSS, infer absence, or continue with failed/incomplete fallback evidence. |
+| Value-set evidence is stale, incomplete, or out of scope | Mark affected rows unverified and stop. Preserve the batch; do not infer missing values or create prerequisites. |
+| KFF value is missing, disabled, ineffective, ambiguous, or parent-unmapped | Report exact set/value/parent keys and follow prerequisite handoff in ora_dependency_readiness.md. Resume only after fresh verification. |
+| Required DFF input or current-batch evidence is missing | Report export reference, Prompt, SegmentCode, ColumnName and ValueSetCode. Stop before ZIP creation; follow resolve_location_dff_segments. |
 | Invalid dates, KFF segments, DFF context, or duplicate location | Stop before persistence and report the failing field or combination. |
 | A Create request matches an exact existing Asset Location | Stop before artifact preparation and request an explicit update-versus-new decision. A previous or later import approval does not authorize converting Create to Update. |
 | Attempt to delete an existing Asset Location | Stop and direct the user to disable it. |
-| Parent location is disabled | Remove the mapping child row, report Enable Location to assign location mapping, and stop that row. |
+| Existing or proposed mapping parent is disabled | Stop the affected scope. Do not enable it silently, drop the child, or submit only part of a combined request. |
+| Target parent is absent during combined creation | Use resolve_enabled_asset_location's new_in_same_package branch; absence alone is not a failure. |
+| Combined keys or metadata do not match | Stop with artifact/catalog mismatch. Correct and revalidate the complete scope; do not invent IDs, omit a child, or substitute a direct API call. |
 | HR code and set do not resolve | Reject the row with FA_INVALID_HRCOMBINATION. |
 | Asset Location segments do not resolve during import | Log Unable to find Location with segment values and stop further mapping-row processing in that CSV loop. |
 
 ## Prerequisite Continuation
 
-After a prerequisite change is verified by its owning workflow, obtain fresh
-structure, value-set, existing-location, and DFF evidence for the retained
-parent batch. A prerequisite approval does not approve the later Asset
-Locations artifact or import.
+Follow the continuation rules in `ora_dependency_readiness.md`; prerequisite
+approval never approves the later location artifact or import.
 
-This skill ends at `validated_for_import`. The calling workflow follows the
-parent Fixed Assets approval gates and uses `core.data-loader` for submission.
-After acceptance, hand the target, immutable archive identity, request ID, and
-child-specific verification criteria to the Fixed Assets parent. The parent
-routes status and ProcessLog retrieval through `core.data-loader`, applies
-fresh target-state verification, shows the Post-Execution Verification Preview,
-and controls dependent-task progression.
+This task returns validated_for_import. Hand the immutable artifact/hash,
+target, request ID after acceptance, and verification criteria to the Fixed
+Assets parent. The parent uses core.data-loader for status and ProcessLog,
+shows the Post-Execution Verification Preview, and controls progression.
+
+For combined creation, verify both the exact location (segments, enabled state,
+DFF and lifecycle fields) and every requested mapping key/enabled state from
+fresh target evidence. Counts or parent success alone are insufficient.
+
+If either result fails or is missing, retain verified successes and report the
+partial result with diagnostics. Do not assume rollback or resubmit the whole
+create ZIP. Reconcile target state, then validate and approve only the remaining
+supported change. Existing-mapping maintenance remains unsupported.
 
 ## Error Classifications
 
@@ -38,6 +44,7 @@ and controls dependent-task progression.
 |---|---|---|
 | Input validation | Dates, KFF, DFF, or required mapping input is invalid. | Correct the input and restart validation. |
 | Dependency or reference mismatch | System control, LOC# value-set member, parent location, HR/TCA source, or mapping identity cannot resolve. | Resolve the exact prerequisite through its approved task. |
+| Process failed / partial success | A combined import fails, or either approved result is missing or different during parent verification. | Preserve verified successes, retrieve available ProcessLog evidence, report affected business keys, and reconcile before any newly approved retry. |
 
 ## Disclosure Rules
 
@@ -55,36 +62,29 @@ and controls dependent-task progression.
 
 ## Batch Recovery
 
-Report each invalid value or parent once with its affected record numbers. Only
-confirmed missing or invalid values may enter the prerequisite handoff;
-unverified reads stop for evidence repair. After prerequisite changes, collect
-fresh references and existing locations for the retained parent batch.
-
-Treat DFF export and lookup work as internal preparation. Report those details
-only when they block the batch or when the user requests them.
+Report each failing value/parent once with affected record numbers. Unverified
+reads stop for evidence repair; they cannot authorize prerequisite creation.
+Refresh evidence after prerequisite changes. Show internal DFF/export details
+only when they block work or the user asks.
 
 ## Validation and Execution Boundary
 
-This graph returns read-only validation findings to the calling workflow.
-VALIDATED means validated_for_import for the current stage, never a successful
-Fusion import. Approval is not required to run Task Hook validation.
-Subsequent approval, submission, and accepted-import handoff follow the
-parent-owned continuation defined in Prerequisite Continuation above. The task
-template/spec export starts
-only at `MAL.PREPARE_ARCHIVE`, after the design node passes. Before calling
-`shared.setup-export.task-level-export`, verify the ordered rule-result record
-and batch-current DFF-definition evidence. Do not request an export, prepare an
-archive, or continue to the import gate unless the prior input, reference,
-dependency, operation, default, and design outcomes have passed and the DFF
-evidence is complete for the target environment and immutable batch. The
-operation outcome must be `create_new` or `update_existing`.
+Task Hook validation is read-only and requires no approval.
+validated_for_import is not import success.
+
+Request the template/spec only at MAL.PREPARE_ARCHIVE, after all earlier nodes
+pass and the operation is create_new or update_existing. Check ordered results
+and current DFF evidence for every new parent. Validate the complete immutable
+artifact, including linked rows for combined creation. Parent preexistence is
+not required for that mode. Shared parent preview gates and Data Loader own
+subsequent approval and submission.
 
 ## Task Nodes
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---:|---:|---|---|---|---|---|
-| MAL.PREPARE_ARCHIVE | step | 60 | execution_gate | prepared->MAL.IMPORT_GATE;blocked->MAL.HANDLE_READINESS | MAL.ENFORCE_DESIGN | stop | Verify the completed validation sequence and batch-current DFF-definition evidence, then obtain and inspect the template/spec package for the immutable artifact. |
-| MAL.IMPORT_GATE | decision | 70 | execution_gate | ready->MAL.VALIDATED;incomplete->MAL.HANDLE_READINESS | MAL.PREPARE_ARCHIVE | stop | Read-only design validation and immutable archive preparation are complete. Approval is owned by the surrounding Data Loader workflow. |
+| MAL.PREPARE_ARCHIVE | step | 60 | execution_gate | prepared->MAL.IMPORT_GATE;blocked->MAL.HANDLE_READINESS | MAL.ENFORCE_DESIGN | stop | Design passed; verify ordered evidence and the inspected template, then prepare the complete requested artifact. |
+| MAL.IMPORT_GATE | decision | 70 | execution_gate | ready->MAL.VALIDATED;incomplete->MAL.HANDLE_READINESS | MAL.PREPARE_ARCHIVE | stop | Complete immutable artifact and read-only checks are ready for Data Loader approval. |
 | MAL.HANDLE_INPUT | step | 80 | error_handler | handled->MAL.ISSUES | MAL.VALIDATE_INPUT | stop | Input is invalid. |
 | MAL.HANDLE_DEPENDENCY | step | 90 | error_handler | handled->MAL.ISSUES | MAL.CHECK_DEPENDENCIES | stop | A dependency is blocked or ambiguous. |
 | MAL.HANDLE_OPERATION_DECISION | step | 95 | error_handler | decision_requested->MAL.OPERATION_DECISION_REQUIRED | MAL.RESOLVE_OPERATION | stop | An existing exact location conflicts with the requested operation. |

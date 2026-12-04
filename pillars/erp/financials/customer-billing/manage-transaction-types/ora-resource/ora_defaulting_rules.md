@@ -1,6 +1,7 @@
 # Manage Transaction Types Defaulting Rules
 
 
+
 ## Task-Owned Defaults
 
 These rules document entity-specific behavior. The generated adapter binds the executable create default from the reviewed Attributes and Evidence Workbook so it applies only to `AR_REF_ACCT_TRX_TYPE`.

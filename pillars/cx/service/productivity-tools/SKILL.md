@@ -35,6 +35,7 @@ uses_core:
   - "core.diagnostics.role-access-check"
   - "core.fusion-api.apps-common.profile-options"
   - "core.fusion-api.rest-api-client"
+  - "core.fusion-api.apps-common.lookups"
   - "core.data-loader"
   - "core.auth.fusion-oauth-authentication"
 persists_project_state: true
@@ -197,3 +198,47 @@ visibility. Session refresh is a post-change check, not a pre-preview condition.
 | Generic Tag create with omitted intent flag | Default boolean intent to false; do not assume the FSM encoding. |
 | Explicit Tag true/false or an unchanged exported update flag | Preserve the supplied or retained value; create defaults do not overwrite it. |
 | FSM flag encoding or owner/preflight unavailable | Block before preview; do not guess Y/N or switch execution routes. |
+
+## Message Type and Subtype Data Loader Route
+
+Create one new Message Type or Subtype code through `core.data-loader` using
+its registered `standardLookups` business object. Select the task's named
+create use case and MSGCODE nodes. The live template exposes a `lookupCodes`
+child with its own `LookupType` parent key. Keep the `standardLookups` root
+worksheet headers-only; do not create or modify a lookup type. Require current
+schema validation, exact U/E lookup identity, complete duplicate absence,
+reviewed lookup/loader access and captured-source validation. The loader owns
+its immutable session preview, single approval, conversion, upload and initiation.
+Core lookups is read-only for target, duplicate and later verification reads.
+No task node invokes a direct REST write or a core lookup create lifecycle.
+
+Type codes use `ORA_SVC_MESSAGE_TYPE_CD`; subtype codes use
+`ORA_SVC_MESSAGE_SUB_TYPE_CD`. Only child `LookupCode`, `LookupType`, `Meaning`,
+explicit `EnabledFlag` and create `RestAction` values may be populated. Keep
+all other cells blank. Reject additional rows, parent writes, upsert, updates,
+deletes and unsupported or missing schema. No approval bypass or write retry
+is enabled. Preserve the existing prevalidation decision; add no BOSS scope gate.
+
+A subtype code does not establish a type mapping. Finish and verify code
+creation before selecting the separate existing-code FSM mapping workflow,
+with fresh source/reference checks and its own exact loader preview/approval.
+Atomic create-and-link is unsupported; present separate phases explicitly.
+Retain partial/uncertain results and reconcile rather than replaying writes.
+
+| Scenario | Expected result |
+|---|---|
+| Valid new type/subtype and matching live loader schema | Return MSGCODE validation to the owning standardLookups loader session; no direct write or duplicate approval. |
+| Populated lookup-type root row or wrong LookupType | Return issues before loader preview; do not create/modify a parent. |
+| Duplicate, failed read, wrong schema or missing privilege | Stop before preview, with no substitute route or upsert. |
+| Loader accepted initiation but code not yet verified | Report accepted/pending, never verified creation or completed mapping. |
+| Existing-code mapping | Retain the separate FSM relationship contract and loader lifecycle. |
+
+## Reusable Help Desk Dynamic Links Read
+
+An explicit delegation from Help Desk selects the Dynamic Links task's
+`view_help_desk_dynamic_links` branch and its `DYNLINK.HD_DISCOVER`, `HD_VALUES`
+and `HD_DONE` nodes. This Service-owned branch handles discovery, exact HCM/HRHD
+scope, pagination/errors and shared core REST calls. Preserve all original
+Help Desk task/project/environment identities and output ownership. Native
+Service reads and FSM changes remain CRM-only. Delegation enables no Help Desk
+mutation and does not make skipped local canonical validation pass.

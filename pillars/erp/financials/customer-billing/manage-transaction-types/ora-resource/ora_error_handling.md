@@ -1,6 +1,7 @@
 # Manage Transaction Types Error Handling
 
 
+
 ## Error Situations
 
 | Situation | What Should Happen |

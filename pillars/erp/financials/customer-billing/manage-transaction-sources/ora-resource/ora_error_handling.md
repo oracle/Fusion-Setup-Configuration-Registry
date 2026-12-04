@@ -1,6 +1,7 @@
 # Manage Transaction Sources Error Handling and Handoff Gates
 
 
+
 ## Error Situations
 
 | Situation | What Should Happen |

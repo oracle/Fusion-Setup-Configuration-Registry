@@ -384,8 +384,8 @@
           "key": "account_number",
           "kind": "text",
           "maximum": 25,
-          "note": "Optional account number, entered as text to preserve leading zeros. The Business Unit primary ledger is resolved automatically. Blank Edit preserves; blank Create is unset. Clearing is not supported.",
-          "requiredFor": "optional",
+          "note": "Required for Create, including a new type in an existing template. Enter the approved natural expense account as text to preserve leading zeros. The Business Unit primary ledger is resolved automatically. Blank Edit preserves. Clearing is not supported.",
+          "requiredFor": "create",
           "nullable": false
         }
       ],

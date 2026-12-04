@@ -1,36 +1,5 @@
 # Evidence and authority boundaries
 
-## Combined local publication qualification (2026-11-17)
-
-The task retains the artifact-publication fixes from the equivalency maintenance
-work alongside empty-baseline taxonomy resolution and private-profile selection.
-Offline intake, candidate and adapter outputs use the co-shipped no-follow
-publisher. Task-local synthetic regressions cover linked or replaced parents,
-private permissions, complete writes, no overwrite and collision rollback that
-preserves another writer's files. The empty-export regression also exercises the
-actual candidate CLI and rejects an output parent linked outside the project.
-These checks are local; no new live Fusion or generic readback qualification is
-claimed. Export-omitted seeded updates and generic adapter module-enrichment
-reconciliation still retain their documented evidence requirements.
-
-## Empty-baseline reference resolution (2026-11-17)
-
-Drop 3 exposed a local bootstrap gap: modified-only baseline exports can have no
-module-bearing rows, while the collector required such a row before reading seeded
-types. The collector now selects the Core BOSS taxonomy GET when no mapping exists.
-The [Common documentation index](https://docs.oracle.com/en/cloud/saas/applications-common/)
-resolved to 26D on this review date. Its [taxonomy collection contract](https://docs.oracle.com/en/cloud/saas/applications-common/26d/farca/op-servername-api-boss-data-objects-ora-commonappsinfra-objects-v1-taxonomynodes-get.html)
-documents moduleId as the node identifier, moduleKey/moduleType and dollar-prefixed
-filter/sort/paging parameters. Resolve the unique EXM/APPLICATION node independently
-of lookup naming; never substitute alternativeId, an undocumented moduleGUID or an
-environment-specific constant. Existing export-confirmed scope remains supported.
-
-The collector also accepts a trusted --properties path and preserves the selected
-profile/environment/origin across standard and BOSS requests, using Core scope
-selection and separate tokens. Synthetic tests cover empty packages through one-code
-candidate generation, failure gates, pagination and private profile binding. This
-is local qualification, not a new QQY live-read or import qualification.
-
 Public documentation was reviewed newest-first on 2026-10-30. The latest published
 Financials/Common documentation located was 26D; the internal export reports
 11.13.27.04.0. Source revision and environment evidence are separate.

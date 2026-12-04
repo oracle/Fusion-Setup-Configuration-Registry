@@ -1,0 +1,13 @@
+{
+  "format_version": 1,
+  "task_code": "PJF_MANAGE_PROJECT_UNIT_SET_ASSIGNMENTS",
+  "sha256": {
+    "ora_defaulting_rules.md": "16306bba5fa78ec6914a963b0c48637efb762e80593b8cb2573a26298537e8fb",
+    "ora_dependency_readiness.md": "513f9494c8b31be0e7a07831c47b264647924dca849e236152b2520081228213",
+    "ora_design_enforcement.md": "1c85906dc49ca5108c01c082cc5af8156d9ce3ae9bab8da7ccad9b56a3b65980",
+    "ora_error_handling.md": "57a3b535733aa030e5f754cd85e3ab1bd65fc57b7231ab34d888702aba49ef40",
+    "ora_input_validation.md": "e5c54def84537f7617c640fb3f630eececae036fc053a1ca409ea7cf465e85d1",
+    "ora_reference_lookups.md": "61e8881315f92f8b81a2e86e900f7c3f32c581fcff6512d72d2c15beca0a1990",
+    "ora_rule_registry.json": "6c1996f21cc6b213243bc235cef82efaedfc70025094adf3aaf69b54f4af14c1"
+  }
+}

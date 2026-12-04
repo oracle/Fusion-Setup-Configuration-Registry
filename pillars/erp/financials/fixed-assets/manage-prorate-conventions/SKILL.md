@@ -94,7 +94,7 @@ applicability:
 side_effects:
   - "Reads current Convention Types DFF definitions and validates supplied or preserved values through declared read-only workflows."
   - "Performs read-only target lookups for Reference Data Set identity, SetCode, and fiscal-year dates."
-  - "May refresh local gitignored OAuth token caches through the shared authentication capability."
+  - "May refresh the approved managed OAuth token cache outside the repository through the shared authentication capability."
   - "Routes validation FSM exports and approved import operations to shared and core skills."
 required_privileges:
   - "Read access to the selected DFF metadata export and applicable value-set scopes."

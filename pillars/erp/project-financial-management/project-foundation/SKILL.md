@@ -10,7 +10,7 @@ functional_area_code: "ORA_PJF_PROJECT_FOUNDATION_FA"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "ERP project financial management pillar team"
-version: "0.1.1"
+version: "0.1.3"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -76,6 +76,10 @@ workspace_outputs:
     default_location: "project/{project_id}/artifacts/shared/token-usage/current/token-usage-log.md"
     versioning_policy: "append-only"
 required_setup_tasks:
+  - "PJF_MANAGE_EXPENDITURE_TYPES"
+  - "PJF_MANAGE_LABOR_ORGANIZATION_COSTING_RULES"
+  - "PJF_MANAGE_CLASS_CATEGORIES"
+  - "PJF_MANAGE_RESOURCE_CLASS_ATTRIBUTES"
   - "PJF_MANAGE_PROJECT_TYPES"
   - "PJF_MANAGE_PROJECT_STATUSES"
   - "PJF_MANAGE_PROJECT_ROLES"
@@ -83,6 +87,9 @@ required_setup_tasks:
   - "PJF_MANAGE_LABOR_RATE_SCHEDULES"
   - "PJF_MANAGE_WORK_TYPES"
   - "PJF_MANAGE_PROJECT_TEMPLATES"
+  - "PJF_MANAGE_LABOR_COSTING_RULES"
+  - "PJF_SUBMIT_PROCESS_TO_REFRESH_RESOURCE_ELEMENTS"
+  - "PJF_TASK_MANAGERS_MUST_BE_PROJECT_MEMBERS_PROFILE_OPTION"
 applicability:
   industries:
     - "All"
@@ -120,6 +127,22 @@ Use this functional-area skill after Project Financial Management scope is confi
 5. [Manage Rate Schedules](manage-rate-schedules/SKILL.md) (`PJF_MANAGE_LABOR_RATE_SCHEDULES`)
 6. [Manage Work Types](manage-work-types/SKILL.md) (`PJF_MANAGE_WORK_TYPES`)
 7. [Manage Project Templates](manage-project-templates/SKILL.md) (`PJF_MANAGE_PROJECT_TEMPLATES`)
+8. [Manage Labor Costing Rules](manage-labor-costing-rules/SKILL.md) (`PJF_MANAGE_LABOR_COSTING_RULES`)
+9. [Submit Process to Refresh Resource Breakdown Structure Element Names](submit-process-to-refresh-resource-breakdown-structure-element-names/SKILL.md) (`PJF_SUBMIT_PROCESS_TO_REFRESH_RESOURCE_ELEMENTS`)
+10. [Require Task Managers to be Project Team Members](require-task-managers-to-be-project-team-members/SKILL.md) (`PJF_TASK_MANAGERS_MUST_BE_PROJECT_MEMBERS_PROFILE_OPTION`)
+
+11. [Manage Expenditure Types](manage-expenditure-types/SKILL.md) (`PJF_MANAGE_EXPENDITURE_TYPES`)
+12. [Manage Organization Costing Rules](manage-organization-costing-rules/SKILL.md) (`PJF_MANAGE_LABOR_ORGANIZATION_COSTING_RULES`)
+13. [Manage Project Class Categories](manage-project-class-categories/SKILL.md) (`PJF_MANAGE_CLASS_CATEGORIES`)
+14. [Manage Resource Classes](manage-resource-classes/SKILL.md) (`PJF_MANAGE_RESOURCE_CLASS_ATTRIBUTES`)
+15. [Manage Labor Costing Overrides](manage-labor-costing-overrides/SKILL.md) (`PJF_MANAGE_LABOR_COSTING_OVERRIDES`)
+16. [Manage Service Types](manage-service-types/SKILL.md) (`PJF_MANAGE_SERVICE_TYPES`)
+17. [Manage Project Priority Values](manage-project-priority-values/SKILL.md) (`PJF_MANAGE_PROJECT_PRIORITY_VALUES`)
+18. [Manage Nonlabor Resources](manage-nonlabor-resources/SKILL.md) (`PJF_MANAGE_NONLABOR_RESOURCES`)
+19. [Manage Source Applications](manage-source-applications/SKILL.md) (`PJF_MANAGE_SOURCE_PRODUCTS`)
+20. [Manage Reporting Resource Breakdown Structures](manage-reporting-resource-breakdown-structures/SKILL.md) (`PJF_MANAGE_REPORTING_RESOURCE_BREAKDOWN_STRUCTURES`)
+21. [Manage Expenditure Categories](manage-expenditure-categories/SKILL.md) (`PJF_MANAGE_EXPENDITURE_CATEGORIES`)
+22. [Specify Number of Days to Display People with Terminated Assignments](specify-number-of-days-to-display-people-with-terminated-assignments/SKILL.md) (`PJF_NUMBER_DAYS_AFTER_TERMINATION_DISP_EMP_PJTS_PROFILE_OPT`)
 
 ## Inputs
 

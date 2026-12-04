@@ -19,7 +19,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "ERP financials pillar team"
-version: "0.1.0"
+version: "0.1.2"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -115,6 +115,23 @@ Provides task-specific setup planning, routing, export, import, and validation g
 
 Use this skill when planning, sequencing, exporting, importing, or validating setup data for `Manage Legal Entity` under `Legal Structures`.
 
+### Legal Entity and Main LRU Start Dates
+
+Treat the user's Legal Entity Start Date as the root `EffectiveFrom`. It remains
+optional when `PsuFlag=Y`; do not request a date solely because the LE is a PSU.
+Before constructing the aggregate, load the main-LRU date mapping in
+[defaulting rules](ora-resource/ora_defaulting_rules.md) and its
+[design checks](ora-resource/ora_design_enforcement.md). Apply them to the
+newly created main LRU and validate the actual final CSV values before handoff.
+The field is `EffectiveFrom`, not the separate `MainEffectiveFrom` field.
+
+The local package workflow below supports CREATE. An existing LE may become a
+PSU in Fusion, but this task has no declared UPDATE package contract. Do not
+reuse CREATE or duplicate the LE for that request. Follow the existing-LE
+boundary in [design enforcement](ora-resource/ora_design_enforcement.md) and
+return the documented package-contract gap before preview. A future supported
+update must distinguish omitted input from a null stored LE date.
+
 ### Country and Identifying Jurisdiction
 
 Load [the reference lookup rules](ora-resource/ora_reference_lookups.md) and
@@ -166,15 +183,20 @@ Use this task metadata when invoking those skills:
 
 ### Local-Only FSM Package Preparation
 
-This assisted workflow prepares a package locally and stops before upload or any Fusion mutation.
+This assisted CREATE workflow prepares an import ZIP containing only the new
+rows for the reviewed legal-entity aggregate. Keep the full export unchanged
+as reference evidence; do not replay its existing setup rows in the import.
+Package preparation stops before upload or any Fusion mutation.
 
-1. Require a fresh, same-target, same-release, successful same-task FSM export as the immutable baseline. Bind the exact environment and task identity, current `ASM_SETUP_CSV_METADATA.xml`, the exact current entity-tree hierarchy and all six CSV members, exact header spelling and order, and the exported encoding.
+1. Require a fresh, same-target, same-release, successful same-task FSM export as the immutable baseline. Bind the exact environment and task identity, current `ASM_SETUP_CSV_METADATA.xml`, the exact current entity-tree hierarchy, all six entity-tree CSV members plus any additional exported CSV members, exact header spelling and order, and the exported encoding.
 2. Re-run the complete task ora-resource graph against the reviewed inputs and baseline. Fail closed with a task-specific package-contract gap if any source, mapping, value, member hierarchy, header, encoding, carrier, or aggregate rule is missing or ambiguous; do not invent a package contract.
-3. Build the smallest supported UI-equivalent semantic delta from the task resources: the legal-entity root, its same-name main legal reporting unit, its identifying legal-entity registration, and the identifying main-LRU registration. Preserve all six current CSV members, all required unchanged parent rows, every unrelated row, and every untouched archive member. Preserve existing registration-function rows unchanged and add zero candidate function rows. Keep a registration-function member header-only only when it is already header-only in the baseline.
-4. Do not copy physical IDs, audit fields, object-version fields, ESS fields, or service-owned values from the baseline or another row. Copy a value only when the task resources explicitly authorize it as a carrier.
-5. Produce a ZIP-valid immutable FSM archive, its SHA-256 digest, a member inventory, a row/member semantic diff against the baseline, and a sanitized package-preparation receipt containing no secrets or sensitive payload values.
-6. Any source, mapping, value, package byte, member inventory, or hash change invalidates this preview state and requires the full validation and package-preparation workflow to run again.
-7. On success, return `READY_FOR_DATA_LOADER_PREVIEW`. Do not claim `READY_FOR_IMPORT` or approval. Stop before upload or mutation and hand the exact immutable archive to `core.data-loader`, which owns Task Hook validation, preview, explicit approval, archive-hash verification, upload, and initiation.
+3. Author exactly the four new UI-equivalent rows from the reviewed inputs and task resources: the legal-entity root, its same-name main legal reporting unit, its identifying legal-entity registration, and the identifying main-LRU registration. Apply the main-LRU start-date mapping from ora_defaulting_rules.md. Existing addresses and parent PSUs are resolved references, not rows to copy into this CREATE package.
+4. In a separate working copy, remove all baseline data rows from every CSV in the ZIP, then write only those four new rows to their respective members. Retain every CSV member, its exact header spelling and order, and encoding. Keep every CSV with no new rows header-only, even if it was populated in the baseline; this includes both registration-function files and XLE_LE_LEGAL_ADDRESS.csv when present. Preserve the current ASM metadata, hierarchy, and non-CSV members. Keep the original export bytes unchanged, and do not generate deletion operations for excluded rows.
+5. Do not copy physical IDs, audit fields, object-version fields, ESS fields, or service-owned values from the baseline or another row. Copy a value only when the task resources explicitly authorize it as a carrier.
+6. Reopen the final ZIP and enumerate every CSV. Verify its complete data-row set against the four reviewed new rows, including exact parent/child relationships and the root/main-LRU date rule. Reject any extra row, including an unchanged baseline row, and any missing candidate, member, or header. A check that merely finds the new rows in a larger snapshot is insufficient. Apply the final-package gate in ora_error_handling.md.
+7. Produce a ZIP-valid immutable FSM archive, its SHA-256 digest, a member inventory with per-CSV baseline/new/excluded row counts, a row/member semantic diff, and a sanitized package-preparation receipt. Record that existing rows were excluded from the import copy and the original export was preserved; retain no secrets or sensitive payload values in the receipt.
+8. Any source, mapping, value, package byte, member inventory, or hash change invalidates this preview state and requires the full validation and package-preparation workflow to run again.
+9. On success, return `READY_FOR_DATA_LOADER_PREVIEW`. Do not claim `READY_FOR_IMPORT` or approval. Stop before upload or mutation and hand the exact immutable archive to `core.data-loader`, which owns Task Hook validation, preview, explicit approval, archive-hash verification, upload, and initiation.
 
 
 ## Inputs

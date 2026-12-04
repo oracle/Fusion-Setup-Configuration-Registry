@@ -23,6 +23,7 @@ depends_on:
   - "core.auth.fusion-oauth-authentication"
 uses_core:
   - "core.auth.fusion-oauth-authentication"
+  - "core.project-mgmt.artifact-registry-manager"
 token_usage_tracking:
   enabled: true
   granularity: "per_skill_run"
@@ -296,13 +297,18 @@ process. Omit it only when retrying an explicitly requested setup-data process.
 
 ## After Download
 
-Verify and extract the artifact:
+Inspect the ZIP as data and preserve the original unchanged. Before deriving CSV
+files, validate every member name, type, duplicate, CRC, entry count and total
+uncompressed size within Core's declared processing limits. Reject absolute,
+drive-qualified, traversing or linked members, encrypted/unsupported archives
+and embedded executable content. Do not use overwrite-mode extraction.
 
-```bash
-unzip -l project/{project_id}/exports/<offering>/<functional-area>/<task_name>/<export-file>.zip
-unzip -o project/{project_id}/exports/<offering>/<functional-area>/<task_name>/<export-file>.zip \
-  -d project/{project_id}/exports/<offering>/<functional-area>/<task_name>/<export-folder>
-```
+Read verified CSV members without `extract` or `extractall`. Publish each
+requested flat filename beneath the selected project's exports directory using
+the artifact registry manager's public `project_export_storage.write_export_bytes`
+helper. It refuses existing files and link/reparse destinations. Do not bypass
+that refusal or repeat a Fusion export for a local persistence failure. Report
+partial derivation and the safe next action if any publication fails.
 
 In the final response, include:
 
@@ -313,6 +319,22 @@ In the final response, include:
 - Whether `FileContent` or `ProcessLog` was retrieved
 
 ## Shared Engine Boundary
+
+Before authentication and export submission, resolve an initialized selected
+project and validate any explicit output directory within its `exports/` tree.
+The shared engine revalidates project identity and path containment immediately
+before persistence, rejects symlinks and Windows reparse points, and exclusively
+creates new files while holding ancestor directory handles. Existing output
+files are never replaced, including byte-identical files; choose a new destination
+for a separately authorized download. Path failures stop the operation. A failed
+write after an export was created must retain its ProcessId for recovery; it is
+not permission to submit another export.
+
+The result helper accepts `--project-id` and uses the same project-bound writer
+for ZIPs and ProcessLogs. Its default destination is the selected project's
+`exports/fsm-csv-export/` directory. It performs local path preflight before
+authentication/polling and revalidates before writing. No overwrite option or
+standalone destination outside the selected project is supported.
 
 Do not duplicate setup task CSV export process mechanics in this skill. Keep
 task lookup, task-name disambiguation, local setup-task catalog fallback, and

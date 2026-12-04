@@ -1,5 +1,15 @@
 # Review and Submit Accounting Configuration Input Validation
 
+## Validation Stage
+
+`validation_stage` is selected by this skill's workflow: `ess` by default, or
+`primary-ledger-roundtrip` for its immutable ledger import. Reject any other
+value. The round-trip stage requires the exact primary name/scope, active
+project/environment, `roundtrip_context`, verified DAS evidence and original
+scoped ledger ZIP. It follows `roundtrip` to `GLREV.ROUNDTRIP_CHECK`.
+The existing ESS tables below apply only to `ess`; do not require a future
+ledger-import receipt or ESS approval before presenting the loader preview.
+
 ## Required Groups
 
 | Requirement Group | Accepted Fields | If Missing | How to Resolve | Applies When | Resolver |
@@ -10,6 +20,8 @@
 | Current filtered export | GL_SPECIFY_LEDGER_OPTIONS export filtered by the resolved primary LedgerId | Stop before readiness evaluation | Preview and approve the exact filtered export request, then download its terminal result | Building a new request | select_scoped_ledger_configuration |
 | Mandatory ledger options | Retained Earnings Account; First Opened Period; currency; period set; period type; COA code; average-balance flag | Return the ledger to its owning setup task | Correct Specify Ledger Options and obtain a fresh identical-scope export | Every ledger that the selected mode validates | validate_ledger_options_export |
 | LOV evidence | Exact ledger, compatible calendar, and matching COA response | Stop before payload construction | Run the documented read-only LOVs and require exact cardinality and cross-source equality | Building a new request | resolve_ledger_calendar_exact |
+| Implicit definition return | Named companion result for the exact ordered ledger scope | Block new ESS execution; preview lists missing prerequisite | Resume the enclosing orchestration using its checkpoint | New execute request | verify_implicit_das_return |
+| Primary ledger round-trip receipt | Fresh unchanged scoped ledger export/import with successful terminal evidence | Block new ESS execution; preview lists missing prerequisite | Resume the enclosing orchestration using its checkpoint | New execute request | verify_primary_ledger_roundtrip |
 | Exact execution approval | Approval bound to environment, export checksum, LOV evidence, scope, full payload, and payload fingerprint | Stop before ESS POST | Show the final preview and obtain explicit approval immediately before submission | Execution intent is execute |  |
 
 ## Dependency-Aware Validation
@@ -30,7 +42,7 @@
 
 | Check | What Happens | Applies When | Resolver |
 |---|---|---|---|
-| Ledger name normalization | Trim outer whitespace only; blank is missing; preserve case and internal whitespace | Always |  |
+| Ledger name normalization | Preserve exact case and whitespace; reject empty or whitespace-only values; never silently change the ledger identity | Always |  |
 | Requested scope enumeration | Accept only primary-only, configuration, primary-and-related, or single-secondary | Always |  |
 | Export identity | Require metadata ObjectShortName GL_SPECIFY_LEDGER_OPTIONS, ProcessType EXPORT, and terminal completed status | Export is supplied | select_scoped_ledger_configuration |
 | Export members | Require ASM_SETUP_CSV_METADATA.xml, ORA_GL_PRIMARY_LEDGER_CONFIG.csv, and GL_PRIMARY_LEDGER.csv | Export is supplied | select_scoped_ledger_configuration |
@@ -42,7 +54,9 @@
 | Integer identities | Require positive decimal LedgerId, ChartOfAccountsId, and CalendarId; serialize them as strings | Building the payload |  |
 | COA identity | Require ledgersLOV.ChartOfAccountsId to equal chartOfAccountsLOV.StructureInstanceNumber; never use StructureInstanceId | Each primary or secondary LOV triple | verify_ledger_coa_exact |
 | Calendar compatibility | Require PeriodSetName equality and calendar PeriodType equality with export AccountedPeriodType | Each primary or secondary LOV triple | resolve_ledger_calendar_exact |
-| Approval fingerprint | Invalidate approval when environment, scope, export, LOV evidence, parameter, or payload changes | Immediately before ESS POST |  |
+| Parent prerequisite evidence | Both named prerequisite resolvers must pass; definition-only pending linkage is permitted, but missing import/definition verification is not | New execute request before ESS approval | verify_implicit_das_return |
+| Ledger round-trip identity | Require unchanged original/captured ZIP checksum, exact primary scope and successful terminal import evidence | New execute request before ESS approval | verify_primary_ledger_roundtrip |
+| Approval fingerprint | Invalidate approval when environment, scope, prerequisite receipts, export, LOV evidence, parameter, or payload changes | Immediately before ESS POST |  |
 
 ## ESS Payload Validation
 
@@ -56,11 +70,12 @@
 | SECONDARY_LEDGER groups | Require positions 3 through 16 to use independently validated primary and exact secondary evidence | Requested scope is single-secondary | select_secondary_ledger_exact |
 | Display triple | Require positions 38 and 39 to use the scenario target and position 40 to equal position 38 + literal X + position 39 | Every payload |  |
 | Forbidden fields | Reject callbackSubscription, SYS_className, an SL array, a caller-supplied child list, and any uncontracted envelope or parameter field | Every payload |  |
-| Evidence freshness | Require the payload values to be built from the current scoped export and current exact LOV responses, not copied from an earlier request | Every new submission |  |
+| Evidence freshness | Require current exact LOVs and a scoped options export completed after the verified primary-ledger round-trip for execute; preview may use preflight evidence but cannot authorize execution | Every new submission |  |
+| Delegation envelope | Before invoking the core CLI validate approved_submission against schemas/ess-delegation-contract.schema.json; require exact task/environment/job, explicit approval and approved_payload_sha256 equal to request_payload canonical hash | New ESS submission only |  |
 | Payload fingerprint | Require SHA-256 over canonical UTF-8 JSON with sorted object keys and compact separators | Before approval |  |
 
 ## Task Nodes
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| GLREV.VALIDATE | decision | 10 | validate_input | valid->GLREV.DEPENDENCIES;invalid->GLREV.RETURN_ISSUES | none | stop | Always |
+| GLREV.VALIDATE | decision | 10 | validate_input | valid->GLREV.DEPENDENCIES;roundtrip->GLREV.ROUNDTRIP_CHECK;invalid->GLREV.RETURN_ISSUES | none | stop | Select the validation stage and check its required input; valid selects ESS, roundtrip selects the owned immutable ledger import |

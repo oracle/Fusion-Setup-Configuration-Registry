@@ -17,7 +17,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "orchestration"
 execution_mode: "hybrid"
 owner_team: "CX field service pillar team"
-version: "0.1.0"
+version: "0.2.0"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -32,9 +32,10 @@ outputs:
   - "skill_run_record"
   - "token_usage_record"
 uses_core:
+  - "core.runbook"
+  - "core.project-mgmt.project-state-manager"
   - "core.auth.fusion-oauth-authentication"
   - "core.fusion-api.rest-api-client"
-  - "core.data-loader.task-rest"
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
   - "core.project-mgmt.project-state-manager"
@@ -198,9 +199,13 @@ resolved and an exact preview is approved.
 ## Exact Create Preview
 
 Build the request body only after the documented language, group, and
-current-state lookups have passed. The workbook's `Customer` value is a
-display name; resolve and use the target environment's canonical group label
-in the request body.
+current-state lookups have passed. Accept one vertical field/value sheet per
+record or a matrix with field names in one column and records in subsequent
+columns. Preserve incomplete columns as validation failures. Use per-record
+`Group Label` for stable identifiers; legacy Customer, Internal, Teamwork and
+Task names select candidate labels that must pass exact item GET verification.
+Custom labels are preserved and verified the same way. Unresolved display names
+block preview; do not force every record into Customer or create groups.
 
 For the user-selected default-capability policy, use the deterministic
 preview-only builder:
@@ -208,15 +213,15 @@ preview-only builder:
 ```bash
 python3 scripts/build_activity_types_preview.py \
   --workbook <free-format-activity-types.xlsx> \
-  --group-label <canonical-environment-group-label> \
   --output <temporary-preview-data.json>
 ```
 
-The builder creates one immutable `PUT` request per Activity Types
-worksheet. It maps only the required label, active status, group label,
+The builder creates one candidate `PUT` request per Activity Type record,
+including each populated matrix column. It maps only the required label, active status, group label,
 default duration, and English translation, and explicitly sets every optional
-feature to `false`. It omits time slots, segment settings, and colors because
-they are not enabled by the default-capability policy. The temporary preview
+feature to `false` for a create candidate. For an existing record, preflight
+preserves baseline features, time slots, segment settings, colors and other-language
+translations; a missing baseline value cannot justify resetting a feature. The temporary preview
 data contains customer configuration and must not be persisted in
 `project/{project_id}`.
 
@@ -273,7 +278,7 @@ preview before any continuation.
 
 `CSVExportImportSupportedFlag` is `UNKNOWN`, so this task is not marked as CSV export/import supported in the effective setup-task catalog.
 
-Do not route CSV export work to `shared.setup-export.task-level-export` or CSV import work to `core.data-loader` unless live Fusion metadata or Oracle guidance confirms support. Use `shared.validation.setup-data-validator` only when a setup data artifact is available for review. Use `shared.validation.reference-data-validator` when the task depends on cross-pillar reference data.
+CSV package export/import is outside this skill. Do not select a loader or import/export fallback. Use `shared.validation.setup-data-validator` only when a setup data artifact is available for review. Use `shared.validation.reference-data-validator` when the task depends on cross-pillar reference data.
 
 
 ## Inputs
@@ -285,9 +290,7 @@ Do not route CSV export work to `shared.setup-export.task-level-export` or CSV i
 - `project_id` — required for the runner; must name an initialized FSCR project
   workspace so it can record redacted evidence and token usage.
 - `execution_direction` — optional; defaults to `ora_rest_execution`, the only
-  executable route for this task's declared `PUT`. `core.data-loader.task-rest`
-  is accepted only as an explicit fail-closed selection because its Core-owned
-  contract permits GET, POST, and PATCH, not PUT.
+  execution route for this task. Other directions are rejected before transport.
 
 ## Outputs
 
@@ -303,6 +306,21 @@ Use the parent functional-area skill `cx.field-service.scheduling-and-dispatch` 
 
 ## Runner service selection
 
+The standalone payload and execution-preview builders require a fresh `--output`
+under OS temporary storage. They use the Field Service private publication helper,
+reject existing files and links, and create mode-0600 JSON without overwriting.
+Payload files must not be written into the repository or project workspace.
+
+Activity Types implements the shared runner's local `validate_design` hook.
+Known contradictory feature settings block preview, including contradictions
+with preserved baseline features. As with the other Field Service skills, report
+`passed` when applicable implemented checks return no issues and
+`review_required` only when applicable warnings remain. Valid manual-duration
+records do not receive an unconditional duration warning. Passing these checks
+is not business sign-off or customer-readiness certification. The final review
+is bound into the exact preview checksum. See
+[design enforcement](ora-resource/ora_design_enforcement.md#executable-review-and-evidence-limits).
+
 The task runner accepts `--service field-service`, which is also its default
 and only supported service. Task REST preflight, approved writes, and read-back
 use `fs_restBaseUrl` and `fs_scope`. The route metadata and runner result identify
@@ -314,7 +332,17 @@ steps. This service option does not skip those gates or authorize setup writes.
 ## Workbook Intake Service
 
 Workbook adapters use the local guarded XLSX primitive in
-`pillars/cx/field-service/scripts/guarded_xlsx.py` for bounded ZIP/XML parsing.
+`pillars/cx/field-service/scheduling-and-dispatch/scripts/guarded_xlsx.py` for bounded ZIP/XML parsing.
 Task-specific field mapping and business rules remain in this package.
 The reader performs no external calls and does not select an execution route
 or grant load approval.
+
+Explicit canonical feature selections override preserved defaults per record; blank fields preserve existing values. See `ora-resource/ora_rest_execution.md`.
+
+Project evidence uses the Field Service `ProjectWorkspace` interface: reject invalid IDs, symlinked workspace components, unsafe destinations and uninitialized state before execution. Run records are append-only; state replacement and token-log appends use descriptor-based pillar I/O. If diagnostic storage fails after writes, return structured partial progress and both failure classes; never replay successful requests.
+
+## API Run Book Tracking
+
+Follow [the Field Service API tracking contract](../references/api-runbook-tracking.md) for local plan preparation and project-bound Run Book status. This skill uses no Data Loader execution or configuration. Keep Core-generated Run Book task types unchanged; tracking metadata does not select the setup executor. Manual-tracking conversion is optional and must not block the existing project workflow. Execute through this pillar runner with ora_rest_execution after the normal project and approval gates; never replay setup writes to synchronize status.
+
+Follow the payload preservation and completeness rules in [the REST execution contract](ora-resource/ora_rest_execution.md#configuration-payload-preservation-and-completeness) before creating an approval preview.

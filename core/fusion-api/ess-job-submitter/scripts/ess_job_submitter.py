@@ -41,7 +41,7 @@ from fusion_auth import (  # noqa: E402
 
 ESS_REQUESTS_RESOURCE = "/ess/rest/scheduler/v1/requests"
 SUCCESS_CAUSES = {"PROCESS_SUCCESS"}
-WARNING_CAUSE_SUFFIX = "_WARNING"
+SUCCESS_STATES = {"SUCCESS", "SUCCEEDED"}
 NON_TERMINAL_CAUSES = {"", "NON_TERMINAL"}
 TERMINAL_STATE_TOKENS = {
     "CANCEL",
@@ -58,6 +58,9 @@ TERMINAL_STATE_TOKENS = {
     "TIMEOUT",
     "TIMED_OUT",
     "WARNING",
+}
+UNSUCCESSFUL_STATE_TOKENS = TERMINAL_STATE_TOKENS - {
+    "COMPLETE", "COMPLETED", "FINISHED", *SUCCESS_STATES,
 }
 DEFAULT_STATUS_FIELDS = (
     "requestId",
@@ -219,22 +222,26 @@ def get_job_request(
     )
 
 
-def terminal_by_text(value: Any) -> bool:
+def _status_text_contains(value: Any, tokens: set[str]) -> bool:
     if value is None:
         return False
     normalized = str(value).strip().upper()
     if not normalized:
         return False
-    if normalized in TERMINAL_STATE_TOKENS:
+    if normalized in tokens:
         return True
     tokenized = "".join(ch if ch.isalnum() else "_" for ch in normalized)
     parts = {part for part in tokenized.split("_") if part}
-    if parts & TERMINAL_STATE_TOKENS:
+    if parts & tokens:
         return True
     return any(
         tokenized.startswith(f"{token}_") or tokenized.endswith(f"_{token}")
-        for token in TERMINAL_STATE_TOKENS
+        for token in tokens
     )
+
+
+def terminal_by_text(value: Any) -> bool:
+    return _status_text_contains(value, TERMINAL_STATE_TOKENS)
 
 
 def is_terminal_status(status: dict[str, Any]) -> bool:
@@ -249,20 +256,31 @@ def is_terminal_status(status: dict[str, Any]) -> bool:
 
 
 def is_success_status(status: dict[str, Any]) -> bool:
+    """Recognize explicit success without requiring optional completion metadata.
+
+    Error/warning evidence and unsuccessful states take precedence over success
+    indicators or a completion timestamp. Completion alone does not override a
+    conflicting cause, state, or process phase.
+    """
     cause = str(status.get("cause") or "").strip().upper()
-    if cause in SUCCESS_CAUSES:
-        return True
-    if cause.endswith(WARNING_CAUSE_SUFFIX):
-        return True
-    if cause not in NON_TERMINAL_CAUSES:
-        return False
     state = str(status.get("state") or "").strip().upper()
     error_fields = (
         status.get("errorType"),
         status.get("errorWarningMessage"),
         status.get("errorWarningDetail"),
     )
-    return bool(status.get("completedTime")) and "ERROR" not in state and not any(error_fields)
+    if any(error_fields):
+        return False
+    for value in (state, status.get("processPhase")):
+        if _status_text_contains(value, UNSUCCESSFUL_STATE_TOKENS):
+            return False
+    if cause in SUCCESS_CAUSES:
+        return True
+    if cause not in NON_TERMINAL_CAUSES:
+        return False
+    if state in SUCCESS_STATES:
+        return True
+    return bool(status.get("completedTime"))
 
 
 def summarize_status(status: dict[str, Any]) -> dict[str, Any]:

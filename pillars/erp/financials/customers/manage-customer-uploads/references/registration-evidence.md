@@ -6,7 +6,7 @@
 
 Use `review_delegated_registration(candidate, operation, environment, publication,
 live, capability_evidence, runbook_control)`. It retains the full recipe checks
-below, checks complete targeted live BO/FBDI metadata and the BO change marker,
+below, checks complete targeted live BO/FBDI identity and routing metadata,
 and requires runBookTaskCode capability through `customer_loader_capability.review`.
 The result is task prerequisite evidence, not approval or an exported core plan.
 Follow [core delegation](core-delegation.md) for the actual decision and import.
@@ -23,6 +23,41 @@ Customers BO/FBDI metadata lookup. Preserve the request, pagination and complete
 child metadata. Do not substitute an unfiltered absence inference, a finder with
 duplicate interface rows, or a fabricated record. Shared environment prevalidation
 is a separate check, not replaced by this task review.
+
+### Template timestamp semantics
+
+The public `dataLoaderBusinessObjects.LastUpdateDate` comes from
+`TemplatesBusinessObjectVO`'s `TemplatesEO.LastUpdateDate` on `HRC_DL_TEMPLATES`,
+joined by a left outer join. It is not the audit date of the registration that
+holds `LOAD_ADAPTER_CONFIG`. No template row can mean a null date; regenerating
+a template can yield a date later than the deployment qualification. Neither
+observation establishes a registration-recipe change. This mapping was inspected
+in Fusion source label `FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261110.1800.S`;
+it is source evidence, not certification of every deployed release build.
+
+Missing/null template dates are allowed without a waiver. A supplied non-null
+date must still be a valid timezone-aware timestamp; malformed values fail with
+`REGISTRATION_TEMPLATE_TIMESTAMP_INVALID`. Empty strings are malformed, not
+substitutes for JSON null. The result retains `template_last_update_date` and
+reports `reported_bo_change_since_qualification: null` (unknown), never false
+as an inference from a template date. `server_recipe_read_live` and
+`private_recipe_unchanged_proven` remain false. Capture timestamps and their
+ordering remain mandatory; the template date is not used for those checks.
+
+The complete raw live evidence remains fingerprinted. The binding includes
+`registration_review_policy: template-timestamp-informational-v1`; regenerate
+the proposal through the normal workflow rather than reuse a preview made under
+the previous policy. This adds no approval, read route or execution authority.
+
+The full retained recipe must still match the reviewed contract, and the fresh
+public metadata must still match the qualified BO identity, application,
+interface, loader, UCM account and complete file-prefix set. Known registration
+changes require renewed qualification. Public metadata cannot detect a private
+recipe-only change; automatic detection of that change requires a supported
+current full-recipe readback or a version/fingerprint covering that recipe.
+This limitation also applies when the template date is populated. Do not invent
+such a marker, edit an audit date, regenerate a template just to satisfy this
+check, or promote an unqualified publication to a qualified one.
 
 ## Historical envelope workflow
 

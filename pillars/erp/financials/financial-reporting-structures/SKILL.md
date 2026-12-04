@@ -83,6 +83,7 @@ required_setup_tasks:
   - "GL_MANAGE_CHART_OF_ACCOUNTS_MAPPING"
   - "GL_MANAGE_CHART_OF_ACCOUNTS_VALUE_SET_VALUES"
   - "GL_MANAGE_ACCOUNT_COMBINATIONS"
+  - "GL_MANAGE_CONVERSION_RATE_TYPES"
 applicability:
   industries:
     - "All"
@@ -148,6 +149,7 @@ Use the Manage Accounting Calendars task skill to design, validate, export, or i
 5. [Manage Chart of Accounts Mappings](manage-chart-of-accounts-mappings/SKILL.md) (`GL_MANAGE_CHART_OF_ACCOUNTS_MAPPING`)
 6. [Manage Chart of Accounts Value Set Values](manage-chart-of-accounts-value-set-values/SKILL.md) (`GL_MANAGE_CHART_OF_ACCOUNTS_VALUE_SET_VALUES`)
 7. [Manage Account Combinations](manage-account-combinations/SKILL.md) (`GL_MANAGE_ACCOUNT_COMBINATIONS`)
+8. [Manage Conversion Rate Types](manage-conversion-rate-types/SKILL.md) (`GL_MANAGE_CONVERSION_RATE_TYPES`)
 
 ## Inputs
 

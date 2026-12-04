@@ -15,6 +15,7 @@ from fusion_skill_paths import (
     add_fsm_csv_export_scripts_to_path,
     add_project_mgmt_scripts_to_path,
     project_exports_root,
+    resolve_project_id,
 )
 
 add_auth_scripts_to_path()
@@ -37,6 +38,8 @@ from fusion_auth import (
 )
 from fsm_csv_export_engine import (
     ERROR_STATUS_CODES,
+    preflight_export_destination,
+    validate_export_directory,
     ExportScope,
     create_export_process,
     download_result,
@@ -282,8 +285,16 @@ def infer_project_id(explicit_project_id: str | None, output_path: Path) -> str 
 def main() -> int:
     activity_start_time = utc_now()
     args = parse_args()
+    selected_exports = project_exports_root(args.project_id)
+    validate_export_directory(
+        args.output_dir if args.output_dir else selected_exports, args.project_id,
+    )
     props = read_properties(Path(args.properties))
     require_props(props, ["environment", "restBaseUrl"])
+    preflight_export_destination(
+        props, Path(args.output_dir) if args.output_dir else selected_exports, selected_exports,
+    )
+    args.project_id = resolve_project_id(args.project_id)
     access_token = args.access_token or get_access_token(
         props,
         redirect_url=args.redirect_url,
@@ -310,6 +321,11 @@ def main() -> int:
         raise ValueError("--export-criteria is not supported with --template-only.")
 
     scope = ExportScope(kind="task", primary_code=task_code, template_only=args.template_only)
+    output_dir = validate_export_directory(
+        Path(args.output_dir) if args.output_dir else default_output_dir(
+            task_name, offering, functional_area, args.project_id,
+        ), args.project_id,
+    )
     response = create_export_process(props, access_token, scope, task_export_criteria=criteria)
     process_id = extract_process_id(response, scope.process_child)
     if not process_id:
@@ -336,12 +352,6 @@ def main() -> int:
         scope,
         str(process_id),
         download_log=should_download_log,
-    )
-    output_dir = Path(args.output_dir) if args.output_dir else default_output_dir(
-        task_name,
-        offering,
-        functional_area,
-        args.project_id,
     )
     output_path = write_export_artifact(
         props,

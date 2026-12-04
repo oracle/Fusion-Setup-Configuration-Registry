@@ -1,7 +1,7 @@
 ---
 skill_id: "scm.procurement.suppliers.manage-supplier-products-and-services-category-hierarchy"
 name: "Manage Supplier Products and Services Category Hierarchy Setup Task Guidance"
-description: "Supplier category hierarchy placeholder that delegates execution to Manage Procurement Category Hierarchy."
+description: "FSM setup guidance for Manage Supplier Products and Services Category Hierarchy under Suppliers."
 layer: "pillar"
 pillar: "SCM"
 offering: "Procurement"
@@ -89,13 +89,7 @@ required_privileges: []
 
 ## Purpose
 
-Provide a supplier-facing placeholder for `Manage Supplier Products and Services Category Hierarchy` that delegates execution to [Manage Procurement Category Hierarchy](../../procurement-foundation/manage-procurement-category-hierarchy/SKILL.md).
-
-## Delegated Execution
-
-Invoke `scm.procurement.procurement-foundation.manage-procurement-category-hierarchy` with the supplied objective, project context, supplier category scope, setup-task identity, and artifacts. Let that skill determine the required inputs, execution route, validation, approvals, and next steps. Return its results for this supplier task; do not duplicate its workflow here.
-
-Preserve the supplier task identity `POR_MANAGE_SUPPLIER_PRODUCTS_AND_SERVICES_CATEGORY_HIERARCHY` throughout delegation. The delegated skill's own task code is not interchangeable with this supplier task. The delegate must confirm that its workflow supports the supplied supplier scope and task identity before execution; if it does not, report the delegation gap instead of executing a different setup task.
+Provide task-specific FSM export, validation, import, and monitoring guidance for `Manage Supplier Products and Services Category Hierarchy` under `Suppliers`.
 
 ## Setup Task Skill Contract
 
@@ -115,7 +109,7 @@ Preserve the supplier task identity `POR_MANAGE_SUPPLIER_PRODUCTS_AND_SERVICES_C
 
 ## Usage
 
-Use this skill for supplier category hierarchy setup delegated to Manage Procurement Category Hierarchy.
+Use this skill for supplier category hierarchy setup under `Suppliers`.
 
 ## Setup Task Metadata
 
@@ -124,9 +118,18 @@ Use this skill for supplier category hierarchy setup delegated to Manage Procure
 - Available: `Y`
 - Export/import supported: `Y`
 - CSV export/import supported: `Y`
-- CSV export/import routing: `supported through the delegated workflow`
+- CSV export/import routing: `supported through the native FSM workflow`
 - Data Loader import mode: `FSM`
 - Business Object: ``
+
+## CSV Export, Import, and Validation Workflow
+
+This task supports native FSM only. Use the Supplier task's exact identity for export, validation, import, approval, and monitoring; do not delegate execution to `Manage Procurement Category Hierarchy` or substitute its Procurement Foundation task code.
+
+1. Export a template or current setup package with `shared.setup-export.task-level-export` for `POR_MANAGE_SUPPLIER_PRODUCTS_AND_SERVICES_CATEGORY_HIERARCHY`. Use the supplied `POR_BROWSE_CATEGORY.csv` and `POR_BROWSE_TREE.csv` only with that Supplier-task package; do not rename or reuse a Procurement Foundation package.
+2. Validate the native package with `shared.validation.setup-data-validator` and reference data with `shared.validation.reference-data-validator`. When package metadata is present, require the Supplier task code. For the category and tree CSV data rows, require `TYPE=SUPPLIER`; reject `SOURCING`, mixed types, or metadata for `POR_MANAGE_AGENT_ASSIGNMENTS_CATEGORY_HIERARCHY`.
+3. Submit the validated native FSM package through `core.data-loader`, retaining the exact Supplier task name, code, functional area, and captured source. Core Data Loader owns the immutable preview, approval, upload, initiation, diagnostics, and monitoring workflow.
+4. Report only the state confirmed by Core Data Loader. A changed source, task identity, or `TYPE` requires a new validation, preview, and approval; do not switch to the Procurement Foundation task as a fallback.
 
 ## Inputs
 

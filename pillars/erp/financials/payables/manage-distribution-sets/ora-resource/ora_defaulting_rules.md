@@ -18,4 +18,4 @@ Preserve omitted update fields; do not zero-fill or default from exported freque
 | DS.DEFAULT | step | 20 | apply_default | complete->DS.LOOKUPS;invalid->DS.ISSUES | DS.INPUT | stop | After input validation |
 
 
-Omission of an update field preserves the baseline value. An explicitly requested empty optional InactiveDate is a clear, and is serialized and verified as such. A missing create header total or line number is still a required input; this runtime does not infer either from generic test defaults.
+Omission of an update field preserves the baseline value. An explicitly requested empty optional InactiveDate is a clear, and is serialized and verified as such. The header total and each line number must be supplied explicitly when creating records.

@@ -13,7 +13,7 @@ import sys
 from currency_receipt import ROUTE, binding, digest, origin
 from currency_reference import classify, request_plan
 from workbook_intake import ROOT, artifact_output, read_workbook
-from currency_core_transport import core_get
+from currency_core_transport import core_get, load_core_provider
 from environment_identity import same_environment
 
 
@@ -120,10 +120,9 @@ def main():
     args = parser.parse_args()
     args.output_dir = artifact_output(args.output_dir, args.project_root)
     repo = next(p for p in ROOT.parents if (p / 'core/auth/fusion-oauth-authentication/scripts/fusion_auth.py').is_file())
-    sys.path.insert(0, str(repo / 'core/auth/fusion-oauth-authentication/scripts'))
-    from fusion_auth import read_properties
+    auth = load_core_provider(repo, 'core/auth/fusion-oauth-authentication/scripts/fusion_auth.py')
     profile_digest=digest(args.properties)
-    props = read_properties(args.properties)
+    props = auth.read_properties(args.properties)
     if digest(args.properties)!=profile_digest:
         raise ValueError('Currency capture profile changed during validation')
     if not same_environment(props.get('environment'), args.environment) or origin(props.get('restBaseUrl')) != origin(args.target_origin):

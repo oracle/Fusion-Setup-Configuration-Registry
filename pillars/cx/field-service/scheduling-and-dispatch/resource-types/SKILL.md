@@ -17,7 +17,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "orchestration"
 execution_mode: "hybrid"
 owner_team: "CX field service pillar team"
-version: "0.1.0"
+version: "0.2.0"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -31,9 +31,10 @@ outputs:
   - "skill_run_record"
   - "token_usage_record"
 uses_core:
+  - "core.runbook"
+  - "core.project-mgmt.project-state-manager"
   - "core.auth.fusion-oauth-authentication"
   - "core.fusion-api.rest-api-client"
-  - "core.data-loader.task-rest"
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
   - "core.project-mgmt.project-state-manager"
@@ -82,7 +83,7 @@ applicability:
   fusion_releases:
     - "Current Oracle Fusion Cloud release"
 side_effects:
-  - "Delegates default Core Task REST work without fallback; performs explicit approved Resource Type PUTs only through ora_rest_execution."
+  - "Performs explicitly approved Resource Type PUTs through ora_rest_execution after immutable-preview validation."
 required_privileges:
   - "Access to the target Oracle Field Service environment and required OAuth scope."
   - "Privilege to read Resource Type metadata for preflight and GET verification."
@@ -126,7 +127,7 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 
 `CSVExportImportSupportedFlag` is `UNKNOWN`, so this task is not marked as CSV export/import supported in the effective setup-task catalog.
 
-Do not route CSV export work to `shared.setup-export.task-level-export` or CSV import work to `core.data-loader` unless live Fusion metadata or Oracle guidance confirms support. Use `shared.validation.setup-data-validator` only when a setup data artifact is available for review. Use `shared.validation.reference-data-validator` when the task depends on cross-pillar reference data.
+CSV package export/import is outside this skill. Do not select a loader or import/export fallback. Use `shared.validation.setup-data-validator` only when a setup data artifact is available for review. Use `shared.validation.reference-data-validator` when the task depends on cross-pillar reference data.
 
 ## Workbook Intake
 
@@ -142,19 +143,16 @@ The workbook-derived records are a design input; they are not a REST payload and
 
 Start at the Field Service offering skill, then invoke only
 `scripts/run_resource_types.py` for this task. The shared
-`pillars/cx/field-service/scripts/task_orchestration.py` owns route selection,
+`pillars/cx/field-service/scheduling-and-dispatch/scripts/task_orchestration.py` owns route selection,
 immutable preview creation, checksum-bound approval, ordered writes, and GET
 verification. `scripts/task_adapter.py` owns only Resource Types workbook
 mapping, capability defaulting, metadata lookups, and business-field checks.
 
-The default execution direction is `core.data-loader.task-rest`. It must not
-fall back to `ora_rest_execution`. If the Core Task REST route does not permit
-the declared `PUT`, block and request explicit `ora_rest_execution`.
+The default and only execution direction is `ora_rest_execution`. Reject unsupported directions before preflight; do not select a loader or alternate transport.
 
 For the explicit live-write route, use the complete contract in
 [`ora-resource/ora_rest_execution.md`](ora-resource/ora_rest_execution.md):
-free-format workbook validation, active English preflight, false-by-default
-optional capabilities, OFSC Metadata GET baselines, immutable SHA-256 preview,
+free-format workbook validation, active English preflight, field-level unsupported-capability checks, OFSC Metadata GET baselines, immutable SHA-256 preview,
 explicit checksum approval, ordered no-retry PUTs, and GET verification.
 
 Persist only redacted diagnostic and run evidence under `project/{project_id}`.
@@ -211,7 +209,7 @@ steps. This service option does not skip those gates or authorize setup writes.
 ## Workbook Intake Service
 
 Workbook adapters use the local guarded XLSX primitive in
-`pillars/cx/field-service/scripts/guarded_xlsx.py` for bounded ZIP/XML parsing.
+`pillars/cx/field-service/scheduling-and-dispatch/scripts/guarded_xlsx.py` for bounded ZIP/XML parsing.
 Task-specific field mapping and business rules remain in this package.
 The reader performs no external calls and does not select an execution route
 or grant load approval.
@@ -225,3 +223,11 @@ Default output and durable evidence remain redacted. Keep captured caller output
 in private OS-temporary storage; never copy request bodies or current-state
 baselines into project evidence. Review the exact target, methods, paths, headers
 and bodies before granting checksum-bound execution approval.
+
+Project evidence uses the Field Service `ProjectWorkspace` interface: reject invalid IDs, symlinked workspace components, unsafe destinations and uninitialized state before execution. Run records are append-only; state replacement and token-log appends use descriptor-based pillar I/O. If diagnostic storage fails after writes, return structured partial progress and both failure classes; never replay successful requests.
+
+## API Run Book Tracking
+
+Follow [the Field Service API tracking contract](../references/api-runbook-tracking.md) for local plan preparation and project-bound Run Book status. This skill uses no Data Loader execution or configuration. Keep Core-generated Run Book task types unchanged; tracking metadata does not select the setup executor. Manual-tracking conversion is optional and must not block the existing project workflow. Execute through this pillar runner with ora_rest_execution after the normal project and approval gates; never replay setup writes to synchronize status.
+
+Follow the payload preservation and completeness rules in [the REST execution contract](ora-resource/ora_rest_execution.md#configuration-payload-preservation-and-completeness) before creating an approval preview.

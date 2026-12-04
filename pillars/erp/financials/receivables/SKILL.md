@@ -77,6 +77,12 @@ workspace_outputs:
     versioning_policy: "append-only"
 required_setup_tasks:
   - "AR_MANAGE_RECEIVABLES_SYSTEM_OPTIONS"
+  - "AR_MANAGE_APPROVAL_LIMITS"
+  - "AR_MANAGE_AUTOCASH_RULE_SETS"
+  - "AR_MANAGE_LATE_CHARGE_SCHEDULES"
+  - "AR_MANAGE_INTEREST_TIERS"
+  - "AR_MANAGE_RECEIVABLES_ACTIVITIES"
+  - "ORA_AR_MANAGE_RECEIVABLES_DOCUMENT_SEQUENCES"
 applicability:
   industries:
     - "All"
@@ -107,6 +113,12 @@ Use this functional-area skill after Financials scope is confirmed and the proje
 ## Setup Tasks
 
 1. [Manage Receivables System Options](manage-receivables-system-options/SKILL.md) (`AR_MANAGE_RECEIVABLES_SYSTEM_OPTIONS`)
+2. [Manage Approval Limits](manage-approval-limits/SKILL.md) (`AR_MANAGE_APPROVAL_LIMITS`)
+3. [Manage AutoCash Rule Sets](manage-autocash-rule-sets/SKILL.md) (`AR_MANAGE_AUTOCASH_RULE_SETS`)
+4. [Manage Late Charge Schedules](manage-late-charge-schedules/SKILL.md) (`AR_MANAGE_LATE_CHARGE_SCHEDULES`)
+5. [Manage Interest Tiers](manage-interest-tiers/SKILL.md) (`AR_MANAGE_INTEREST_TIERS`)
+6. [Manage Receivables Activities](manage-receivables-activities/SKILL.md) (`AR_MANAGE_RECEIVABLES_ACTIVITIES`)
+7. [Manage Receivables Document Sequences](manage-receivables-document-sequences/SKILL.md) (`ORA_AR_MANAGE_RECEIVABLES_DOCUMENT_SEQUENCES`)
 
 ## Inputs
 

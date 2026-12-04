@@ -1,6 +1,7 @@
 # Supporting profile and sibling-site effects
 
 
+
 `scripts/customer_supporting_effect_review.py:analyze` compares complete,
 supplied before/after inventories for every party in the bound ownership
 evidence. The two inventory kinds are organization_profiles and party_site_uses.

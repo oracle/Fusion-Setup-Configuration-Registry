@@ -1,0 +1,884 @@
+{
+  "schemaVersion": "fscr-fsm-task-adapter-v2",
+  "task": {
+    "name": "Manage Accepted Credit Card Brands",
+    "code": "IBY_MANAGE_ACCEPTED_CREDIT_CARD_BRANDS",
+    "offering": "Financials",
+    "functionalArea": "Customer Payments",
+    "csvSupported": true,
+    "importMode": "FSM"
+  },
+  "package": {
+    "metadataMember": "ASM_SETUP_CSV_METADATA.xml",
+    "objectShortName": "IBY_MANAGE_ACCEPTED_CREDIT_CARD_BRANDS",
+    "evidenceRelease": "11.13.27.01.0",
+    "schemaFingerprint": "09eb29678ba7f76213f9028881c46432e6ea405bdf621fb86a9257fe70f3bba3",
+    "entities": [
+      {
+        "name": "IBY_CREDIT_CARD_BRAND",
+        "member": "IBY_CREDIT_CARD_BRAND.csv",
+        "nodePath": "/CreditCardBrandVO/CreditCardBrandVORow",
+        "nodeSequence": "2",
+        "headers": [
+          "CardIssuerCode",
+          "AuthorizationValidityPeriod",
+          "CardIssuerName",
+          "CreatedBy",
+          "CreationDate",
+          "LastUpdatedBy",
+          "LastUpdateLogin",
+          "LastUpdateDate",
+          "CardIssuerAcceptedFlag",
+          "DigitCheckFlag",
+          "Description",
+          "Code"
+        ],
+        "types": {
+          "CardIssuerCode": "string",
+          "AuthorizationValidityPeriod": "long",
+          "CardIssuerName": "string",
+          "CreatedBy": "string",
+          "CreationDate": "dateTime",
+          "LastUpdatedBy": "string",
+          "LastUpdateLogin": "string",
+          "LastUpdateDate": "dateTime",
+          "CardIssuerAcceptedFlag": "string",
+          "DigitCheckFlag": "string",
+          "Description": "string",
+          "Code": "string"
+        },
+        "keyFields": [
+          "CardIssuerCode"
+        ],
+        "auditFields": [
+          "CreatedBy",
+          "CreationDate",
+          "LastUpdatedBy",
+          "LastUpdateLogin",
+          "LastUpdateDate"
+        ],
+        "createFields": {
+          "CardIssuerCode": {
+            "sourceIds": [
+              "SRC-VO-BRAND",
+              "SRC-EO-BRAND",
+              "SRC-AM-IMPL"
+            ]
+          },
+          "CardIssuerAcceptedFlag": {
+            "sourceIds": [
+              "SRC-VO-BRAND",
+              "SRC-EO-BRAND",
+              "SRC-AM-IMPL"
+            ]
+          },
+          "AuthorizationValidityPeriod": {
+            "sourceIds": [
+              "SRC-VO-BRAND",
+              "SRC-EO-BRAND",
+              "SRC-AM-IMPL"
+            ]
+          },
+          "DigitCheckFlag": {
+            "sourceIds": [
+              "SRC-VO-BRAND",
+              "SRC-EO-BRAND",
+              "SRC-AM-IMPL"
+            ]
+          },
+          "CardIssuerName": {
+            "sourceIds": [
+              "SRC-VO-BRAND",
+              "SRC-EO-BRAND",
+              "SRC-AM-IMPL"
+            ]
+          },
+          "Description": {
+            "sourceIds": [
+              "SRC-VO-BRAND",
+              "SRC-EO-BRAND",
+              "SRC-AM-IMPL"
+            ]
+          },
+          "Code": {
+            "sourceIds": [
+              "SRC-VO-BRAND",
+              "SRC-EO-BRAND",
+              "SRC-AM-IMPL",
+              "SRC-EO-JAVA",
+              "SRC-UI-VO"
+            ]
+          }
+        },
+        "updateFields": {
+          "CardIssuerAcceptedFlag": {
+            "sourceIds": [
+              "SRC-VO-BRAND",
+              "SRC-EO-BRAND",
+              "SRC-AM-IMPL"
+            ]
+          },
+          "AuthorizationValidityPeriod": {
+            "sourceIds": [
+              "SRC-VO-BRAND",
+              "SRC-EO-BRAND",
+              "SRC-AM-IMPL"
+            ]
+          },
+          "DigitCheckFlag": {
+            "sourceIds": [
+              "SRC-VO-BRAND",
+              "SRC-EO-BRAND",
+              "SRC-AM-IMPL"
+            ]
+          },
+          "CardIssuerName": {
+            "sourceIds": [
+              "SRC-VO-BRAND",
+              "SRC-EO-BRAND",
+              "SRC-AM-IMPL"
+            ]
+          },
+          "Description": {
+            "sourceIds": [
+              "SRC-VO-BRAND",
+              "SRC-EO-BRAND",
+              "SRC-AM-IMPL"
+            ]
+          },
+          "Code": {
+            "sourceIds": [
+              "SRC-EO-JAVA",
+              "SRC-VO-BRAND",
+              "SRC-ADF-XML"
+            ]
+          }
+        },
+        "unresolvedUpdateFields": {},
+        "requiredFields": [
+          "CardIssuerCode",
+          "CardIssuerAcceptedFlag",
+          "DigitCheckFlag",
+          "CardIssuerName"
+        ],
+        "createDefaults": {
+          "DigitCheckFlag": {
+            "value": "Y",
+            "sourceIds": [
+              "SRC-EO-BRAND"
+            ]
+          }
+        },
+        "nonPersistedFields": {
+          "Code": {
+            "classification": "derived-transient",
+            "appliesTo": [
+              "create"
+            ],
+            "persistedExpectation": "blank-or-omitted",
+            "sourceIds": [
+              "SRC-EO-JAVA",
+              "SRC-EO-BRAND"
+            ]
+          }
+        },
+        "valueContracts": {
+          "CardIssuerAcceptedFlag": {
+            "constraintKind": "seeded-enumeration",
+            "sourceKind": "lookup_type",
+            "allowedValues": [
+              {
+                "code": "Y",
+                "label": "Yes",
+                "synonyms": []
+              },
+              {
+                "code": "N",
+                "label": "No",
+                "synonyms": []
+              }
+            ],
+            "normalization": "trim-case-insensitive-label-or-exact-code",
+            "sourceIds": [
+              "SRC-UI-VO",
+              "SRC-EDM-BRAND",
+              "SRC-UI-CREATE-FORM"
+            ],
+            "valuePopulation": "seeded",
+            "extensible": false,
+            "environmentVerificationRequired": true,
+            "publicPreflightPolicy": "not_applicable",
+            "authoritativeFallback": "none"
+          }
+        },
+        "fieldConstraints": {},
+        "conditionallyBlockedFields": [],
+        "operationOwnership": {
+          "create": {
+            "implementorTarget": true,
+            "roles": [
+              "implementor-target",
+              "reconciliation-target"
+            ],
+            "sourceIds": [
+              "SRC-EO-BRAND",
+              "SRC-AM-IMPL"
+            ],
+            "boundary": "Source-backed entity scope; each field has separate create/update disposition. Range triple is identity, so update retains triple; translation inheritance and generated language rows require reconciliation. Live qualification pending."
+          },
+          "update": {
+            "implementorTarget": true,
+            "roles": [
+              "implementor-target",
+              "reconciliation-target"
+            ],
+            "sourceIds": [
+              "SRC-EO-BRAND",
+              "SRC-AM-IMPL"
+            ],
+            "boundary": "Source-backed entity scope; each field has separate create/update disposition. Range triple is identity, so update retains triple; translation inheritance and generated language rows require reconciliation. Live qualification pending."
+          }
+        }
+      },
+      {
+        "name": "IBY_CREDIT_CARD_BRAND_TRANSLATION",
+        "member": "IBY_CREDIT_CARD_BRAND_TRANSLATION.csv",
+        "nodePath": "/CreditCardBrandVO/CreditCardBrandVORow/CreditCardBrandTranslation/CreditCardBrandTranslationVORow",
+        "nodeSequence": "2",
+        "headers": [
+          "IBY_CREDIT_CARD_BRAND.CardIssuerCode",
+          "IBY_CREDIT_CARD_BRAND.AuthorizationValidityPeriod",
+          "IBY_CREDIT_CARD_BRAND.CardIssuerName",
+          "CardIssuerCode",
+          "CardIssuerName",
+          "Description",
+          "CreatedBy",
+          "CreationDate",
+          "LastUpdatedBy",
+          "LastUpdateDate",
+          "LastUpdateLogin",
+          "Language",
+          "SourceLang"
+        ],
+        "types": {
+          "IBY_CREDIT_CARD_BRAND.CardIssuerCode": "",
+          "IBY_CREDIT_CARD_BRAND.AuthorizationValidityPeriod": "",
+          "IBY_CREDIT_CARD_BRAND.CardIssuerName": "",
+          "CardIssuerCode": "string",
+          "CardIssuerName": "string",
+          "Description": "string",
+          "CreatedBy": "string",
+          "CreationDate": "dateTime",
+          "LastUpdatedBy": "string",
+          "LastUpdateDate": "dateTime",
+          "LastUpdateLogin": "string",
+          "Language": "string",
+          "SourceLang": "string"
+        },
+        "keyFields": [
+          "CardIssuerCode",
+          "Language"
+        ],
+        "auditFields": [
+          "CreatedBy",
+          "CreationDate",
+          "LastUpdatedBy",
+          "LastUpdateDate",
+          "LastUpdateLogin"
+        ],
+        "createFields": {
+          "CardIssuerCode": {
+            "sourceIds": [
+              "SRC-VO-TRANSLATION",
+              "SRC-EO-TRANSLATION",
+              "SRC-AM-IMPL"
+            ]
+          },
+          "CardIssuerName": {
+            "sourceIds": [
+              "SRC-VO-TRANSLATION",
+              "SRC-EO-TRANSLATION",
+              "SRC-AM-IMPL"
+            ]
+          },
+          "Description": {
+            "sourceIds": [
+              "SRC-VO-TRANSLATION",
+              "SRC-EO-TRANSLATION",
+              "SRC-AM-IMPL"
+            ]
+          },
+          "Language": {
+            "sourceIds": [
+              "SRC-VO-TRANSLATION",
+              "SRC-EO-TRANSLATION",
+              "SRC-AM-IMPL"
+            ]
+          },
+          "SourceLang": {
+            "sourceIds": [
+              "SRC-VO-TRANSLATION",
+              "SRC-EO-TRANSLATION",
+              "SRC-AM-IMPL"
+            ]
+          }
+        },
+        "updateFields": {
+          "CardIssuerName": {
+            "sourceIds": [
+              "SRC-VO-TRANSLATION",
+              "SRC-EO-TRANSLATION",
+              "SRC-AM-IMPL"
+            ]
+          },
+          "Description": {
+            "sourceIds": [
+              "SRC-VO-TRANSLATION",
+              "SRC-EO-TRANSLATION",
+              "SRC-AM-IMPL"
+            ]
+          },
+          "SourceLang": {
+            "sourceIds": [
+              "SRC-VO-TRANSLATION",
+              "SRC-EO-TRANSLATION",
+              "SRC-AM-IMPL",
+              "SRC-FW-OAENTITY"
+            ]
+          }
+        },
+        "unresolvedUpdateFields": {},
+        "requiredFields": [
+          "CardIssuerCode",
+          "Language",
+          "CardIssuerName",
+          "SourceLang"
+        ],
+        "createDefaults": {},
+        "nonPersistedFields": {},
+        "valueContracts": {},
+        "fieldConstraints": {},
+        "conditionallyBlockedFields": [],
+        "operationOwnership": {
+          "create": {
+            "implementorTarget": true,
+            "roles": [
+              "implementor-target",
+              "reconciliation-target"
+            ],
+            "sourceIds": [
+              "SRC-EO-TRANSLATION",
+              "SRC-AM-IMPL"
+            ],
+            "boundary": "Source-backed entity scope; each field has separate create/update disposition. Range triple is identity, so update retains triple; translation inheritance and generated language rows require reconciliation. Live qualification pending."
+          },
+          "update": {
+            "implementorTarget": true,
+            "roles": [
+              "implementor-target",
+              "reconciliation-target"
+            ],
+            "sourceIds": [
+              "SRC-EO-TRANSLATION",
+              "SRC-AM-IMPL"
+            ],
+            "boundary": "Source-backed entity scope; each field has separate create/update disposition. Range triple is identity, so update retains triple; translation inheritance and generated language rows require reconciliation. Live qualification pending."
+          }
+        }
+      },
+      {
+        "name": "ORA_IBY_CREDIT_CARD__ISSUER_RANGE",
+        "member": "ORA_IBY_CREDIT_CARD__ISSUER_RANGE.csv",
+        "nodePath": "/CreditCardIssuerRangeVO/CreditCardIssuerRangeVORow",
+        "nodeSequence": "1",
+        "headers": [
+          "CardIssuerCode",
+          "CardNumberPrefix",
+          "CardNumberLength",
+          "CreatedBy",
+          "CreationDate",
+          "LastUpdatedBy",
+          "LastUpdateDate",
+          "LastUpdateLogin"
+        ],
+        "types": {
+          "CardIssuerCode": "string",
+          "CardNumberPrefix": "string",
+          "CardNumberLength": "long",
+          "CreatedBy": "string",
+          "CreationDate": "dateTime",
+          "LastUpdatedBy": "string",
+          "LastUpdateDate": "dateTime",
+          "LastUpdateLogin": "string"
+        },
+        "keyFields": [
+          "CardIssuerCode",
+          "CardNumberLength",
+          "CardNumberPrefix"
+        ],
+        "auditFields": [
+          "CreatedBy",
+          "CreationDate",
+          "LastUpdatedBy",
+          "LastUpdateDate",
+          "LastUpdateLogin"
+        ],
+        "createFields": {},
+        "updateFields": {},
+        "unresolvedUpdateFields": {},
+        "requiredFields": [
+          "CardIssuerCode",
+          "CardNumberLength",
+          "CardNumberPrefix"
+        ],
+        "createDefaults": {},
+        "nonPersistedFields": {},
+        "valueContracts": {},
+        "fieldConstraints": {},
+        "conditionallyBlockedFields": [
+          {
+            "field": "CardIssuerCode",
+            "status": "partial",
+            "resolver": "RES-PARENT",
+            "reason": "Association establishes relationship; task AM imports brand file before range file. Exact absent-parent validation/error is not proven by source reviewed."
+          }
+        ],
+        "operationOwnership": {
+          "create": {
+            "implementorTarget": false,
+            "roles": [
+              "package-dependency",
+              "reconciliation-target"
+            ],
+            "sourceIds": [
+              "SRC-SEED-RANGE",
+              "SRC-AM-IMPL"
+            ],
+            "boundary": "Seed-owned issuer ranges are reference and preservation data; no implementor create/update intent. Preserve existing identity and values; unexpected null length is an anomalous baseline requiring investigation, never silent repair."
+          },
+          "update": {
+            "implementorTarget": false,
+            "roles": [
+              "package-dependency",
+              "reconciliation-target"
+            ],
+            "sourceIds": [
+              "SRC-SEED-RANGE",
+              "SRC-AM-IMPL"
+            ],
+            "boundary": "Seed-owned issuer ranges are reference and preservation data; no implementor create/update intent. Preserve existing identity and values; unexpected null length is an anomalous baseline requiring investigation, never silent repair."
+          }
+        }
+      }
+    ],
+    "nodeSequencePolicy": {
+      "mode": "export-local",
+      "sourceEvidence": [
+        "references/fsm-node-sequence-evidence.md#producer",
+        "references/fsm-node-sequence-evidence.md#consumer",
+        "references/fsm-node-sequence-evidence.md#task-file-and-parent-mapping"
+      ],
+      "xmlFileByEntity": {
+        "IBY_CREDIT_CARD_BRAND": "IBY_CREDIT_CARD.xml",
+        "IBY_CREDIT_CARD_BRAND_TRANSLATION": "IBY_CREDIT_CARD.xml",
+        "ORA_IBY_CREDIT_CARD__ISSUER_RANGE": "IBY_CREDIT_CARD_ISSUER_RANGE.xml"
+      }
+    }
+  },
+  "capabilities": {
+    "identity": {
+      "status": "ready",
+      "evidence": [
+        "effective setup-task catalog selected_tasks entry",
+        "Nested task metadata generated by pillar-skill-gen"
+      ]
+    },
+    "promptNormalization": {
+      "status": "ready",
+      "evidence": [
+        "schema-constrained agent-assisted normalization",
+        "deterministic stable requirement generation"
+      ]
+    },
+    "prerequisiteChecks": {
+      "status": "ready",
+      "evidence": [
+        "compiled ora_rule_registry.json",
+        "selected task IBY_MANAGE_ACCEPTED_CREDIT_CARD_BRANDS readiness=ready",
+        "baseline exact-key and conditional-field checks"
+      ]
+    },
+    "packageBuild": {
+      "status": "ready",
+      "evidence": [
+        "genuine template-derived schema/header preservation without manual retyping",
+        "exact row field-count validation with explicit trailing blank serialization",
+        "fresh-current metadata and row preservation"
+      ]
+    },
+    "rollbackBuild": {
+      "status": "ready",
+      "evidence": [
+        "original-to-current narrow update reversal"
+      ]
+    },
+    "semanticValidation": {
+      "status": "ready",
+      "evidence": [
+        "independent blueprint/baseline/candidate comparison"
+      ]
+    },
+    "determinism": {
+      "status": "ready",
+      "evidence": [
+        "template ZipInfo reuse and stable CSV serialization",
+        "repeat-build SHA-256 comparison"
+      ]
+    },
+    "reconciliation": {
+      "status": "ready",
+      "evidence": [
+        "stable requirement matrix",
+        "target and unspecified-row preservation comparison"
+      ]
+    }
+  },
+  "entrypoints": {
+    "runtime": "scripts/fsm_task_adapter.py",
+    "descriptor": "e2e-adapter.json",
+    "commands": {
+      "manifest": "manifest",
+      "normalize": "normalize",
+      "build": "build",
+      "validate": "validate",
+      "determinism": "determinism",
+      "rollback": "rollback",
+      "reconcile": "reconcile"
+    }
+  },
+  "protocol": {
+    "name": "fscr-fsm-task-runtime",
+    "version": "1.0",
+    "implementationKind": "task-specific",
+    "commands": {
+      "manifest": {
+        "command": "manifest",
+        "requiredArguments": [
+          "package",
+          "environment",
+          "base-url",
+          "template-only"
+        ],
+        "outputs": [
+          "sourceManifest"
+        ]
+      },
+      "normalize": {
+        "command": "normalize",
+        "requiredArguments": [
+          "baseline",
+          "request",
+          "design",
+          "blueprint-output",
+          "preview-output",
+          "requirements-output"
+        ],
+        "outputs": [
+          "blueprint",
+          "preview",
+          "requirements"
+        ]
+      },
+      "build": {
+        "command": "build",
+        "requiredArguments": [
+          "template",
+          "baseline",
+          "blueprint",
+          "requirements",
+          "output"
+        ],
+        "outputs": [
+          "candidateZip",
+          "candidateHandoff"
+        ]
+      },
+      "validate": {
+        "command": "validate",
+        "requiredArguments": [
+          "template",
+          "baseline",
+          "blueprint",
+          "requirements",
+          "package"
+        ],
+        "outputs": [
+          "validationReport"
+        ]
+      },
+      "determinism": {
+        "command": "determinism",
+        "requiredArguments": [
+          "template",
+          "baseline",
+          "blueprint",
+          "requirements"
+        ],
+        "outputs": [
+          "determinismReport"
+        ]
+      },
+      "rollback": {
+        "command": "rollback",
+        "requiredArguments": [
+          "template",
+          "before",
+          "current",
+          "forward-blueprint",
+          "blueprint-output",
+          "requirements-output",
+          "output"
+        ],
+        "outputs": [
+          "rollbackBlueprint",
+          "rollbackRequirements",
+          "candidateZip",
+          "candidateHandoff"
+        ]
+      },
+      "reconcile": {
+        "command": "reconcile",
+        "requiredArguments": [
+          "baseline",
+          "candidate",
+          "blueprint",
+          "requirements",
+          "export"
+        ],
+        "outputs": [
+          "reconciliationReport"
+        ]
+      }
+    },
+    "artifacts": {
+      "sourceManifest": {
+        "format": "json-object",
+        "producer": "manifest",
+        "requiredFields": [
+          "environment",
+          "baseUrl",
+          "taskName",
+          "taskCode",
+          "status",
+          "templateOnly",
+          "release",
+          "schemaFingerprint",
+          "members",
+          "headers",
+          "populatedMembers",
+          "unrelatedPopulatedMembers"
+        ]
+      },
+      "blueprint": {
+        "format": "json-object",
+        "producer": "normalize",
+        "requiredFields": [
+          "task",
+          "operations",
+          "resolvedScope",
+          "explicitDefaults",
+          "preservedValues",
+          "prerequisites",
+          "warnings"
+        ]
+      },
+      "preview": {
+        "format": "json-object",
+        "producer": "normalize",
+        "requiredFields": [
+          "task",
+          "operations",
+          "explicitDefaults",
+          "preservedValues",
+          "prerequisites",
+          "warnings",
+          "designSha256"
+        ]
+      },
+      "requirements": {
+        "format": "json-array",
+        "producer": "normalize",
+        "requiredFields": [
+          "id",
+          "requirement"
+        ]
+      },
+      "candidateHandoff": {
+        "format": "json-object",
+        "producer": "build",
+        "requiredFields": [
+          "status",
+          "task",
+          "candidateSha256",
+          "templateSha256",
+          "baselineSha256",
+          "designSha256",
+          "schemaFingerprint",
+          "memberInventory",
+          "rowCounts",
+          "errors",
+          "warnings",
+          "unresolvedWarnings",
+          "businessSummary"
+        ]
+      },
+      "validationReport": {
+        "format": "json-object",
+        "producer": "validate",
+        "requiredFields": [
+          "status",
+          "task",
+          "candidateSha256",
+          "designSha256",
+          "requirementIds",
+          "errors",
+          "warnings",
+          "unresolvedWarnings"
+        ]
+      },
+      "reconciliationReport": {
+        "format": "json-object",
+        "producer": "reconcile",
+        "requiredFields": [
+          "status",
+          "task",
+          "candidateSha256",
+          "exportSha256",
+          "requirementMatrix",
+          "mismatchCount"
+        ]
+      }
+    },
+    "governance": {
+      "offlineOnly": true,
+      "fusionMutationAllowed": false,
+      "importApprovalOwner": "core.data-loader"
+    }
+  },
+  "semanticModel": {
+    "mode": "task-specific-extension",
+    "rulePlan": "ora-resource/ora_rule_registry.json",
+    "fieldContract": "package.entities",
+    "relationships": [],
+    "extension": {
+      "status": "ready",
+      "runtime": "scripts/fsm_task_adapter.py",
+      "validatorCommand": "validate",
+      "evidence": [
+        "Fixed Accepted Credit Card Brands model: only brand, translation and issuer-range package schemas are accepted.",
+        "Task-owned preparation enforces brand identity, derived Code, translation inheritance, CSV parent correlation, preservation, reversal and reconciliation.",
+        "Descriptor business-schema changes are rejected; no generic date-alias, nullable-key or unresolved-field override engine is installed."
+      ]
+    },
+    "coverage": {
+      "entityCount": 3,
+      "fieldCount": 33,
+      "relationshipCount": 0,
+      "conditionalBlockerCount": 1,
+      "supportedOperations": [
+        "create",
+        "update"
+      ]
+    }
+  },
+  "normalization": {
+    "mode": "agent-assisted-schema-validated",
+    "supportedOperations": [
+      "create",
+      "update"
+    ],
+    "procedure": [
+      "Preserve the unchanged customer request outside the business blueprint.",
+      "Use the selected task skill and compiled ora_rule_registry.json to resolve task semantics and blockers.",
+      "Write only explicit operations, target keys, requested values, resolved scope, defaults, prerequisites, preservation assertions, and warnings into the normalized design input.",
+      "Apply the task-specific brand/translation field checks and preservation rules. Stop if new unsupported behavior requires additional source evidence; there is no generic field-override extension.",
+      "Run the normalize command to validate the design and emit the portable blueprint, complete preview, and stable requirements list."
+    ],
+    "designInput": {
+      "required": [
+        "operations"
+      ],
+      "operationRequired": [
+        "id",
+        "action",
+        "entity",
+        "targetKey",
+        "values"
+      ],
+      "optional": [],
+      "defaults": {
+        "preserveOtherValues": true,
+        "preserveUnspecifiedRows": true
+      }
+    },
+    "entityOperationOwnershipPolicy": {
+      "mode": "evidence-backed-complete-matrix",
+      "packageMembershipDoesNotEstablishOwnership": true,
+      "overrideCannotBypassEntityOwnership": true
+    }
+  },
+  "reconciliationPolicy": {
+    "baselineRows": "fail-on-change-or-removal",
+    "concurrentUnrelatedRows": "allow",
+    "requestedRows": "exact",
+    "duplicateRequestedRows": "fail"
+  },
+  "deletionPolicy": {
+    "disposition": "unresolved",
+    "executionOwner": "unresolved",
+    "mechanism": "TBD - no source-backed removal mechanism recorded",
+    "exactKeyRequired": true,
+    "childHandling": "TBD - child/cascade behavior unresolved",
+    "recovery": "TBD - recovery or recreation path unresolved",
+    "irreversible": true,
+    "sourceIds": [],
+    "boundary": "Do not infer physical delete from status or end-date updates."
+  },
+  "generation": {
+    "generator": "fscr-deliverable-builder/scripts/generate_fsm_task_adapter.py",
+    "contractReference": "fscr-deliverable-builder/references/fsm-task-adapter-contract-v1.md",
+    "sourceEvidence": [
+      "run-state.json selected task and representation",
+      "same-task current export, template export, and ASM_SETUP_CSV_METADATA.xml",
+      "Attributes Workbook field roles",
+      "Resolver Coverage readiness",
+      "compiled ora_rule_registry.json"
+    ],
+    "operationEvidence": {
+      "create": [
+        "SRC-AM-IMPL",
+        "SRC-EO-BRAND"
+      ],
+      "update": [
+        "SRC-AM-IMPL",
+        "SRC-EO-JAVA"
+      ]
+    },
+    "keyInferenceEvidence": [],
+    "auditInferenceEvidence": [
+      "Attributes Workbook marks IBY_CREDIT_CARD_BRAND.CreatedBy system-managed",
+      "Attributes Workbook marks IBY_CREDIT_CARD_BRAND.CreationDate system-managed",
+      "Attributes Workbook marks IBY_CREDIT_CARD_BRAND.LastUpdateDate system-managed",
+      "Attributes Workbook marks IBY_CREDIT_CARD_BRAND.LastUpdateLogin system-managed",
+      "Attributes Workbook marks IBY_CREDIT_CARD_BRAND.LastUpdatedBy system-managed",
+      "Attributes Workbook marks IBY_CREDIT_CARD_BRAND_TRANSLATION.CreatedBy system-managed",
+      "Attributes Workbook marks IBY_CREDIT_CARD_BRAND_TRANSLATION.CreationDate system-managed",
+      "Attributes Workbook marks IBY_CREDIT_CARD_BRAND_TRANSLATION.LastUpdateDate system-managed",
+      "Attributes Workbook marks IBY_CREDIT_CARD_BRAND_TRANSLATION.LastUpdateLogin system-managed",
+      "Attributes Workbook marks IBY_CREDIT_CARD_BRAND_TRANSLATION.LastUpdatedBy system-managed",
+      "Standard Fusion who-column names are cleared for import candidates"
+    ],
+    "readiness": "ready",
+    "blockers": []
+  }
+}

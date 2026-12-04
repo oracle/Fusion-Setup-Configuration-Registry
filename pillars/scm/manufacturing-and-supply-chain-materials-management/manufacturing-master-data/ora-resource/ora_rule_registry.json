@@ -1,0 +1,132 @@
+{
+  "schema_version": "3.0",
+  "representation": "flat",
+  "tasks": [
+    {
+      "task_code": "ORA_RCS_MANAGE_MFG_PLANT_DATA_ACCESS_FOR_USERS",
+      "task_name": "Manage Manufacturing Plant Data Access for Users",
+      "start_node": "MPDA.HANDOFF_INPUT",
+      "nodes": [
+        {
+          "id": "MPDA.HANDOFF_INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "MPDA.ERP_VALIDATION",
+            "invalid": "MPDA.BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate the local retained request, originating SCM identity and prepared artifact evidence before ERP rule evaluation",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 20
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MPDA.ERP_VALIDATION",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "MPDA.PREVIEW_GATE",
+            "blocked": "MPDA.BLOCKED"
+          },
+          "prerequisites": [
+            "MPDA.HANDOFF_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require applicable ERP validation of the exact prepared REST or FSM archive before preview; preserve core preparation and approval ownership",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 74
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MPDA.PREVIEW_GATE",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "MPDA.READY",
+            "blocked": "MPDA.BLOCKED"
+          },
+          "prerequisites": [
+            "MPDA.ERP_VALIDATION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require successful applicable ERP validation of the exact prepared archive before the normal Task Hook preview and separate approval",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MPDA.READY",
+          "node_type": "terminal",
+          "sequence": 40,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "MPDA.PREVIEW_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return validation success only to the current Data Loader preview and approval workflow",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 37
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MPDA.BLOCKED",
+          "node_type": "terminal",
+          "sequence": 50,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return missing or failed validation evidence without preview or submission",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 38
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

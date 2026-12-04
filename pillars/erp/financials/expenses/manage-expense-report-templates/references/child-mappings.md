@@ -63,7 +63,7 @@ duplicate requested relationships are rejected.
 Project Expenditure Mappings are not part of the current workbook or v1.5
 execution design. Every imported expense type has Projects disabled, no default
 project expenditure type, and no project receipt requirement. Expense Type
-Account is an optional account number mapped to Segment1 with the BU primary
+Account is required for each created type and maps to Segment1 with the BU primary
 ledger resolved automatically; omitted edit accounts are preserved.
 The builder writes `TaxClassificationCode` and `TaxProductCategoryCode` blank.
 Do not add a project-mapping array, direct ledger/segment fields, or tax fields

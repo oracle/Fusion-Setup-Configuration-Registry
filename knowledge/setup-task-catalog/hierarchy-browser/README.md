@@ -29,3 +29,6 @@ Open:
 ```text
 http://localhost:8099/knowledge/setup-task-catalog/hierarchy-browser/
 ```
+
+Task details include **Scope available**, using the catalog's `scopeAvailable`
+value (`Y` or `N`). Missing, unobserved, or conflicting values display **Unknown**.

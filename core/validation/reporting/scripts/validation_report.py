@@ -15,6 +15,7 @@ import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from contract_validation import validate, ContractError
+import object_results
 
 ROOT = Path(__file__).resolve().parents[4]
 SKILL = 'core.validation.reporting'
@@ -64,7 +65,9 @@ def unique(items, field):
 
 def assess(data):
     """Derive readiness conservatively without asserting that supplied evidence is true."""
-    validate_schema(data, 'implementation-validation-run.schema.json')
+    object_results.execution_evidence(data)
+    validate_schema({k: v for k, v in data.items() if k != 'execution_evidence'},
+                    'implementation-validation-run.schema.json')
     for items, field in [(data['requirements'], 'requirement_id'), (data['tasks'], 'task_id'),
                          (data['checks'], 'result_id')]:
         unique(items, field)
@@ -232,6 +235,8 @@ def render(data, assessment):
             return task.get('completed_at') or 'Not recorded'
         return 'Not applicable' if task['status'] == 'not-applicable' else 'Not completed'
 
+    objects = object_results.summarize([data])
+    body += object_results.cards(objects)
     body += '<section class="panel"><h2>Run Book tasks</h2>'
     if data['tasks']:
         body += (f'<p>{len(data["tasks"])} recorded tasks · {completed} marked completed. '
@@ -240,7 +245,8 @@ def render(data, assessment):
                       [(t['task_id'], t['title'], t['status'], completion(t)) for t in data['tasks']])
     else:
         body += '<p>No Run Book task evidence supplied. Task completion has not been verified.</p>'
-    body += '</section><section class="panel"><h2>Scope and readiness</h2>'
+    body += '</section>' + object_results.details(objects)
+    body += '<section class="panel"><h2>Scope and readiness</h2>'
     readiness_text = {
         'READY_WITHIN_VERIFIED_SCOPE': 'Ready within the stated stage and supplied evidence.',
         'NEEDS_REVIEW': 'Evidence gaps or unresolved actions need review.',

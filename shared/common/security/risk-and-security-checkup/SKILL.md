@@ -120,7 +120,7 @@ it is framework context, not a new question or a field in the uploaded role data
 Like the [core REST client](../../../../core/fusion-api/rest-api-client/SKILL.md),
 use the selected `core/auth/fusionEnv.properties`: `environment` identifies the
 profile and `restBaseUrl` supplies the Fusion base URL. Do not construct a tenant
-URL from a caller-provided host prefix or assume an `oc-test.com` suffix.
+URL from a caller-provided host prefix or assume a tenant domain suffix.
 The local helper reuses the core `read_properties` function and binds the
 canonical HTTPS origin to internal `environment` provenance. An existing
 normalized request must match that origin; conflicting input fails closed.

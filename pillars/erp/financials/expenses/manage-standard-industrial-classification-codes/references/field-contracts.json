@@ -1,0 +1,3939 @@
+{
+  "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+  "status": "source_backed_adapter_generated",
+  "boundary": "Bounded code create/update contract; parent and translation dependencies preserved. Live qualification and human product review remain separate.",
+  "fields": [
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+      "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+      "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+      "node_sequence": "1",
+      "attribute": "CreatedBy",
+      "position": 1,
+      "metadata_type": "string",
+      "supplied_by": "System-managed audit who column.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.CreatedBy",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+      "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+      "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+      "node_sequence": "1",
+      "attribute": "CreationDate",
+      "position": 2,
+      "metadata_type": "dateTime",
+      "supplied_by": "System-managed audit who column.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.CreationDate",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+      "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+      "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+      "node_sequence": "1",
+      "attribute": "CustomizationLevel",
+      "position": 3,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.CustomizationLevel",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+      "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+      "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+      "node_sequence": "1",
+      "attribute": "DeleteLookupCode",
+      "position": 4,
+      "metadata_type": "boolean",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.DeleteLookupCode",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+      "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+      "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+      "node_sequence": "1",
+      "attribute": "DeleteLookupType",
+      "position": 5,
+      "metadata_type": "boolean",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.DeleteLookupType",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+      "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+      "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+      "node_sequence": "1",
+      "attribute": "Description",
+      "position": 6,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.Description",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+      "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+      "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+      "node_sequence": "1",
+      "attribute": "InsertLookupCode",
+      "position": 7,
+      "metadata_type": "boolean",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.InsertLookupCode",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+      "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+      "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+      "node_sequence": "1",
+      "attribute": "LastUpdateDate",
+      "position": 8,
+      "metadata_type": "dateTime",
+      "supplied_by": "System-managed audit who column.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.LastUpdateDate",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+      "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+      "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+      "node_sequence": "1",
+      "attribute": "LastUpdateLogin",
+      "position": 9,
+      "metadata_type": "string",
+      "supplied_by": "System-managed audit who column.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.LastUpdateLogin",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+      "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+      "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+      "node_sequence": "1",
+      "attribute": "LastUpdatedBy",
+      "position": 10,
+      "metadata_type": "string",
+      "supplied_by": "System-managed audit who column.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.LastUpdatedBy",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+      "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+      "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+      "node_sequence": "1",
+      "attribute": "LookupType",
+      "position": 11,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.LookupType",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+      "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+      "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+      "node_sequence": "1",
+      "attribute": "Meaning",
+      "position": 12,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.Meaning",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+      "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+      "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+      "node_sequence": "1",
+      "attribute": "ModuleId",
+      "position": 13,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.ModuleId",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+      "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+      "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+      "node_sequence": "1",
+      "attribute": "ReferenceGroupName",
+      "position": 14,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.ReferenceGroupName",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+      "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+      "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+      "node_sequence": "1",
+      "attribute": "ViewApplicationId",
+      "position": 15,
+      "metadata_type": "long",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.ViewApplicationId",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+      "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+      "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+      "node_sequence": "1",
+      "attribute": "ModuleId1",
+      "position": 16,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.ModuleId1",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+      "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+      "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+      "node_sequence": "1",
+      "attribute": "ModuleKey",
+      "position": 17,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.ModuleKey",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+      "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+      "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+      "node_sequence": "1",
+      "attribute": "ModuleType",
+      "position": 18,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.ModuleType",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+      "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+      "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+      "node_sequence": "1",
+      "attribute": "ChangeSinceLastRefresh",
+      "position": 19,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.ChangeSinceLastRefresh",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+      "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+      "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+      "node_sequence": "1",
+      "attribute": "RestAccessSecured",
+      "position": 20,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.RestAccessSecured",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION",
+      "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.csv",
+      "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow/LooupTypeGenericTranslation/LookupTypeGenericTranslationVORow",
+      "node_sequence": "1",
+      "attribute": "CreatedBy",
+      "position": 1,
+      "metadata_type": "string",
+      "supplied_by": "System-managed audit who column.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.CreatedBy",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION",
+      "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.csv",
+      "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow/LooupTypeGenericTranslation/LookupTypeGenericTranslationVORow",
+      "node_sequence": "1",
+      "attribute": "CreationDate",
+      "position": 2,
+      "metadata_type": "dateTime",
+      "supplied_by": "System-managed audit who column.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.CreationDate",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION",
+      "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.csv",
+      "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow/LooupTypeGenericTranslation/LookupTypeGenericTranslationVORow",
+      "node_sequence": "1",
+      "attribute": "Description",
+      "position": 3,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.Description",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION",
+      "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.csv",
+      "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow/LooupTypeGenericTranslation/LookupTypeGenericTranslationVORow",
+      "node_sequence": "1",
+      "attribute": "Language",
+      "position": 4,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.Language",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION",
+      "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.csv",
+      "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow/LooupTypeGenericTranslation/LookupTypeGenericTranslationVORow",
+      "node_sequence": "1",
+      "attribute": "LastUpdateDate",
+      "position": 5,
+      "metadata_type": "dateTime",
+      "supplied_by": "System-managed audit who column.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.LastUpdateDate",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION",
+      "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.csv",
+      "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow/LooupTypeGenericTranslation/LookupTypeGenericTranslationVORow",
+      "node_sequence": "1",
+      "attribute": "LastUpdateLogin",
+      "position": 6,
+      "metadata_type": "string",
+      "supplied_by": "System-managed audit who column.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.LastUpdateLogin",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION",
+      "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.csv",
+      "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow/LooupTypeGenericTranslation/LookupTypeGenericTranslationVORow",
+      "node_sequence": "1",
+      "attribute": "LastUpdatedBy",
+      "position": 7,
+      "metadata_type": "string",
+      "supplied_by": "System-managed audit who column.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.LastUpdatedBy",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION",
+      "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.csv",
+      "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow/LooupTypeGenericTranslation/LookupTypeGenericTranslationVORow",
+      "node_sequence": "1",
+      "attribute": "LookupType",
+      "position": 8,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.LookupType",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION",
+      "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.csv",
+      "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow/LooupTypeGenericTranslation/LookupTypeGenericTranslationVORow",
+      "node_sequence": "1",
+      "attribute": "Meaning",
+      "position": 9,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.Meaning",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION",
+      "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.csv",
+      "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow/LooupTypeGenericTranslation/LookupTypeGenericTranslationVORow",
+      "node_sequence": "1",
+      "attribute": "SourceLang",
+      "position": 10,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.SourceLang",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION",
+      "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.csv",
+      "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow/LooupTypeGenericTranslation/LookupTypeGenericTranslationVORow",
+      "node_sequence": "1",
+      "attribute": "ViewApplicationId",
+      "position": 11,
+      "metadata_type": "long",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.ViewApplicationId",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION",
+      "csv_file": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.csv",
+      "node_path": "/LookupTypeGenericVO/LookupTypeGenericVORow/LooupTypeGenericTranslation/LookupTypeGenericTranslationVORow",
+      "node_sequence": "1",
+      "attribute": "ChangeSinceLastRefresh",
+      "position": 12,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupTypeTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.ChangeSinceLastRefresh",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "CreatedBy",
+      "position": 1,
+      "metadata_type": "string",
+      "supplied_by": "System-managed audit who column.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.CreatedBy",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "CreationDate",
+      "position": 2,
+      "metadata_type": "dateTime",
+      "supplied_by": "System-managed audit who column.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.CreationDate",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "Description",
+      "position": 3,
+      "metadata_type": "string",
+      "supplied_by": "User input or exact destination reference resolution; no identity inference.",
+      "required_applies_when": "Optional business input.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": {
+        "maxLength": 240,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-SIC-LookupGenericEO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Code value supported by import readXML and entity-backed mutable attribute; identity is supplied separately."
+      },
+      "update_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Code value supported by import readXML and entity-backed mutable attribute; identity is supplied separately."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.Description",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "DisplaySequence",
+      "position": 4,
+      "metadata_type": "long",
+      "supplied_by": "User input or exact destination reference resolution; no identity inference.",
+      "required_applies_when": "Optional business input.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Code value supported by import readXML and entity-backed mutable attribute; identity is supplied separately."
+      },
+      "update_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Code value supported by import readXML and entity-backed mutable attribute; identity is supplied separately."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.DisplaySequence",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "EnabledFlag",
+      "position": 5,
+      "metadata_type": "string",
+      "supplied_by": "User input or exact destination reference resolution; no identity inference.",
+      "required_applies_when": "Optional business input.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": {
+        "maxLength": 1,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-SIC-LookupGenericEO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Code value supported by import readXML and entity-backed mutable attribute; identity is supplied separately."
+      },
+      "update_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Code value supported by import readXML and entity-backed mutable attribute; identity is supplied separately."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.EnabledFlag",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)",
+      "create_requirement": {
+        "required": true,
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO"
+        ]
+      },
+      "create_default": {
+        "value": "Y",
+        "sourceIds": [
+          "SRC-SIC-LookupGenericEO"
+        ]
+      },
+      "value_contract": {
+        "constraintKind": "fixed-enumeration",
+        "sourceKind": "fixed_enumeration",
+        "normalization": "trim-case-insensitive-label-or-exact-code",
+        "sourceIds": [
+          "SRC-SIC-LookupGenericEO"
+        ],
+        "allowedValues": [
+          {
+            "code": "Y",
+            "label": "Y"
+          },
+          {
+            "code": "N",
+            "label": "N"
+          }
+        ],
+        "valuePopulation": "fixed_enumeration",
+        "extensible": false,
+        "environmentVerificationRequired": false
+      }
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "EndDateActive",
+      "position": 6,
+      "metadata_type": "date",
+      "supplied_by": "User input or exact destination reference resolution; no identity inference.",
+      "required_applies_when": "Optional business input.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Code value supported by import readXML and entity-backed mutable attribute; identity is supplied separately."
+      },
+      "update_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Code value supported by import readXML and entity-backed mutable attribute; identity is supplied separately."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.EndDateActive",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "LastUpdateDate",
+      "position": 7,
+      "metadata_type": "dateTime",
+      "supplied_by": "System-managed audit who column.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.LastUpdateDate",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "LastUpdateLogin",
+      "position": 8,
+      "metadata_type": "string",
+      "supplied_by": "System-managed audit who column.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.LastUpdateLogin",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "LastUpdatedBy",
+      "position": 9,
+      "metadata_type": "string",
+      "supplied_by": "System-managed audit who column.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.LastUpdatedBy",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "LookupCode",
+      "position": 10,
+      "metadata_type": "string",
+      "supplied_by": "User input or exact destination reference resolution; no identity inference.",
+      "required_applies_when": "Required on create.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": {
+        "maxLength": 30,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-SIC-LookupGenericEO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Code value supported by import readXML and entity-backed mutable attribute; identity is supplied separately."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Identity selects the exact existing record; cannot be updated in place by this adapter."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.LookupCode",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)",
+      "create_requirement": {
+        "required": true,
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO"
+        ]
+      }
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "LookupType",
+      "position": 11,
+      "metadata_type": "string",
+      "supplied_by": "User input or exact destination reference resolution; no identity inference.",
+      "required_applies_when": "Required on create.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": {
+        "maxLength": 30,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-SIC-LookupGenericEO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Code value supported by import readXML and entity-backed mutable attribute; identity is supplied separately."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Identity selects the exact existing record; cannot be updated in place by this adapter."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.LookupType",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)",
+      "create_requirement": {
+        "required": true,
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO"
+        ]
+      },
+      "value_contract": {
+        "constraintKind": "fixed-enumeration",
+        "sourceKind": "fixed_enumeration",
+        "normalization": "trim-case-insensitive-label-or-exact-code",
+        "sourceIds": [
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "allowedValues": [
+          {
+            "code": "EXM_SIC_CODE",
+            "label": "EXM_SIC_CODE"
+          }
+        ],
+        "valuePopulation": "fixed_enumeration",
+        "extensible": false,
+        "environmentVerificationRequired": false
+      }
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "Meaning",
+      "position": 12,
+      "metadata_type": "string",
+      "supplied_by": "User input or exact destination reference resolution; no identity inference.",
+      "required_applies_when": "Required on create.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": {
+        "maxLength": 80,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-SIC-LookupGenericEO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Code value supported by import readXML and entity-backed mutable attribute; identity is supplied separately."
+      },
+      "update_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Code value supported by import readXML and entity-backed mutable attribute; identity is supplied separately."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.Meaning",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)",
+      "create_requirement": {
+        "required": true,
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO"
+        ]
+      }
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "StartDateActive",
+      "position": 13,
+      "metadata_type": "date",
+      "supplied_by": "User input or exact destination reference resolution; no identity inference.",
+      "required_applies_when": "Optional business input.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Code value supported by import readXML and entity-backed mutable attribute; identity is supplied separately."
+      },
+      "update_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Code value supported by import readXML and entity-backed mutable attribute; identity is supplied separately."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.StartDateActive",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "Tag",
+      "position": 14,
+      "metadata_type": "string",
+      "supplied_by": "User input or exact destination reference resolution; no identity inference.",
+      "required_applies_when": "Optional business input.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": {
+        "maxLength": 150,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-SIC-LookupGenericEO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Code value supported by import readXML and entity-backed mutable attribute; identity is supplied separately."
+      },
+      "update_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Code value supported by import readXML and entity-backed mutable attribute; identity is supplied separately."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.Tag",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "UpdateStartDate",
+      "position": 15,
+      "metadata_type": "boolean",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.UpdateStartDate",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "ViewApplicationId",
+      "position": 16,
+      "metadata_type": "long",
+      "supplied_by": "User input or exact destination reference resolution; no identity inference.",
+      "required_applies_when": "Required on create.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Code value supported by import readXML and entity-backed mutable attribute; identity is supplied separately."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Identity selects the exact existing record; cannot be updated in place by this adapter."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.ViewApplicationId",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)",
+      "create_requirement": {
+        "required": true,
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO"
+        ]
+      }
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "SetCode",
+      "position": 17,
+      "metadata_type": "string",
+      "supplied_by": "User input or exact destination reference resolution; no identity inference.",
+      "required_applies_when": "Required on create.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-SetIdLookupVO"
+        ],
+        "boundary": "Code value supported by import readXML and entity-backed mutable attribute; identity is supplied separately."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-SetIdLookupVO"
+        ],
+        "boundary": "Identity selects the exact existing record; cannot be updated in place by this adapter."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.SetCode",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)",
+      "create_requirement": {
+        "required": true,
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO"
+        ]
+      }
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "ModuleKey",
+      "position": 18,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.ModuleKey",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "ModuleType",
+      "position": 19,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.ModuleType",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "ModuleId",
+      "position": 20,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.ModuleId",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "ChangeSinceLastRefresh",
+      "position": 21,
+      "metadata_type": "string",
+      "supplied_by": "User input or exact destination reference resolution; no identity inference.",
+      "required_applies_when": "Optional business input.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": {
+        "maxLength": 1,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-SIC-LookupGenericEO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Code value supported by import readXML and entity-backed mutable attribute; identity is supplied separately."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.ChangeSinceLastRefresh",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)",
+      "create_requirement": {
+        "required": true,
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO"
+        ]
+      },
+      "create_default": {
+        "value": "N",
+        "sourceIds": [
+          "SRC-SIC-LookupGenericEO"
+        ]
+      }
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "Attribute1",
+      "position": 22,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.Attribute1",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "Attribute10",
+      "position": 23,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.Attribute10",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "Attribute11",
+      "position": 24,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.Attribute11",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "Attribute12",
+      "position": 25,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.Attribute12",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "Attribute13",
+      "position": 26,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.Attribute13",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "Attribute14",
+      "position": 27,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.Attribute14",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "Attribute15",
+      "position": 28,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.Attribute15",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "Attribute2",
+      "position": 29,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.Attribute2",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "Attribute3",
+      "position": 30,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.Attribute3",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "Attribute4",
+      "position": 31,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.Attribute4",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "Attribute5",
+      "position": 32,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.Attribute5",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "Attribute6",
+      "position": 33,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.Attribute6",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "Attribute7",
+      "position": 34,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.Attribute7",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "Attribute8",
+      "position": 35,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.Attribute8",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "Attribute9",
+      "position": 36,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.Attribute9",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow",
+      "node_sequence": "3",
+      "attribute": "AttributeCategory",
+      "position": 37,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP.AttributeCategory",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP_TRANSLATION",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP_TRANSLATION.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow/LookupGenericTranslation/LookupGenericTranslationVORow",
+      "node_sequence": "3",
+      "attribute": "CreatedBy",
+      "position": 1,
+      "metadata_type": "string",
+      "supplied_by": "System-managed audit who column.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP_TRANSLATION.CreatedBy",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP_TRANSLATION",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP_TRANSLATION.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow/LookupGenericTranslation/LookupGenericTranslationVORow",
+      "node_sequence": "3",
+      "attribute": "CreationDate",
+      "position": 2,
+      "metadata_type": "dateTime",
+      "supplied_by": "System-managed audit who column.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP_TRANSLATION.CreationDate",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP_TRANSLATION",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP_TRANSLATION.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow/LookupGenericTranslation/LookupGenericTranslationVORow",
+      "node_sequence": "3",
+      "attribute": "Description",
+      "position": 3,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP_TRANSLATION.Description",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP_TRANSLATION",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP_TRANSLATION.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow/LookupGenericTranslation/LookupGenericTranslationVORow",
+      "node_sequence": "3",
+      "attribute": "Language",
+      "position": 4,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP_TRANSLATION.Language",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP_TRANSLATION",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP_TRANSLATION.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow/LookupGenericTranslation/LookupGenericTranslationVORow",
+      "node_sequence": "3",
+      "attribute": "LastUpdateDate",
+      "position": 5,
+      "metadata_type": "dateTime",
+      "supplied_by": "System-managed audit who column.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP_TRANSLATION.LastUpdateDate",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP_TRANSLATION",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP_TRANSLATION.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow/LookupGenericTranslation/LookupGenericTranslationVORow",
+      "node_sequence": "3",
+      "attribute": "LastUpdateLogin",
+      "position": 6,
+      "metadata_type": "string",
+      "supplied_by": "System-managed audit who column.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP_TRANSLATION.LastUpdateLogin",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP_TRANSLATION",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP_TRANSLATION.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow/LookupGenericTranslation/LookupGenericTranslationVORow",
+      "node_sequence": "3",
+      "attribute": "LastUpdatedBy",
+      "position": 7,
+      "metadata_type": "string",
+      "supplied_by": "System-managed audit who column.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "System-managed audit field; not caller input."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP_TRANSLATION.LastUpdatedBy",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP_TRANSLATION",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP_TRANSLATION.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow/LookupGenericTranslation/LookupGenericTranslationVORow",
+      "node_sequence": "3",
+      "attribute": "LookupCode",
+      "position": 8,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP_TRANSLATION.LookupCode",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP_TRANSLATION",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP_TRANSLATION.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow/LookupGenericTranslation/LookupGenericTranslationVORow",
+      "node_sequence": "3",
+      "attribute": "LookupType",
+      "position": 9,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP_TRANSLATION.LookupType",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP_TRANSLATION",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP_TRANSLATION.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow/LookupGenericTranslation/LookupGenericTranslationVORow",
+      "node_sequence": "3",
+      "attribute": "Meaning",
+      "position": 10,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP_TRANSLATION.Meaning",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP_TRANSLATION",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP_TRANSLATION.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow/LookupGenericTranslation/LookupGenericTranslationVORow",
+      "node_sequence": "3",
+      "attribute": "SourceLang",
+      "position": 11,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP_TRANSLATION.SourceLang",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP_TRANSLATION",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP_TRANSLATION.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow/LookupGenericTranslation/LookupGenericTranslationVORow",
+      "node_sequence": "3",
+      "attribute": "ViewApplicationId",
+      "position": 12,
+      "metadata_type": "long",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP_TRANSLATION.ViewApplicationId",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    },
+    {
+      "task_code": "EXM_MANAGE_STANDARD_INDUSTRIAL_CLASSIFICATION_CODES",
+      "task_name": "Manage Standard Industrial Classification Codes",
+      "entity": "FUN_APP_GENERIC_LOOKUP_TRANSLATION",
+      "csv_file": "FUN_APP_GENERIC_LOOKUP_TRANSLATION.csv",
+      "node_path": "/LookupGenericVO/LookupGenericVORow/LookupGenericTranslation/LookupGenericTranslationVORow",
+      "node_sequence": "3",
+      "attribute": "ChangeSinceLastRefresh",
+      "position": 13,
+      "metadata_type": "string",
+      "supplied_by": "Preserved package context; no implementor input in this scope.",
+      "required_applies_when": "Preserve existing package context.",
+      "default_rule": "No inferred default.",
+      "lookup_reference": "No runtime value inferred.",
+      "dependency": "Retain existing parent and translations.",
+      "validation_error": "Validate exact template field type and preserve unspecified values.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-SIC-appsLookupServiceAMImpl",
+          "SRC-SIC-LookupGenericTranslationEO",
+          "SRC-SIC-SetupTaskSD"
+        ],
+        "boundary": "Excluded from implementor operations in this code-maintenance scope; preserve package dependency/context. This is not a product-wide prohibition."
+      },
+      "evidence_source": "reviewed-sic-task-export.zip::ASM_SETUP_CSV_METADATA.xml | FUN_APP_GENERIC_LOOKUP_TRANSLATION.ChangeSinceLastRefresh",
+      "confidence": "Source-backed bounded contract",
+      "gap_status": "Dispositioned for code-maintenance scope",
+      "review_owner": "Expenses (EXM)"
+    }
+  ]
+}

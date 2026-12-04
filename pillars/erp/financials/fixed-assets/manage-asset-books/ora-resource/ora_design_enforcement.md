@@ -16,7 +16,7 @@ Before any missing-input prompt or dependency blocker, run the full input-recove
 
 | Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
 |---|---|---|---|---|---|
-| Every create/update | Blocker | resolve_asset_book_dff_segments | Required DFF input is missing; any supplied value is invalid or unverified; context/update preservation is ambiguous; or batch definition evidence is incomplete | Resolve against the current definition using read-only verification before Design Preview | Yes |
+| Every create/update, applying the GDF context gate | Blocker | resolve_asset_book_dff_segments | Applicable ordinary DFF evidence is unverified or required input is missing (scoped NO_CONFIGURED_DFF is resolved); an applicable supplied value is invalid or unverified; update preservation is ambiguous; or a supplied GDF context lacks definition/context/required-field evidence. No supplied GDF context and no requested regional values is not a regional blocker. | Resolve applicable fields against the shared current definition metadata using read-only verification before Design Preview | Yes |
 | Every create/update | Blocker | resolve_asset_book_existence | Duplicate Asset Book Code; Asset Book Code or Book Name not matching `^[A-Z][A-Z0-9 ]{0,29}$`; missing/invalid Asset Book Code; multiple exact-code matches; an unsupported Existing-Identical classification; or Existing-Different without a user update/new-book decision | Use a unique, valid Asset Book Code or Book Name that starts with an uppercase letter and contains only uppercase letters, digits, and spaces (maximum 30 characters). Compare every applicable field before declaring identity, then reconcile the existing definition. | Yes |
 | Reporting-only request | Blocker | resolve_asset_book_dependencies | The requested need can be satisfied by a ledger, chart-of-accounts segment, reporting hierarchy, or role design without creating or changing an asset book | Use the appropriate reporting or security design instead of changing an asset book | Yes |
 | Account Defaults | Blocker | resolve_ledger_book_accounts | Account Defaults remains missing after permitted derivation, or its required input, COA format, or import serialization is invalid | Apply the supplied-input rule in ora_reference_lookups.md. Do not search or require an existing full combination, a dynamic-creation flag, or a waiver. Preserve supplied values exactly; retain omitted-value derivation and other book-account checks. | No |
@@ -46,12 +46,17 @@ Before any missing-input prompt or dependency blocker, run the full input-recove
 Include applicable FA_BOOK_CONTROLS and JGxFABookControls prompts and reviewed
 values separately in previews. Check their independent contexts and import
 mappings in every applicable parent-book member of the immutable ZIP.
-Ordinary/regional value crossover, missing required regional values,
-unverified applicability, or preservation mismatches blocks execution approval.
+For a supplied GDF context, missing required regional values or unresolved
+definition/context evidence blocks execution approval. With neither a supplied
+GDF context nor requested regional values, record the request-scope exclusion and
+continue; no proof of regional nonapplicability is required. Ordinary/regional
+value crossover and update-preservation mismatches remain blockers.
 
-Before Design Preview, require passed DFF definition, context, required-input,
-and value-validation outcomes. Show each applicable business segment prompt
-and its proposed value as a separate preview row. Keep physical columns and
+Before Design Preview, require passed ordinary DFF definition, required-input,
+and value-validation outcomes, plus context validation when a context is
+supplied. For regional GDF, accept either passed validation for the supplied
+context or the recorded no-context request-scope exclusion. Show each applicable
+business segment prompt and its proposed value as a separate preview row. Keep physical columns and
 metadata identifiers internal unless diagnostics are requested.
 
 The DFF definition export is an explicit exception to the header-only rule:

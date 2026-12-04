@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 TASK_ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(TASK_ROOT.parents[1] / "scripts"))
+sys.path.insert(0, str(TASK_ROOT.parent / "scripts"))
 from task_orchestration import WorkflowBlocked, run
 from task_adapter import ShiftsAndSchedulesAdapter
 
@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[6]
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workbook", type=Path, required=True)
-    parser.add_argument("--execution-direction", choices=("data_loader_execution", "ora_rest_execution"))
+    parser.add_argument("--execution-direction", choices=("ora_rest_execution",))
     parser.add_argument("--mode", choices=("preview", "execute"), default="preview")
     parser.add_argument("--approve-checksum")
     parser.add_argument("--allow-delete", action="store_true")

@@ -1,0 +1,131 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_WSH_MANAGE_SHIPPING_LEGAL_ENTITY_DOCUMENT_SEQUENCES",
+      "task_name": "Manage Shipping Legal Entity Document Sequences",
+      "start_node": "SHIPLEGAL.INPUT_SCOPE",
+      "nodes": [
+        {
+          "id": "SHIPLEGAL.INPUT_SCOPE",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "SHIPLEGAL.LOOKUP_READINESS",
+            "failed": "SHIPLEGAL.DIAGNOSE"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Before preparation; passed means exact task/FSM scope and no unsupported friendly-input conversion, failed means a scope mismatch or unsupported conversion",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SHIPLEGAL.LOOKUP_READINESS",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "SHIPLEGAL.PREPARED",
+            "blocked": "SHIPLEGAL.DIAGNOSE"
+          },
+          "prerequisites": [
+            "SHIPLEGAL.INPUT_SCOPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "After input-scope validation; passed means supplied input needs no unimplemented local resolver, blocked means a needed conversion lacks its verified approved contract",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 22
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SHIPLEGAL.DIAGNOSE",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "SHIPLEGAL.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Reached after a scope/input failure or blocked local-lookup applicability check; disclose and stop without retry",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 48
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SHIPLEGAL.PREPARED",
+          "node_type": "terminal",
+          "sequence": 40,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "SHIPLEGAL.LOOKUP_READINESS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return task-local preparation complete only; proceed to the separate governed Data Loader workflow for execution",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 49
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SHIPLEGAL.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 50,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "SHIPLEGAL.DIAGNOSE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return UNSUPPORTED for task/route mismatch, MISSING for an unresolved conversion contract, or FAILED for an identified preparation failure",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 50
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

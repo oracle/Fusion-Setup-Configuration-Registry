@@ -1,0 +1,281 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "AR_MANAGE_AUTOCASH_RULE_SETS",
+      "task_name": "Manage AutoCash Rule Sets",
+      "start_node": "ACASH.APPLY_DEFAULTS",
+      "nodes": [
+        {
+          "id": "ACASH.APPLY_DEFAULTS",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "ACASH.VALIDATE_INPUT",
+            "missing": "ACASH.HANDLE_ERROR",
+            "failure": "ACASH.HANDLE_ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Apply only documented omitted-field defaults; leave unresolved business selections for intake and set-dependent fields for reference resolution",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 32
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ACASH.VALIDATE_INPUT",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "ACASH.CHECK_REST_DUPLICATE",
+            "invalid": "ACASH.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "ACASH.APPLY_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate normalized headers and child rows after omission-only defaults",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 109
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ACASH.CHECK_REST_DUPLICATE",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "empty": "ACASH.RESOLVE_REFERENCES",
+            "existing": "ACASH.HANDLE_ERROR",
+            "failure": "ACASH.CHECK_FSM_FALLBACK",
+            "blocked": "ACASH.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "ACASH.VALIDATE_INPUT"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Run find_autocash_rule_by_name first; valid complete zero is final empty, any exact name stops CREATE, and failed REST selects FSM only; apply the BOSS Query Parameter Wire Contract before issuing this read",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 413
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ACASH.CHECK_FSM_FALLBACK",
+          "node_type": "decision",
+          "sequence": 35,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "empty": "ACASH.RESOLVE_REFERENCES",
+            "existing": "ACASH.HANDLE_ERROR",
+            "failure": "ACASH.HANDLE_ERROR",
+            "blocked": "ACASH.HANDLE_ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Reach only from recorded primary REST-stage failure; caller automatically delegates the preauthorized exact-name data export, then evaluates verify_autocash_rule_name_available; a qualified zero is final empty; invalid fallback evidence blocks",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 414
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ACASH.RESOLVE_REFERENCES",
+          "node_type": "decision",
+          "sequence": 38,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "ACASH.CHECK_DEPENDENCIES",
+            "blocked": "ACASH.HANDLE_ERROR",
+            "failure": "ACASH.HANDLE_ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Enter only from a successful duplicate path; evaluate verify_autocash_duplicate_decision and applicable local package/set/link/audit receipts; require valid REST-empty evidence or REST-failure plus qualified FSM-empty evidence for this request; alternative paths are not AND prerequisites",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 415
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ACASH.CHECK_DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "ACASH.ENFORCE_DESIGN",
+            "blocked": "ACASH.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "ACASH.RESOLVE_REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require successful resolver receipts and distinguish setup-only scope from operational-readiness scope",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 64
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ACASH.ENFORCE_DESIGN",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "ACASH.EXECUTION_GATE",
+            "blocked": "ACASH.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "ACASH.CHECK_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Enforce applicable business gates using resolved values and current identity evidence",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 60
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ACASH.EXECUTION_GATE",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "ACASH.READY_FOR_LOADER",
+            "blocked": "ACASH.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "ACASH.ENFORCE_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require all task checks for the immutable candidate; return receipts to Data Loader Task Hook without uploading or approving",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 64
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ACASH.HANDLE_ERROR",
+          "node_type": "step",
+          "sequence": 70,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "handled": "ACASH.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Classify any task input, resolver, dependency, design or handoff failure and return a safe resume stage",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 65
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ACASH.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return blocking findings and safe next action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 66
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ACASH.READY_FOR_LOADER",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "ACASH.EXECUTION_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resource validation passed; caller continues the separately governed Data Loader workflow",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 67
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

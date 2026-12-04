@@ -23,7 +23,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 47
+            "line": 50
           },
           "readiness": {
             "status": "ready",
@@ -48,7 +48,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 41
+            "line": 45
           },
           "readiness": {
             "status": "ready",
@@ -70,7 +70,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 48
+            "line": 50
           },
           "readiness": {
             "status": "ready",
@@ -90,7 +90,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 49
+            "line": 51
           },
           "readiness": {
             "status": "ready",
@@ -110,21 +110,23 @@
       "nodes": [
         {
           "id": "MSGTYPE.VALIDATE",
-          "node_type": "step",
+          "node_type": "decision",
           "sequence": 10,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
             "valid": "MSGTYPE.LOOKUP",
+            "loader_code_create_valid": "MSGCODE.DEFINITION",
+            "relationship_create_valid": "MSGREL.PACKAGE",
             "issues": "RETURN_ISSUES"
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "A read-only request to list Service Request Message Types or Subtypes",
+          "applies_when": "Classify read-only collections, one standalone loader code create, or add-one FSM relationship between existing codes. For create_type require ORA_SVC_MESSAGE_TYPE_CD; for create_subtype require ORA_SVC_MESSAGE_SUB_TYPE_CD and the create Required Group. Existing-code mappings retain relationship_create_valid. Reject atomic create-and-link, mixed code/FSM packages, parent writes, ambiguous intent, updates/deletes and substitute routes. Preserve the owning prevalidation decision; no BOSS gate.",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 49
+            "line": 56
           },
           "readiness": {
             "status": "ready",
@@ -149,7 +151,232 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 44
+            "line": 64
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSGREL.PACKAGE",
+          "node_type": "step",
+          "sequence": 24,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "found": "MSGREL.REFERENCES",
+            "issues": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "MSGTYPE.VALIDATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run resolve_message_relationship_package for add-relationship import; require current complete same-task data and immutable XML/source/value evidence, not just template headers.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 54
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSGREL.REFERENCES",
+          "node_type": "step",
+          "sequence": 25,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "found": "MSGREL.PREFLIGHT",
+            "issues": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "MSGREL.PACKAGE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run verify_message_relationship_lookup_codes. Both actual codes must exist before import; keep planned child evidence out of the import branch.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 55
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSGREL.PREFLIGHT",
+          "node_type": "decision",
+          "sequence": 26,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "MSGREL.HANDOFF",
+            "issues": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "MSGREL.REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate the add-relationship Required Groups and task FSM Contract against the immutable same-task export/XML, fresh parent/child identities and matching owning core.data-loader preflight. Both codes must exist, lookup scopes and relation identifiers must match approved source, duplicate count must be zero in complete current data, and enabled/date/order/value provenance must be resolved. Missing or conflicting evidence returns issues; no write.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 49
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSGREL.HANDOFF",
+          "node_type": "decision",
+          "sequence": 27,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "MSGREL.FSM_READY",
+            "blocked": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "MSGREL.PREFLIGHT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return add-relationship validation evidence only to the active owning core.data-loader FSM workflow for this exact Service task/environment and immutable source. Require verified parent and child plus matching current loader preflight; source/binding/value changes invalidate readiness. That workflow owns its exact ZIP preview and approval; request no duplicate load approval and select no direct REST/BOSS write.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 41
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSGCODE.DEFINITION",
+          "node_type": "step",
+          "sequence": 31,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "allowed": "MSGCODE.DUPLICATE",
+            "issues": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "MSGTYPE.VALIDATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run resolve_message_code_target using the fixed type for create_type or create_subtype. Require exact existing type and U/E configuration. Never create or modify a lookup type.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 49
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSGCODE.DUPLICATE",
+          "node_type": "step",
+          "sequence": 32,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "absent": "MSGCODE.SCHEMA",
+            "issues": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "MSGCODE.DEFINITION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run find_message_code_duplicate through read-only core lookups. Only a complete zero-match exact-code result continues; duplicate, partial or failed reads block without upsert.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 50
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSGCODE.SCHEMA",
+          "node_type": "step",
+          "sequence": 33,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "supported": "MSGCODE.PREFLIGHT",
+            "issues": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "MSGCODE.DUPLICATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run resolve_message_code_loader_schema against current owning-loader preflight evidence; validate registered standardLookups and the child-only lookupCodes key/field mapping. No product POST/Describe or schema guess is selected here.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 51
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSGCODE.PREFLIGHT",
+          "node_type": "decision",
+          "sequence": 34,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "MSGCODE.HANDOFF",
+            "issues": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "MSGCODE.SCHEMA"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate captured native records only after successful core loader schema preflight. Require standardLookups root has zero data rows and lookupCodes has exactly one create row. Exact fixed LookupType, approved LookupCode/Meaning, explicit EnabledFlag Y/N and RestAction POST must match request and current schema; every other field is blank. Require exact U/E definition, complete zero duplicate result, reviewed access and unchanged task/environment. Reject another section, populated root, missing/extra value, mixed FSM/code source, upsert/update/delete or guessed linkage. No source reread, transformation, write or approval occurs here.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 48
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSGCODE.HANDOFF",
+          "node_type": "decision",
+          "sequence": 35,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "MSGCODE.LOADER_READY",
+            "blocked": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "MSGCODE.PREFLIGHT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return code-create validation only to the same active core.data-loader interactive session for exact standardLookups captured source and binding. Require current source/target/readiness evidence; request no separate approval and perform no write. That session alone owns immutable preview, contextual approval, conversion/upload/initiation. Lost/changed/expired context blocks and requires a fresh session.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 38
           },
           "readiness": {
             "status": "ready",
@@ -167,11 +394,55 @@
             "MSGTYPE.LOOKUP"
           ],
           "on_failure": "stop",
-          "applies_when": "Message Type or Subtype guidance is ready for preview handoff",
+          "applies_when": "Return only the requested Message Type/Subtype collection GET result; no mutation handoff or approval is implied",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 55
+            "line": 62
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSGCODE.LOADER_READY",
+          "node_type": "terminal",
+          "sequence": 91,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "MSGCODE.HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return validated code-create intent to the owning registered-object loader, not the core lookup create lifecycle. This terminal submits nothing. The loader owns its single approval, bounded one-attempt writes and accepted-initiation report; later selected status and exact-code GET verification establish creation. Never report a type mapping from code existence or retry uncertain writes.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSGREL.FSM_READY",
+          "node_type": "terminal",
+          "sequence": 93,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "MSGREL.HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return validated add-one relationship intent to the selected owning loader. Loader constructs the same-task ZIP, owns preview/approval/submission/status/errors and fresh same-task data export verification of exact mapping fields. This workflow supports existing-code mappings only; return UNSUPPORTED for combined creation requests. On failure/timeout retain known child, process/request IDs and sanitized evidence; no automatic import replay, subtype recreation or DELETE cleanup. This terminal submits nothing.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 42
           },
           "readiness": {
             "status": "ready",
@@ -191,7 +462,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 56
+            "line": 63
           },
           "readiness": {
             "status": "ready",
@@ -226,7 +497,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 48
+            "line": 51
           },
           "readiness": {
             "status": "ready",
@@ -251,7 +522,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 42
+            "line": 46
           },
           "readiness": {
             "status": "ready",
@@ -276,7 +547,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 43
+            "line": 47
           },
           "readiness": {
             "status": "ready",
@@ -301,7 +572,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 51
+            "line": 53
           },
           "readiness": {
             "status": "ready",
@@ -323,7 +594,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 52
+            "line": 54
           },
           "readiness": {
             "status": "ready",
@@ -345,7 +616,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 53
+            "line": 55
           },
           "readiness": {
             "status": "ready",
@@ -367,7 +638,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 50
+            "line": 52
           },
           "readiness": {
             "status": "ready",
@@ -387,7 +658,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 54
+            "line": 56
           },
           "readiness": {
             "status": "ready",
@@ -421,7 +692,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 50
+            "line": 53
           },
           "readiness": {
             "status": "ready",
@@ -446,7 +717,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 45
+            "line": 49
           },
           "readiness": {
             "status": "ready",
@@ -468,7 +739,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 57
+            "line": 59
           },
           "readiness": {
             "status": "ready",
@@ -488,7 +759,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 58
+            "line": 60
           },
           "readiness": {
             "status": "ready",
@@ -522,7 +793,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 43
+            "line": 46
           },
           "readiness": {
             "status": "ready",
@@ -547,7 +818,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 36
+            "line": 40
           },
           "readiness": {
             "status": "ready",
@@ -572,7 +843,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 37
+            "line": 41
           },
           "readiness": {
             "status": "ready",
@@ -644,7 +915,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 36
+            "line": 38
           },
           "readiness": {
             "status": "ready",
@@ -664,7 +935,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 37
+            "line": 39
           },
           "readiness": {
             "status": "ready",
@@ -684,23 +955,24 @@
       "nodes": [
         {
           "id": "DYNLINK.VALIDATE",
-          "node_type": "step",
+          "node_type": "decision",
           "sequence": 10,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
             "valid": "DYNLINK.LOOKUP",
+            "help_desk_read_valid": "DYNLINK.HD_DISCOVER",
             "fsm_create_valid": "DYNLINK.CREATE_PREFLIGHT",
             "fsm_update_valid": "DYNLINK.UPDATE_PREFLIGHT",
             "issues": "RETURN_ISSUES"
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Classify collection GET, catalog-supported FSM create or FSM update for the selected task. The valid outcome is only a read; FSM outcomes require the matching operation-specific package inputs below. REST mutations and unresolved routes return issues.",
+          "applies_when": "Classify by explicit originating offering and operation before object scope. Native Service reads and all Service FSM changes require SERVICE_REQUEST_CRM; preserve existing valid/create/update paths. Only an explicit Help Desk ORA_SVC_HELP_DESK view_help_desk_dynamic_links delegation with exact task/functional area, environment, read access and original context may select help_desk_read_valid. Reject Help Desk mutations, a Help Desk caller selecting CRM, arbitrary supplied object families, ambiguous identity or context rewriting. Reads authorize no write.",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 45
+            "line": 54
           },
           "readiness": {
             "status": "ready",
@@ -725,7 +997,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 51
+            "line": 60
           },
           "readiness": {
             "status": "ready",
@@ -750,7 +1022,57 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
+            "line": 61
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DYNLINK.HD_DISCOVER",
+          "node_type": "step",
+          "sequence": 17,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "found": "DYNLINK.HD_VALUES",
+            "issues": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "DYNLINK.VALIDATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run discover_help_desk_dynamic_link_patterns only for explicit unchanged Help Desk delegation. Complete every discovery page before values reads; preserve returned codes and absent-family evidence.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
             "line": 52
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DYNLINK.HD_VALUES",
+          "node_type": "step",
+          "sequence": 18,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "found": "DYNLINK.HD_DONE",
+            "issues": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "DYNLINK.HD_DISCOVER"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run list_help_desk_dynamic_link_values only for discovered supported codes. Share retrieval bounds with discovery; no allowed codes means no GET and complete empty result. Preserve original Help Desk context, every BU and null field; failed/incomplete retrieval is not empty success.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 53
           },
           "readiness": {
             "status": "ready",
@@ -771,11 +1093,11 @@
             "DYNLINK.VALIDATE"
           ],
           "on_failure": "stop",
-          "applies_when": "A read-only Dynamic Link collection request is ready",
+          "applies_when": "Execute list_dynamic_link_values restricted to SERVICE_REQUEST_CRM. Verify returned object scope and complete pagination, retaining every requested BU-scoped row. An empty complete result remains a read result; it grants no create permission.",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 38
+            "line": 63
           },
           "readiness": {
             "status": "ready",
@@ -800,7 +1122,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 59
+            "line": 66
           },
           "readiness": {
             "status": "ready",
@@ -822,7 +1144,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 60
+            "line": 67
           },
           "readiness": {
             "status": "ready",
@@ -847,7 +1169,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 61
+            "line": 68
           },
           "readiness": {
             "status": "ready",
@@ -869,7 +1191,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 62
+            "line": 69
           },
           "readiness": {
             "status": "ready",
@@ -891,7 +1213,29 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 40
+            "line": 47
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DYNLINK.HD_DONE",
+          "node_type": "terminal",
+          "sequence": 92,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "DYNLINK.HD_VALUES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the delegated Help Desk read result to the Help Desk caller with original offering/task/environment and completion/absence evidence. Keep standalone results transient; requested persistence uses only the selected existing Help Desk workspace with its registry/state/token log. Never create/rebind a project/Run Book, use Service output paths, open returned URLs or authorize any mutation. Core owns allowed read recovery and redaction; this terminal is not a load handoff.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 38
           },
           "readiness": {
             "status": "ready",
@@ -911,7 +1255,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 41
+            "line": 48
           },
           "readiness": {
             "status": "ready",
@@ -945,7 +1289,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 44
+            "line": 47
           },
           "readiness": {
             "status": "ready",
@@ -967,7 +1311,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 38
+            "line": 40
           },
           "readiness": {
             "status": "ready",
@@ -987,7 +1331,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 39
+            "line": 41
           },
           "readiness": {
             "status": "ready",
@@ -1023,7 +1367,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 46
+            "line": 49
           },
           "readiness": {
             "status": "ready",
@@ -1073,7 +1417,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 39
+            "line": 43
           },
           "readiness": {
             "status": "ready",
@@ -1099,7 +1443,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 40
+            "line": 44
           },
           "readiness": {
             "status": "ready",
@@ -1124,7 +1468,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 53
+            "line": 56
           },
           "readiness": {
             "status": "ready",
@@ -1149,7 +1493,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 43
+            "line": 45
           },
           "readiness": {
             "status": "ready",
@@ -1171,7 +1515,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 44
+            "line": 46
           },
           "readiness": {
             "status": "ready",
@@ -1193,7 +1537,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 45
+            "line": 47
           },
           "readiness": {
             "status": "ready",
@@ -1215,7 +1559,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 46
+            "line": 48
           },
           "readiness": {
             "status": "ready",
@@ -1240,7 +1584,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 63
+            "line": 65
           },
           "readiness": {
             "status": "ready",
@@ -1262,7 +1606,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 64
+            "line": 66
           },
           "readiness": {
             "status": "ready",
@@ -1284,7 +1628,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 42
+            "line": 44
           },
           "readiness": {
             "status": "ready",
@@ -1304,7 +1648,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 47
+            "line": 49
           },
           "readiness": {
             "status": "ready",

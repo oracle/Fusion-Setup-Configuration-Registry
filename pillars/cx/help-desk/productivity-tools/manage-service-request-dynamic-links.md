@@ -61,32 +61,39 @@ depends_on:
 Route to cx.service.productivity-tools.
 ## Use Cases
 
+### View Help Desk Dynamic Links
+
+Fetch Help Desk Dynamic Links by reusing the explicit Service-owned Help Desk branch.
+
+1. Validate the original Help Desk offering, functional area and exact task using the effective catalog. Retain the selected environment, task sequence, optional Help Desk project and Run Book binding; do not create or substitute a Service context.
+2. Delegate to cx.service.productivity-tools, exact manage-service-request-dynamic-links.md use case view_help_desk_dynamic_links. Load its Service-owned rule sources and select only the explicit Help Desk read branch; a missing/mismatched contract blocks rather than invoking REST directly.
+3. Let the Service workflow own discovery, scope checks, complete pagination, core REST invocation and classified errors. Return its exact Help Desk-scoped results and limitations. Do not select the native CRM read or any mutation branch.
+4. Keep standalone results transient. If persistence is requested, pass the existing selected Help Desk workspace unchanged for its artifact registry, state and token log; never use Service project paths.
+
 ### Review Help Desk Task Through Assisted Guidance
 
-Review Manage Service Request Dynamic Links rules without claiming automatic canonical selection or live configuration verification.
+Review inherited guidance while preserving Help Desk applicability; no mutation claim.
 
-1. Load pillars/cx/service/productivity-tools/manage-service-request-dynamic-links.md and the five mandatory same-task rule resources explicitly.
-2. Evaluate only the requested operation using preserved Help Desk context and record applicability, validation evidence and unresolved prerequisites.
-3. Return assisted guidance/readiness only. A skipped core result supplies no canonical validation and no execution authority.
+1. Load the exact Service task and same-task rule sources for assisted review only; the named read delegates separately to its explicit Help Desk branch.
+2. Disclose skipped local canonical validation; it does not establish load readiness.
 
 ### Create Update Delete Or Import Help Desk Configuration
 
-Keep unsupported execution blocked until its task-validation path and operation contract are established.
+Keep unsupported mutations blocked.
 
-Not supported. The current overlay has no working canonical rule-selection route or independently approved Help Desk mutation contract. Stop before source preparation, preview or external write; retain original context and report the missing supported workflow.
+Not supported. No independent Help Desk mutation/task-validation contract is selected. Stop before source preparation, preview or external write; a delegated read enables no POST/PATCH/DELETE, import, export or profile-option change.
 ## Purpose
 
-Provide assisted Manage Service Request Dynamic Links guidance from the exact Service task while preserving Help Desk context; no local mutation contract is enabled.
+Delegate Help Desk Dynamic Links reads to the reusable Service-owned branch; retain assisted-only mutation boundaries.
 ## Guard Rails
 
-1. These assisted handoff rules take precedence over Route To, generic CSV/FSM workflow and package sections. This overlay authorizes guidance/readiness only; catalog Y and FSM labels do not enable external execution or package preparation.
-2. Load pillars/cx/service/productivity-tools/manage-service-request-dynamic-links.md for exact task code ORA_SVC_MANAGE_SERVICE_REQUEST_DYNAMIC_LINKS, then its same-task rows in pillars/cx/service/productivity-tools/ora-resource/ora_input_validation.md, ora_reference_lookups.md, ora_defaulting_rules.md, ora_design_enforcement.md and ora_error_handling.md. Resolve filenames relative to that resource folder. Missing or mismatched guidance blocks the review.
-3. The current core resolver returns skipped because this Help Desk package has no local ora-resource directory. It does not load canonical rules or return ruleSkillPath/registryPath. Treat this as missing automated validation, never as canonical success or permission to continue a load.
-4. Preserve offering Help Desk ORA_SVC_HELP_DESK, functional area ORA_SVC_PRODUCTIVITY, original task code/sequence, project, selected environment, source provenance and Run Book binding. Require Help Desk applicability evidence; never rewrite context to Service/CRM or use Service project output paths.
-5. Evaluate applicable operation-specific inputs, exact-name duplicates, target identity, dependencies, defaults and refusal rules as assisted guidance. A read result does not establish write readiness. Retain explicit true/false and exported update values; apply Tag create defaults only to omitted business intent, and never infer FSM encoding from REST.
-6. Stop create/update/delete/import requests with catalog_or_metadata_mismatch before source preparation, preview or any external write. Resume only after a supported Help Desk task-validation path, operation-specific same-task contract and active owning project workflow are separately established. Source evidence, ZIP, prior approval or skipped validation cannot replace them.
-7. A live read is not selected by this overlay. It requires a separately selected supported project read step with identity, environment, privilege, catalog and Help Desk scope checks. Do not call direct REST, a browser, Task Validator or an importer as a fallback.
-8. Persist sanitized readiness/blocked results, stage, failure class, message, next action and task/environment under the Help Desk project; use the parent project services for artifact registration and token usage. Redact secrets and never retry a mutation automatically.
+1. These task-specific delegation rules take precedence over generic Route To and FSM sections. Only view_help_desk_dynamic_links selects the Service-owned read branch. All Help Desk mutations, source preparation, export and import remain blocked.
+2. Route to cx.service.productivity-tools and load its exact manage-service-request-dynamic-links.md view_help_desk_dynamic_links use case and DYNLINK.HD_DISCOVER, HD_VALUES and HD_DONE rule sources. Missing or incompatible delegated contracts block; never fall back to an independent core REST or browser route.
+3. Pass original Help Desk ORA_SVC_HELP_DESK, ORA_SVC_PRODUCTIVITY, task code, task sequence, environment, project selection, provenance and Run Book binding unchanged. Require originating catalog membership and read access; never select the native Service CRM branch for Help Desk.
+4. The Service-owned branch discovers documented HCM/HRHD families, preserves exact server-returned codes, excludes CRM and owns all page/scope/error checks. This overlay does not duplicate endpoints, field selection or pagination mechanics.
+5. No Help Desk project means transient results; delegation creates no project or Run Book and uses no Service output paths. Requested persistence requires an existing selected Help Desk workspace and its registry/state/token logging.
+6. The missing local ora-resource directory still means automatic local canonical validation is skipped. Explicit Service skill delegation is a named read workflow, not automatic core resolver inheritance or permission to continue a load.
+7. Successful reads enable no Help Desk mutation. Other operations retain assisted applicability review only; preserve Tags boundaries and require a separately supported Help Desk mutation contract and owning workflow before source preparation or writes.
 ## CSV Export, Import, and Validation Workflow
 
 `CSVExportImportSupportedFlag` is `Y` for this task, so route task setup data work through the relevant skills:

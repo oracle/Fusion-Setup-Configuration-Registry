@@ -1,0 +1,181 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "IBY_MANAGE_PAYMENT_PROCESS_PROFILES",
+      "task_name": "Manage Payment Process Profiles",
+      "start_node": "PPP.VALIDATE",
+      "nodes": [
+        {
+          "id": "PPP.VALIDATE",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "success": "PPP.LOOKUP"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Selected PPP create or update; evaluate only applicable source rows",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 234
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PPP.LOOKUP",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "success": "PPP.DEPENDENCIES"
+          },
+          "prerequisites": [
+            "PPP.VALIDATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Selected PPP create or update; evaluate only applicable source rows",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 55
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PPP.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 3,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "success": "PPP.DEFAULTS"
+          },
+          "prerequisites": [
+            "PPP.LOOKUP"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Selected PPP create or update; evaluate only applicable source rows",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 38
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PPP.DEFAULTS",
+          "node_type": "step",
+          "sequence": 4,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "success": "PPP.DESIGN"
+          },
+          "prerequisites": [
+            "PPP.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Selected PPP create or update; evaluate only applicable source rows",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 222
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PPP.DESIGN",
+          "node_type": "step",
+          "sequence": 5,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "success": "PPP.GATE"
+          },
+          "prerequisites": [
+            "PPP.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Selected PPP create or update; evaluate only applicable source rows",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 231
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PPP.GATE",
+          "node_type": "step",
+          "sequence": 6,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "success": "PPP.DONE"
+          },
+          "prerequisites": [
+            "PPP.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Selected PPP create or update; execute required candidate context receipt and ordinary validation before preview",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 16
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PPP.DONE",
+          "node_type": "terminal",
+          "sequence": 7,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PPP.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validation complete; governed execution remains separate",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 17
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

@@ -197,7 +197,14 @@ Use the parent functional-area skill `erp.financials.payables` for functional-ar
 
 ## EBS Migration to Fusion
 
-### Source scope
+Before processing this migration, read and apply the
+[Common EBS Migration Rules](../SKILL.md#common-ebs-migration-rules).
+
+
+
+### Source XML structure
+
+#### Source scope
 
 Migrate the supplied EBS reporting-entity data through the supported Fusion task
 contract. Do not validate, filter, exclude or defer entities based on country,
@@ -209,25 +216,56 @@ fields, BU/location reference, parent-linkage and duplicate checks. Fusion
 determines application acceptance through the normal approved import; surface
 its exact errors without inventing additional country restrictions.
 
-### Source intake and field mapping
-
-Treat EBS, E-Business Suite and R12 as source-system terms for this workflow.
-Keep the supplied XML unchanged; its minimum API/patch metadata does not prove
-the actual source release. Inspect real APReportingEntityVO records containing
-EntityName, excluding the same-named view wrapper, and all nested
-APReportingEntityLinesVO children. Report source counts and missing, empty,
+Inspect records within the XML tags
+`APReportingEntityVO` that contain an `EntityName` XML tag, excluding the
+same-named outer collection tag. Inspect all detail records within nested
+`APReportingEntityLinesVO` XML tags. Report source counts and missing, empty,
 populated or unmapped fields before preparing a separate normalized design.
 
-| EBS source | Fusion FSM destination / treatment |
-|---|---|
-| EntityName | AP_REPORTING_ENTITY.EntityName; stable target identity on updates |
-| TaxIdentificationNum | Same-named header field; preserve text, punctuation and leading zeros |
-| OrgName | Resolve the intended Fusion BuName; an EBS operating-unit name is not proof of an identical target BU |
-| LocationName | Resolve the intended existing location to InternalLocationCode, mandatory nonblank SetCode and exact effective boundaries from one selected target record; a display name is not the target code |
-| BusinessGroupName | Retain as source scope/traceability; independently establish target EnterpriseId, never copy the name or an EBS identifier into it |
-| GlobalAttributeCategory and GlobalAttribute1–20 | Same-named supported header fields, under the flexfield preservation policy below |
-| Nested BalancingSegmentValue | Child BalancingSegmentValue; populate both parent-reference fields from the resolved header BuName and InternalLocationCode |
-| PrimaryEntityFlag / PRIMARY_ENTITY_FLAG | Omit from the Fusion payload under the agreed migration policy; this field is not needed in Fusion. Preserve the source unchanged. No separate user question or substitute field is needed, including if supplied nonblank. |
+### XML tag-to-CSV mapping
+
+#### Reporting entity — `AP_REPORTING_ENTITY.csv`
+
+| EBS XML tag | Fusion CSV field | Treatment |
+| --- | --- | --- |
+| `EntityName` | `EntityName` | Preserve the exact stable entity identity. |
+| `TaxIdentificationNum` | `TaxIdentificationNum` | Preserve text, punctuation and leading zeros. |
+| `OrgName` | `BuName` | Resolve the intended existing Fusion business unit. |
+| `LocationName` | `InternalLocationCode` | Resolve the intended existing location; a display name is not its code. |
+| `LocationName` | `SetCode` | Use the mandatory set from the same resolved location record. |
+| `GlobalAttributeCategory` | `GlobalAttributeCategory` | Preserve the supplied text and flexfield context. |
+| `GlobalAttribute1` | `GlobalAttribute1` | Preserve the supplied text and flexfield context. |
+| `GlobalAttribute2` | `GlobalAttribute2` | Preserve the supplied text and flexfield context. |
+| `GlobalAttribute3` | `GlobalAttribute3` | Preserve the supplied text and flexfield context. |
+| `GlobalAttribute4` | `GlobalAttribute4` | Preserve the supplied text and flexfield context. |
+| `GlobalAttribute5` | `GlobalAttribute5` | Preserve the supplied text and flexfield context. |
+| `GlobalAttribute6` | `GlobalAttribute6` | Preserve the supplied text and flexfield context. |
+| `GlobalAttribute7` | `GlobalAttribute7` | Preserve the supplied text and flexfield context. |
+| `GlobalAttribute8` | `GlobalAttribute8` | Preserve the supplied text and flexfield context. |
+| `GlobalAttribute9` | `GlobalAttribute9` | Preserve the supplied text and flexfield context. |
+| `GlobalAttribute10` | `GlobalAttribute10` | Preserve the supplied text and flexfield context. |
+| `GlobalAttribute11` | `GlobalAttribute11` | Preserve the supplied text and flexfield context. |
+| `GlobalAttribute12` | `GlobalAttribute12` | Preserve the supplied text and flexfield context. |
+| `GlobalAttribute13` | `GlobalAttribute13` | Preserve the supplied text and flexfield context. |
+| `GlobalAttribute14` | `GlobalAttribute14` | Preserve the supplied text and flexfield context. |
+| `GlobalAttribute15` | `GlobalAttribute15` | Preserve the supplied text and flexfield context. |
+| `GlobalAttribute16` | `GlobalAttribute16` | Preserve the supplied text and flexfield context. |
+| `GlobalAttribute17` | `GlobalAttribute17` | Preserve the supplied text and flexfield context. |
+| `GlobalAttribute18` | `GlobalAttribute18` | Preserve the supplied text and flexfield context. |
+| `GlobalAttribute19` | `GlobalAttribute19` | Preserve the supplied text and flexfield context. |
+| `GlobalAttribute20` | `GlobalAttribute20` | Preserve the supplied text and flexfield context. |
+
+#### Balancing lines — `AP_REPORTING_ENTITY_LINE.csv`
+
+| EBS XML tag | Fusion CSV field | Treatment |
+| --- | --- | --- |
+| Header XML tag `OrgName` | `AP_REPORTING_ENTITY.BuName` | Use the resolved owning header business unit. |
+| Header XML tag `LocationName` | `AP_REPORTING_ENTITY.InternalLocationCode` | Use the resolved owning header location. |
+| `BalancingSegmentValue` | `BalancingSegmentValue` | Preserve literal text, including leading zeros and a supplied hyphen. |
+
+`BusinessGroupName` is source context, not a numeric EnterpriseId. Establish
+the target enterprise independently. Derive both child parent-reference fields
+from the same resolved header and retain the existing parent-ambiguity checks.
 
 Do not request EBS TaxEntityId or manufacture Fusion row IDs, audit values or
 object versions. Missing source fields do not require invented replacements.
@@ -235,75 +273,17 @@ Disclose any additional supplied field without a supported target mapping and
 resolve the affected mapping before proceeding; absence in this extract is not
 proof that a field is unused throughout EBS.
 
-### User decision for unresolved BU/location mappings
+### Excluded fields
 
-When a BU or location lookup returns no exact match or multiple matches, list
-all affected reporting entities with their EBS organization/location, lookup
-outcome and any supported target candidates. Explain that no match in a secured
-result does not prove the organization or location is absent throughout Fusion;
-report authorization or transport failures separately from missing matches.
+| Source field / XML tag | Reason | Treatment or decision required |
+| --- | --- | --- |
+| XML tag `PrimaryEntityFlag` / EBS `PRIMARY_ENTITY_FLAG` | Not needed in Fusion under the agreed migration policy. | Omit, including nonblank values; no additional user question or substitute field. |
 
-Ask how the user wants to proceed: provide or select the intended existing
-Fusion BU/location mapping, explicitly defer the affected records and continue
-only with an agreed unaffected scope, or pause the migration while the mapping,
-access or prerequisite setup is resolved. State the consequence of each option.
-Do not choose an alternative, silently omit records, fabricate references or
-create BU/location setup through this task. A request to resolve or create a
-prerequisite needs its own supported workflow. Keep affected candidate
-preparation blocked until the user decides; selected mappings must still pass
-normal reference and parent-linkage checks. Record the explicit decision and
-reuse it for unchanged records and scope. Do not resume a user-stopped load
-merely because mapping discussion continues.
+Omit from the Fusion payload under the agreed migration policy; this field is not needed in Fusion. Preserve the source unchanged. No separate user question or substitute field is needed, including if supplied nonblank.
 
-### Missing balancing lines
+### Data transformations
 
-For user-declared EBS / E-Business Suite / R12 migration, inspect every reporting
-entity and its nested balancing lines before preparing creates. A new reporting
-entity requires at least one primary balancing segment value; an empty source
-line collection does not waive this requirement.
-
-List each affected entity with its source organization and location. Tell the
-user: "These reporting entities have no balancing-segment lines. Provide at
-least one balancing segment value for each entity before creating it in Fusion,
-or explicitly choose to defer those entities."
-
-Keep the affected creates pending until the user supplies the intended values or
-explicitly selects deferral. Never invent or borrow a balancing value, silently
-skip an entity, or create a header without a matching child. Proceed with an
-unaffected partial batch only after the user explicitly selects that scope;
-report deferred entities separately from completed migration work. Preserve the
-original XML and record supplied values or deferral decisions in the active
-project's migration mapping. Reuse an explicit decision for the same unchanged
-records and scope. Mapping or deferral consent does not replace normal Data
-Loader approval of the final package.
-
-This source-intake guidance uses the existing header/child validation; it does
-not add a direct EBS XML import route. Existing target entities and preserved
-children must still be assessed against a fresh target baseline rather than
-being assumed to be new creates.
-
-### Ambiguous parent linkage
-
-After resolving source organizations and locations to Fusion references, compare
-all mapped headers with each other and the fresh target baseline. The child CSV
-identifies its parent only by AP_REPORTING_ENTITY.BuName and
-AP_REPORTING_ENTITY.InternalLocationCode; it has no EntityName parent-reference
-column. Distinct reporting entity names therefore do not disambiguate children
-when multiple headers share the same mapped BU/location.
-
-List the affected entity names, source organizations/locations and mapped Fusion
-BU/location. Stop affected candidate preparation and ask the user to correct the
-mapping to the intended distinct existing references or explicitly defer the
-affected records. Do not invent a location, merge entities, rename them, select
-the first parent or add an unsupported EntityName/TaxEntityId CSV column.
-Splitting records into separate batches does not establish correct linkage:
-recheck the entire proposed state, including existing and previously loaded
-headers, before proceeding. An explicit request to continue cannot waive known
-parent ambiguity. Any proposed alternative linkage requires a supported,
-validated task contract before use. Preserve the decision in the project mapping
-and retain normal Data Loader approval for the final package.
-
-### Preserve flexfield data
+#### Preserve flexfield data
 
 Preserve all supplied descriptive and global descriptive flexfield (DFF/GDF)
 contexts and values in the unchanged source and project migration mapping. Map
@@ -327,7 +307,7 @@ Show any proposed clearing explicitly and obtain the user's decision. Preserve
 unrequested target values on updates and reconcile the requested mapped contexts
 and values through the normal post-import export workflow.
 
-### Literal balancing values
+#### Literal balancing values
 
 Preserve supplied balancing segment values as text, including leading zeros and
 the literal value `-`. A hyphen is a populated value, not a blank or a missing-line
@@ -340,11 +320,81 @@ FSM determine acceptance through the normal Data Loader approval workflow.
 Report any exact FSM rejection and request corrected input; never automatically
 substitute a value or retry the import.
 
-### Target preparation, approval and verification
+### Data validation
+
+#### Ambiguous parent linkage
+
+After resolving source organizations and locations to Fusion references, compare
+all mapped headers with each other and the fresh target baseline. The child CSV
+identifies its parent only by AP_REPORTING_ENTITY.BuName and
+AP_REPORTING_ENTITY.InternalLocationCode; it has no EntityName parent-reference
+column. Distinct reporting entity names therefore do not disambiguate children
+when multiple headers share the same mapped BU/location.
+
+List the affected entity names, source organizations/locations and mapped Fusion
+BU/location. Stop affected candidate preparation and ask the user to correct the
+mapping to the intended distinct existing references or explicitly defer the
+affected records. Do not invent a location, merge entities, rename them, select
+the first parent or add an unsupported EntityName/TaxEntityId CSV column.
+Splitting records into separate batches does not establish correct linkage:
+recheck the entire proposed state, including existing and previously loaded
+headers, before proceeding. An explicit request to continue cannot waive known
+parent ambiguity. Any proposed alternative linkage requires a supported,
+validated task contract before use. Preserve the decision in the project mapping
+and retain normal Data Loader approval for the final package.
+
+### User decisions and unresolved records
+
+#### User decision for unresolved BU/location mappings
+
+When a BU or location lookup returns no exact match or multiple matches, list
+all affected reporting entities with their EBS organization/location, lookup
+outcome and any supported target candidates. Explain that no match in a secured
+result does not prove the organization or location is absent throughout Fusion;
+report authorization or transport failures separately from missing matches.
+
+Ask how the user wants to proceed: provide or select the intended existing
+Fusion BU/location mapping, explicitly defer the affected records and continue
+only with an agreed unaffected scope, or pause the migration while the mapping,
+access or prerequisite setup is resolved. State the consequence of each option.
+Do not choose an alternative, silently omit records, fabricate references or
+create BU/location setup through this task. A request to resolve or create a
+prerequisite needs its own supported workflow. Keep affected candidate
+preparation blocked until the user decides; selected mappings must still pass
+normal reference and parent-linkage checks. Record the explicit decision and
+reuse it for unchanged records and scope. Do not resume a user-stopped load
+merely because mapping discussion continues.
+
+#### Missing balancing lines
+
+For user-declared EBS / E-Business Suite / R12 migration, inspect every reporting
+entity and its nested balancing lines before preparing creates. A new reporting
+entity requires at least one primary balancing segment value; an empty source
+line collection does not waive this requirement.
+
+List each affected entity with its source organization and location. Tell the
+user: "These reporting entities have no balancing-segment lines. Provide at
+least one balancing segment value for each entity before creating it in Fusion,
+or explicitly choose to defer those entities."
+
+Keep the affected creates pending until the user supplies the intended values or
+explicitly selects deferral. Never invent or borrow a balancing value, silently
+skip an entity, or create a header without a matching child. Proceed with an
+unaffected partial batch only after the user explicitly selects that scope;
+report deferred entities separately from completed migration work. Preserve the
+original XML and record supplied values or deferral decisions in the active
+project's migration mapping. Reuse an explicit decision for the same unchanged
+records and scope. Mapping or deferral consent does not replace normal Data
+Loader approval of the final package.
+
+Apply the existing header/child validation. Existing target entities and preserved
+children must still be assessed against a fresh target baseline rather than
+being assumed to be new creates.
+
+### Import and verification
 
 1. Establish the selected Fusion target and use fresh exact-task current data and
-   template exports through the existing routed export workflow. The EBS XML is
-   source data, not a compatible Fusion package; never relabel its provenance.
+   template exports through the existing routed export workflow.
 2. Record the source-to-target mapping and user decisions. Match by the resolved
    BU/location/entity identity against the full baseline. Distinguish creates,
    supported tax-ID/global-field updates and already-matching records. A matching
@@ -368,3 +418,7 @@ substitute a value or retry the import.
 
 - [Reporting Entities](https://docs.oracle.com/en/cloud/saas/financials/26d/faipp/reporting-entities.html).
 - [Get all set ID sets](https://docs.oracle.com/en/cloud/saas/applications-common/26d/farca/op-http-servername-fscmrestapi-resources-11.13.18.05-setidsetslov-get.html).
+
+## Shared Enterprise ID resolution
+
+For creates and updates, follow the [Payables enterprise-context policy](../references/enterprise-context-resolution.md). Export first. Preserve the matching exported EnterpriseId for updates; resolve missing context only for creates. Run the shared `../scripts/resolve_enterprise_context.py` preflight before task normalization for any create needing Enterprise ID resolution. An unresolved result is a request for user input, not a failed import. The task adapter uses the same offline selection policy. Ship the Payables parent `scripts/` and `references/` directories with these task skills. Retain the existing task-specific reference checks, Data Loader preview/approval, and post-import reconciliation.

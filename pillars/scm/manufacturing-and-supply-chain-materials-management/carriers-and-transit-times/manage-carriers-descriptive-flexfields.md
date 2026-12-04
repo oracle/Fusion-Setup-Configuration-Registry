@@ -27,10 +27,28 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 ## Application Common Descriptive Flexfield Routing
 
 Route every request for this task through `core.fusion-api.apps-common` as a
-Descriptive Flexfield request. Pass the fixed DFF code
-`WSH_CARRIERS` with the task context for discovery, export, import, and
-validation. Do not implement task-local OAuth, REST, CSV, or Data Loader
-transport.
+Descriptive Flexfield request. The router must select
+`core.fusion-api.apps-common.descriptive-flexfields`. Pass the requested subset
+of these DFF codes with the exact task context for discovery, export, import,
+and validation:
+
+- `WSH_CARRIERS`
+- `CARRIER_ORGANIZATION`
+
+Do not implement task-local OAuth, REST, CSV, or Data Loader transport.
+
+`CARRIER_ORGANIZATION` covers carrier service organization assignments,
+separately from carrier-level attributes in `WSH_CARRIERS`. Oracle's 26C
+table reference maps it to `WSH_ORG_CARRIER_SERVICES`; Oracle's 26D BI
+reference lists it under Shipping Real Time, Shipping Method.
+
+Confirm the selected DFF's application ID and membership in this exact FSM
+task from the current task-scoped export before preparing a change. Stop on a
+missing or conflicting mapping; do not substitute another task's archive.
+Apply the core DFF defaulting rules and mandatory validations, preserve
+unrelated rows, and use Data Loader's FSM CSV Import approval lifecycle.
+After successful import, follow the core DFF deployment workflow and its
+separate deployment approval gate. Do not deploy after an incomplete import.
 
 For configuration changes, use the core skill's read-before-write, preview,
 and explicit-approval gates.
@@ -45,3 +63,14 @@ and explicit-approval gates.
 
 Use this metadata file when planning or validating `Manage Carriers
 Descriptive Flexfields` under `Carriers and Transit Times`.
+
+## Sources and Verification Limits
+
+- [Core DFF workflow](../../../../core/fusion-api/apps-common/descriptive-flexfields/SKILL.md)
+- [Oracle 26C: WSH_ORG_CARRIER_SERVICES](https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/26c/oedsc/wshorgcarrierservices-10852.html)
+- [Oracle 26D: SCM DFFs for BI](https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/26d/fauca/scm-descriptive-flexfields-for-business-intelligence.html)
+
+The table mapping uses 26C because a corresponding 26D table topic was not
+located; the BI mapping was verified in 26D. These sources establish the DFF's
+usage, not its exact FSM export membership or customer customization rights.
+Verify those through the selected core workflow in the target environment.

@@ -1,0 +1,45 @@
+{
+  "derivedEffects": [
+    {
+      "ruleId": "PPP.DESCRIPTION.OA_TRANSLATION_OUTCOMES.v1",
+      "sourceEntity": "ORA_IBY_PAYMENT_PROCESS_PROFILE",
+      "sourceField": "SystemProfileDescription",
+      "targetEntity": "ORA_IBY_PAYMENT_PROCESS_PROFILE_TRANSLATION",
+      "targetField": "SystemProfileDescription",
+      "ownerKey": "SystemProfileCode",
+      "languageField": "Language",
+      "sourceLanguageField": "SourceLang",
+      "languageContextMode": "source-consistent-allowed-outcomes",
+      "sourceIds": [
+        "SRC-OAENTITYIMPL-DESCRIPTION-TL-TRANSITION",
+        "SRC-PAYMENTPROCESSPROFILES-MODEL-ENTITY-PAYMENTPROCESSPROFILEEO",
+        "SRC-PAYMENTPROCESSPROFILES-MODEL-ENTITY-PAYMENTPROCESSPROFILEEOIMPL",
+        "SRC-PAYMENTPROCESSPROFILES-MODEL-ENTITY-PAYMENTPROCESSPROFILETRANSLATIONEO"
+      ],
+      "status": "OWNER_APPROVED_SOURCE_CONSISTENT_OUTCOMES",
+      "boundary": "DESCRIPTION ONLY; original root update, no explicit TL writes, one global language transition, no runtime-language attestation"
+    }
+  ],
+  "keyDateReferences": {
+    "ORA_ACCOUNT_PAYMENT_PROFILE_TRANSLATION": {
+      "ORA_ACCOUNT_PAYMENT_PROFILE.EndDate": {
+        "boundary": "Identity comparison only, using the declared parent date key. Preserve original CSV bytes and literal requested field values; no date-name inference or timestamp coercion.",
+        "parentEntity": "ORA_ACCOUNT_PAYMENT_PROFILE",
+        "parentField": "EndDate",
+        "sourceIds": [
+          "SRC-FSM-PACKAGE",
+          "SRC-PAYMENTPROCESSPROFILES-PAYMENTPROCESSPROFILESERVICE-VIEW-ACCOUNTPAYMENTPROFILETRANSLATIONVO"
+        ]
+      },
+      "ORA_ACCOUNT_PAYMENT_PROFILE.StartDate": {
+        "boundary": "Identity comparison only, using the declared parent date key. Preserve original CSV bytes and literal requested field values; no date-name inference or timestamp coercion.",
+        "parentEntity": "ORA_ACCOUNT_PAYMENT_PROFILE",
+        "parentField": "StartDate",
+        "sourceIds": [
+          "SRC-FSM-PACKAGE",
+          "SRC-PAYMENTPROCESSPROFILES-PAYMENTPROCESSPROFILESERVICE-VIEW-ACCOUNTPAYMENTPROFILETRANSLATIONVO"
+        ]
+      }
+    }
+  }
+}

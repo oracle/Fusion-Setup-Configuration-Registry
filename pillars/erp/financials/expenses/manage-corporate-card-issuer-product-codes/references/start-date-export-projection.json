@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "product-codes-start-date-export-projection-v1",
+  "ruleId": "CPC.CREATE.COMPUTED_UPDATE_START_DATE",
+  "taskCode": "EXM_MANAGE_DETAIL_TRANSACTION_CODES",
+  "entity": "FUN_APP_GENERIC_LOOKUP",
+  "operation": "create",
+  "field": "UpdateStartDate",
+  "candidateValue": "",
+  "expectedExportValue": "true",
+  "sourceIds": ["SRC-CODE-06", "SRC-CODE-07", "SRC-CODE-08", "SRC-CODE-05"],
+  "sourceEvidence": [
+    {"file": "LookupGenericVO.xml", "sha256": "91acb893c58a87031fb453df2df668ea2626b3c2da50a29184fa33316fa6c3bf"},
+    {"file": "LookupGenericEO.xml", "sha256": "1156dc9ae622b25bb4e9eb10ca8e161a25fc20c01b99b8ecbcba959cff980b45"},
+    {"file": "LookupGenericEOImpl.java", "sha256": "9dd22bb91fbbf391ec562e95e894f7ce5e4c51006d5ff80216c4a007d43190ec"},
+    {"file": "appsLookupServiceAM.xml", "sha256": "79a67549f75b6a94787e9974f39b4e1bc94b9e6c2a8bdababbfca29cd3146245"}
+  ],
+  "sourceContract": "VO and EO declare UpdateStartDate nonpersistent and nonupdateable. EO getUpdateStartDate calls updateStartDate. For the declared appsLookupServiceAM root, skipValidationFromJava returns false and updateStartDate returns true. This is a computed export permission flag, not a persisted start date.",
+  "boundary": "Only newly created codes receive this anticipated export value. Submitted UpdateStartDate stays blank and user authoring is rejected. Existing code updates retain their exact baseline value. Do not ignore other fields, unexpected records, or historical reconciliation failures. A changed policy never rewrites a previously approved plan or seal."
+}

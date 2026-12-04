@@ -1,0 +1,253 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "FUN_MANAGE_INTERCOMPANY_TRANSACTION_TYPES",
+      "task_name": "Manage Intercompany Transaction Types",
+      "start_node": "ICT_INPUT",
+      "nodes": [
+        {
+          "id": "ICT_INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "success": "ICT_LOOKUPS",
+            "failure": "ICT_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate applicable read/create/update identity, field shape, bulk rows and optional translation/DFF input; reject unsupported delete, key rename or rate maintenance",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 88
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICT_LOOKUPS",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "success": "ICT_DEPENDENCIES",
+            "failure": "ICT_ISSUES"
+          },
+          "prerequisites": [
+            "ICT_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve applicable package and processing evidence, complete exact identity and existing-record comparison, supplied conversion type and conditional DFF/translation metadata for the selected read/create/update operation",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 102
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICT_DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "success": "ICT_DEFAULTS",
+            "failure": "ICT_ISSUES"
+          },
+          "prerequisites": [
+            "ICT_LOOKUPS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require operation-appropriate source, identity/comparison and applicable conversion, DFF and translation evidence; distinguish retained blockers from disclosed native checks",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 48
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICT_DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "success": "ICT_DESIGN",
+            "failure": "ICT_ISSUES"
+          },
+          "prerequisites": [
+            "ICT_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only evidenced representation conversions and package preservation rules",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICT_DESIGN",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "success": "ICT_HANDOFF",
+            "failure": "ICT_ISSUES"
+          },
+          "prerequisites": [
+            "ICT_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Enforce explicit operation/flow, full comparison and conditional reference readiness; require pending-native-check disclosure before any Core import preview",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 66
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICT_HANDOFF",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "import_ready": "ICT_READY",
+            "identical": "ICT_UNCHANGED",
+            "read_complete": "ICT_READ",
+            "failure": "ICT_ISSUES"
+          },
+          "prerequisites": [
+            "ICT_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Classify validated operation: import requires supported source, active Run Book, applicable pending-check warning issues and task-owned disclosure before unchanged Core preview; identical/read branches submit nothing",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 110
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICT_READY",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "ICT_HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return completed preflight/disclosure and pending native checks; import still requires normal Core approval and no Fusion write has occurred",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 111
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICT_UNCHANGED",
+          "node_type": "terminal",
+          "sequence": 71,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "ICT_HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return verified identical-object skip with comparison coverage; no import or change was submitted",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 112
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICT_READ",
+          "node_type": "terminal",
+          "sequence": 72,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "ICT_HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return declared read-only observations and limits; no import or change was submitted",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 113
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICT_ISSUES",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return blocking business issues and one supported next action; keep internal technical diagnostics out of end-user messages",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 114
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

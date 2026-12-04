@@ -9,14 +9,23 @@ import hashlib
 import json
 import os
 import re
+import secrets
+import stat
 import sys
+import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Iterable, NamedTuple
+
+# CLI and package imports must share error/schema identities.
+if __name__ in {"data_loader_metadata", "scripts.data_loader_metadata"} and __name__ in sys.modules:
+    sys.modules.setdefault("data_loader_metadata", sys.modules[__name__])
+    sys.modules.setdefault("scripts.data_loader_metadata", sys.modules[__name__])
 
 BUSINESS_OBJECTS_PATH = "/hcmRestApi/resources/latest/dataLoaderBusinessObjects"
 FSCR_BUSINESS_OBJECTS_PATH = "/hcmRestApi/resources/11.13.18.05/dataLoaderBusinessObjects"
@@ -203,37 +212,191 @@ def mapping_requires_review(mappings: Iterable[ColumnMapping]) -> bool:
     )
 
 
+@contextmanager
+def artifact_directory(directory: Path, *, project_root: Path | None = None, create: bool = False):
+    """Keep project artifacts inside their lexical project, including through links.
+
+    Preserve the lexical path until containment has been checked. On platforms
+    supporting directory descriptors, pin the checked directory for creation,
+    publication and cleanup instead of following its path again.
+    """
+    directory = Path(os.path.abspath(directory))
+    if project_root is None:
+        projects = (FDOS_ROOT / "project").resolve()
+        try:
+            parts = directory.relative_to(projects).parts
+        except ValueError:
+            parts = ()
+        if parts:
+            project_root = projects / parts[0]
+    if project_root is None:
+        if create:
+            directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+        yield directory.resolve(strict=True), None, lambda: None
+        return
+
+    root = Path(os.path.abspath(project_root))
+
+    def checked_path():
+        try:
+            resolved = directory.resolve()
+            if root.resolve(strict=True) != root or not resolved.is_relative_to(root):
+                raise ValueError("outside project")
+            return resolved
+        except (OSError, RuntimeError, ValueError) as error:
+            raise DataLoadError(
+                "artifact-persistence",
+                f"Artifact directory must stay within project {root}: {directory}. "
+                "Use a directory or directory link inside the selected project.",
+            ) from error
+
+    resolved = checked_path()
+    descriptor = None
+    try:
+        if os.open in os.supports_dir_fd and os.mkdir in os.supports_dir_fd and hasattr(os, "O_NOFOLLOW"):
+            flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+            descriptor = os.open(root, flags)
+            for part in resolved.relative_to(root).parts:
+                try:
+                    child = os.open(part, flags, dir_fd=descriptor)
+                except FileNotFoundError:
+                    if not create:
+                        raise
+                    try:
+                        os.mkdir(part, mode=0o700, dir_fd=descriptor)
+                    except FileExistsError:
+                        pass
+                    child = os.open(part, flags, dir_fd=descriptor)
+                os.close(descriptor)
+                descriptor = child
+        elif create:
+            # Portable containment checks also precede every directory creation.
+            current = root
+            for part in resolved.relative_to(root).parts:
+                checked_path()
+                current /= part
+                current.mkdir(mode=0o700, exist_ok=True)
+
+        def verify():
+            if checked_path() != resolved or (
+                descriptor is not None
+                and not os.path.samestat(os.fstat(descriptor), resolved.stat())
+            ):
+                raise DataLoadError(
+                    "artifact-persistence", f"Artifact directory changed while saving: {directory}. Retry validation."
+                )
+
+        verify()
+        yield resolved, descriptor, verify
+    finally:
+        if descriptor is not None:
+            os.close(descriptor)
+
+
+def ensure_artifact_directory(directory: Path, *, project_root: Path | None = None) -> None:
+    with artifact_directory(directory, project_root=project_root, create=True):
+        pass
+
+
+def write_private_artifact(output_path: Path, content: bytes) -> Path:
+    with artifact_directory(output_path.parent) as (directory, descriptor, verify):
+        if descriptor is None:
+            return _write_private_artifact_path(directory / output_path.name, content, verify)
+        name = output_path.name
+
+        def reject_symlink():
+            try:
+                mode = os.stat(name, dir_fd=descriptor, follow_symlinks=False).st_mode
+            except FileNotFoundError:
+                return
+            if stat.S_ISLNK(mode):
+                raise DataLoadError("artifact-persistence", f"Refusing a symlink artifact destination: {output_path}")
+
+        reject_symlink()
+        temporary = f".data-loader-{secrets.token_hex(16)}.tmp"
+        fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=descriptor)
+        try:
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(content)
+                stream.flush()
+                os.fsync(stream.fileno())
+            verify()
+            reject_symlink()
+            os.replace(temporary, name, src_dir_fd=descriptor, dst_dir_fd=descriptor)
+        finally:
+            try:
+                os.unlink(temporary, dir_fd=descriptor)
+            except FileNotFoundError:
+                pass
+        return directory / name
+
+
+def _write_private_artifact_path(output_path: Path, content: bytes, verify: Callable[[], None]) -> Path:
+    """Publish exact bytes from an exclusive, private temporary file.
+
+    Resolve only the parent so an existing final-file symlink is never followed.
+    The caller checks containment before entry and again before publication.
+    """
+    destination = output_path.parent.resolve(strict=True) / output_path.name
+
+    def reject_symlink() -> None:
+        if destination.is_symlink():
+            raise DataLoadError(
+                "artifact-persistence", f"Refusing a symlink artifact destination: {destination}"
+            )
+
+    reject_symlink()
+    descriptor, temporary_name = tempfile.mkstemp(prefix=".data-loader-", suffix=".tmp", dir=destination.parent)
+    temporary = Path(temporary_name)
+    try:
+        with os.fdopen(descriptor, "wb") as stream:
+            stream.write(content)
+            stream.flush()
+            os.fsync(stream.fileno())
+        reject_symlink()
+        verify()
+        # Replacing the directory entry does not follow a final-component link
+        # even if one appears after the check above.
+        os.replace(temporary, destination)
+    finally:
+        temporary.unlink(missing_ok=True)
+    return destination
+
+
 def mapping_review_path(source_path: Path, *, fallback_root: Path | None = None) -> Path:
     key = hashlib.sha256(str(source_path.resolve()).encode()).hexdigest()[:16]
     source_directory = source_path.parent / MAPPING_REVIEW_DIRECTORY
     try:
-        source_directory.mkdir(mode=0o700, exist_ok=True)
+        source_directory.parent.resolve(strict=True)
+        ensure_artifact_directory(source_directory)
         if os.access(source_directory, os.W_OK):
             return source_directory / f"{key}.json"
     except OSError:
         pass
     root = fallback_root or (FDOS_ROOT / MAPPING_REVIEW_DIRECTORY)
-    root.mkdir(mode=0o700, parents=True, exist_ok=True)
+    ensure_artifact_directory(root)
     return root / f"{key}.json"
 
 
 def save_mapping_review(
     source_path: Path, schema: "BusinessObjectSchema", *, fallback_root: Path | None = None,
 ) -> Path:
+    # Import lazily: processing_limits uses DataLoadError from this module.
+    try:
+        import processing_limits as processing
+    except ModuleNotFoundError:
+        from scripts import processing_limits as processing
+    source_content = processing.read_source(source_path)
     path = mapping_review_path(source_path, fallback_root=fallback_root)
     payload = {
         "version": MAPPING_REVIEW_VERSION,
-        "sourceSha256": hashlib.sha256(source_path.read_bytes()).hexdigest(),
+        "sourceSha256": hashlib.sha256(source_content).hexdigest(),
         "schemaFingerprint": schema_fingerprint(schema),
         "mappings": [{"section": section, "source": source, "target": target} for (section, source), target in sorted(_MAPPING_OVERRIDES.items())],
         "acceptFuzzy": _MAPPING_ACCEPT_FUZZY,
         "preserveUnmapped": _MAPPING_PRESERVE_UNMAPPED,
     }
-    temporary = path.with_name(path.name + ".tmp")
-    temporary.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-    os.chmod(temporary, 0o600)
-    os.replace(temporary, path)
-    return path.resolve()
+    return write_private_artifact(path, json.dumps(payload, indent=2).encode("utf-8"))
 
 
 # Deliberately small, reusable aliases. A target is accepted only when it is a
@@ -302,7 +465,9 @@ class OAuthSession:
     def token(self, *, refresh: bool = False) -> str:
         if request_context(self.properties) != self.context:
             raise ValueError("OAuth session service context changed")
-        if self.explicit_access_token and not refresh:
+        if self.explicit_access_token:
+            if refresh:
+                raise ValueError("Caller-provided access tokens cannot be refreshed automatically.")
             return BoundAccessToken(self.explicit_access_token, self.context)
         if self._access_token is not None and not refresh:
             return self._access_token
@@ -503,7 +668,7 @@ def _request_bytes(
                 return response.read()
         except urllib.error.HTTPError as exc:
             response_body = exc.read()
-            if exc.code in refresh_http_statuses and attempt == 0:
+            if exc.code in refresh_http_statuses and attempt == 0 and not auth.explicit_access_token:
                 continue
             secrets = auth.secrets() + extra_secrets
             try:
@@ -515,9 +680,15 @@ def _request_bytes(
                 )
             else:
                 parsed = redact_sensitive(parsed, secrets)
+            message = f"HTTP request failed with status {exc.code}."
+            if auth.explicit_access_token and exc.code in {401, 403}:
+                message += (
+                    " The caller-provided access token was rejected; no login or retry was attempted."
+                    " Reauthenticate or check permissions before starting a new attempt."
+                )
             raise DataLoadError(
                 stage,
-                f"HTTP request failed with status {exc.code}.",
+                message,
                 http_status=exc.code,
                 response=parsed,
             ) from exc

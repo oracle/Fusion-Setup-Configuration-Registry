@@ -1,0 +1,251 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "AR_MANAGE_LOCKBOX",
+      "task_name": "Manage Lockbox",
+      "start_node": "LB.INPUT",
+      "nodes": [
+        {
+          "id": "LB.INPUT",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "LB.LOOKUP",
+            "needs_input": "LB.CLARIFY",
+            "unsafe": "LB.HOLD"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every request",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 28
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LB.LOOKUP",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "LB.DEPENDENCIES",
+            "needs_input": "LB.CLARIFY"
+          },
+          "prerequisites": [
+            "LB.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Current package and requested record identity available",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 23
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LB.DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "LB.DEFAULTS",
+            "missing": "LB.CLARIFY"
+          },
+          "prerequisites": [
+            "LB.LOOKUP"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate dependencies requested by the business design",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 16
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LB.DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "LB.DESIGN",
+            "needs_input": "LB.CLARIFY"
+          },
+          "prerequisites": [
+            "LB.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Reviewing supplied business values against the baseline",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 16
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LB.DESIGN",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "reviewed": "LB.GATE",
+            "needs_input": "LB.CLARIFY"
+          },
+          "prerequisites": [
+            "LB.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Requested facts and prerequisites have been reviewed",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 25
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LB.GATE",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "verified": "LB.REVIEWED",
+            "update_ready": "LB.UPDATE_READY",
+            "blocked": "LB.HOLD"
+          },
+          "prerequisites": [
+            "LB.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the verification result or route an eligible validated update to governed design and candidate approval.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 20
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LB.REVIEWED",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "LB.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Exact package inspection or record review is complete",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 21
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LB.UPDATE_READY",
+          "node_type": "terminal",
+          "sequence": 75,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "LB.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Update preflight passed. Hand the exact design to the governing workflow for confirmation, candidate validation, independent approval, single submission and fresh-export reconciliation.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 22
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LB.CLARIFY",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Ask for missing inputs or evidence and resume at input validation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 23
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LB.HOLD",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Record the blocker and stop before any mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 24
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import importlib.util
 import io
 import json
 import re
@@ -25,6 +26,23 @@ from typing import Any
 from xml.etree import ElementTree
 
 
+# Shared Payables context policy. Ship the parent scripts directory with tasks.
+# Load the exact repository file, without a search-path or module-cache fallback.
+_PAYABLES_SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
+_CONTEXT_HELPER = _PAYABLES_SCRIPTS / "resolve_enterprise_context.py"
+if (_PAYABLES_SCRIPTS.is_symlink() or _CONTEXT_HELPER.is_symlink()
+        or not _CONTEXT_HELPER.is_file()):
+    raise ImportError("Payables enterprise-context helper must be an unlinked local file: "
+                      + str(_CONTEXT_HELPER))
+_CONTEXT_SPEC = importlib.util.spec_from_file_location(
+    "_reporting_entities_enterprise_context", _CONTEXT_HELPER)
+if _CONTEXT_SPEC is None or _CONTEXT_SPEC.loader is None:
+    raise ImportError("Cannot load Payables enterprise-context helper: " + str(_CONTEXT_HELPER))
+_CONTEXT_MODULE = importlib.util.module_from_spec(_CONTEXT_SPEC)
+_CONTEXT_SPEC.loader.exec_module(_CONTEXT_MODULE)
+_shared_resolve_enterprise_operations = _CONTEXT_MODULE.resolve_operations
+_shared_select_enterprise_id = _CONTEXT_MODULE.select_enterprise_id
+
 SCHEMA_VERSION = "fscr-fsm-task-adapter-v1"
 MAX_MEMBER_BYTES = 10 * 1024 * 1024
 MAX_TOTAL_BYTES = 100 * 1024 * 1024
@@ -35,6 +53,13 @@ SUCCESS_STATUSES = frozenset({"COMPLETED"})
 
 class AdapterError(ValueError):
     """A safe, user-correctable adapter failure."""
+
+
+def _resolve_payables_enterprise_context(contract, blueprint, baseline):
+    try:
+        return _shared_resolve_enterprise_operations(contract, blueprint, baseline)
+    except ValueError as exc:
+        raise AdapterError(str(exc)) from exc
 
 
 def _sha256_bytes(value: bytes) -> str:
@@ -64,6 +89,20 @@ def _write_json(path: Path, value: Any) -> None:
         json.dumps(value, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
+
+
+def _exclusive_output(path: Path, mode: str):
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        return path.open(mode, **({"encoding": "utf-8"} if "b" not in mode else {}))
+    except OSError as exc:
+        raise AdapterError(f"Cannot create new output {path.name}: {exc}") from exc
+
+
+def _write_report(path: Path, value: Any) -> None:
+    content = json.dumps(value, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+    with _exclusive_output(path, "x") as stream:
+        stream.write(content)
 
 
 def _default_contract_path() -> Path:
@@ -782,6 +821,8 @@ def _normalized_blueprint(
         "warnings": warnings,
         "evidenceUnresolvedUpdateOverrides": evidence_overrides,
     }
+    if "enterpriseContext" in design:
+        blueprint["enterpriseContext"] = design["enterpriseContext"]
     return blueprint
 
 
@@ -962,6 +1003,7 @@ def _validate_blueprint(
     operations = blueprint.get("operations")
     if not isinstance(operations, list) or not operations:
         raise AdapterError("Blueprint must contain at least one operation.")
+    _resolve_payables_enterprise_context(contract, blueprint, baseline)
     entities = _entity_map(contract)
     allowed = set(contract["normalization"]["supportedOperations"])
     satisfied = _satisfied_prerequisites(blueprint, contract)
@@ -1306,6 +1348,7 @@ def normalize_design(
     baseline = _read_package(baseline_path, contract)
     design = _read_json(design_path)
     blueprint = _normalized_blueprint(contract, design)
+    _resolve_payables_enterprise_context(contract, blueprint, baseline)
     _validate_blueprint(contract, blueprint, baseline)
     requirements = _requirements(contract, blueprint)
     design_sha = _sha256_bytes(_canonical_bytes(blueprint))
@@ -1398,8 +1441,7 @@ def _write_candidate(
         entity["member"]: entity for entity in contract["package"]["entities"]
     }
     metadata_member = contract["package"]["metadataMember"]
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(output_path, "w") as archive:
+    with _exclusive_output(output_path, "xb") as stream, zipfile.ZipFile(stream, "w") as archive:
         for member in template.member_names:
             if member in entity_by_member:
                 entity = entity_by_member[member]
@@ -2143,7 +2185,7 @@ def main(argv: list[str] | None = None) -> int:
             raise AdapterError(f"Unknown command {args.command!r}.")
         result = _customer_view(result)
         if args.report:
-            _write_json(args.report, result)
+            _write_report(args.report, result)
         print(json.dumps(result, indent=2, sort_keys=True, ensure_ascii=False))
         return 0 if _command_succeeded(args.command, result) else 2
     except AdapterError as exc:
@@ -2153,7 +2195,12 @@ def main(argv: list[str] | None = None) -> int:
             "errors": [{"code": "ADAPTER_ERROR", "message": str(exc)}],
         }
         if getattr(args, "report", None):
-            _write_json(args.report, failure)
+            try:
+                _write_report(args.report, failure)
+            except AdapterError as report_exc:
+                failure["errors"].append(
+                    {"code": "REPORT_WRITE_ERROR", "message": str(report_exc)}
+                )
         print(json.dumps(failure, indent=2, sort_keys=True), file=sys.stderr)
         return 2
 

@@ -23,19 +23,18 @@ execution checks from a later implementation workflow.
 | Check | Selected core route | Bounds |
 | --- | --- | --- |
 | Authentication | `core/auth/fusion-oauth-authentication/SKILL.md` and its login/cache helpers | Configured service only; no token contents in artifacts |
-| FSM/BOSS identities and hierarchy | `core/fusion-api/fsm-rest-client/SKILL.md`, through `core/fusion-api/rest-api-client/SKILL.md` and `scripts/boss-rest_client.py` | GET only, BOSS scope, selected offering and dependency closure |
-| Live task relationships | FSM references `tasks-by-feature.md`, `offering-fa-feature-tl-task-bo.md`, `parent-child-feature-hierarchy.md`, `tasks-bo.md` | Full pagination for the required scope; preserve codes/IDs, nesting, and errors |
+| Selected offering/feature context | `core/fusion-api/fsm-rest-client/SKILL.md`, through `core/fusion-api/rest-api-client/SKILL.md` and `scripts/boss-rest_client.py` | GET only, BOSS scope, selected offering/feature scope |
 | Opt-in evidence | Fields explicitly defined by the selected FSM/BOSS read contract; documented Fusion Common GET only through the shared REST client with `--service fusion-common` | Read the current service contract first. If it does not define readable enabled/selection state, REVIEW NEEDED. No guessed endpoints, Set Optin execution, PATCH, refresh action, or browser fallback |
 | Data Loader API accessibility | Standard service GET through `core.fusion-api.rest-api-client`, path from `core/data-loader/scripts/data_loader_metadata.py::BUSINESS_OBJECTS_PATH` | One bounded collection request: `onlyData=true`, `limit=1`, `offset=0`; no individual BO checks, metadata reads or pagination |
 | Run Book list/read | `core/runbook/scripts/runbook_rest.py list-runbooks`, `get-journey`, `list-tasks`, `get-task` | Explicit journey ID for reads; no dashboard/config activation, export/import, merge, updates, attachments, or force-complete |
 
 `list-runbooks` uses the core-declared read-semantic POST search; this is permitted for read readiness. No other arbitrary POST is authorized. Do not invoke `task-detail`'s Data Loader summary action for this assessment.
 
-## Catalog coverage and Data Loader API accessibility
+## Scope and Data Loader API accessibility
 
-Use `knowledge/setup-task-catalog/effective/Offerings_catalog.json`, `Functional_areas_catalog.json`, `setupTasksAll.json`, `offering-functional-area-task-catalog.json`, and `pillars-offerings-mapping.json` as applicable. Record exact file/key evidence and the resolved pillar skill paths. Do not edit effective catalogs during assessment. Names are lookup aids; compare stable identity codes and context. Keep live-only additions and stale repository entries visible.
+Reuse resolved local project scope as input. Catalog Readiness and Setup Task Readiness are not assessment categories: do not perform catalog parity, stale-entry, custom-mapping coverage or registration audits, task relationship checks or dependency readiness checks. The mapping resolver is optional tooling for a separately requested catalog review, not a prevalidation gate.
 
-The FSM references declare available-offering, area/feature, task-list, task, business-object, and relationship GET routes. Use current declared query parameters and pagination from those references; this assessment explicitly requires full coverage within scope, so a bounded default preview is insufficient. Save full catalog exports only under the project's `exports/`; persist sanitized counts/identity evidence under assessment artifacts. Never use `/tmp` for durable exports.
+The declared FSM/BOSS GET routes remain available only for the selected offering/feature enablement readiness checks. Read all pages necessary for those selected checks and retain exact contextual identities and errors. Do not expand scope to audit complete live catalogs. Preserve required exports under the project’s `exports/` directory, never `/tmp`. Local project preparation and later execution keep their own input/identity prerequisites.
 
 ### Data Loader accessibility probe
 
@@ -43,8 +42,8 @@ Data Loader prevalidation checks **API accessibility only**, independently of th
 planned tasks' individual business-object declarations. Issue one authenticated
 standard-service GET to `BUSINESS_OBJECTS_PATH` with `onlyData=true`, `limit=1`
 and `offset=0` through the declared core REST client. This is a bounded probe,
-not a catalog export; the full-pagination requirements above apply to the
-FSM/BOSS scope checks, not this probe.
+not a catalog export; pagination for selected FSM/BOSS readiness checks does
+not apply to this probe.
 
 PASS requires HTTP 200 and a parsed JSON object containing an `items` array.
 An empty array passes: no business object is required to demonstrate collection

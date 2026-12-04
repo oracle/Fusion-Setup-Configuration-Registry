@@ -12,7 +12,7 @@
 | Check | What Happens | Applies When | Resolver |
 |---|---|---|---|
 | Shift name | Accept Name as the user-provided identity. Do not collect ShiftId, HCMScheduleShiftId, or any other identifier from the user. | Creating a shift | |
-| Start and end time format | Require each time in hh:mm AM or PM format, for example 09:00 AM and 05:00 PM. | StartTime or EndTime is supplied | |
+| Start and end time format | Normalize StartTime and EndTime to zero-padded 24-hour HH:mm (00:00–23:59) before preview and Data Loader handoff. Convert unambiguous AM/PM input: 09:00 AM -> 09:00, 05:00 PM -> 17:00, 12:00 AM -> 00:00, 12:00 PM -> 12:00. Send no AM/PM suffix; preserve local clock time without timezone conversion. Reject invalid hours/minutes or ambiguous input rather than guessing. | StartTime or EndTime is supplied | |
 | Duration unit values | Accept only DAYS, HOURS, MINUTES, or WEEKS. | DurationUnit is supplied | |
 | Shift type values | Accept only TIME, DURATION, or ELAPSED. | ShiftTypeCode is supplied | |
 | Time-shift detail values | For a TIME shift, require FLEX, PUNCH, or NONE. | ShiftTypeCode = TIME | |

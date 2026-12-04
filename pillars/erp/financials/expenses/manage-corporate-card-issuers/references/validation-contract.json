@@ -1,0 +1,245 @@
+{
+  "scope": "Implemented static/input, package, reference-evidence and combined readback checks; target resolver qualification and no-waiver live QA remain required.",
+  "checks": [
+    {
+      "id": "VAL-01",
+      "area": "Task/catalog",
+      "check": "Exact EXM_MANAGE_CORPORATE_CARD_ISSUERS; CSV flag Y",
+      "evidenceStatus": "Confirmed",
+      "requiredOutcome": "Reject task mismatch or ambiguous alias selection",
+      "source": "SRC-FSM-PACKAGE"
+    },
+    {
+      "id": "VAL-02",
+      "area": "Archive integrity",
+      "check": "Reject traversal, absolute paths, duplicate member names, malformed XML/CSV and inconsistent widths",
+      "evidenceStatus": "Implemented and regression tested",
+      "requiredOutcome": "Stop before build; preserve original evidence",
+      "source": "core.data-loader contract"
+    },
+    {
+      "id": "VAL-03",
+      "area": "Template/schema",
+      "check": "Exact-task template, metadata nodes, member names and ordered headers must match",
+      "evidenceStatus": "Confirmed matching 2026-10-28 pair",
+      "requiredOutcome": "Do not relabel populated/redacted export as template",
+      "source": "SRC-FSM-PACKAGE"
+    },
+    {
+      "id": "VAL-04",
+      "area": "Party identity",
+      "check": "PartyNumber element must exist and contain a value; lookup uses PartyPVO AltKey",
+      "evidenceStatus": "Implemented party and site collision checks in baseline plus complete tenant evidence evaluator",
+      "requiredOutcome": "New issuer only; block existing party/site and incomplete or restricted visibility.",
+      "source": "SRC-CS-IMPORT; SRC-CS-LOOKUP"
+    },
+    {
+      "id": "VAL-05",
+      "area": "Site identity",
+      "check": "PartySiteNumber lookup and ownership must be resolved before create",
+      "evidenceStatus": "Implemented ownership evidence gate; supported target resolver must be qualified",
+      "requiredOutcome": "Require globally scoped site ownership evidence; reject existing site rather than importer renaming.",
+      "source": "SRC-CS-IMPORT; SRC-CS-SITEEO"
+    },
+    {
+      "id": "VAL-06",
+      "area": "Duplicate export identity",
+      "check": "15 rows represent 11 party/site identities per issuer alias; duplicates differ in usage/module",
+      "evidenceStatus": "Confirmed",
+      "requiredOutcome": "Preserve all baseline usage rows as a multiset; reject duplicate requested targets; runtime implemented",
+      "source": "SRC-FSM-PACKAGE; SRC-CS-IMPORT"
+    },
+    {
+      "id": "VAL-07",
+      "area": "Create fields",
+      "check": "Only reviewed 18 consumed inputs per issuer alias have supported create contracts",
+      "evidenceStatus": "Confirmed consumption only",
+      "requiredOutcome": "Reject unqualified field writes; downstream checks still required",
+      "source": "SRC-CS-IMPORT"
+    },
+    {
+      "id": "VAL-08",
+      "area": "Update",
+      "check": "Existing party/site scalar fields are not assigned by reviewed issuer import branch",
+      "evidenceStatus": "Unsupported in reviewed path",
+      "requiredOutcome": "Reject update; never convert to create; number corrections are post-create only",
+      "source": "SRC-CS-IMPORT"
+    },
+    {
+      "id": "VAL-09",
+      "area": "Other operations",
+      "check": "End-date, clear, rename and deletion have no qualified operation contract",
+      "evidenceStatus": "Unresolved",
+      "requiredOutcome": "Block instead of inferring support from exported columns",
+      "source": "SRC-CS-IMPORT"
+    },
+    {
+      "id": "VAL-10",
+      "area": "Status",
+      "check": "PartyEO literal validator accepts A/I/M with HZ_INVALID_STATUS",
+      "evidenceStatus": "Confirmed PartyEO and OrganizationDEO",
+      "requiredOutcome": "Accept A/I/M only; no silent blank default",
+      "source": "SRC-CS-EO; SRC-CS-ORGDEO"
+    },
+    {
+      "id": "VAL-11",
+      "area": "Lengths",
+      "check": "Observed PartyNumber/SiteNumber precision 30; PartyName 360",
+      "evidenceStatus": "Known EO precision ceilings enforced; exact deployed units/other fields require source-qualified evidence",
+      "requiredOutcome": "Apply exact byte/character limits from evidence; reject invalid Unicode/control characters; never truncate.",
+      "source": "SRC-CS-PEO; SRC-CS-SITEEO"
+    },
+    {
+      "id": "VAL-12",
+      "area": "Country/address",
+      "check": "Country selection uses enabled/nonobsolete territory reference; Location validation remains open",
+      "evidenceStatus": "Implemented tenant country/required-address/geography receipt evaluator",
+      "requiredOutcome": "Require one enabled territory and actual address validation evidence; missing source is BLOCKED.",
+      "source": "SRC-CS-SITEVO; SRC-CS-ORGAM"
+    },
+    {
+      "id": "VAL-13",
+      "area": "Module defaults",
+      "check": "Blank root module falls back to AP_SUPPLIERS_API; children fall back to root then same default",
+      "evidenceStatus": "Implemented explicit module override evidence validation",
+      "requiredOutcome": "Qualify each nonblank override; missing resolver remains BLOCKED.",
+      "source": "SRC-CS-IMPORT"
+    },
+    {
+      "id": "VAL-14",
+      "area": "Derived create values",
+      "check": "New usage CREDIT_CARD_PROVIDER; PartyType ORGANIZATION; identifying address Y; blank site name EXM_PARTY_SITE_ + PartyName",
+      "evidenceStatus": "Confirmed server observations",
+      "requiredOutcome": "Do not make these freely editable inputs or update defaults",
+      "source": "SRC-CS-IMPORT; SRC-CS-ORGVO"
+    },
+    {
+      "id": "VAL-15",
+      "area": "Cross-party site collision",
+      "check": "Importer tries EXM_ prefix with truncation when site belongs to other party",
+      "evidenceStatus": "Partial uniqueness/ownership closure",
+      "requiredOutcome": "Do not normalize client-side or claim reuse safe without reconciliation",
+      "source": "SRC-CS-IMPORT"
+    },
+    {
+      "id": "VAL-16",
+      "area": "Related package entities",
+      "check": "Program/download/upload/company-account entities belong to shared package",
+      "evidenceStatus": "Delta dependency shape and preservation enforced",
+      "requiredOutcome": "Four dependency CSVs header-only; baseline non-audit rows preserved as multisets.",
+      "source": "SRC-CS-IMPORT; SRC-CS-SEED"
+    },
+    {
+      "id": "VAL-17",
+      "area": "Payment/UI",
+      "check": "REST payment assignment: unique active issuer/address payee, tenant method, context, complete fresh snapshots, exact approval and independent default readback",
+      "evidenceStatus": "REST planner tested offline; live tenant qualification pending; FSM assignment contract missing",
+      "requiredOutcome": "Use payment-method-workflow.md; do not equate a plan or HTTP success with saved default; preserve unsupported input",
+      "source": "Oracle 26D Payments REST; CardIssuerCpuiPageDef.xml; task REST tests"
+    },
+    {
+      "id": "VAL-18",
+      "area": "Environment/authorization",
+      "check": "Bind environment, signed-in identity, privileges, immutable candidate and required approval",
+      "evidenceStatus": "Required per live action",
+      "requiredOutcome": "OAuth completion alone is not identity/privilege or import approval evidence",
+      "source": "core.auth; core.data-loader"
+    },
+    {
+      "id": "VAL-19",
+      "area": "Persistence",
+      "check": "Export query only includes parties associated with company accounts; HTTP/job initiation is not persisted success",
+      "evidenceStatus": "Combined independent readback and export-preservation evaluator implemented",
+      "requiredOutcome": "Creation needs actual exact party/site/address/usage readback; export absence alone is not the final outcome.",
+      "source": "SRC-CS-VO; SRC-CS-IMPORT"
+    },
+    {
+      "id": "VAL-20",
+      "area": "Failure/retry",
+      "check": "Classify API/process/transport/input/auth/catalog/persistence/approval failures; preserve partial successes",
+      "evidenceStatus": "Required",
+      "requiredOutcome": "Record sanitized diagnostics; no blind mutation retry; bounded polling",
+      "source": "ora_error_handling.md"
+    },
+    {
+      "id": "VAL-21",
+      "area": "Secrets/evidence",
+      "check": "No secrets or customer rows in distributed files; redacted analysis ZIP is not import candidate",
+      "evidenceStatus": "Required",
+      "requiredOutcome": "Keep export evidence untracked in project exports; never disclose credentials",
+      "source": "Repository AGENTS.md"
+    },
+    {
+      "id": "VAL-22",
+      "area": "Delivery gates",
+      "check": "Adapter tests, real offline scenario, semantic review, noship packaging and write-scope promotion",
+      "evidenceStatus": "Offline regression and packaging required; live no-waiver qualification and semantic review pending",
+      "requiredOutcome": "Do not label the skill production-ready from a controlled test or synthetic receipts.",
+      "source": "Builder 59"
+    },
+    {
+      "id": "VAL-ISSUER-ALIAS-MIRROR",
+      "area": "Shared XML serialization",
+      "check": "Both issuer CSV aliases must carry identical ordered requested-delta rows with no extra fields or targets",
+      "evidenceStatus": "Alias mirroring and independent issuer/address readback verified in one controlled live test; converter internals and all-environment qualification remain unproven.",
+      "requiredOutcome": "Reject divergent or populated/empty alias pairs; preserve four dependency CSVs header-only",
+      "source": "SRC-FSM-PACKAGE; SRC-CS-SEED; initial controlled import/readback"
+    }
+  ],
+  "revision": "2026-10-28 semantic extension",
+  "supersession_notes": [
+    "Matching template/current acquired.",
+    "Duplicate baseline usage is supported by multiset extension.",
+    "Organization profile Status A/I/M verified.",
+    "Independent hubOrganizations read route documented; live access unverified."
+  ],
+  "supersessionNotes": [
+    "Shared issuer_validation.py is invoked by adapter entry points, not only an optional standalone checker.",
+    "Input preparation supports explicitly mapped JSON/CSV/XLSX; free text remains reviewed agent-assisted conversion.",
+    "Preflight requires current environment/design/source-package bindings and qualified target reference evidence.",
+    "Combined verification automates independent target checks and export baseline preservation; no automatic retry.",
+    "Earlier controlled alias-fix creation succeeded with independent readback and scoped waivers; this validation revision has not been live-qualified."
+  ],
+  "qaMatrix": [
+    {
+      "scenario": "Multiple countries and tenant address rules",
+      "offlineCoverage": "test_issuer_validation.ReferenceTest",
+      "liveDisposition": "required-before-production; not run in this revision"
+    },
+    {
+      "scenario": "Unicode, byte/character limits, blanks and control characters",
+      "offlineCoverage": "test_issuer_validation.InputValidationTest; ReferenceTest",
+      "liveDisposition": "required-before-production; not run in this revision"
+    },
+    {
+      "scenario": "CSV/XLSX/JSON mapping, formula/error cells and leading zeros",
+      "offlineCoverage": "test_issuer_validation.IntakeTest",
+      "liveDisposition": "required-before-production; not run in this revision"
+    },
+    {
+      "scenario": "Multi-issuer/multi-site consistency and collisions",
+      "offlineCoverage": "test_issuer_validation.InputValidationTest; AdapterIntegrationTest",
+      "liveDisposition": "required-before-production; not run in this revision"
+    },
+    {
+      "scenario": "Restricted visibility, pagination, stale/cross-environment evidence",
+      "offlineCoverage": "test_issuer_validation.ReferenceTest; ReadbackTest",
+      "liveDisposition": "required-before-production; not run in this revision"
+    },
+    {
+      "scenario": "Partial import and no automatic full-batch replay",
+      "offlineCoverage": "test_issuer_validation.ReadbackTest",
+      "liveDisposition": "required-before-production; not run in this revision"
+    },
+    {
+      "scenario": "Unassociated issuer omitted from FSM export",
+      "offlineCoverage": "test_issuer_validation.AdapterIntegrationTest",
+      "liveDisposition": "required-before-production; not run in this revision"
+    },
+    {
+      "scenario": "Current target schema, privileges and active Run Book without waivers",
+      "offlineCoverage": "test_issuer_validation.AdapterIntegrationTest; routed core checks",
+      "liveDisposition": "required-before-production; not run in this revision"
+    }
+  ]
+}

@@ -12,6 +12,8 @@ Task: IBY_MANAGE_TRANSMISSION_CONFIGURATIONS — Manage Transmission Configurati
 | FND_CMN_FRM_ERLY_EQ_TO_DATE | Report invalid effective-date order; retain failed request for correction |
 | FND_CMN_REQ_ATTRIB_API_SERV | Identify the affected field without values; inspect the failing stage because the message can arise from UI requiredness or private-key registration password validation |
 | FND_CMN_FLE_ERR or IBY_INVALID_WALLET during key registration | Retain redacted error evidence; inspect UCM and credential-store state before any retry. Configuration rollback alone does not prove external state was restored |
+| Unsafe, occupied or missing export destination | Stop before download; select a new ZIP in the initialized project exports directory. Never fall back to another path or overwrite |
+| MTC_EXPORT_CLEANUP_INCOMPLETE | Partial sanitized files may remain at the requested destinations; inspect and recover explicitly. Do not automatically retry or delete another process's files |
 | Missing or ambiguous target reference | Stop affected design; request exact target evidence |
 | FSM process failed or outcome uncertain | Preserve redacted process/log evidence; acquire fresh export before any new decision |
 | New field or source mismatch | Stop; refresh metadata and re-author rules rather than accepting arbitrary columns |

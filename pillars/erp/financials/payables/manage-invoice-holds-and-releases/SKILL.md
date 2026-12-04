@@ -231,6 +231,188 @@ Use the [contract guide](references/contract-guide.md) to resolve local rule
 identifiers in the descriptor and emitted receipts. These identifiers select
 the applicable task rules; they do not certify execution outcome or saved values.
 
+## EBS Migration to Fusion
+
+Before processing this migration, read and apply the
+[Common EBS Migration Rules](../SKILL.md#common-ebs-migration-rules).
+
+This workflow migrates setup definitions through
+`AP_MANAGE_INVOICE_HOLDS_AND_RELEASES`; transactional holds and AME
+invoice-approval rules are outside its scope.
+
+### Source XML structure
+
+Read every record within the nested XML tags
+`ApprovalCodesAM` → `HoldCodesVO` → `HoldCodesVO`; the outer `HoldCodesVO` tag
+is a collection, and each inner `HoldCodesVO` tag represents one record.
+Inventory actual hold/release keys, types, populated/empty fields,
+duplicate keys and unsupported values.
+Do not silently discard additional fields or malformed records.
+
+### XML tag-to-CSV mapping
+
+#### Hold and release codes — `AP_HOLD_CODE.csv`
+
+| EBS XML tag | Fusion CSV field | Treatment |
+| --- | --- | --- |
+| `HoldLookupCode` | `HoldLookupCode` | Preserve the exact key and case. |
+| `HoldType` | `HoldType` | Preserve the canonical code; verify UI creation eligibility for new definitions. |
+| `Description` | `DspDescription` | Map to the lookup-backed description, not ExternalDescription. |
+| `UserReleaseableFlag` | `UserReleaseableFlag` | Same-name mapping; existing field rules apply. |
+| `UserUpdateableFlag` | `UserUpdateableFlag` | Same-name mapping; existing field rules apply. |
+| `PostableFlag` | `PostableFlag` | Y/N input only; an X-to-N conversion requires the agreed user decision. |
+| `InactiveDate` | `InactiveDate` | Same-name mapping; existing field rules apply. |
+| `ExternalDescription` | `ExternalDescription` | Same-name mapping; existing field rules apply. |
+| `HoldInstruction` | `HoldInstruction` | Same-name mapping; existing field rules apply. |
+| `InitiateWorkflowFlag` | `InitiateWorkflowFlag` | Same-name mapping; existing field rules apply. |
+| `ReminderDays` | `ReminderDays` | Same-name mapping; existing field rules apply. |
+| `WaitBeforeNotifyDays` | `WaitBeforeNotifyDays` | Same-name mapping; existing field rules apply. |
+
+### Excluded fields
+
+| Source field / XML tag | Reason | Treatment or decision required |
+| --- | --- | --- |
+| None defined | No blanket source-field exclusion is defined for this migration. | Inventory supplied tags; resolve unsupported or unknown fields before including affected records. Do not silently discard values. |
+
+### Data transformations
+
+A blank or absent optional EBS element is not a request to clear a target value.
+For updates omit it from requested changes and preserve the target baseline,
+except for dependent changes explicitly included in the reviewed decision.
+For creates leave optional blanks omitted, disclose normal create defaults and
+derived values, and resolve missing required inputs; never turn blank flags or
+days into N or zero. Do not use an invalid supplied value as an omission default.
+Do not invent audit values, platform/seed fields or additional CSV headers.
+
+#### Legacy Allow Accounting X — all hold types
+
+Detect exact `PostableFlag=X` for every source type, not only release reasons.
+Use the actual affected count and show the affected codes:
+
+> We found {count} records with Allow Accounting set to X. Would you like us
+> to change these values to N (No), leave the affected records pending and
+> continue with the others, or pause for review?
+
+Offer convert, leave affected records pending and continue with the others, or
+pause for review. Only an explicit conversion selection supplies N to the
+adapter. Never silently convert X, silently omit a supplied X to invoke the N
+create default, or submit X as explicit input. Do not normalize other invalid
+spellings into an approved X conversion. Existing target X may be preserved on
+an otherwise eligible update by omitting that field; this is not conversion.
+
+Converting X to N requires the user's selection; it does not establish that the
+values are equivalent in every runtime path. Changing an existing target X still
+requires update eligibility and has no automatic reverse candidate that writes X.
+
+#### Release-code Yes settings and dependent effects
+
+For creates of the five release types listed in
+[Design Enforcement](ora-resource/ora_design_enforcement.md#update-restrictions), detect either
+`UserReleaseableFlag=Y` or `PostableFlag=Y`. Count Yes conflicts separately from
+X-only records, without double-counting a record in the Yes group. Ask:
+
+> For release codes, Allow Manual Release and Allow Accounting cannot be set to
+> Yes. We found {count} release codes with one or both settings set to Yes. Would
+> you like us to change these settings to No, leave these records pending and
+> continue with the others, or pause for review?
+
+Apply this create policy only after classifying the operation. Do not rewrite
+valid Yes values on other hold types. X-to-N approval does not authorize changing
+a separate manual-release Y, and release-Yes approval does not authorize an X
+conversion unless the same review explicitly includes it.
+
+When the proposed effective manual-release/routing values require routing N or
+blank instruction/notification/reminder values under Design Enforcement, show
+all those changes in the same preview and obtain the decision for the complete
+proposal. In particular, a populated instruction with blank routing is not a
+universal deletion rule: distinguish create consistency, an unchanged retained
+instruction, and a requested update. Never enable routing or remove source text
+silently. After approval, pass the reviewed corrections to the ordinary adapter;
+derive only omitted outcomes allowed by its contract.
+
+### Data validation
+
+Use a fresh exact-task target export and the existing identity workflow to
+classify creates, existing-row updates, matching values and conflicts. No implicit
+upsert. Existing keys/types cannot be changed; update eligibility uses baseline
+flags, not proposed new flags. Matching visible values alone do not prove that a
+requested full-row import has no lookup maintenance effects.
+
+#### Validate source types against the target before import
+
+For new definitions, use the verified type choices available in the Fusion UI
+when creating hold and release codes as the migration allowlist. Keep hold and
+release creation choices distinct, with their UI labels and verified canonical
+codes. Record the applicable Fusion release, UI task/create flow, verification
+date and evidence source with the list. Reuse that documented list while it
+remains applicable; a REST lookup is not required and must not be called to
+build or validate this migration type list. Fusion still performs its own
+import-time checks.
+
+The UI creation list has not yet been verified in this skill. Do not fill it
+from memory, the sample EBS file, the five restricted release types, or types
+seen in existing target records. Existing/system definitions can contain types
+that are unavailable when creating a new definition. If the list or a label's
+canonical code is unverified, keep the affected creates unresolved before
+candidate approval. Obtain the missing UI evidence without inventing mappings.
+A verified release-specific creation list belongs in the migration guidance;
+sample record names, counts and one-off exceptions do not.
+
+Show the verified UI creation choices and compare each distinct proposed create
+type by its exact canonical code. Report a customer-facing table with source
+type, affected codes/count, compatibility (accepted, unsupported, or unresolved)
+and proposed action. Inventory existing definitions separately: preserve their
+types and apply the ordinary update rules, rather than rejecting an existing
+system type solely because it is absent from the UI create list. Accepted means
+eligible under the documented creation choices, not complete row validation or
+guaranteed import success.
+
+For unsupported create types, ask whether to select an appropriate verified UI
+type, leave affected records pending and continue with the others, or pause for
+review. Explain the business meaning of proposed replacements; never choose a
+type by spelling similarity or silently replace a source type. Apply approved
+mappings to the normal field and combination checks, including release rules.
+An unresolved list supplies no replacement choices until the UI evidence is
+available. Record the decision and recheck resulting included create types
+against the verified list before package approval.
+
+Offline adapter success checks type shape and local combinations only; it does
+not establish UI creation eligibility. Record the migration check separately in
+the task validation evidence. Do not defer it to the live import.
+
+### User decisions and unresolved records
+
+Batch related questions and combine overlapping changes into one consistent
+per-record decision. Show business labels alongside source and target field names.
+
+#### Restricted existing Fusion settings and other unresolved input
+
+Show differing EBS/target settings that cannot be changed through this task and
+ask whether to keep the Fusion settings and continue, leave affected records
+pending and continue with the others, or pause for review. Keeping target values
+means omitting the restricted requested changes; it does not waive validation
+or certify those source values migrated. Record every retained difference.
+Do not change updateability first to evade a baseline restriction. Apply the
+same review discipline to duplicate keys, type conflicts, missing required data,
+invalid domains or unknown mappings; do not guess corrected values or offer an
+unsupported update as an executable choice.
+
+Report retained target differences as well as pending records in the migration
+result.
+
+### Import and verification
+
+This guidance produces a reviewed design for the existing task adapter without
+relaxing its field rules. Use a separate candidate
+and current exact-task template/baseline through the existing normalization,
+build and independent validation workflow, then normal Task Hook and Data Loader
+approval. Mapping decisions do not authorize import. Preserve original artifacts,
+unrelated target rows and omitted values; disclose lookup/accounting effects.
+Follow the task's existing initiation, conditional follow-up and recovery rules.
+Never equate offline comparison with persistence or report pending source records
+as migrated. No direct database, transactional invoiceHolds or standalone lookup
+mutation route is introduced.
+
 ## CSV Export, Import, and Validation Workflow
 
 `CSVExportImportSupportedFlag` is `Y` for this task, so route task setup data work through the relevant skills:

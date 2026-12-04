@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "category": "Per Diem",
   "status": "local_new_policy_contract_shared_xml_evidence_pending_existing_updates_scoped",
-  "series": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64",
+  "series": "SOURCE-SNAPSHOT-a832b44f25f2",
   "sources": [
     {
       "path": "shared/model/src/oracle/apps/financials/expenses/policy/shared/expensePerDiemService/applicationModule/ExpensePerDiemServiceAMImpl.java",

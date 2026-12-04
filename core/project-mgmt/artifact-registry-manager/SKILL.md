@@ -7,7 +7,7 @@ pillar: "Core"
 type: "import"
 execution_mode: "hybrid"
 owner_team: "Central platform team"
-version: "0.2.0"
+version: "0.3.0"
 inputs:
   - "artifact_metadata"
   - "skill_id"
@@ -34,6 +34,7 @@ applicability:
     - "Current Oracle Fusion Cloud release"
 side_effects:
   - "Updates the local project artifact index."
+  - "Publishes new project exports through the public export-storage helper when selected by an export workflow."
 required_privileges: []
 ---
 
@@ -81,6 +82,16 @@ diagnostics. A successful preflight grants no overwrite or Fusion authority;
 the producer still owns persistence, diagnostics and index registration.
 
 ## Error handling and redaction
+
+Export producers may use `scripts/project_export_storage.py` for safe project
+exports. `project_exports_root` validates one selected project identifier;
+`validate_export_directory` enforces its exports boundary without following links;
+`write_export_bytes` creates missing contained directories and atomically publishes
+a new filename without overwrite. Windows pins ancestor directory handles against
+replacement; POSIX uses no-follow descriptors. Fail closed on unsafe paths,
+reparse points, existing destinations or unsupported atomic publication. This
+does not grant Fusion execution, overwrite or index-update authority. Producers
+retain workflow approval, diagnostics and registration responsibilities.
 
 Reject missing/uninitialized projects, unsafe paths and existing destinations as
 input validation failures before any producer writes. Do not retry an invalid

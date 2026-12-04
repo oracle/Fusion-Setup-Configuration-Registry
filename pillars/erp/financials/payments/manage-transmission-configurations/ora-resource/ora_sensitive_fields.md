@@ -70,14 +70,23 @@ one-shot export command that writes the raw package to `project/`.
 ```text
 python <task>/scripts/sanitize_export.py --process-id <approved-export-id> \
   --properties <existing-properties-file> --token-cache <existing-token-cache> \
-  --output <project-baseline-path>/mtc-sanitized.zip
+  --project-root <repository>/project/<project-id> \
+  --output <repository>/project/<project-id>/exports/mtc-sanitized.zip
 ```
 
 The helper does not create export jobs, import, register keys, or transmit.
 It uses the already-authorized process ID, reads returned bytes in memory, and
 writes only a sanitized exact-shape ZIP plus `.sanitization.json` evidence.
+The selected project must already be initialized, and the output parent must
+already exist under that project's `exports/` directory. Both the ZIP and its
+`.sanitization.json` report must be new files. Linked paths (including Windows
+junctions), traversal, other projects and overwrites are rejected before any
+download. No insecure persistence fallback is used on unsupported platforms.
+On failure, only this invocation's reserved files are eligible for cleanup;
+never retry an uncertain operation automatically.
+
 Use `--template-only` for a template process. A user-supplied local export may
-be sanitized with `--input <path> --output <new-path>`; the original is untouched.
+be sanitized with `--input <path> --project-root <project> --output <project>/exports/<new-name>.zip`; the original is untouched.
 Do not copy the original into the project. Process-log/HTTP error payloads are
 not printed or saved by this helper; inspect failures through the governed UI.
 Core authentication token-cache handling remains owned by the core skill.

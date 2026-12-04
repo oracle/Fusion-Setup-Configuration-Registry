@@ -1,0 +1,60 @@
+{
+  "MigrationProcessBusinessObjectCSVMetadataVORow": [
+    {
+      "BusinessObjectShortName": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+      "BatchName": "LookupTypeGeneric1",
+      "XmlAttributeList": "CreatedBy,CreationDate,CustomizationLevel,DeleteLookupCode,DeleteLookupType,Description,InsertLookupCode,LastUpdateDate,LastUpdateLogin,LastUpdatedBy,LookupType,Meaning,ModuleId,ReferenceGroupName,ViewApplicationId,ModuleId1,ModuleKey,ModuleType,ChangeSinceLastRefresh,RestAccessSecured",
+      "XmlAttributeTypeList": "string,dateTime,string,boolean,boolean,string,boolean,dateTime,string,string,string,string,string,string,long,string,string,string,string,string",
+      "XmlNodePath": "/LookupTypeGenericVO/LookupTypeGenericVORow"
+    },
+    {
+      "BusinessObjectShortName": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION",
+      "BatchName": "LookupTypeGeneric1",
+      "XmlAttributeList": "CreatedBy,CreationDate,Description,Language,LastUpdateDate,LastUpdateLogin,LastUpdatedBy,LookupType,Meaning,SourceLang,ViewApplicationId,ChangeSinceLastRefresh",
+      "XmlAttributeTypeList": "string,dateTime,string,string,dateTime,string,string,string,string,string,long,string",
+      "XmlNodePath": "/LookupTypeGenericVO/LookupTypeGenericVORow/LooupTypeGenericTranslation/LookupTypeGenericTranslationVORow"
+    },
+    {
+      "BusinessObjectShortName": "FUN_APP_GENERIC_LOOKUP",
+      "BatchName": "LookupGeneric1",
+      "XmlAttributeList": "CreatedBy,CreationDate,Description,DisplaySequence,EnabledFlag,EndDateActive,LastUpdateDate,LastUpdateLogin,LastUpdatedBy,LookupCode,LookupType,Meaning,StartDateActive,Tag,UpdateStartDate,ViewApplicationId,SetCode,ModuleKey,ModuleType,ModuleId,ChangeSinceLastRefresh,Attribute1,Attribute10,Attribute11,Attribute12,Attribute13,Attribute14,Attribute15,Attribute2,Attribute3,Attribute4,Attribute5,Attribute6,Attribute7,Attribute8,Attribute9,AttributeCategory",
+      "XmlAttributeTypeList": "string,dateTime,string,long,string,date,dateTime,string,string,string,string,string,date,string,boolean,long,string,string,string,string,string,string,string,string,string,string,string,string,string,string,string,string,string,string,string,string,string",
+      "XmlNodePath": "/LookupGenericVO/LookupGenericVORow"
+    },
+    {
+      "BusinessObjectShortName": "FUN_APP_GENERIC_LOOKUP_TRANSLATION",
+      "BatchName": "LookupGeneric1",
+      "XmlAttributeList": "CreatedBy,CreationDate,Description,Language,LastUpdateDate,LastUpdateLogin,LastUpdatedBy,LookupCode,LookupType,Meaning,SourceLang,ViewApplicationId,ChangeSinceLastRefresh",
+      "XmlAttributeTypeList": "string,dateTime,string,string,dateTime,string,string,string,string,string,string,long,string",
+      "XmlNodePath": "/LookupGenericVO/LookupGenericVORow/LookupGenericTranslation/LookupGenericTranslationVORow"
+    }
+  ],
+  "MigrationProcessBatchCSVMetadataVORow": [
+    {
+      "BatchName": "LookupTypeGeneric1",
+      "ImportSequence": "0",
+      "ServiceName": "oracle.apps.financials.commonModules.appsLookups.appsLookupService.appsLookupService",
+      "BatchSize": "500"
+    },
+    {
+      "BatchName": "LookupGeneric1",
+      "ImportSequence": "1",
+      "ServiceName": "oracle.apps.financials.commonModules.appsLookups.appsLookupService.appsLookupService",
+      "BatchSize": "500"
+    }
+  ],
+  "MigrationProcessScopeValueCSVMetadataVORow": [
+    {
+      "BusinessObjectShortName": "FUN_APP_GENERIC_LOOKUP",
+      "ScopeValueBoAttributeId": "lookupType",
+      "ScopeValueBoAttributeValue": "EXM_MIS_INDUSTRY_CODE",
+      "ScopeValueBoAttributeValueCode": "EXM_MIS_INDUSTRY_CODE"
+    },
+    {
+      "BusinessObjectShortName": "FUN_APP_GENERIC_LOOKUP",
+      "ScopeValueBoAttributeId": "mode",
+      "ScopeValueBoAttributeValue": "edit",
+      "ScopeValueBoAttributeValueCode": "edit"
+    }
+  ]
+}

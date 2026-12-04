@@ -11,6 +11,7 @@ lookups.
 |---|---|---|---|---|---|
 | Applicability evidence | CustomerModel, LicenseConfirmed, ImplementationConsultantApproval | Block before package preparation | Confirm that the customer is licensed for Product Hub, Product Development, or Product Management; confirm that Common Product Model is not the intended route; retain consultant approval in the Run Book | A new item class is requested | |
 | Item-class identity | ItemClassCode, ItemClassName, ParentItemClassName, ItemClassType | Block before package preparation | Supply stable identity values and resolve one exact eligible parent | Every item-class row | resolve_parent_item_class |
+| Item-class description | Description | Block before package preparation | Obtain an approved nonblank class description; item description generation methods do not supply this value | Every proposed item-class row | |
 | Item-class flags | DefaultItemClassFlag, EnabledFlag, ItemCreationAllowedFlag, PublicFlag, NewItemRequestRequiredFlag | Block before package preparation | Supply Y or N for every required flag | Every item-class row | |
 | Generation methods | ItemNumberGenMethodValue, ItemDescriptionGenMethodValue, CfgItemNumberGenMethodValue, ItemNumberGenMethodCode, ItemDescriptionGenMethodCode | Block before package preparation | Supply consistent method values and codes | Every item-class row | |
 | Existing-class change context | ChangeIntent and ImpactAssessment when the class may already exist | Block an ambiguous create or material update | Compare the requested definition with the complete current target export and state create, reuse, or update intent | Before CREATE or material UPDATE | find_item_class_conflict |
@@ -25,7 +26,7 @@ lookups.
 | Applies When | Result | Next Action | Resolver |
 |---|---|---|---|
 | CustomerModel is Common Product Model | Creating an additional item class is outside the supported design | Route the requirement to Manage Default Item Class and stop this candidate | |
-| A parent is supplied | Continue only when one exact enabled parent exists and the requested relationship cannot form a hierarchy cycle | Correct the parent or hierarchy before package preparation | resolve_parent_item_class |
+| A parent is supplied | Continue only when resolve_parent_item_class returns a valid hierarchy receipt for the complete proposed delta, allowing eligible parents from the target or proposed rows | Correct the reported parent or hierarchy issue before package preparation | resolve_parent_item_class |
 | A create or update is requested | Continue only when the complete target export proves create candidacy, an exact reusable match, or an explicitly approved material update | Reuse the exact match or resolve the conflicting definition | find_item_class_conflict |
 | A lifecycle phase, attachment category, assignee, entity, group, or attribute is explicitly assigned | Continue only with an exact applicable reference established by approved evidence | Correct or remove the unresolved reference | resolve_item_class_references |
 | A lifecycle phase or attachment category is marked Inherited Y | Treat the row as evidence of parent inheritance, not as a child-class delta | Exclude the inherited row from the child-class payload | |
@@ -36,7 +37,7 @@ lookups.
 
 | Check | What Happens | Applies When | Resolver |
 |---|---|---|---|
-| ItemClassCode, ItemClassName, ParentItemClassName, and ItemClassType are nonblank after trim | Reject the item-class row | Every item-class row | |
+| ItemClassCode, ItemClassName, ParentItemClassName, ItemClassType, and Description are nonblank after trim | Reject the item-class row | Every item-class row | |
 | Boolean-style flags are exactly Y or N | Reject the affected row and identify the field | A documented flag is supplied | |
 | StepSeqNumber, ObjectPk2, and ObjectPk2Value are positive integers and unique within their parent scope | Reject the affected row | A step, participant, association, or attribute is supplied | |
 | ItemNumberGenMethodCode and ItemDescriptionGenMethodCode agree with their method values | Stop and require corrected source values | Generation methods are supplied | |
@@ -45,7 +46,7 @@ lookups.
 | Route, step, participant, association, and attribute parent keys match exactly | Reject the orphan or ambiguous row | A NIR child row is supplied | |
 | EGO_ITEM_USER_DEF_ATTRS is absent from candidate route associations | Block the candidate and route EFF work separately | A route association is supplied | |
 | Inherited lifecycle phases and attachment categories are absent from the child delta | Remove the inherited row and preserve parent inheritance | Inherited is Y | |
-| The final archive preserves expected FSM metadata, member hierarchy, CSV headers, order, and encoding | Block before Data Loader preview | A final package exists | verify_item_class_package_baseline |
+| The final archive satisfies the baseline and delta-package contract from verify_item_class_package_baseline | Block before Data Loader preview | A final package exists | verify_item_class_package_baseline |
 | Any validated source or archive content change invalidates prior validation and approval | Rebuild, revalidate, calculate a new fingerprint, and require a new central preview | Input or package changes | verify_item_class_package_baseline |
 
 ## Task Nodes

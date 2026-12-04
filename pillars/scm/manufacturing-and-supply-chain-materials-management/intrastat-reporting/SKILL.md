@@ -111,6 +111,7 @@ Use this functional-area skill after Manufacturing and Supply Chain Materials Ma
 1. [Intrastat Parameters](intrastat-parameters/SKILL.md) (`ORA_INTRASTAT_PARAMETERS`)
 2. [Intrastat Country Characteristics](intrastat-country-characteristics/SKILL.md) (`ORA_INTRASTAT_COUNTRY_CHARACTERISTICS`)
 3. [Intrastat Rules](intrastat-rules/SKILL.md) (`ORA_INTRASTAT_RULES`)
+4. [Manage Intrastat Lookups](manage-intrastat-lookups.md) (`JMF_MANAGE_INTRASTAT_LOOKUPS`)
 
 ## Inputs
 

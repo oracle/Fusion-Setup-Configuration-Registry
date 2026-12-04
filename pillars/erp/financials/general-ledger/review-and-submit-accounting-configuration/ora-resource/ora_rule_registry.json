@@ -15,15 +15,63 @@
           "execution_route": "local",
           "transitions": {
             "valid": "GLREV.DEPENDENCIES",
+            "roundtrip": "GLREV.ROUNDTRIP_CHECK",
             "invalid": "GLREV.RETURN_ISSUES"
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Always",
+          "applies_when": "Select the validation stage and check its required input; valid selects ESS, roundtrip selects the owned immutable ledger import",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 66
+            "line": 81
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GLREV.ROUNDTRIP_CHECK",
+          "node_type": "decision",
+          "sequence": 15,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "GLREV.ROUNDTRIP_READY",
+            "blocked": "GLREV.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "GLREV.VALIDATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "validation_stage primary-ledger-roundtrip; verify_primary_roundtrip_source validates the original and captured bytes before loader preview",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 82
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GLREV.ROUNDTRIP_READY",
+          "node_type": "terminal",
+          "sequence": 18,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "GLREV.ROUNDTRIP_CHECK"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Immutable ledger source passed this task's pre-import checks; return to core.data-loader for its own preview and approval. No import, ESS or parent completion is proven",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 70
           },
           "readiness": {
             "status": "ready",
@@ -48,7 +96,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 44
+            "line": 54
           },
           "readiness": {
             "status": "ready",
@@ -73,7 +121,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 35
+            "line": 39
           },
           "readiness": {
             "status": "ready",
@@ -112,7 +160,7 @@
           "execution_route": "local",
           "transitions": {
             "passed": "GLREV.ERROR_POLICY",
-            "blocked": "GLREV.ERROR_POLICY"
+            "blocked": "GLREV.RETURN_ISSUES"
           },
           "prerequisites": [
             "GLREV.DEFAULTS"
@@ -122,7 +170,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 67
+            "line": 83
           },
           "readiness": {
             "status": "ready",
@@ -146,7 +194,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 64
+            "line": 71
           },
           "readiness": {
             "status": "ready",
@@ -171,7 +219,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 65
+            "line": 72
           },
           "readiness": {
             "status": "ready",
@@ -193,7 +241,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 66
+            "line": 73
           },
           "readiness": {
             "status": "ready",
@@ -213,7 +261,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 67
+            "line": 74
           },
           "readiness": {
             "status": "ready",

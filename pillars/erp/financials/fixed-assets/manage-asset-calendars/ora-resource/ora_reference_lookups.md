@@ -23,6 +23,9 @@
 
 ## Calendar DFF Resolution
 
+Apply [Shared Fixed Assets DFF Rules](../../SKILL.md#shared-fixed-assets-dff-rules)
+before the definition checks below; `NO_CONFIGURED_DFF` is a resolved outcome.
+
 Obtain one completed same-environment
 FA_MANAGE_FIXED_ASSETS_DESCRIPTIVE_FLEXFILEDS setup-data export per immutable
 batch through core.fusion-api.apps-common.descriptive-flexfields.

@@ -35,11 +35,11 @@
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "For qualify_configuration_task_composition_fsm return task_composition without GET; for verify_configuration_task_composition_fsm return task_composition_verification with original immutable intent and actual terminal job. Configuration Task Composition owns those independently bounded operations without broadening the old account/ship-to branch. After the FSM-only route check, create_account_ship_to_combined_fsm returns native_combined_create and verify_account_ship_to_combined_fsm returns native_combined_verify without GET; the bounded Combined Account and Physical Ship-To profile owns these operations. Otherwise create_account_number_fsm returns native_account_create and verify_account_number_fsm returns native_account_verify without a lookup; these operations use only their dedicated native account branch below. Likewise create_ship_to_assignment_fsm returns native_ship_to_create and verify_ship_to_assignment_fsm returns native_ship_to_verify without a lookup. create_location_code_fsm returns native_location_create and verify_location_code_fsm returns native_location_verify without a lookup. configure_initial_settings_fsm returns native_settings_configure and verify_initial_settings_fsm returns native_settings_verify without a lookup. create_document_routing_fsm returns native_routing_create and verify_document_routing_fsm returns native_routing_verify without a lookup. All other operations retain the following behavior. First apply FSM-Only Route Enforcement: runbook_rest_operation and assisted UI setup/execute return blocked locally without any external call. Otherwise only configure_document_messaging with an explicit connection invokes verify_cmksc_routing_connection_reference on the qualified current complete export supplied by its invoking workflow. Missing connection stops before operator context or routing preview. For assisted_configuration_setup outside that exact document/connection scope, assisted_configuration_verify and every other task operation return not_applicable without GET or artifact inspection.",
+          "applies_when": "When no operation is explicitly selected, for a request for one same-task package containing multiple rows or BOs, retain its entire row vector and select qualify_configuration_task_composition_fsm before narrower component branches; do not auto-split. For qualify_configuration_task_composition_fsm return task_composition without GET; for verify_configuration_task_composition_fsm return task_composition_verification with original immutable intent and actual terminal job. Configuration Task Composition owns those independently bounded operations without broadening the old account/ship-to branch. After the FSM-only route check, create_account_ship_to_combined_fsm returns native_combined_create and verify_account_ship_to_combined_fsm returns native_combined_verify without GET; the bounded Combined Account and Physical Ship-To profile owns these operations. Otherwise create_account_number_fsm returns native_account_create and verify_account_number_fsm returns native_account_verify without a lookup; these operations use only their dedicated native account branch below. Likewise create_ship_to_assignment_fsm returns native_ship_to_create and verify_ship_to_assignment_fsm returns native_ship_to_verify without a lookup. create_location_code_fsm returns native_location_create and verify_location_code_fsm returns native_location_verify without a lookup. configure_initial_settings_fsm returns native_settings_configure and verify_initial_settings_fsm returns native_settings_verify without a lookup. create_document_routing_fsm returns native_routing_create and verify_document_routing_fsm returns native_routing_verify without a lookup. All other operations retain the following behavior. First apply FSM-Only Route Enforcement: runbook_rest_operation and assisted UI setup/execute return blocked locally without any external call. Otherwise only configure_document_messaging with an explicit connection invokes verify_cmksc_routing_connection_reference on the qualified current complete export supplied by its invoking workflow. Missing connection stops before operator context or routing preview. For assisted_configuration_setup outside that exact document/connection scope, assisted_configuration_verify and every other task operation return not_applicable without GET or artifact inspection.",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 286
+            "line": 293
           },
           "readiness": {
             "status": "ready",
@@ -66,7 +66,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 226
+            "line": 233
           },
           "readiness": {
             "status": "ready",
@@ -93,7 +93,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 227
+            "line": 234
           },
           "readiness": {
             "status": "ready",
@@ -120,7 +120,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 228
+            "line": 235
           },
           "readiness": {
             "status": "ready",
@@ -147,7 +147,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 229
+            "line": 236
           },
           "readiness": {
             "status": "ready",
@@ -174,7 +174,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 230
+            "line": 237
           },
           "readiness": {
             "status": "ready",
@@ -201,7 +201,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 231
+            "line": 238
           },
           "readiness": {
             "status": "ready",
@@ -255,7 +255,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 257
+            "line": 264
           },
           "readiness": {
             "status": "ready",
@@ -305,7 +305,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 270
+            "line": 277
           },
           "readiness": {
             "status": "ready",
@@ -434,7 +434,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 232
+            "line": 239
           },
           "readiness": {
             "status": "ready",
@@ -463,7 +463,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 233
+            "line": 240
           },
           "readiness": {
             "status": "ready",
@@ -488,7 +488,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 234
+            "line": 241
           },
           "readiness": {
             "status": "ready",
@@ -513,7 +513,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 235
+            "line": 242
           },
           "readiness": {
             "status": "ready",
@@ -538,7 +538,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 394
+            "line": 401
           },
           "readiness": {
             "status": "ready",
@@ -565,7 +565,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 236
+            "line": 243
           },
           "readiness": {
             "status": "ready",
@@ -1201,7 +1201,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 628
+            "line": 635
           },
           "readiness": {
             "status": "ready",
@@ -1363,7 +1363,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 629
+            "line": 636
           },
           "readiness": {
             "status": "ready",
@@ -1456,7 +1456,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 647
+            "line": 654
           },
           "readiness": {
             "status": "ready",
@@ -1618,7 +1618,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 648
+            "line": 655
           },
           "readiness": {
             "status": "ready",
@@ -1711,7 +1711,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 758
+            "line": 765
           },
           "readiness": {
             "status": "ready",
@@ -1873,7 +1873,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 759
+            "line": 766
           },
           "readiness": {
             "status": "ready",
@@ -1966,7 +1966,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 787
+            "line": 806
           },
           "readiness": {
             "status": "ready",
@@ -2176,7 +2176,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 788
+            "line": 807
           },
           "readiness": {
             "status": "ready",
@@ -2269,7 +2269,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 811
+            "line": 830
           },
           "readiness": {
             "status": "ready",
@@ -2431,7 +2431,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 812
+            "line": 831
           },
           "readiness": {
             "status": "ready",
@@ -2523,7 +2523,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 825
+            "line": 844
           },
           "readiness": {
             "status": "ready",
@@ -2681,7 +2681,7 @@
             "CMKSC.ROUTING_REFERENCE"
           ],
           "on_failure": "stop",
-          "applies_when": "Only qualify_configuration_task_composition_fsm: apply Configuration Task Composition bounded shape, stages, explicit field states and dependency firewall before any component GET. Do not borrow new provider/location references",
+          "applies_when": "Only qualify_configuration_task_composition_fsm: apply Configuration Task Composition request-derived scope, requirement coverage, supported per-row operations, stages and explicit field states. Do not require a fixed example row count; relationship policy belongs to COMPOSITION_DESIGN",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
@@ -2699,18 +2699,43 @@
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
-            "qualified": "CMKSC.COMPOSITION_PACKAGE",
+            "qualified": "CMKSC.COMPOSITION_DESIGN",
             "blocked": "CMKSC.COMPOSITION_ISSUES"
           },
           "prerequisites": [
             "CMKSC.COMPOSITION_INPUT"
           ],
           "on_failure": "stop",
-          "applies_when": "Only qualify_configuration_task_composition_fsm: execute qualify_cmksc_task_composition and retain separate evidence for every component; no saved-provider or other standalone-parent rule is waived",
+          "applies_when": "Only the selected task composition: execute qualify_cmksc_task_composition for each requested component and preserve per-row and per-edge evidence, qualified existing references and explicitly identified intended package parents; no setup writes",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 850
+            "line": 869
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CMKSC.COMPOSITION_DESIGN",
+          "node_type": "decision",
+          "sequence": 402,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CMKSC.COMPOSITION_PACKAGE",
+            "blocked": "CMKSC.COMPOSITION_ISSUES"
+          },
+          "prerequisites": [
+            "CMKSC.COMPOSITION_REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Only the selected composition: apply Supported Same Package Account Relationship, Configuration Composition Design and Configuration Composition Qualification to the complete requested row dependency graph. A supported_account_physical edge needs no historical project bundle or exception; other edges retain per-edge qualification or explicit Task Hook exception evidence. Fixed example counts do not select or split the package; no mutation",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 179
           },
           "readiness": {
             "status": "ready",
@@ -2720,19 +2745,20 @@
         {
           "id": "CMKSC.COMPOSITION_PACKAGE",
           "node_type": "decision",
-          "sequence": 402,
+          "sequence": 403,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
             "prepare_needed": "CMKSC.COMPOSITION_PREPARE",
             "loader_ready": "CMKSC.COMPOSITION_LOAD_READY",
+            "unchanged": "CMKSC.COMPOSITION_UNCHANGED",
             "blocked": "CMKSC.COMPOSITION_ISSUES"
           },
           "prerequisites": [
-            "CMKSC.COMPOSITION_REFERENCES"
+            "CMKSC.COMPOSITION_DESIGN"
           ],
           "on_failure": "stop",
-          "applies_when": "Qualified intake/source_export returns prepare_needed. prepared_import requires Configuration Task Composition exact seven-row inventory, all per-row gates, metadata/CSV/source preservation, round-trip and immutable Core preflight. No approval or write",
+          "applies_when": "An all-unchanged settings request returns unchanged at any accepted stage without building a ZIP or Core preflight. Otherwise qualified intake/source_export returns prepare_needed. prepared_import requires Configuration Task Composition request-derived changed-row inventory, every component and design result, native metadata/member/header/type preservation, complete requirement coverage, exact round-trip, Reproducible archive and immutable Core preflight. Apply Package path and archive safety to the current stage before a package outcome. Do not auto-split, omit requested rows or write setup",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
@@ -2746,7 +2772,7 @@
         {
           "id": "CMKSC.COMPOSITION_PREPARE",
           "node_type": "terminal",
-          "sequence": 403,
+          "sequence": 404,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -2754,11 +2780,11 @@
             "CMKSC.COMPOSITION_PACKAGE"
           ],
           "on_failure": "stop",
-          "applies_when": "Return qualified retained seven-row intent to active Run Book assisted Prepare Configuration Task Composition CSV ZIP and continue preparation without another proceed question. This is not creation or approval",
+          "applies_when": "Return the qualified requested row vector and per-component results to the active Run Book assisted Prepare Configuration Task Composition CSV ZIP step; continue preparation without another proceed question. This is not creation, approval or live qualification",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 448
+            "line": 462
           },
           "readiness": {
             "status": "ready",
@@ -2768,7 +2794,7 @@
         {
           "id": "CMKSC.COMPOSITION_LOAD_READY",
           "node_type": "terminal",
-          "sequence": 404,
+          "sequence": 405,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -2776,11 +2802,11 @@
             "CMKSC.COMPOSITION_PACKAGE"
           ],
           "on_failure": "stop",
-          "applies_when": "Return one seven-row immutable native archive, exact task/target, component rule outcomes and source/intent/reference hashes to Core Data Loader and Task Hook. Preserve their authoritative approvals and initiation terminal. This is a qualification candidate, not saved-state acceptance",
+          "applies_when": "Return one immutable exact-task ZIP with request-derived changed-row counts, exact target/Run Book, all component/design results and source/intent/reference hashes to Core Data Loader and Task Hook. Preserve their approval and initiation terminal; experimental edges remain overridden, not qualified or verified",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 449
+            "line": 463
           },
           "readiness": {
             "status": "ready",
@@ -2790,7 +2816,7 @@
         {
           "id": "CMKSC.COMPOSITION_VERIFY",
           "node_type": "decision",
-          "sequence": 405,
+          "sequence": 406,
           "action_type": "evaluate_result",
           "execution_route": "local",
           "transitions": {
@@ -2801,7 +2827,7 @@
             "CMKSC.ROUTING_REFERENCE"
           ],
           "on_failure": "stop",
-          "applies_when": "Only verify_configuration_task_composition_fsm: apply Configuration Task Composition verification and partial-failure rules to bound actual result and complete original-intent/full-snapshot evidence. Compare all eight datasets; no GET, export, preparation or replay",
+          "applies_when": "Only verify_configuration_task_composition_fsm: validate Configuration Task Composition verification evidence and apply Configuration Composition Results and Recovery in ora_error_handling.md to bound actual result and complete original-intent/full-snapshot evidence. Compare all eight datasets; no GET, export, preparation or replay",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
@@ -2815,7 +2841,7 @@
         {
           "id": "CMKSC.COMPOSITION_VERIFIED",
           "node_type": "terminal",
-          "sequence": 406,
+          "sequence": 407,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -2823,11 +2849,11 @@
             "CMKSC.COMPOSITION_VERIFY"
           ],
           "on_failure": "stop",
-          "applies_when": "Return actual one-job/per-object outcomes, five created components, both selected settings dispositions, exact approved/saved cell comparisons and complete eight-object prior-row/unspecified-cell preservation. No activation, delivery, transform execution, arbitrary batching or rollback claim",
+          "applies_when": "Apply Configuration Composition Results and Recovery. Return actual one-job/per-object processing and every approved component disposition, exact original-intent/saved-cell comparisons and complete eight-object preservation coverage. Derive counts from approved intent; report partial failures and unchanged settings separately. No activation, transmission, transformation execution or rollback claim",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 450
+            "line": 464
           },
           "readiness": {
             "status": "ready",
@@ -2837,7 +2863,7 @@
         {
           "id": "CMKSC.COMPOSITION_ISSUES",
           "node_type": "terminal",
-          "sequence": 407,
+          "sequence": 408,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -2845,11 +2871,33 @@
             "CMKSC.ROUTING_REFERENCE"
           ],
           "on_failure": "stop",
-          "applies_when": "Return the exact failing composition input/reference/package/job/cell check, actual per-component saved side effects and errors, complete source/request fingerprints and safe resume context. Do not omit scope, infer approval or retry a mutation",
+          "applies_when": "Apply Configuration Composition Results and Recovery. Return the exact failing composition input/reference/package/job/cell check, actual per-component saved side effects and errors, complete source/request fingerprints and safe resume context. Do not omit scope, infer approval or retry a mutation",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 451
+            "line": 465
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CMKSC.COMPOSITION_UNCHANGED",
+          "node_type": "terminal",
+          "sequence": 409,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CMKSC.COMPOSITION_PACKAGE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply Configuration Composition Results and Recovery. Return every requested settings outcome as unchanged with current same-target row/cell evidence and no changed rows. Do not prepare an entirely header-only package, request import approval or submit a job",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 471
           },
           "readiness": {
             "status": "ready",

@@ -1,0 +1,232 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJF_MANAGE_RESOURCE_CLASS_ATTRIBUTES",
+      "task_name": "Manage Resource Classes",
+      "start_node": "PJFRC.INPUT",
+      "nodes": [
+        {
+          "id": "PJFRC.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJFRC.ARTIFACTS",
+            "invalid": "PJFRC.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Select disjoint spread or additive seeded-class request shape; reject mixed fields and unsupported operations",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 29
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFRC.ARTIFACTS",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "verified": "PJFRC.REFERENCES",
+            "issues": "PJFRC.ERROR"
+          },
+          "prerequisites": [
+            "PJFRC.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Inspect current native artifacts through inspect_resource_class_artifacts",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 51
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFRC.REFERENCES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "PJFRC.DEPENDENCIES",
+            "issues": "PJFRC.ERROR"
+          },
+          "prerequisites": [
+            "PJFRC.ARTIFACTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Spread request uses inspect_resource_class_spread_curve_artifact; additive seeded-class request uses resolve_expenditure_association; do not execute the inapplicable resolver",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 52
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFRC.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "PJFRC.DEFAULTS",
+            "blocked": "PJFRC.ERROR"
+          },
+          "prerequisites": [
+            "PJFRC.REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require only selected spread or additive seeded-class dependencies plus complete preserving native contract",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 27
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFRC.DEFAULTS",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "PJFRC.DESIGN",
+            "issues": "PJFRC.ERROR"
+          },
+          "prerequisites": [
+            "PJFRC.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Preserve existing values; additive seeded-class child uses resolved identity mappings only; infer no business reference or clock",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFRC.DESIGN",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "PJFRC.HANDOFF",
+            "blocked": "PJFRC.ERROR"
+          },
+          "prerequisites": [
+            "PJFRC.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Enforce selected spread delta or additive seeded-class delta, uniqueness and full preservation; no mixed operation",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 32
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFRC.HANDOFF",
+          "node_type": "step",
+          "sequence": 70,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PJFRC.FSM_READY",
+            "blocked": "PJFRC.ERROR"
+          },
+          "prerequisites": [
+            "PJFRC.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return selected spread or additive seeded-class preserving native preparation with explicit eligibility ownership to normal FSCR preview/approval; no import in this node",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFRC.FSM_READY",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJFRC.HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Native preparation ready for immutable preview; deferred native eligibility is not verified; not approved, submitted or business-verified",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFRC.ERROR",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return blocked or failed findings and safe next action without mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 41
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

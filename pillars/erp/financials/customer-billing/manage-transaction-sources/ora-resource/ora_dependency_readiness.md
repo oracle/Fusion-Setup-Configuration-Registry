@@ -1,6 +1,7 @@
 # Manage Transaction Sources Dependency Readiness
 
 
+
 ## Required Dependency Order
 
 | Sequence | Dependency | What Must Happen |

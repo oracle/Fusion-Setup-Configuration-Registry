@@ -1,0 +1,377 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJC_MANAGE_PROJECT_COSTING_DESCRIPTIVE_FLEXFIELDS",
+      "task_name": "Manage Project Costing Descriptive Flexfields",
+      "start_node": "CDFF.INPUT",
+      "nodes": [
+        {
+          "id": "CDFF.INPUT",
+          "node_type": "decision",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "CDFF.BASELINE",
+            "invalid": "CDFF.ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate supplied fields, operation, branch and field-presence semantics before any target action",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 320
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CDFF.BASELINE",
+          "node_type": "decision",
+          "sequence": 2,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "CDFF.ASSIGNMENTS",
+            "unresolved": "CDFF.ISSUES"
+          },
+          "prerequisites": [
+            "CDFF.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Acquire the native baseline through find_costing_flexfield_baseline; when a selected completed template has unknown helper status, reconcile through find_costing_flexfield_template_result before classifying acquisition. A not_exported result may proceed only with an independently qualified exact requested identity for REST inspection; it does not satisfy configuration preparation",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 281
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CDFF.ASSIGNMENTS",
+          "node_type": "decision",
+          "sequence": 3,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "CDFF.DEFAULTS",
+            "unresolved": "CDFF.ISSUES"
+          },
+          "prerequisites": [
+            "CDFF.BASELINE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "For new allocation or explicit definition qualification run find_costing_flexfield_assignments; for preparation also resolve find_costing_flexfield_registration and find_costing_flexfield_value_set when applicable. Other branches record these lookups Not Applicable and use the resolved outcome without claiming coverage",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 282
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CDFF.DEFAULTS",
+          "node_type": "decision",
+          "sequence": 4,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "CDFF.DEPENDENCIES",
+            "invalid": "CDFF.ISSUES"
+          },
+          "prerequisites": [
+            "CDFF.ASSIGNMENTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only branch/channel-specific defaults; retain omitted existing attributes and disclose UI resets",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 59
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CDFF.DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 5,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "CDFF.DESIGN",
+            "blocked": "CDFF.ISSUES"
+          },
+          "prerequisites": [
+            "CDFF.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate conditional registration, value-set, parameter, reporting and execution dependencies; no speculative creation",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 87
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CDFF.DESIGN",
+          "node_type": "decision",
+          "sequence": 6,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "read_only": "CDFF.READ_GATE",
+            "controlled_test": "CDFF.TEST_GATE",
+            "api_deploy": "CDFF.TEST_GATE",
+            "configuration_held": "CDFF.HOLD_GATE",
+            "invalid": "CDFF.ISSUES"
+          },
+          "prerequisites": [
+            "CDFF.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "For an FSM candidate execute Prepared Archive Ancestry Validation in ora_input_validation.md on the finished ZIP before preview; missing/mismatched/duplicate ancestors, invalid required parent values or column-order mismatch return invalid. Select the controlled FSM test, exact-target API deployment or read-only inspection; archive ancestry is Not Applicable to read-only/API-only branches; hold only missing actual prerequisites; no UI writes",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 92
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CDFF.TEST_GATE",
+          "node_type": "decision",
+          "sequence": 7,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "approved": "CDFF.TEST_VERIFY",
+            "incomplete": "CDFF.ISSUES"
+          },
+          "prerequisites": [
+            "CDFF.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "For a selected FSM import recheck native-template/composite-key order on the identical immutable ZIP before submission, then require its immutable package approval and disclosed broader-impact uncertainty acceptance; for selected API deployment require the user-confirmed exact application/code contract, verified configuration, effective privileges and concrete action-time approval; record each unselected branch Not Applicable with a reason",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "controlled-test-task-nodes",
+            "line": 134
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CDFF.TEST_VERIFY",
+          "node_type": "decision",
+          "sequence": 8,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "verified": "CDFF.DONE_TEST",
+            "incomplete": "CDFF.ISSUES"
+          },
+          "prerequisites": [
+            "CDFF.TEST_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "For a selected FSM import require reviewed native FSM result/warning logs and fresh completed saved-state export matching requested/preserved fields; DataLoader SUCCESS alone is insufficient. Verify actual persisted deployment state; verify the confirmed API target only when that operation was selected; retain unknown broader FSM impact Unverified and do not claim production isolation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "controlled-test-task-nodes",
+            "line": 135
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CDFF.READ_GATE",
+          "node_type": "decision",
+          "sequence": 9,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "verified": "CDFF.DONE_READ",
+            "incomplete": "CDFF.ISSUES"
+          },
+          "prerequisites": [
+            "CDFF.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Accept only complete declared read-only evidence; no mutation performed or inferred",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "inspection-and-general-hold-nodes",
+            "line": 142
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CDFF.HOLD_GATE",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "held": "CDFF.DONE_HELD"
+          },
+          "prerequisites": [
+            "CDFF.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the exact unresolved dependency or deployment-impact limitation for operations outside the controlled test contract; business acceptance remains a separate outcome",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "inspection-and-general-hold-nodes",
+            "line": 143
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CDFF.ISSUES",
+          "node_type": "step",
+          "sequence": 11,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "diagnosed": "CDFF.DONE_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Classify missing inputs/references, invalid requests and incomplete/failed evidence; no blind retry",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "inspection-and-general-hold-nodes",
+            "line": 144
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CDFF.DONE_READ",
+          "node_type": "terminal",
+          "sequence": 12,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CDFF.READ_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "ALL_GOOD for verified read-only inspection or planning only; never configuration success",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "inspection-and-general-hold-nodes",
+            "line": 145
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CDFF.DONE_HELD",
+          "node_type": "terminal",
+          "sequence": 13,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CDFF.HOLD_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "MISSING with status blocked, exact route precondition and configuration_submitted=false",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "inspection-and-general-hold-nodes",
+            "line": 146
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CDFF.DONE_ISSUES",
+          "node_type": "terminal",
+          "sequence": 14,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CDFF.ISSUES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return MISSING, UNSUPPORTED or FAILED as classified; preserve a safe resume stage",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "inspection-and-general-hold-nodes",
+            "line": 147
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CDFF.DONE_TEST",
+          "node_type": "terminal",
+          "sequence": 15,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CDFF.TEST_VERIFY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return verified controlled test stages, actual side effects and remaining impact/runtime evidence; never imply full production readiness",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "controlled-test-task-nodes",
+            "line": 136
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "WSH_MANAGE_SHIPPING_DOCUMENT_SEQUENCE",
+      "task_name": "Manage Shipping Document Sequences",
+      "start_node": "DOCSEQ.INPUT_SCOPE",
+      "nodes": [
+        {
+          "id": "DOCSEQ.INPUT_SCOPE",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "DOCSEQ.EVIDENCE",
+            "failed": "DOCSEQ.DIAGNOSE"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Before task preparation; passed means the exact FSM task and route are selected",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 43
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DOCSEQ.EVIDENCE",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "DOCSEQ.PREPARED",
+            "blocked": "DOCSEQ.DIAGNOSE"
+          },
+          "prerequisites": [
+            "DOCSEQ.INPUT_SCOPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Before preparation can complete; passed means canonical input needs no unimplemented local lookup",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 27
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DOCSEQ.DIAGNOSE",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "DOCSEQ.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Reached from a failed identity check or input requiring an unimplemented local conversion; classify and disclose the issue without retrying",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 50
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DOCSEQ.PREPARED",
+          "node_type": "terminal",
+          "sequence": 40,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "DOCSEQ.EVIDENCE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Canonical input needs no unimplemented local lookup; return preparation complete only, with no live execution claim",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 51
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DOCSEQ.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 50,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "DOCSEQ.DIAGNOSE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return failed for an identity/route mismatch or missing for an unresolved conversion contract; include the safe next action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 52
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

@@ -83,9 +83,11 @@ Record environment, retrieval time, business date, requested scope, filters,
 framework version, returned identities, page coverage, and response fingerprints
 in redacted project evidence. Reuse evidence only for the unchanged batch.
 
-Use current Oracle documentation for the [value-set collection](https://docs.oracle.com/en/cloud/saas/applications-common/26b/farca/op-servername-fscmrestapi-resources-11.13.18.05-valuesets-get.html),
-[child values](https://docs.oracle.com/en/cloud/saas/applications-common/26b/farca/op-servername-fscmrestapi-resources-11.13.18.05-valuesets-valuesets_id-child-values-get.html),
-and [advanced query syntax](https://docs.oracle.com/en/cloud/saas/applications-common/25c/farca/Manage_Collections.html).
+Oracle's Applications Common documentation landing page selects 26D as the
+latest available release, verified on 16-Nov-2026. Use its value-set collection,
+child values,
+and query and pagination guidance.
+Recheck the latest release when maintaining these references.
 
 ### Scoped Existing-Definition Export
 

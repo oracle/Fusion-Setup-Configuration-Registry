@@ -6,13 +6,14 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 from guarded_xlsx import GuardedWorkbook, column_index, shared_string
+from preview_storage import validate_private_preview_destination, write_private_preview_json
 
 class PreviewInputError(ValueError): pass
 NS="{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"; REL="{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"; PKG="{http://schemas.openxmlformats.org/package/2006/relationships}"
 ALIASES={"id":("id",),"label":("time slot label","label"),"name":("name","time slot name"),"status":("status",),"all_day":("all-day","all day","all_day"),"start":("start time","time start","timefrom"),"end":("end time","time end","timeto"),"business_purpose":("business purpose",),"booking_model":("booking model",),"eligible_activity_types":("eligible activity types",),"change_impact":("change impact",),"activity_types":("activity types",),"capacity_categories":("capacity categories",),"warehouse_visits":("warehouse visits",)}
-def norm(v:Any)->str:return " ".join(str(v or "").replace("\xa0"," ").strip().rstrip("*").strip().split()).casefold()
+def norm(v:Any)->str:return " ".join(str(v if v is not None else "").replace("\xa0"," ").strip().rstrip("*").strip().split()).casefold()
 col = column_index
 def _strings(z):
  try:return [''.join(x.itertext()) for x in z.xml('xl/sharedStrings.xml').findall(f'{NS}si')]
@@ -51,14 +52,17 @@ def value(row,ix,key):return row[ix[key]] if key in ix and ix[key]<len(row) else
 def boolean(v,field):
  x=norm(v)
  if x in {'true','yes','y','1','active','enabled'}:return True
- if x in {'false','no','n','0','inactive','disabled',''}:return False
+ if x in {'false','no','n','0','inactive','disabled'}:return False
  raise PreviewInputError(f'{field} must be an unambiguous boolean.')
 def as_time(v,field):
- raw=str(v or '').strip()
+ raw=str(v if v is not None else '').strip()
  try:
   n=float(raw)
-  if 0<=n<1:m=round(n*1440);return f'{m//60:02d}:{m%60:02d}'
- except ValueError:pass
+ except ValueError:n=None
+ if n is not None and 0<=n<1:
+  m=round(n*1440)
+  if m>=1440:raise PreviewInputError(f'{field} rounds outside the 24-hour clock.')
+  return f'{m//60:02d}:{m%60:02d}'
  match=re.fullmatch(r'(\d{1,2}):(\d{2})(?:\s*([AaPp][Mm]))?',raw)
  if not match:raise PreviewInputError(f'{field} must be an Excel time or HH:MM value.')
  h,m=int(match.group(1)),int(match.group(2));ampm=match.group(3)
@@ -79,8 +83,8 @@ def validate_design_rules(records:list[dict[str,Any]])->None:
  for record in records:
   rownum,label,purpose=record['rownum'],record['label'],record['businessPurpose']
   if not purpose or norm(purpose) in {'required','standard','default','n/a','na'}:raise design_error(rownum,'TS.BUSINESS_PURPOSE','Business Purpose must document a row-specific operating purpose.')
-  if not re.fullmatch(r'\d{2}-\d{2}',label):raise design_error(rownum,'TS.NAMING_AND_STATUS','Time Slot Label must use the sortable HH-HH convention, for example 08-10.')
-  if label != f"{record['start'][:2]}-{record['end'][:2]}":raise design_error(rownum,'TS.NAMING_AND_STATUS','Time Slot Label must match the bounded Start Time and End Time.')
+  if not label or len(label)>40 or label in {'.','..'} or label!=label.strip() or any(ord(c)<32 or ord(c)==127 for c in label):
+   raise design_error(rownum,'TS.NAMING_AND_STATUS','Time Slot Label must be a stable identifier of 1–40 characters without surrounding whitespace, control characters, or dot-segment identities.')
   if not record['active'] and re.search(r'customer|booking|routing|assignment|quota|api|ui',purpose,re.I):raise design_error(rownum,'TS.NAMING_AND_STATUS','A slot required by its documented purpose must be Active.')
   for activity_type in record['eligibleActivityTypes']:
    if norm(activity_type).rstrip('s') not in norm(purpose):raise design_error(rownum,'TS.ACTIVITY_TYPE_ELIGIBILITY',f'Business Purpose must explain why {activity_type!r} is eligible in this slot.')
@@ -98,15 +102,19 @@ def validate_design_rules(records:list[dict[str,Any]])->None:
 def build_preview_data(workbook_path:Path)->dict[str,Any]:
  if not workbook_path.is_file() or workbook_path.suffix.casefold()!='.xlsx':raise PreviewInputError('workbook must be an existing .xlsx file.')
  allrows=read_rows(workbook_path);first,ix=header(allrows)
- if 'business_purpose' not in ix:raise PreviewInputError('Time Slots headers must include Business Purpose.')
  requests=[];records=[];labels=set()
  for rownum,row in enumerate(allrows[first+1:],first+2):
-  if 'id' in ix and not norm(value(row,ix,'id')):continue
-  label=str(value(row,ix,'label') or '').strip()
-  if not label:continue
+  if not any(v not in (None, '') for v in row):continue
+  populated={i for i,v in enumerate(row) if v not in (None,'')}
+  counter=value(row,ix,'id') if 'id' in ix else None
+  if 'id' in ix and populated=={ix['id']} and type(counter) in (int,float,str) and str(counter).isascii() and str(counter).isdigit() and int(counter)>0:continue
+  label=str(value(row,ix,'label') or '')
+  if not label:raise PreviewInputError(f'Row {rownum}: Time Slot Label is required for a populated row.')
+  if len(label)>40 or label in {'.','..'} or label!=label.strip() or any(ord(c)<32 or ord(c)==127 for c in label):raise PreviewInputError(f'Row {rownum}: TS.NAMING_AND_STATUS: Time Slot Label must be a stable identifier of 1–40 characters without controls, surrounding whitespace or dot segments.')
   if label in labels:raise PreviewInputError(f'Row {rownum}: Time Slot Label values must be unique.')
   labels.add(label);active=boolean(value(row,ix,'status'),'Status');name=str(value(row,ix,'name') or label).strip() or label
-  if 'all_day' in ix and boolean(value(row,ix,'all_day'),'All-day'):
+  if len(name)>40:raise PreviewInputError(f'Row {rownum}: Time Slot Name must be at most 40 characters.')
+  if 'all_day' in ix and norm(value(row,ix,'all_day')) and boolean(value(row,ix,'all_day'),'All-day'):
    raise PreviewInputError(f'Row {rownum}: All-day has no documented writable Time Slots payload mapping.')
   start=as_time(value(row,ix,'start'),'Start Time');end=as_time(value(row,ix,'end'),'End Time')
   if start>=end:raise PreviewInputError(f'Row {rownum}: End Time must be after Start Time.')
@@ -115,10 +123,15 @@ def build_preview_data(workbook_path:Path)->dict[str,Any]:
   path=f'/api/field-service/configuration/v1/timeSlots/{quote(label,safe="")}';requests.append({'operationId':'put-time-slot','identity':label,'method':'PUT','path':path,'expectedStatuses':[200,201],'body':body})
   records.append({'rownum':rownum,'label':label,'active':active,'start':start,'end':end,'businessPurpose':_purpose(value(row,ix,'business_purpose')),'bookingModel':norm(value(row,ix,'booking_model')),'eligibleActivityTypes':split(value(row,ix,'eligible_activity_types'))})
  if not requests:raise PreviewInputError('No Time Slots records with a Time Slot Label were found.')
- validate_design_rules(records)
- return {'operation':'create-or-update','requests':requests,'designEvidence':records,'changeImpact':{record['label']:_purpose(value(allrows[record['rownum']-1],ix,'change_impact')) for record in records}}
+ issues=[]
+ try:validate_design_rules(records)
+ except PreviewInputError as error:issues.append({'ruleId':'TS.DESIGN_REVIEW','severity':'Warning','blockingCondition':str(error),'recommendation':'Complete booking and routing review before declaring readiness.'})
+ return {'operation':'create-or-update','requests':requests,'designValidation':{'status':'review_required' if issues else 'passed','issues':issues},'designEvidence':records,'changeImpact':{record['label']:_purpose(value(allrows[record['rownum']-1],ix,'change_impact')) for record in records}}
 def main():
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('--workbook',required=True,type=Path);p.add_argument('--output',required=True,type=Path);a=p.parse_args()
- try:a.output.parent.mkdir(parents=True,exist_ok=True);a.output.write_text(json.dumps(build_preview_data(a.workbook),indent=2,sort_keys=True)+'\n');return 0
- except PreviewInputError as e:print(f'Input validation: {e}',file=sys.stderr);return 2
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('--workbook',required=True,type=Path);p.add_argument('--output',required=True,type=Path,help='Fresh private preview JSON path inside OS temporary storage.');a=p.parse_args()
+ try:
+  validate_private_preview_destination(a.output)
+  write_private_preview_json(a.output,build_preview_data(a.workbook))
+  return 0
+ except (OSError,ValueError) as e:print(f'Input validation: {e}',file=sys.stderr);return 2
 if __name__=='__main__':raise SystemExit(main())

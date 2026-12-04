@@ -1,0 +1,213 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_IEX_MANAGE_COLLECTIONS_STRATEGIES",
+      "task_name": "Manage Collections Strategies",
+      "start_node": "STRATEGY_VALIDATE_INPUT",
+      "nodes": [
+        {
+          "id": "STRATEGY_VALIDATE_INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "STRATEGY_RESOLVE_REFERENCES",
+            "missing": "STRATEGY_RETURN_ISSUES",
+            "failed": "STRATEGY_RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "When this task is selected",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 187
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "STRATEGY_RESOLVE_REFERENCES",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "pass": "STRATEGY_CHECK_DEPENDENCIES",
+            "missing": "STRATEGY_RETURN_ISSUES",
+            "failed": "STRATEGY_RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "STRATEGY_VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "When this task is selected",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 79
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "STRATEGY_CHECK_DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "STRATEGY_APPLY_DEFAULTS",
+            "missing": "STRATEGY_RETURN_ISSUES",
+            "failed": "STRATEGY_RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "STRATEGY_RESOLVE_REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "When this task is selected",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 64
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "STRATEGY_APPLY_DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "STRATEGY_CHECK_DESIGN",
+            "missing": "STRATEGY_RETURN_ISSUES",
+            "failed": "STRATEGY_RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "STRATEGY_CHECK_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "When this task is selected",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 21
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "STRATEGY_CHECK_DESIGN",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "STRATEGY_EXECUTION_BOUNDARY",
+            "missing": "STRATEGY_RETURN_ISSUES",
+            "failed": "STRATEGY_RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "STRATEGY_APPLY_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "When this task is selected",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 46
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "STRATEGY_EXECUTION_BOUNDARY",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "STRATEGY_RULES_READY",
+            "missing": "STRATEGY_RETURN_ISSUES",
+            "failed": "STRATEGY_RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "STRATEGY_CHECK_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "When this task is selected",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 52
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "STRATEGY_RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "When a prior rule returns missing or failed",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "issue-terminal",
+            "line": 58
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "STRATEGY_RULES_READY",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "STRATEGY_EXECUTION_BOUNDARY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "All task-rule checks passed; no import success or execution approval inferred",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "issue-terminal",
+            "line": 59
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,402 @@
+[
+  {
+    "source_id": "SRC-RELEASE-26D",
+    "source_title": "Oracle Financials 26D All Books",
+    "exact_source": "https://docs.oracle.com/en/cloud/saas/financials/26d/books.html",
+    "release_revision": "26D",
+    "status": "Confirmed",
+    "authority_use": "Newest accessible reviewed Financials book index; 27A books URL was inaccessible."
+  },
+  {
+    "source_id": "SRC-CARD-MAPPING-HELP",
+    "source_title": "Mapping Rules",
+    "exact_source": "https://docs.oracle.com/en/cloud/saas/financials/26d/faiex/mapping-rules.html",
+    "release_revision": "26D",
+    "status": "Confirmed",
+    "authority_use": "Corporate card expense type lookup purpose and distinction from feed mappings and expense template mappings."
+  },
+  {
+    "source_id": "SRC-GENERIC-LOOKUPS",
+    "source_title": "Generic Lookups REST Endpoints",
+    "exact_source": "https://docs.oracle.com/en/cloud/saas/applications-common/26d/farca/api-generic-lookups.html",
+    "release_revision": "26D",
+    "status": "Confirmed",
+    "authority_use": "Generic lookup resource category; view context matters. This is not FSM import-operation evidence."
+  },
+  {
+    "source_id": "SRC-GENERIC-LOOKUPS-GET",
+    "source_title": "Get all generic lookups",
+    "exact_source": "https://docs.oracle.com/en/cloud/saas/applications-common/26d/farca/op-servername-fscmrestapi-resources-11.13.18.05-genericlookups-get.html",
+    "release_revision": "26D",
+    "status": "Confirmed",
+    "authority_use": "Read-only q/finder lookup resolution, returned links and pagination; no import authority."
+  },
+  {
+    "source_id": "SRC-SET-LOOKUPS",
+    "source_title": "Set-Enabled Lookups REST Endpoints",
+    "exact_source": "https://docs.oracle.com/en/cloud/saas/applications-common/26d/farca/api-set-enabled-lookups.html",
+    "release_revision": "26D",
+    "status": "Confirmed",
+    "authority_use": "Reference-set context is part of lookup-code identity. Applicability to this exact view remains to be qualified."
+  },
+  {
+    "source_id": "SRC-SETS-GET",
+    "source_title": "Get all set ID sets",
+    "exact_source": "https://docs.oracle.com/en/cloud/saas/applications-common/26d/farca/op-http-servername-fscmrestapi-resources-11.13.18.05-setidsets-get.html",
+    "release_revision": "26D",
+    "status": "Confirmed",
+    "authority_use": "Exact SetCodeFinder route for portable set codes and returned set identities."
+  },
+  {
+    "source_id": "SRC-LANGUAGE-GET",
+    "source_title": "Get a language",
+    "exact_source": "https://docs.oracle.com/en/cloud/saas/applications-common/26d/farca/op-http-servername-fscmrestapi-resources-11.13.18.05-languageslov-languagecode-get.html",
+    "release_revision": "26D",
+    "status": "Confirmed",
+    "authority_use": "Documented language availability endpoint; not proof of FSM SourceLang semantics."
+  },
+  {
+    "source_id": "SRC-EDM-FND-LOOKUP-VALUES-B",
+    "source_title": "FND_LOOKUP_VALUES_B",
+    "exact_source": "https://docs.oracle.com/en/cloud/saas/applications-common/26d/oedma/fndlookupvaluesb-33863.html",
+    "release_revision": "26D",
+    "status": "Confirmed",
+    "authority_use": "Physical code identity, field types/lengths and nullable columns. Enterprise/sandbox/EBR physical coordinates are not new workbook inputs or FSM keys. Read in Chrome using exact links from the expanded 26D index; web-tool retrieval failed. Retained text: public-evidence/FND_LOOKUP_VALUES_B-26D.txt"
+  },
+  {
+    "source_id": "SRC-EDM-FND-LOOKUP-VALUES-TL",
+    "source_title": "FND_LOOKUP_VALUES_TL",
+    "exact_source": "https://docs.oracle.com/en/cloud/saas/applications-common/26d/oedma/fndlookupvaluestl-33870.html",
+    "release_revision": "26D",
+    "status": "Confirmed",
+    "authority_use": "Translation key includes language and set. Meaning uniqueness is contextual. SOURCE_LANG denotes the original content language; this is not import-operation proof. Read in Chrome using exact links from the expanded 26D index; web-tool retrieval failed. Retained text: public-evidence/FND_LOOKUP_VALUES_TL-26D.txt"
+  },
+  {
+    "source_id": "SRC-EDM-FND-LOOKUP-VALUES-VL",
+    "source_title": "FND_LOOKUP_VALUES_VL",
+    "exact_source": "https://docs.oracle.com/en/cloud/saas/applications-common/26d/oedma/fndlookupvaluesvl-9125.html",
+    "release_revision": "26D",
+    "status": "Confirmed",
+    "authority_use": "Base and translation join uses type, code, view and set, restricted to session language. Read in Chrome using exact links from the expanded 26D index; web-tool retrieval failed. Retained text: public-evidence/FND_LOOKUP_VALUES_VL-26D.txt"
+  },
+  {
+    "source_id": "SRC-EDM-FND-LOOKUP-TYPES-VL",
+    "source_title": "FND_LOOKUP_TYPES_VL",
+    "exact_source": "https://docs.oracle.com/en/cloud/saas/applications-common/26d/oedma/fndlookuptypesvl-9130.html",
+    "release_revision": "26D",
+    "status": "Confirmed",
+    "authority_use": "Parent type view joins type/view translation in session language and exposes module/configuration context. Read in Chrome using exact links from the expanded 26D index; web-tool retrieval failed. Retained text: public-evidence/FND_LOOKUP_TYPES_VL-26D.txt"
+  },
+  {
+    "source_id": "SRC-EDM-FND-SETID-SETS-VL",
+    "source_title": "FND_SETID_SETS_VL",
+    "exact_source": "https://docs.oracle.com/en/cloud/saas/applications-common/26d/oedma/fndsetidsetsvl-9081.html",
+    "release_revision": "26D",
+    "status": "Confirmed",
+    "authority_use": "Reference-set view exposes SetId, SetCode and SetName in the session language. Read in Chrome using exact links from the expanded 26D index; web-tool retrieval failed. Retained text: public-evidence/FND_SETID_SETS_VL-26D.txt"
+  },
+  {
+    "source_id": "SRC-CODE-IMPORT-AM",
+    "source_title": "appsLookupServiceAMImpl.java",
+    "exact_source": "Project source register: SRC-CODE-IMPORT-AM",
+    "release_revision": "SOURCE-SNAPSHOT-a832b44f25f2; index refreshed 2026-10-29",
+    "status": "Confirmed",
+    "authority_use": "importData: fixed BO root, type and code batches, SetCode lookup and SetId injection, missing-set row warnings, readXML and transaction handling; export excludes untouched seeded codes.",
+    "distribution_note": "Exact internal evidence retained only in the project source register."
+  },
+  {
+    "source_id": "SRC-CODE-AM-DEFINITION",
+    "source_title": "appsLookupServiceAM.xml",
+    "exact_source": "Project source register: SRC-CODE-AM-DEFINITION",
+    "release_revision": "SOURCE-SNAPSHOT-a832b44f25f2; index refreshed 2026-10-29",
+    "status": "Confirmed",
+    "authority_use": "AM ViewUsage and ViewLink wiring for type/code/translation VOs and SetIdLookupVO; service capabilities. SOAP flags are not CSV physical-delete authority.",
+    "distribution_note": "Exact internal evidence retained only in the project source register."
+  },
+  {
+    "source_id": "SRC-CODE-IMPORT-VO",
+    "source_title": "LookupGenericVO.xml",
+    "exact_source": "Project source register: SRC-CODE-IMPORT-VO",
+    "release_revision": "SOURCE-SNAPSHOT-a832b44f25f2; index refreshed 2026-10-29",
+    "status": "Confirmed",
+    "authority_use": "Code import attributes, entity mappings, parent type/taxonomy read-only references, portable SetCode expression and excluded seeded rows.",
+    "distribution_note": "Exact internal evidence retained only in the project source register."
+  },
+  {
+    "source_id": "SRC-CODE-ENTITY",
+    "source_title": "LookupGenericEO.xml",
+    "exact_source": "Project source register: SRC-CODE-ENTITY",
+    "release_revision": "SOURCE-SNAPSHOT-a832b44f25f2; index refreshed 2026-10-29",
+    "status": "Confirmed",
+    "authority_use": "Four-part code key; meaning uniqueness; requiredness; lengths; EnabledFlag Y/N with entity default Y; nullable dates; StartDateActive <= EndDateActive; view/set validators.",
+    "distribution_note": "Exact internal evidence retained only in the project source register."
+  },
+  {
+    "source_id": "SRC-CODE-ENTITY-JAVA",
+    "source_title": "LookupGenericEOImpl.java",
+    "exact_source": "Project source register: SRC-CODE-ENTITY-JAVA",
+    "release_revision": "SOURCE-SNAPSHOT-a832b44f25f2; index refreshed 2026-10-29",
+    "status": "Confirmed",
+    "authority_use": "SetCode-related set compatibility validator; enabled/date/tag permission methods; import AM bypasses UI-specific updateStartDate calculation. Neither permissiveness nor a disabled UI control grants business authorization.",
+    "distribution_note": "Exact internal evidence retained only in the project source register."
+  },
+  {
+    "source_id": "SRC-CODE-UI-VO",
+    "source_title": "LookupGenericUIVO.xml",
+    "exact_source": "Project source register: SRC-CODE-UI-VO",
+    "release_revision": "SOURCE-SNAPSHOT-a832b44f25f2; index refreshed 2026-10-29",
+    "status": "Confirmed",
+    "authority_use": "UI key immutability; SetId LOV binds SetId and displays SetName. UI ViewApplicationId default is not an import default.",
+    "distribution_note": "Exact internal evidence retained only in the project source register."
+  },
+  {
+    "source_id": "SRC-SET-RESOLVER",
+    "source_title": "SetIdLookupVO.xml",
+    "exact_source": "Project source register: SRC-SET-RESOLVER",
+    "release_revision": "SOURCE-SNAPSHOT-a832b44f25f2; index refreshed 2026-10-29",
+    "status": "Confirmed",
+    "authority_use": "SetIdLooupVOCriteria compares bindSetCode to FND_SETID_SETS_VL.SetCode and returns SetId.",
+    "distribution_note": "Exact internal evidence retained only in the project source register."
+  },
+  {
+    "source_id": "SRC-FRONTEND-PAGE",
+    "source_title": "SearchGenericLookups.jsff",
+    "exact_source": "Project source register: SRC-FRONTEND-PAGE",
+    "release_revision": "SOURCE-SNAPSHOT-a832b44f25f2; index refreshed 2026-10-29",
+    "status": "Confirmed",
+    "authority_use": "Exact UI requiredness and field bindings; UpdateStartDate controls enabled/date/tag editing and deletion; DFF is context-sensitive.",
+    "distribution_note": "Exact internal evidence retained only in the project source register."
+  },
+  {
+    "source_id": "SRC-TYPE-UI-VO",
+    "source_title": "LookupTypeGenericUIVO.xml",
+    "exact_source": "Project source register: SRC-TYPE-UI-VO",
+    "release_revision": "SOURCE-SNAPSHOT-a832b44f25f2; index refreshed 2026-10-29",
+    "status": "Confirmed",
+    "authority_use": "Parent type UI choices for configuration level, reference group and taxonomy; existing task header meaning/description fields.",
+    "distribution_note": "Exact internal evidence retained only in the project source register."
+  },
+  {
+    "source_id": "SRC-TYPE-TRANSLATION-VO",
+    "source_title": "LookupTypeGenericTranslationVO.xml",
+    "exact_source": "Project source register: SRC-TYPE-TRANSLATION-VO",
+    "release_revision": "SOURCE-SNAPSHOT-a832b44f25f2; index refreshed 2026-10-29",
+    "status": "Confirmed",
+    "authority_use": "Parent type translation import mapping and audit-field protection.",
+    "distribution_note": "Exact internal evidence retained only in the project source register."
+  },
+  {
+    "source_id": "SRC-CODE-TRANSLATION-VO",
+    "source_title": "LookupGenericTranslationVO.xml",
+    "exact_source": "Project source register: SRC-CODE-TRANSLATION-VO",
+    "release_revision": "SOURCE-SNAPSHOT-a832b44f25f2; index refreshed 2026-10-29",
+    "status": "Confirmed",
+    "authority_use": "Code translation mapping to FND_LOOKUP_VALUES_TL, full parent and language coordinates, SourceLang field.",
+    "distribution_note": "Exact internal evidence retained only in the project source register."
+  },
+  {
+    "source_id": "SRC-TYPE-TRANSLATION-EO",
+    "source_title": "LookupTypeTranslationEO.xml",
+    "exact_source": "Project source register: SRC-TYPE-TRANSLATION-EO",
+    "release_revision": "SOURCE-SNAPSHOT-a832b44f25f2; index refreshed 2026-10-29",
+    "status": "Confirmed",
+    "authority_use": "Parent translation key, language/source language requiredness, meaning and description limits.",
+    "distribution_note": "Exact internal evidence retained only in the project source register."
+  },
+  {
+    "source_id": "SRC-CODE-TRANSLATION-EO",
+    "source_title": "LookupGenericTranslationEO.xml",
+    "exact_source": "Project source register: SRC-CODE-TRANSLATION-EO",
+    "release_revision": "SOURCE-SNAPSHOT-a832b44f25f2; index refreshed 2026-10-29",
+    "status": "Confirmed",
+    "authority_use": "Code translation full contextual key; required Language, SourceLang and Meaning, and their limits.",
+    "distribution_note": "Exact internal evidence retained only in the project source register."
+  },
+  {
+    "source_id": "SRC-TYPE-VO-JAVA",
+    "source_title": "LookupTypeGenericVOImpl.java",
+    "exact_source": "Project source register: SRC-TYPE-VO-JAVA",
+    "release_revision": "SOURCE-SNAPSHOT-a832b44f25f2; index refreshed 2026-10-29",
+    "status": "Confirmed",
+    "authority_use": "Constructor only; no additional custom default/validation behavior.",
+    "distribution_note": "Exact internal evidence retained only in the project source register."
+  },
+  {
+    "source_id": "SRC-CODE-VO-JAVA",
+    "source_title": "LookupGenericVOImpl.java",
+    "exact_source": "Project source register: SRC-CODE-VO-JAVA",
+    "release_revision": "SOURCE-SNAPSHOT-a832b44f25f2; index refreshed 2026-10-29",
+    "status": "Confirmed",
+    "authority_use": "Constructor only; no additional custom default/validation behavior.",
+    "distribution_note": "Exact internal evidence retained only in the project source register."
+  },
+  {
+    "source_id": "SRC-TYPE-IMPORT-VO",
+    "source_title": "LookupTypeGenericVO.xml",
+    "exact_source": "Project source register: SRC-TYPE-IMPORT-VO",
+    "release_revision": "SOURCE-SNAPSHOT-a832b44f25f2; index refreshed 2026-10-29",
+    "status": "Confirmed",
+    "authority_use": "Existing parent type import fields and read-only audit/derived permission attributes; taxonomy references and aliases.",
+    "distribution_note": "Exact internal evidence retained only in the project source register."
+  },
+  {
+    "source_id": "SRC-TYPE-ENTITY",
+    "source_title": "LookupTypeEO.xml",
+    "exact_source": "Project source register: SRC-TYPE-ENTITY",
+    "release_revision": "SOURCE-SNAPSHOT-a832b44f25f2; index refreshed 2026-10-29",
+    "status": "Confirmed",
+    "authority_use": "Parent type key, text limits, required ModuleId and entity defaults. Source-backed fields do not authorize creation of another lookup type in this task.",
+    "distribution_note": "Exact internal evidence retained only in the project source register."
+  },
+  {
+    "source_id": "SRC-TYPE-ENTITY-JAVA",
+    "source_title": "LookupTypeEOImpl.java",
+    "exact_source": "Project source register: SRC-TYPE-ENTITY-JAVA",
+    "release_revision": "SOURCE-SNAPSHOT-a832b44f25f2; index refreshed 2026-10-29",
+    "status": "Confirmed",
+    "authority_use": "Lookup configuration and insertion/deletion controls; generic import-service boundary.",
+    "distribution_note": "Exact internal evidence retained only in the project source register."
+  },
+  {
+    "source_id": "SRC-MIGRATE-UTILITIES",
+    "source_title": "MigrateUtilities.java",
+    "exact_source": "Project source register: SRC-MIGRATE-UTILITIES",
+    "release_revision": "SOURCE-SNAPSHOT-a832b44f25f2; index refreshed 2026-10-29",
+    "status": "Confirmed",
+    "authority_use": "Separate type/code batch XML files, SetId excluded from portable export, module parameter transformation is export-side only.",
+    "distribution_note": "Exact internal evidence retained only in the project source register."
+  },
+  {
+    "source_id": "SRC-SETUP-BO-SEED",
+    "source_title": "SetupBusinessObjectSD.xml",
+    "exact_source": "Project source register: SRC-SETUP-BO-SEED",
+    "release_revision": "SOURCE-SNAPSHOT-a832b44f25f2; index refreshed 2026-10-29",
+    "status": "Confirmed",
+    "authority_use": "Exact FUN_APP_GENERIC_LOOKUP BO service, FUN_APP_GENERIC_LOOKUP_CODES.xml node, alternate-key attributes LookupType, LookupCode, ViewApplicationId and SetCode. Null metadata flags do not prove field defaults.",
+    "distribution_note": "Exact internal evidence retained only in the project source register."
+  },
+  {
+    "source_id": "SRC-TASK-SEED",
+    "source_title": "SetupTaskSD.xml",
+    "exact_source": "Project source register: SRC-TASK-SEED",
+    "release_revision": "SOURCE-SNAPSHOT-a832b44f25f2; index refreshed 2026-10-29",
+    "status": "Confirmed",
+    "authority_use": "Exact task launches ManageGenericLookupTF with mode=edit and lookupType=EXM_CARD_EXPENSE_TYPE. Adjacent mapping tasks are distinct.",
+    "distribution_note": "Exact internal evidence retained only in the project source register."
+  },
+  {
+    "source_id": "SRC-BO-REFERENCE-ATTRIBUTES",
+    "source_title": "SetupBOReferenceAttributeSD.xml",
+    "exact_source": "Project source register: SRC-BO-REFERENCE-ATTRIBUTES",
+    "release_revision": "SOURCE-SNAPSHOT-a832b44f25f2; index refreshed 2026-10-29",
+    "status": "Confirmed",
+    "authority_use": "Exact BO reference-attribute entries for LookupCode, SetCode, ViewApplicationId and lookupType; reference-BO fields are null, so no resolver is invented from them.",
+    "distribution_note": "Exact internal evidence retained only in the project source register."
+  },
+  {
+    "source_id": "SRC-SET-UI-PVO",
+    "source_title": "FunSetIdSetPVO.xml",
+    "exact_source": "Project source register: SRC-SET-UI-PVO",
+    "release_revision": "SOURCE-SNAPSHOT-a832b44f25f2; index refreshed 2026-10-29",
+    "status": "Confirmed",
+    "authority_use": "UI set choices select FND_SETID_SETS_VL; actual source is a table/view, not an FND lookup type.",
+    "distribution_note": "Exact internal evidence retained only in the project source register."
+  },
+  {
+    "source_id": "SRC-UI-PAGE-DEFINITION",
+    "source_title": "SearchGenericLookupsPageDef.xml",
+    "exact_source": "Project source register: SRC-UI-PAGE-DEFINITION",
+    "release_revision": "SOURCE-SNAPSHOT-a832b44f25f2; index refreshed 2026-10-29",
+    "status": "Confirmed",
+    "authority_use": "Binds SearchGenericLookups UI tree to lookup type/code iterators and business fields.",
+    "distribution_note": "Exact internal evidence retained only in the project source register."
+  },
+  {
+    "source_id": "SRC-UI-TASK-FLOW",
+    "source_title": "ManageGenericLookupTF.xml",
+    "exact_source": "Project source register: SRC-UI-TASK-FLOW",
+    "release_revision": "SOURCE-SNAPSHOT-a832b44f25f2; index refreshed 2026-10-29",
+    "status": "Confirmed",
+    "authority_use": "Routes edit mode with inputLookupType into GenericEditFlow.",
+    "distribution_note": "Exact internal evidence retained only in the project source register."
+  },
+  {
+    "source_id": "SRC-UI-AM-IMPLEMENTATION",
+    "source_title": "appsLookupServiceAMImpl.java",
+    "exact_source": "Project source register: SRC-UI-AM-IMPLEMENTATION",
+    "release_revision": "SOURCE-SNAPSHOT-a832b44f25f2; index refreshed 2026-10-29",
+    "status": "Confirmed",
+    "authority_use": "initGenericLookupType1 and createOrUpdateLookupCode; explicit full-key match and assignment of all seven business fields. This UI/helper route is not substituted for FSM import.",
+    "distribution_note": "Exact internal evidence retained only in the project source register."
+  },
+  {
+    "source_id": "SRC-SET-UI-JAVA",
+    "source_title": "FunSetIdSetPVOImpl.java",
+    "exact_source": "Project source register: SRC-SET-UI-JAVA",
+    "release_revision": "SOURCE-SNAPSHOT-a832b44f25f2; index refreshed 2026-10-29",
+    "status": "Confirmed",
+    "authority_use": "getRowLimit returns 5000; a finite UI chooser is not an exhaustive reference-data domain.",
+    "distribution_note": "Exact internal evidence retained only in the project source register."
+  },
+  {
+    "source_id": "SRC-UI-EDIT-FLOW",
+    "source_title": "GenericEditFlow.xml",
+    "exact_source": "Project source register: SRC-UI-EDIT-FLOW",
+    "release_revision": "SOURCE-SNAPSHOT-a832b44f25f2; index refreshed 2026-10-29",
+    "status": "Confirmed",
+    "authority_use": "Initializes fixed lookup type, renders SearchGenericLookups.jsff, commits Save and rolls back Cancel.",
+    "distribution_note": "Exact internal evidence retained only in the project source register."
+  },
+  {
+    "source_id": "SRC-EDM-FND-LOOKUP-VIEWS",
+    "source_title": "FND_LOOKUP_VIEWS, Oracle Applications Common EDM 26D",
+    "exact_source": "https://docs.oracle.com/en/cloud/saas/applications-common/26d/oedma/fndlookupviews-33868.html",
+    "release_revision": "26D; reviewed 2026-10-29",
+    "status": "Confirmed",
+    "authority_use": "SET_ENABLED column definition; table documentation does not establish the selected target view value."
+  },
+  {
+    "source_id": "SRC-FSM-SEQUENCE-PRODUCER",
+    "source_title": "ConfigurationPackageAMHelper.java",
+    "exact_source": "See references/metadata-sequence-evidence.md and the reviewed primary component source.",
+    "release_revision": "SOURCE-SNAPSHOT-a78f8c53eb1d; component source; exact deployed framework revision not attested",
+    "status": "Confirmed",
+    "authority_use": "Package-local XML-file/level ordering mechanism only; task grouping is independently proven by SRC-MIGRATE-UTILITIES.",
+    "distribution_note": "Raw internal source evidence remains in the project workspace."
+  },
+  {
+    "source_id": "SRC-FSM-SEQUENCE-CONSUMER",
+    "source_title": "XmlCSVAMImpl.java",
+    "exact_source": "See references/metadata-sequence-evidence.md and the reviewed primary component source.",
+    "release_revision": "SOURCE-SNAPSHOT-1827de6b9781; component source; exact deployed framework revision not attested",
+    "status": "Confirmed",
+    "authority_use": "Package-local XML-file/level ordering mechanism only; task grouping is independently proven by SRC-MIGRATE-UTILITIES.",
+    "distribution_note": "Raw internal source evidence remains in the project workspace."
+  },
+  {
+    "source_id": "SRC-SET-AWARE-IDENTITY",
+    "source_title": "Generic lookup expanded identity child and live describe relationship",
+    "exact_source": "https://docs.oracle.com/en/cloud/saas/applications-common/26d/farca/op-servername-fscmrestapi-resources-11.13.18.05-genericlookups-genericlookups_id-get.html",
+    "release_revision": "Oracle 26D public response schema; selected-environment describe and returned child keys must be verified at execution",
+    "status": "Confirmed",
+    "authority_use": "Read-only SetId identity evidence through the exact described one-to-one four-coordinate child and independent set lookup; no DFF change authority. See references/set-aware-lookup-evidence.md.",
+    "distribution_note": "Raw environment responses and acquisition provenance remain under the active project exports."
+  },
+  {
+    "source_id": "SRC-PARENT-LABEL-COLUMN-PROJECTION",
+    "source_title": "FSM CSV header inclusion and ADF absent scalar attributes",
+    "exact_source": "Project source register: SRC-PARENT-LABEL-COLUMN-PROJECTION",
+    "release_revision": "SOURCE-SNAPSHOT-a832b44f25f2 261028.0600.S; pinned primary binary implementation",
+    "status": "Confirmed",
+    "authority_use": "Proves supplied-column inclusion and absent scalar XML semantics only. The proposed parent-label FSM update is withdrawn after live FND_DUPLICATE_LOOKUP_TYPE; omission does not qualify update-on-match for a seeded entity.",
+    "distribution_note": "Exact binary disassembly, hashes and source/export evidence retained only in the project; see lookup-type-label-updates.md for proof boundaries."
+  },
+  {
+    "source_id": "SRC-TYPE-LABEL-PATCH",
+    "source_title": "Existing generic lookup item PATCH and live Describe",
+    "exact_source": "https://docs.oracle.com/en/cloud/saas/applications-common/26d/farca/api-generic-lookups.html",
+    "release_revision": "26D public index plus selected-environment Describe and approved live readback",
+    "status": "Confirmed",
+    "authority_use": "Historical endpoint/readback observation only: one approved PATCH returned HTTP 200 and labels matched. Current label execution selects the already existing Apps Common Lookups workflow and shared REST client, with fresh target/view/Describe/identity checks and explicit approval. This observation alone grants no approval or new live result."
+  }
+]

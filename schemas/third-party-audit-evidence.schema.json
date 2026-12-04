@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FSCR third-party audit reviewer evidence",
+  "type": "object",
+  "required": ["schema_version", "records"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"enum": ["1.0", "1.1", "1.2"]},
+    "records": {"type": "array", "maxItems": 10000, "items": {"$ref": "#/$defs/record"}},
+    "coverage": {"type": "array", "maxItems": 10000, "items": {"$ref": "#/$defs/coverage"}}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"schema_version": {"enum": ["1.0", "1.1"]}}},
+      "then": {"properties": {"records": {"items": {
+        "not": {"anyOf": [
+          {"required": ["terms"]},
+          {"properties": {"disposition": {"const": "reviewed_service_terms"}}, "required": ["disposition"]}
+        ]}
+      }}}}
+    },
+    {
+      "if": {"properties": {"schema_version": {"const": "1.0"}}},
+      "then": {"properties": {"records": {"items": {
+        "not": {"anyOf": [
+          {"properties": {"disposition": {"const": "synthetic_test_input"}}, "required": ["disposition"]},
+          {"required": ["input_sha256"]}, {"required": ["consumer_path"]},
+          {"required": ["consumer_sha256"]}, {"required": ["consumer_function"]}
+        ]}
+      }}}}
+    }
+  ],
+  "$defs": {
+    "path": {"type": "string", "minLength": 1, "pattern": "^(?!/)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*:).+$"},
+    "hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "source": {"type": "string", "format": "uri", "pattern": "^https://[^/?#@]+(?:/[^?#]*)?$"},
+    "permission": {"enum": ["permitted", "prohibited", "unverified"]},
+    "terms": {
+      "type": "object",
+      "required": ["commercial_use", "share_fscr", "source_url", "source_sha256", "copyright", "obligations", "conditions"],
+      "additionalProperties": false,
+      "properties": {
+        "commercial_use": {"$ref": "#/$defs/permission"},
+        "share_fscr": {"$ref": "#/$defs/permission"},
+        "source_url": {"$ref": "#/$defs/source"},
+        "source_sha256": {"$ref": "#/$defs/hash"},
+        "copyright": {
+          "type": "array", "maxItems": 100,
+          "items": {
+            "type": "object", "required": ["holder", "years", "source_url"], "additionalProperties": false,
+            "properties": {
+              "holder": {"type": "string", "minLength": 1, "maxLength": 200},
+              "years": {"type": "string", "pattern": "^[1-9][0-9]{3}(?:-[1-9][0-9]{3})?$"},
+              "source_url": {"$ref": "#/$defs/source"}
+            }
+          }
+        },
+        "obligations": {
+          "type": "array", "maxItems": 100,
+          "items": {
+            "type": "object", "required": ["kind", "path", "sha256"], "additionalProperties": false,
+            "properties": {
+              "kind": {"enum": ["notice", "attribution"]},
+              "path": {"allOf": [{"$ref": "#/$defs/path"}, {"not": {"pattern": "!|//|/$"}}]},
+              "sha256": {"$ref": "#/$defs/hash"}
+            }
+          }
+        },
+        "conditions": {"type": "array", "maxItems": 100, "items": {"enum": ["recipient_account", "recipient_subscription"]}}
+      }
+    },
+    "record": {
+      "type": "object",
+      "required": ["path", "sha256", "component", "category", "disposition", "reviewer", "verified_at"],
+      "additionalProperties": false,
+      "properties": {
+        "path": {"$ref": "#/$defs/path"},
+        "sha256": {"$ref": "#/$defs/hash"},
+        "component": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9 @&_.+/-]{0,159}$"},
+        "category": {"enum": ["provider", "api", "library", "tool", "software", "model_code", "asset", "model"]},
+        "disposition": {"enum": ["verified_open_source", "confirmed_inclusion", "prohibited_reference", "prohibited_inclusion_path", "original_fscr", "not_software", "synthetic_test_input", "reviewed_service_terms"]},
+        "reviewer": {"type": "string", "minLength": 1},
+        "verified_at": {"type": "string", "format": "date"},
+        "version": {"type": ["string", "null"], "maxLength": 160},
+        "upstream_revision": {"type": ["string", "null"], "maxLength": 160},
+        "license_spdx": {"type": ["string", "null"], "maxLength": 160},
+        "license_sha256": {"$ref": "#/$defs/hash"},
+        "upstream_url": {"$ref": "#/$defs/source"},
+        "license_url": {"$ref": "#/$defs/source"},
+        "line": {"type": "integer", "minimum": 1},
+        "usage": {"enum": ["execution", "configuration_guidance", "mention_only"]},
+        "mediation": {"enum": ["direct", "oracle", "none"]},
+        "internal_module_path": {"$ref": "#/$defs/path"},
+        "internal_module_sha256": {"$ref": "#/$defs/hash"},
+        "input_sha256": {"$ref": "#/$defs/hash"},
+        "consumer_path": {"$ref": "#/$defs/path"},
+        "consumer_sha256": {"$ref": "#/$defs/hash"},
+        "consumer_function": {"type": "string", "pattern": "^test_[A-Za-z0-9_]{1,150}$"},
+        "terms": {"$ref": "#/$defs/terms"}
+      },
+      "allOf": [{
+        "if": {"anyOf": [{"required": ["internal_module_path"]}, {"required": ["internal_module_sha256"]}]},
+        "then": {
+          "required": ["line", "internal_module_path", "internal_module_sha256"],
+          "properties": {
+            "disposition": {"const": "original_fscr"}, "category": {"const": "library"},
+            "internal_module_path": {"pattern": "\\.py$"}
+          }
+        }
+      }, {
+        "if": {"properties": {"disposition": {"const": "synthetic_test_input"}}, "required": ["disposition"]},
+        "then": {
+          "required": ["line", "input_sha256", "consumer_path", "consumer_sha256", "consumer_function"],
+          "properties": {
+            "category": {"enum": ["library", "software"]},
+            "usage": {"const": "mention_only"},
+            "path": {"pattern": "(?:^|/)tests/", "not": {"pattern": "!"}},
+            "consumer_path": {"pattern": "(?:^|/)tests/(?:[^!]+/)*[^/!]+\\.py$"}
+          }
+        },
+        "else": {"not": {"anyOf": [
+          {"required": ["input_sha256"]}, {"required": ["consumer_path"]},
+          {"required": ["consumer_sha256"]}, {"required": ["consumer_function"]}
+        ]}}
+      }, {
+        "if": {"properties": {"disposition": {"const": "reviewed_service_terms"}}},
+        "then": {
+          "required": ["line", "terms"],
+          "not": {"anyOf": [
+            {"required": ["upstream_url"]}, {"required": ["license_url"]},
+            {"required": ["license_spdx"]}, {"required": ["license_sha256"]}
+          ]},
+          "properties": {
+            "category": {"enum": ["api", "provider"]},
+            "usage": {"enum": ["execution", "configuration_guidance"]}
+          }
+        }
+      }, {
+        "if": {"required": ["terms"]},
+        "then": {"properties": {"disposition": {"enum": ["verified_open_source", "reviewed_service_terms"]}}}
+      }, {
+        "if": {"required": ["terms"], "properties": {"disposition": {"const": "verified_open_source"}}},
+        "then": {
+          "required": ["license_url", "license_sha256"],
+          "properties": {
+            "category": {"enum": ["library", "tool", "software", "model_code"]},
+            "terms": {"properties": {"conditions": {"maxItems": 0}}}
+          }
+        }
+      }]
+    },
+    "coverage": {
+      "type": "object",
+      "required": ["path", "sha256", "reviewer", "verified_at", "disposition"],
+      "additionalProperties": false,
+      "properties": {
+        "path": {"$ref": "#/$defs/path"},
+        "sha256": {"$ref": "#/$defs/hash"},
+        "reviewer": {"type": "string", "minLength": 1},
+        "verified_at": {"type": "string", "format": "date"},
+        "disposition": {"const": "complete"}
+      }
+    }
+  }
+}

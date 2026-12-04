@@ -2,6 +2,10 @@
 """Build a Manage Expense Report Templates FSM import ZIP from a fresh export."""
 
 from __future__ import annotations
+import sys as _artifact_sys
+from pathlib import Path as _ArtifactPath
+_artifact_sys.path.insert(0, str(_ArtifactPath(__file__).resolve().parent))
+from artifact_publication import publish_files, publish_json
 
 import argparse
 import csv
@@ -516,7 +520,7 @@ def build_template_row(
         require_keys(field_behaviors, set(TEMPLATE_BEHAVIOR_FIELDS), f"Create {label} field_behaviors")
     apply_receipt_fields(row, receipt_rules, TEMPLATE_RECEIPT_FIELDS, f"{label}.receipt_rules")
     apply_behavior_fields(row, field_behaviors, TEMPLATE_BEHAVIOR_FIELDS, f"{label}.field_behaviors")
-    if cash_only and any(str(v).strip().casefold() in {"no override", "none"} for v in field_behaviors.values()):
+    if cash_only and any(isinstance(v, str) and v.strip().casefold() in {"no override", "none"} for v in field_behaviors.values()):
         raise CandidateBuildError("Template field behaviors do not accept No override.")
     default_intent = template.get("default_template_intent")
     if default_intent not in (None, "", False, "No", "no", "N", "n"):
@@ -552,7 +556,7 @@ def build_type_row(
         restricted_inputs |= {"tax_classification_code", "tax_product_category_code"}
     supplied_restricted = sorted(restricted_inputs & set(item))
     if (cash_only_no_account_or_projects or tax_fields_empty) and supplied_restricted:
-        fixed_values = "null account and tax values" if tax_fields_empty else "a null account"
+        fixed_values = "account_number with a derived ledger and null tax values" if tax_fields_empty else "account_number with a derived ledger"
         raise CandidateBuildError(
             f"{label}.expense_type cannot supply {', '.join(supplied_restricted)}; "
             f"this workbook format imports {fixed_values} with Projects disabled."
@@ -1027,7 +1031,7 @@ def build_candidate(
     if output_zip.resolve() == preview_path.resolve():
         raise CandidateBuildError("Candidate ZIP and preview output must use different paths.")
     for output in (output_zip, preview_path):
-        if output.exists():
+        if output.exists() or output.is_symlink():
             raise CandidateBuildError(f"Refusing to overwrite existing output: {output}")
     infos, members = read_baseline(baseline_zip)
     baseline_sha256 = sha256_file(baseline_zip)
@@ -1104,6 +1108,13 @@ def build_candidate(
                 cash_only_no_account_or_projects=design.get("schema_version") in {"1.3", "1.4", "1.5"},
                 tax_fields_empty=design.get("schema_version") in {"1.4", "1.5"},
             )
+            if type_operation == "create" and (
+                account is ... or account is None or (isinstance(account, str) and not account.strip())
+            ):
+                raise CandidateBuildError(
+                    f"{label}.expense_types[{type_name!r}].account_number is required for Create; "
+                    "supply the implementor-approved natural expense account."
+                )
             if account is not ...:
                 if "Segment1" not in type_fields or "LedgerName" not in type_fields:
                     raise CandidateBuildError("Fresh schema must expose Segment1 and LedgerName for an expense account.")
@@ -1163,27 +1174,18 @@ def build_candidate(
         changed_members.pop(TEMPLATE_MEMBER)
     if not any(delta["expense_types"] for delta in template_deltas):
         changed_members.pop(TYPE_MEMBER)
-    output_zip.parent.mkdir(parents=True, exist_ok=True)
-    temp_path: Path | None = None
-    try:
-        with tempfile.NamedTemporaryFile(prefix=f".{output_zip.name}.", suffix=".tmp", dir=output_zip.parent, delete=False) as temp:
-            temp_path = Path(temp.name)
-        with zipfile.ZipFile(temp_path, "w") as archive:
-            for info in infos:
-                archive.writestr(info, changed_members.get(info.filename, members[info.filename]))
-        with zipfile.ZipFile(temp_path) as archive:
-            if archive.testzip() is not None or set(archive.namelist()) != set(members):
-                raise CandidateBuildError("Candidate ZIP verification failed after construction.")
-            for name, content in members.items():
-                if name not in changed_members and archive.read(name) != content:
-                    raise CandidateBuildError(f"Protected baseline member changed unexpectedly: {name}")
-        os.replace(temp_path, output_zip)
-        temp_path = None
-    finally:
-        if temp_path is not None:
-            temp_path.unlink(missing_ok=True)
-
-    candidate_sha256 = sha256_file(output_zip)
+    candidate_buffer = io.BytesIO()
+    with zipfile.ZipFile(candidate_buffer, "w") as archive:
+        for info in infos:
+            archive.writestr(info, changed_members.get(info.filename, members[info.filename]))
+    with zipfile.ZipFile(candidate_buffer) as archive:
+        if archive.testzip() is not None or set(archive.namelist()) != set(members):
+            raise CandidateBuildError("Candidate ZIP verification failed after construction.")
+        for name, content in members.items():
+            if name not in changed_members and archive.read(name) != content:
+                raise CandidateBuildError(f"Protected baseline member changed unexpectedly: {name}")
+    candidate_bytes = candidate_buffer.getvalue()
+    candidate_sha256 = hashlib.sha256(candidate_bytes).hexdigest()
     preview = {
         "schema_version": design.get("schema_version") if design.get("schema_version") in {"1.2", "1.3", "1.4", "1.5"} else "1.1",
         "status": "candidate_built",
@@ -1215,8 +1217,8 @@ def build_candidate(
             "next_gate": "core.data-loader Task Hook validation and immutable-preview approval",
         },
     }
-    preview_path.parent.mkdir(parents=True, exist_ok=True)
-    preview_path.write_text(json.dumps(preview, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    publish_files({output_zip: candidate_bytes,
+                   preview_path: (json.dumps(preview, indent=2, ensure_ascii=False) + "\n").encode("utf-8")})
     return preview
 
 

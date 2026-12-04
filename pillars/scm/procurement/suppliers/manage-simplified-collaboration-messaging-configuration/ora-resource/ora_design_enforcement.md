@@ -133,3 +133,47 @@ Inputs; lookup mechanics belong to qualify_cmksc_fsm_initial_settings.
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
 | CMKSC.FSM_SETTINGS_DESIGN | decision | 162 | design_enforcement | changed_required->CMKSC.FSM_SETTINGS_PACKAGE;already_satisfied->CMKSC.FSM_SETTINGS_ALREADY_SATISFIED;blocked->CMKSC.FSM_SETTINGS_ISSUES | CMKSC.FSM_SETTINGS_REFERENCES | stop | Only configure_initial_settings_fsm: apply Native Initial Settings Design using qualified current rows, field states and effective values. Changed preparation and verified no-op have separate terminals; no external call, mutation or approval |
+
+## Supported Same Package Account Relationship
+
+This task contract supports construction of the bounded account/physical
+relationship. It is not a claim that a new execution has succeeded. Historical
+test artifacts remain implementation evidence, not required inputs for every
+new project. Current lookup and source-profile mechanics belong only to
+qualify_cmksc_combined_account_ship_to in ora_reference_lookups.md.
+
+| Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
+|---|---|---|---|---|---|
+| One new B2B account and one physical ship-to assignment are requested together | Blocking | qualify_cmksc_combined_account_ship_to | Current reference qualification did not return supported_account_physical for the exact selected parent and child projection | Require the current supported release/model/schema, one intended account parent, exact native parent-key equality, eligible physical location and zero account/assignment collisions. A populated customer-location variant, multiple or ambiguous parents, mismatched scope or incomplete reference evidence does not qualify | No |
+| The account/physical projection is supported_account_physical | Informational | | None for the same-package new-account relationship itself | Treat the package-local account dependency as satisfied for preparation without a historical project evidence link or experimental exception. Apply this in both the bounded two-row workflow and the full task composition; other components retain their own rules. A new project or Run Book does not invalidate this supported construction contract | No |
+| A supported account/physical package is ready for execution | Blocking | | Current package validation, Task Hook preview or exact-package Core Data Loader approval is missing, or import success is being inferred from supported construction | Retain the normal immutable-package approval and actual terminal-result/saved-state verification gates. Supported construction does not activate routing or connections, guarantee rollback, or verify this execution | No |
+
+## Configuration Composition Design
+
+These are FSCR package policy checks, not claims of Oracle importer behavior.
+The invoking Run Book owns the accepted local business row vector and its
+explicit task-rule exception decisions. Current Fusion facts remain owned by
+the existing reference resolvers; a declared row is not proof of saved setup.
+
+| Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
+|---|---|---|---|---|---|
+| A requested package contains related rows | Blocking | | Build a dependency graph using exact typed native parent keys and field mappings. Each edge must resolve to exactly one verified existing parent or one intended parent in this same task package. Missing, duplicate, conflicting or cyclic parents block the complete package. Never equate customer location, physical location, B2B account and master-account identities or invent generated IDs | Retain per-edge parent source, native key/column mapping, exact target/task and evidence fingerprints; report the precise failing row/relationship | No |
+| A parent outside Supported Same Package Account Relationship is intended in this package | Blocking | | Current same-target native relationship qualification or an explicit recorded task-rule waiver accepting this exact unqualified edge is missing. Example counts, graph readiness, metadata order and a broad package request do not qualify same-package parent resolution. Never borrow a cross-task or unfinished-import parent | First apply Supported Same Package Account Relationship when its exact component projection qualifies; otherwise apply Configuration Composition Qualification to this exact relationship and retain its evidence classification. General CSV documentation alone is not qualification. Keep an unqualified edge blocked unless the existing Task Hook exception path permits the exact experimental attempt; retain its original overridden status through preview and result | No |
+| A component contract supports the requested scope | Blocking | | Another component's defaults, transport, direction or activation choices are copied into this row, or an unrelated row is added to satisfy an example | Apply defaults per component only; retain explicit field states and require all requested connections Inactive and routing Disabled within these composition profiles | No |
+| Any row or reference is blocked | Blocking | | The request is silently split, a row is omitted, or existing configuration is replayed/recreated to satisfy a package shape | Return complete row-level findings and one next action; changing scope requires an explicit user decision and a fresh immutable preview | No |
+
+
+## Configuration Composition Qualification
+
+| Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
+|---|---|---|---|---|---|
+| A relationship outside Supported Same Package Account Relationship is claimed as verified support | Blocking | | The evidence bundle lacks exact task, supported operation, parent/child BOs, native key and reference columns, parent source, target release/model/schema fingerprints, rule/source fingerprints, immutable package fingerprint, actual terminal native result, per-object diagnostics or complete saved-reference/preservation comparison | Classify each relationship separately. Verified requires compatible inspectable native acceptance and saved-state evidence. Experimental means a permitted exact-scope test lacks that evidence. Unsupported means source-backed rejection or absent mapping; preserve the reason. Keep absent evidence experimental or blocked, never verified from a historical statement or registry readiness | No |
+| A child references an existing parent | Blocking | | The selected component lacks a supported native parent representation, its current parent identity/ownership is unresolved, or an unrequested parent row is copied from the baseline | Use the owning component profile and its current resolver to qualify exact parent keys, eligibility and any required context row. For an existing supported representation, do not require a previous project import receipt or a prior saved instance of the new child. Unsupported context-row variants still need their own contract; do not infer them from another task, metadata order or an upload acceptance | No |
+| A governed experimental relationship is requested | Blocking | | An exact-edge exception is missing, deterministic checks fail, or an exception is being used to waive unsupported mapping, ambiguous identity, authorization, package integrity or immutable approval | Retain the original finding and explicit scope in the existing Task Hook exception workflow. A waiver permits the governed attempt only; it is not capability evidence, execution approval or authority to invent field mappings. Reconcile actual saved references after the attempt | No |
+| Release, model, native mapping or rule source changes | Blocking | | Prior qualification is reused without confirming compatibility with the selected target and operation | Invalidate affected evidence only, retaining unaffected results. Resolve compatibility through existing declared lookup and artifact routes; do not infer release-wide support or issue an additional exploratory call | No |
+
+## Task Nodes
+
+| Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
+|---|---|---|---|---|---|---|---|
+| CMKSC.COMPOSITION_DESIGN | decision | 402 | design_enforcement | passed->CMKSC.COMPOSITION_PACKAGE;blocked->CMKSC.COMPOSITION_ISSUES | CMKSC.COMPOSITION_REFERENCES | stop | Only the selected composition: apply Supported Same Package Account Relationship, Configuration Composition Design and Configuration Composition Qualification to the complete requested row dependency graph. A supported_account_physical edge needs no historical project bundle or exception; other edges retain per-edge qualification or explicit Task Hook exception evidence. Fixed example counts do not select or split the package; no mutation |

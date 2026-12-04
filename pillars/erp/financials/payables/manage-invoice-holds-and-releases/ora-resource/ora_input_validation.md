@@ -28,6 +28,7 @@ Apply [defaulting policy](ora_defaulting_rules.md), [update restrictions and imp
 | Applies When | Result | Next Action | Resolver |
 |---|---|---|---|
 | Identifying a definition or reviewing a proposed name | Identity resolution is required | Follow the resolver at its declared workflow gate and retain the import_contract dependency | find_hold_code_identity |
+| EBS migration proposes new definitions | Verify types against documented, verified release-specific Fusion UI creation choices before candidate approval; offline adapter success is insufficient | Apply [EBS UI type compatibility](../SKILL.md#validate-source-types-against-the-target-before-import); no REST lookup for this list. Resolve unsupported/unverified choices before handoff; preserve existing types on updates. | verify_hold_type |
 | HoldType is supplied as a code or business label | Input must resolve to a canonical code | Use the type handling in ora_reference_lookups.md; preserve the baseline type on update |  |
 | DspDescription is supplied | Description storage is resolver-owned | Validate text here, then follow the supporting lookup contract in ora_reference_lookups.md | resolve_hold_description |
 

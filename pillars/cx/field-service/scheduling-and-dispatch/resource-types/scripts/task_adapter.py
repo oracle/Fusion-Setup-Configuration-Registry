@@ -4,17 +4,19 @@ from __future__ import annotations
 import importlib.util
 import hashlib
 import json
+import math
+from copy import deepcopy
 from pathlib import Path
 import sys
 from typing import Any
 from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT.parents[2] / "scripts"))
+sys.path.insert(0, str(ROOT.parents[1] / "scripts"))
 from task_orchestration import WorkflowBlocked, resolve_execution_route
 
 TASK_CODE = "ORA_FFS_TS_RESOURCE_TYPES"
-LANGUAGES_PATH = "/rest/ofscMetadata/v1/languages"
+LANGUAGES_PATH = "/api/field-service/configuration/v1/languages"
 # The OFSC Metadata aliases are documentation identifiers.  The shared Core
 # client does not rewrite them, so execute the supplied actual API paths.
 RESOURCE_TYPES_PATH = "/api/field-service/configuration/v1/resourceTypes"
@@ -43,6 +45,7 @@ MUTABLE_BODY_FIELDS = (
     "name",
     "role",
     "translations",
+    "features", "loadThreshold", "costOfTime", "travelAllowance", "statistic",
 )
 FEATURE_COLUMNS = {
     "routing can assign activities": ("features", "routingAssign", "routing rationale"),
@@ -77,10 +80,35 @@ CREATE_FEATURE_DEFAULTS = {
     "warehouse": False,
 }
 ROLE_FEATURE_DEFAULTS = {
-    # `bucket` is a role invariant, not an optional capability. Every other
-    # feature remains false until the workbook explicitly enables it.
-    "bucket": {"bucket": True},
+    # ResourceTypeRestrictionsResolver FIELD_RESOURCE policy fixes all three true.
+    # These create-only role flags do not enable optional routing or quota.
+    "field_resource": {"queueOwner": True, "trackLocation": True, "allowUsers": True},
+    # The Configuration API normalizes these features for the bucket role.
+    "bucket": {"bucket": True, "allowChildProviders": True, "allowUsers": True},
+    "tool": {"queueOwner": True, "trackLocation": True, "allowUsers": True, "participate": True},
+    "vehicle": {"queueOwner": True, "trackLocation": True, "allowUsers": True, "participate": True},
+    "warehouse": {"warehouse": True},
+    "organization_unit": {"allowChildProviders": True, "allowUsers": True},
+    "mnt_resource": {"queueOwner": True, "maintenanceResource": True},
 }
+
+
+def _validate_create_role_features(label: str, body: dict[str, Any]) -> None:
+    """Reject workbook choices the server would reject or silently normalize."""
+    role = body["role"]
+    fixed = {key: CREATE_FEATURE_DEFAULTS[key] for key in (
+        "queueOwner", "bucket", "trackLocation", "allowChildProviders",
+        "allowUsers", "warehouse", "maintenanceResource")}
+    fixed.update(ROLE_FEATURE_DEFAULTS[role])
+    if role in {"bucket", "organization_unit", "warehouse", "mnt_resource"}:
+        fixed.update(includeFirstTravel=False, includeFinalTravel=False)
+    if role == "mnt_resource":
+        fixed.update({key: False for key in ("contingentWorkers", "participate", "teamholder",
+            "inventoryTeam", "geolocaionTeam", "skillsTeam", "quota", "routingAssign", "notActivatedAlert")})
+    if any(body["features"][key] != value for key, value in fixed.items()):
+        raise WorkflowBlocked(f"{label}: explicit feature selections conflict with the {role} creation policy.")
+    if role not in {"field_resource", "bucket"} and body["features"]["routingAssign"]:
+        raise WorkflowBlocked(f"{label}: routing assignment is not supported for the selected role.")
 
 
 def _load_workbook_reader() -> Any:
@@ -112,7 +140,7 @@ def _canonical_json(value: Any) -> bytes:
 
 
 def _normal(value: object) -> str:
-    return " ".join(str(value or "").replace("*", "").strip().split()).casefold()
+    return " ".join(str(value if value is not None else "").replace("*", "").strip().split()).casefold()
 
 
 def _boolean(value: object, field: str) -> bool:
@@ -132,6 +160,18 @@ def _number(value: object, field: str) -> int:
     if number < 0:
         raise WorkflowBlocked(f"{field} must not be negative.")
     return number
+
+
+def _selected_travel_mode(value: object, field: str) -> int:
+    mode = _number(value, field)
+    if mode == 2:
+        raise WorkflowBlocked(
+            f"{field}: mode 2 requires positive unpaid minutes; "
+            "the workbook has no supported unpaid-minute input mapping."
+        )
+    if mode not in (0, 1):
+        raise WorkflowBlocked(f"{field} must be 0 or 1; mode 2 requires unsupported unpaid-minute input.")
+    return mode
 
 
 class ResourceTypesAdapter:
@@ -186,7 +226,7 @@ class ResourceTypesAdapter:
     def resolve_route(self, direction: str | None) -> dict[str, str]:
         return resolve_execution_route(ROOT.parent / "ora-resource" / "ora_rest_execution.md", self.task_code, direction)
 
-    def validate_design_rules(self, workbook: Path) -> None:
+    def validate_design_rules(self, workbook: Path) -> list[dict[str, str]]:
         """Execute the compiled, task-local RT gates before a preview exists."""
         registry_path = ROOT.parent / "ora-resource" / "ora_rule_registry.json"
         try:
@@ -209,15 +249,22 @@ class ResourceTypesAdapter:
             raise WorkflowBlocked("Resource Types rule registry is incomplete or has an unsafe execution order.")
         records = WORKBOOK._resource_types_rows(workbook)
         details = self._details_by_label(workbook)
+        issues = []
         for record in records:
             label = str(record["label"])
             values = record["values"]
             assert isinstance(values, dict)
-            detail = details.get(label.casefold())
-            if detail is None:
-                raise WorkflowBlocked(f"{label}: RT.VALIDATE_WORKBOOK requires a Resource Type Details row.")
+            detail = details.get(label.casefold(), {})
             role = WORKBOOK._role(values, label)
-            self._validate_record_rules(label, bool(record["active"]), role, values, detail)
+            try:
+                self._validate_record_rules(label, bool(record["active"]), role, values, detail)
+            except WorkflowBlocked as error:
+                issues.append({"ruleId": "RT.DESIGN_REVIEW", "severity": "Warning", "blockingCondition": str(error),
+                               "recommendation": "Complete the operating-model review before declaring implementation readiness."})
+        return issues
+
+    def validate_design(self, workbook: Path) -> list[dict[str, str]]:
+        return [] if self.test_payload_file else self.validate_design_rules(workbook)
 
     @staticmethod
     def _value(values: dict[str, object], field: str) -> object:
@@ -286,6 +333,16 @@ class ResourceTypesAdapter:
             payload = self._load_synthetic_test_payload(self.test_payload_file)
         else:
             payload = {"operation": "update-existing-resource-types", "requests": []}
+            records = WORKBOOK._resource_types_rows(workbook)
+            details = self._details_by_label(workbook)
+            # Explicit unsupported selections fail locally, before any GET.
+            # Omitted selections still preserve the existing baseline mode.
+            for record in records:
+                label = str(record["label"])
+                for column in ("start travel allowance", "end travel allowance"):
+                    value = details.get(label.casefold(), {}).get(column)
+                    if value not in (None, ""):
+                        _selected_travel_mode(value, f"{label}: {column}")
         languages = get(LANGUAGES_PATH, temp / "languages.json")
         if not _active_english_is_available(languages):
             raise WorkflowBlocked("Target environment does not expose an active English language.")
@@ -299,9 +356,19 @@ class ResourceTypesAdapter:
                 label = request["identity"]
                 current = get(request["path"], temp / f"baseline-{sequence}.json")
                 baselines[label] = current or {"label": label, "state": "not_found"}
+                if current is not None:
+                    if not isinstance(current, dict) or current.get("label") != label:
+                        raise WorkflowBlocked(f"{label}: matching current-state baseline is required.")
+                    preserved = self._writable_baseline(label, current)
+                    selected = request["body"]
+                    preserved.update({key: value for key, value in selected.items() if key != "translations"})
+                    from configuration_preservation import writable_translations
+                    translations = {v["language"]: v for v in preserved["translations"]}
+                    translations.update({v["language"]: v for v in writable_translations(selected["translations"])})
+                    preserved["translations"] = list(translations.values())
+                    request["body"] = preserved
         else:
-            details = self._details_by_label(workbook)
-            for sequence, record in enumerate(WORKBOOK._resource_types_rows(workbook), 1):
+            for sequence, record in enumerate(records, 1):
                 label = str(record["label"])
                 path = f"{RESOURCE_TYPES_PATH}/{quote(label, safe='')}"
                 current = get(path, temp / f"baseline-{sequence}.json")
@@ -315,7 +382,11 @@ class ResourceTypesAdapter:
                 else:
                     baseline = current
                 baselines[label] = baseline
+                if baseline.get("state") != "not_found" and self._intent_matches(label, record, details.get(label.casefold()), current):
+                    continue
                 body = self._merge_existing(label, record, details.get(label.casefold()), current)
+                if baseline.get("state") == "not_found":
+                    _validate_create_role_features(label, body)
                 if baseline.get("state") != "not_found" and not self.mismatches(body, current):
                     continue
                 payload["requests"].append(
@@ -324,7 +395,7 @@ class ResourceTypesAdapter:
                         "method": "PUT",
                         "path": path,
                         "identity": label,
-                        "expectedStatuses": [200],
+                        "expectedStatuses": [201] if baseline.get("state") == "not_found" else [200],
                         "body": body,
                         # OFSC documents this precondition for the 404 create
                         # candidate.  Existing resource types are updated
@@ -332,11 +403,14 @@ class ResourceTypesAdapter:
                         **({"headers": {"If-None-Match": label}} if baseline.get("state") == "not_found" else {}),
                     }
                 )
+        payload["unchangedCount"] = len(baselines) - len(payload["requests"])
         return payload, baselines
 
     @staticmethod
     def _new_resource_type_baseline(label: str, role: str = "field_resource") -> dict[str, Any]:
         """Build a v1 create baseline with the documented role-dependent defaults."""
+        if role not in ROLE_FEATURE_DEFAULTS:
+            raise WorkflowBlocked(f"{label}: unsupported Resource Type role for creation.")
         features = dict(CREATE_FEATURE_DEFAULTS)
         features.update(ROLE_FEATURE_DEFAULTS.get(role, {}))
         return {
@@ -347,7 +421,7 @@ class ResourceTypesAdapter:
             "features": features,
             "loadThreshold": {"units": "activity_count", "load": 0, "empty": 0},
             "costOfTime": {"workingHoursCost": 0, "overtimeSoftCost": 0, "overtimeLimit": 0, "overtimeHardCost": 0, "travelCost": 0},
-            "travelAllowance": {"startTravel": 0, "finalTravel": 0},
+            "travelAllowance": {"startTravel": 0, "finalTravel": 0, "unpaidStartTravel": None, "unpaidFinalTravel": None},
             "statistic": {"usePersonalProfileForCalc": False, "durationAffectsAvg": False, "skipDaysForStats": 0},
         }
 
@@ -356,7 +430,7 @@ class ResourceTypesAdapter:
         sheets = WORKBOOK._read_xlsx(workbook)
         rows = next((value for title, value in sheets.items() if _normal(title) == "resource type details"), None)
         if not rows:
-            raise WorkflowBlocked("Resource Type Details worksheet is required for full-fidelity updates.")
+            return {}
         header_index = next((index for index, row in enumerate(rows) if row and _normal(row[0]) == "resource type label"), None)
         if header_index is None:
             raise WorkflowBlocked("Resource Type Details worksheet requires a Resource Type Label column.")
@@ -384,104 +458,148 @@ class ResourceTypesAdapter:
         details: dict[str, object] | None,
         baseline: dict[str, Any],
     ) -> dict[str, Any]:
-        if details is None:
-            raise WorkflowBlocked(f"{label}: Resource Type Details row is required.")
-        body = {field: json.loads(json.dumps(baseline[field])) for field in MUTABLE_BODY_FIELDS if field in baseline}
+        details = details or {}
+        body = self._writable_baseline(label, baseline)
         missing = [field for field in MUTABLE_BODY_FIELDS if field not in body]
         if missing:
             raise WorkflowBlocked(f"{label}: baseline lacks mutable fields: {', '.join(missing)}.")
+        return self._apply_intent(label, record, details, body)
+
+    def _intent_matches(self, label, record, details, baseline):
+        # Comparison only: never emit raw GET fields as a replacement payload.
+        candidate = deepcopy(baseline)
+        try:
+            self._apply_intent(label, record, details or {}, candidate)
+        except (KeyError, TypeError):
+            return False  # Incomplete state must pass the strict replacement guard.
+        return not self.mismatches(candidate, baseline)
+
+    def _apply_intent(self, label, record, details, body):
         values = record["values"]
         assert isinstance(values, dict)
         body["active"] = bool(record["active"])
         body["role"] = WORKBOOK._role(values, label)
+        if body["features"].get("shiftStartMethod") == "first_action" and body["role"] != "field_resource":
+            raise WorkflowBlocked(f"{label}: first_action shiftStartMethod requires the field_resource role.")
         name = (self.english_names.get(label.casefold()) or str(values.get("english display name") or "").strip())
         if not name:
             raise WorkflowBlocked(f"{label}: English Display Name is required.")
         body["name"] = name
         body["translations"] = self._merge_english_translation(body["translations"], name)
 
-        self._block_unsupported_put_changes(label, values, details, baseline)
+        self._apply_confirmed_changes(label, values, details, body)
         return body
 
     @staticmethod
-    def _block_unsupported_put_changes(
-        label: str, values: dict[str, object], details: dict[str, object], baseline: dict[str, Any]
-    ) -> None:
-        """Fail closed when a workbook asks this endpoint to change non-public fields."""
-        features = baseline.get("features") if isinstance(baseline.get("features"), dict) else {}
-        statistic = baseline.get("statistic") if isinstance(baseline.get("statistic"), dict) else {}
-        load_threshold = baseline.get("loadThreshold") if isinstance(baseline.get("loadThreshold"), dict) else {}
+    def _writable_baseline(label: str, baseline: dict[str, Any]) -> dict[str, Any]:
+        """Project the verified write contract, never echo GET/audit metadata."""
+        from configuration_preservation import writable_translations
+        sections = {
+            "features": set(CREATE_FEATURE_DEFAULTS) | {"shiftStartMethod"},
+            "loadThreshold": {"units", "empty", "load"},
+            "costOfTime": {"workingHoursCost", "overtimeSoftCost", "overtimeLimit", "overtimeHardCost", "travelCost"},
+            "travelAllowance": {"startTravel", "finalTravel", "unpaidStartTravel", "unpaidFinalTravel"},
+            "statistic": {"usePersonalProfileForCalc", "durationAffectsAvg", "skipDaysForStats"},
+        }
+        body = {field: baseline[field] for field in ("active", "name", "role") if field in baseline}
+        body["translations"] = writable_translations(baseline.get("translations"))
+        for section, keys in sections.items():
+            source = baseline.get(section)
+            if not isinstance(source, dict):
+                raise WorkflowBlocked(f"{label}: complete baseline {section} is required to prevent default resets.")
+            optional = ({"unpaidStartTravel", "unpaidFinalTravel"} if section == "travelAllowance"
+                        else {"shiftStartMethod"} if section == "features" else set())
+            if keys - optional - source.keys():
+                raise WorkflowBlocked(f"{label}: incomplete baseline {section}; refresh its full current state.")
+            # The GET projection may expose a newer feature without a confirmed
+            # writable mapping. Do not silently lose a non-default setting.
+            if section == "features" and any(source[k] not in (False, None) for k in source.keys() - keys):
+                unknown = sorted(k for k in source.keys() - keys if source[k] not in (False, None))
+                raise WorkflowBlocked(f"{label}: unmapped enabled or non-default baseline feature keys: {', '.join(unknown)}; confirm their writable contract first.")
+            body[section] = {key: source.get(key) for key in sorted(keys)}
+        # This writable string is not a Boolean feature. Missing/null requests
+        # use the server's existing-value fallback; preserve supported values.
+        shift_start = body["features"].pop("shiftStartMethod", None)
+        if shift_start is not None:
+            if shift_start not in ("clock_in_button", "first_action"):
+                raise WorkflowBlocked(f"{label}: unsupported baseline shiftStartMethod; confirm its writable contract.")
+            if shift_start == "first_action" and body.get("role") != "field_resource":
+                raise WorkflowBlocked(f"{label}: first_action shiftStartMethod requires the field_resource role.")
+            body["features"]["shiftStartMethod"] = shift_start
+        if any(type(v) is not bool for k, v in body["features"].items() if k != "shiftStartMethod"):
+            raise WorkflowBlocked(f"{label}: baseline features must be explicit booleans.")
+        for section in ("loadThreshold", "costOfTime", "travelAllowance", "statistic"):
+            for key, value in body[section].items():
+                if key == "units":
+                    if not isinstance(value, str) or not value.strip():
+                        raise WorkflowBlocked(f"{label}: baseline loadThreshold.units is invalid.")
+                elif section == "statistic" and key != "skipDaysForStats":
+                    if type(value) is not bool:
+                        raise WorkflowBlocked(f"{label}: baseline statistic.{key} must be boolean.")
+                elif value is None and key in {"unpaidStartTravel", "unpaidFinalTravel"}:
+                    continue
+                elif type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+                    raise WorkflowBlocked(f"{label}: baseline {section}.{key} must be a non-negative number.")
+        return json.loads(json.dumps(body))
 
+    @staticmethod
+    def _apply_confirmed_changes(label, values, details, body):
+        aliases = {
+            "team participation": "resource can participate in team",
+            "resource location sharing": "share geolocation in teamwork",
+            "shared inventory": "share inventory in teamwork",
+            "work skills": "share workskills in teamwork (team-member only)",
+        }
         for column, (section, key, _) in FEATURE_COLUMNS.items():
-            source = values.get(column)
-            if source in (None, ""):
-                continue
-            requested = _boolean(source, f"{label}: {column}")
-            if requested != bool(features.get(key, False)):
-                raise WorkflowBlocked(
-                    f"{label}: {column} differs from the current state, but Resource Types PUT has no confirmed public mapping for {section}.{key}."
-                )
-
+            supplied = [values[k] for k in (column, aliases.get(column)) if k in values and values[k] not in (None, "")]
+            choices = {_boolean(v, f"{label}: {column}") for v in supplied}
+            if len(choices) > 1:
+                raise WorkflowBlocked(f"{label}: conflicting aliases for {column}.")
+            if choices:
+                body[section][key] = choices.pop()
         source = values.get("route into sub-buckets")
         if source not in (None, "") and _boolean(source, f"{label}: route into sub-buckets"):
             raise WorkflowBlocked(f"{label}: Route into Sub-Buckets has no confirmed OFSC field mapping.")
-
-        for column, (_, key) in DETAIL_FEATURE_COLUMNS.items():
-            source = details.get(column)
-            if source in (None, ""):
-                continue
-            requested = _boolean(source, f"{label}: {column}")
-            if requested != bool(statistic.get(key, False)):
-                raise WorkflowBlocked(
-                    f"{label}: {column} differs from the current state, but Resource Types PUT has no confirmed public mapping for statistic.{key}."
-                )
-
+        for column, (section, key) in DETAIL_FEATURE_COLUMNS.items():
+            if details.get(column) not in (None, ""):
+                body[section][key] = _boolean(details[column], f"{label}: {column}")
         metric = _normal(details.get("load metric"))
         metric_values = {"number of activities": "activity_count", "work hours": "work_hours", "workday percentage": "workday_percentage"}
-        if metric in metric_values and metric_values[metric] != load_threshold.get("units"):
-            raise WorkflowBlocked(f"{label}: Load Metric differs from the current state, but Resource Types PUT has no confirmed public mapping for loadThreshold.units.")
-        if metric and metric not in (*metric_values, "not applicable"):
+        if metric in metric_values:
+            units = metric_values[metric]
+            if units != "activity_count" and units != body["loadThreshold"]["units"]:
+                raise WorkflowBlocked(f"{label}: confirm the writable Load Metric enum before changing its units.")
+            body["loadThreshold"]["units"] = units
+        elif metric and metric != "not applicable":
             raise WorkflowBlocked(f"{label}: unsupported Load Metric.")
-        for column, key in (("full load threshold", "load"), ("empty load threshold", "empty")):
-            source = details.get(column)
-            if source not in (None, "") and _number(source, f"{label}: {column}") != load_threshold.get(key, 0):
-                raise WorkflowBlocked(f"{label}: {column} differs from the current state, but Resource Types PUT has no confirmed public mapping for loadThreshold.{key}.")
-
-        source = details.get("duration exclusion period (days)")
-        if source not in (None, "") and _number(source, f"{label}: Duration Exclusion Period") != statistic.get("skipDaysForStats", 0):
-            raise WorkflowBlocked(f"{label}: Duration Exclusion Period differs from the current state, but Resource Types PUT has no confirmed public mapping for statistic.skipDaysForStats.")
-
-        cost_of_time = baseline.get("costOfTime") if isinstance(baseline.get("costOfTime"), dict) else {}
-        for column, key in (("working time cost", "workingHoursCost"), ("travel cost", "travelCost")):
-            source = details.get(column)
-            if source not in (None, "") and _number(source, f"{label}: {column}") != cost_of_time.get(key, 0):
-                raise WorkflowBlocked(f"{label}: {column} differs from the current state, but Resource Types PUT has no confirmed public mapping for costOfTime.{key}.")
-
-        for column, key in (("start travel policy", "includeFirstTravel"), ("end travel policy", "includeFinalTravel")):
-            source = _normal(details.get(column))
-            if not source or source == "not specified in source":
-                continue
-            if "included" in source:
-                requested = True
-            elif "excluded" in source:
-                requested = False
-            else:
-                raise WorkflowBlocked(f"{label}: unsupported {column}.")
-            if requested != bool(features.get(key, False)):
-                raise WorkflowBlocked(f"{label}: {column} differs from the current state, but Resource Types PUT has no confirmed public mapping for features.{key}.")
+        for section, fields in {
+            "loadThreshold": {"full load threshold": "load", "empty load threshold": "empty"},
+            "statistic": {"duration exclusion period (days)": "skipDaysForStats"},
+            "costOfTime": {"working time cost": "workingHoursCost", "travel cost": "travelCost"},
+            "travelAllowance": {"start travel allowance": "startTravel", "end travel allowance": "finalTravel"},
+        }.items():
+            for column, key in fields.items():
+                if details.get(column) not in (None, ""):
+                    parse = _selected_travel_mode if section == "travelAllowance" else _number
+                    number = parse(details[column], f"{label}: {column}")
+                    if key == "skipDaysForStats" and number > 99999:
+                        raise WorkflowBlocked(f"{label}: {column} must be at most 99999.")
+                    body[section][key] = number
+        ResourceTypesAdapter._apply_travel_policy(label, body, details)
 
     @staticmethod
     def _merge_english_translation(translations: Any, name: str) -> list[dict[str, Any]]:
         if not isinstance(translations, list):
             raise WorkflowBlocked("Baseline translations must be a list.")
-        result = json.loads(json.dumps(translations))
+        from configuration_preservation import writable_translations
+        result = writable_translations(translations)
         for translation in result:
             if isinstance(translation, dict) and isinstance(translation.get("language"), str) and (
                 translation["language"].casefold() == "en" or translation["language"].casefold().startswith("en-")
             ):
                 translation["name"] = name
                 return result
-        result.append({"language": "en", "languageISO": "en-US", "name": name})
+        result.append({"language": "en", "name": name})
         return result
 
     @staticmethod
@@ -561,6 +679,7 @@ class ResourceTypesAdapter:
             requests.append({**request, "baseline": baseline})
         draft = {
             "schemaVersion": "1.0",
+            "designValidation": payload.get("designValidation"),
             "taskCode": self.task_code,
             "executionDirection": "ora_rest_execution",
             "environment": environment.strip(),
@@ -576,4 +695,20 @@ class ResourceTypesAdapter:
         }
 
     def mismatches(self, expected: dict[str, Any], actual: dict[str, Any]) -> list[str]:
-        return [field for field in MUTABLE_BODY_FIELDS if actual.get(field) != expected.get(field)]
+        differences = []
+        for field, wanted in expected.items():
+            observed = actual.get(field)
+            if field == "translations":
+                from configuration_preservation import writable_translations
+                try:
+                    observed = writable_translations(observed)
+                except WorkflowBlocked:
+                    differences.append(field)
+                    continue
+                wanted = sorted(writable_translations(wanted), key=lambda v: v["language"])
+                observed = sorted(observed, key=lambda v: v["language"])
+            if isinstance(wanted, dict) and isinstance(observed, dict):
+                observed = {key: observed.get(key) for key in wanted}
+            if observed != wanted:
+                differences.append(field)
+        return differences

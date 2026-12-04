@@ -1,6 +1,7 @@
 # Customers import verification plan
 
 
+
 Generate the exact candidate's plan with `customer_campaign_review.py plan`.
 The plan binds the archive, environment and operation and partitions every row's
 87 columns into requested-value and omitted-field effect checks. Its collection

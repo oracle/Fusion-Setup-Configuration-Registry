@@ -1,6 +1,7 @@
 # Request-scope evidence
 
 
+
 `scripts/customer_request_review.py:analyze` compares candidate ZIP bytes,
 operation, environment, a supplied attempt record and staging evidence offline.
 It performs no status call, upload, retry or Journey transition. It does not

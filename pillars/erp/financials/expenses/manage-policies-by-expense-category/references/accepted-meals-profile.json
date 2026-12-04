@@ -1,8 +1,9 @@
 {
   "profile_id": "meals-single-currency-v2",
   "observation_target": {
-    "environment": "cptcwxaqy",
-    "origin_sha256": "df74da4daacdedbedd20bb533bf45595ff9d7ce88dcd3c86b3ca5bb4507a8448",
+    "environment": null,
+    "origin": null,
+    "origin_sha256": null,
     "release": "11.13.27.01.0"
   },
   "parent_settings": {

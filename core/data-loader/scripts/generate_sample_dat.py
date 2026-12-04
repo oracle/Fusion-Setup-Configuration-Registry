@@ -6,10 +6,12 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import shutil
+import secrets
+import stat
 import sys
 import tempfile
 import urllib.parse
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -447,6 +449,27 @@ def preview_values(values: Any) -> list[str] | None:
     return list(values)
 
 
+def _sample_output_path(directory: Path, discriminator: str, suffix: str) -> Path:
+    if (
+        not discriminator or discriminator in {".", ".."}
+        or "/" in discriminator or "\\" in discriminator
+    ):
+        raise metadata.DataLoadError(
+            "artifact-persistence", "Sample discriminator must be a filename without a directory."
+        )
+    return directory.expanduser() / (discriminator + suffix)
+
+
+def _check_sample_destinations(paths: Iterable[Path]) -> None:
+    """Reject linked deliverables before writing any member of a sample set."""
+    for path in paths:
+        metadata.ensure_artifact_directory(path.parent)
+        if path.is_symlink():
+            raise metadata.DataLoadError(
+                "artifact-persistence", f"Refusing a symlink artifact destination: {path}"
+            )
+
+
 def generate_sample(
     business_object: str,
     output_dir: Path = Path.cwd(),
@@ -486,14 +509,16 @@ def generate_sample(
         include_data_loader_action=output_format == "xlsx",
         getter=getter,
     )
-    output_path = output_dir.expanduser() / (schema.discriminator + "." + output_format)
-    attribute_details_path = output_dir.expanduser() / (
-        schema.discriminator + "_attribute-details.xlsx"
+    output_path = _sample_output_path(output_dir, schema.discriminator, "." + output_format)
+    attribute_details_path = _sample_output_path(
+        output_dir, schema.discriminator, "_attribute-details.xlsx"
     )
-    key_fields_path = output_dir.expanduser() / (
-        schema.discriminator + "_key-fields.xlsx"
-    )
+    key_fields_path = _sample_output_path(output_dir, schema.discriminator, "_key-fields.xlsx")
     try:
+        _check_sample_destinations(
+            (output_path, attribute_details_path, key_fields_path)
+            if output_format == "xlsx" else (output_path, attribute_details_path)
+        )
         product_metadata = rest_sample_data.product_attribute_metadata(
             config,
             schema.discriminator,
@@ -535,8 +560,9 @@ def generate_sample(
             )
             metadata.validate_source_sections(source_sections, schema)
         else:
-            output_path.parent.mkdir(parents=True, exist_ok=True)
-            output_path.write_text(render_dat(schema, rows, operation=operation), encoding="utf-8")
+            metadata.write_private_artifact(
+                output_path, render_dat(schema, rows, operation=operation).encode("utf-8")
+            )
     except OSError as exc:
         raise metadata.DataLoadError(
             "sample-generation", f"Unable to write sample {output_format.upper()} file {output_path}: {exc}"
@@ -590,66 +616,137 @@ def _section_names(result: dict[str, Any]) -> list[str]:
     ]
 
 
+@contextmanager
+def _batch_directory(path: Path):
+    """Pin a checked directory for all batch mutations, including recovery."""
+    if not (os.open in os.supports_dir_fd and os.mkdir in os.supports_dir_fd
+            and os.rename in os.supports_dir_fd and os.unlink in os.supports_dir_fd
+            and os.rmdir in os.supports_dir_fd and os.stat in os.supports_dir_fd
+            and os.stat in os.supports_follow_symlinks and os.listdir in os.supports_fd
+            and hasattr(os, "O_NOFOLLOW")
+            and hasattr(os, "O_DIRECTORY")):
+        raise metadata.DataLoadError(
+            "artifact-persistence",
+            "Secure batch publication requires directory-relative file operations on this platform.",
+        )
+    try:
+        with metadata.artifact_directory(path) as (directory, descriptor, verify_project):
+            owned = descriptor is None
+            if owned:
+                descriptor = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+            try:
+                def verify():
+                    verify_project()
+                    if (path.resolve(strict=True) != directory
+                            or not os.path.samestat(os.fstat(descriptor), directory.stat())):
+                        raise metadata.DataLoadError(
+                            "artifact-persistence", "Sample output directory changed during publication."
+                        )
+                verify()
+                yield descriptor, directory, verify
+            finally:
+                if owned:
+                    os.close(descriptor)
+    except (OSError, RuntimeError) as error:
+        raise metadata.DataLoadError(
+            "artifact-persistence", f"Unable to access the pinned sample directory: {path}: {error}"
+        ) from error
+
+
 def _publish_sample_batch(
     staged_files: Iterable[tuple[Path, Path]], output_dir: Path
 ) -> None:
-    """Publish a validated batch and restore prior targets after a failed commit."""
+    """Publish and roll back through pinned directories, never changed aliases."""
     pairs = tuple(staged_files)
     targets = [target for _source, target in pairs]
     if len(targets) != len(set(targets)):
         raise metadata.DataLoadError(
             "sample-generation", "Generated sample files have duplicate output paths."
         )
-    for source, target in pairs:
-        if not source.is_file():
-            raise metadata.DataLoadError(
-                "sample-generation", f"Staged sample file is missing: {source.name}"
-            )
-        if target.exists() and not target.is_file():
-            raise metadata.DataLoadError(
-                "artifact-persistence", f"Sample output target is not a file: {target}"
-            )
+    if any(os.path.abspath(target.parent) != os.path.abspath(output_dir) for target in targets):
+        raise metadata.DataLoadError("artifact-persistence", "Batch targets must share the selected output directory.")
+    _check_sample_destinations(targets)
+    with ExitStack() as stack:
+        output_fd, directory, verify = stack.enter_context(_batch_directory(output_dir))
+        sources = {}
+        source_directories = {}
+        for source, _target in pairs:
+            if source.parent not in source_directories:
+                source_directories[source.parent] = stack.enter_context(_batch_directory(source.parent))
+            source_fd, _directory, check_source = source_directories[source.parent]
+            if not stat.S_ISREG(os.stat(source.name, dir_fd=source_fd, follow_symlinks=False).st_mode):
+                raise metadata.DataLoadError("sample-generation", f"Staged sample is not a regular file: {source.name}")
+            sources[source] = (source_fd, check_source)
 
-    backup_dir = Path(tempfile.mkdtemp(prefix=".data-loader-backup-", dir=output_dir))
-    backups: dict[Path, Path] = {}
-    published: list[Path] = []
-    preserve_backup = False
-    try:
-        for _source, target in pairs:
-            if target.exists():
-                backup = backup_dir / target.name
-                os.replace(target, backup)
-                backups[target] = backup
-        for source, target in pairs:
-            os.replace(source, target)
-            published.append(target)
-    except OSError as exc:
-        rollback_errors: list[str] = []
-        for target in reversed(published):
+        def target_exists(name):
             try:
-                if target.exists():
-                    target.unlink()
-            except OSError as rollback_exc:
-                rollback_errors.append(str(rollback_exc))
-        for target, backup in backups.items():
+                mode = os.stat(name, dir_fd=output_fd, follow_symlinks=False).st_mode
+            except FileNotFoundError:
+                return False
+            if stat.S_ISLNK(mode):
+                raise metadata.DataLoadError("artifact-persistence", f"Refusing a symlink artifact destination: {name}")
+            if not stat.S_ISREG(mode):
+                raise metadata.DataLoadError("artifact-persistence", f"Sample output target is not a file: {name}")
+            return True
+
+        for target in targets:
+            target_exists(target.name)
+        backup_name = ".data-loader-backup-" + secrets.token_hex(16)
+        verify()
+        os.mkdir(backup_name, mode=0o700, dir_fd=output_fd)
+        backup_fd = None
+        backups = []
+        published = []
+        preserve_backup = False
+        try:
+            backup_fd = os.open(backup_name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=output_fd)
+            for _source, target in pairs:
+                verify()
+                if target_exists(target.name):
+                    os.replace(target.name, target.name, src_dir_fd=output_fd, dst_dir_fd=backup_fd)
+                    backups.append(target.name)
+            for source, target in pairs:
+                verify()
+                source_fd, check_source = sources[source]
+                check_source()
+                target_exists(target.name)
+                os.replace(source.name, target.name, src_dir_fd=source_fd, dst_dir_fd=output_fd)
+                published.append(target.name)
+            verify()
+        except (OSError, metadata.DataLoadError) as exc:
+            rollback_errors = []
+            # Recovery deliberately uses the original handles even if their
+            # lexical aliases changed. Re-resolving paths would follow the attack.
+            for name in reversed(published):
+                try:
+                    os.unlink(name, dir_fd=output_fd)
+                except FileNotFoundError:
+                    pass
+                except OSError as error:
+                    rollback_errors.append(str(error))
+            for name in backups:
+                try:
+                    os.replace(name, name, src_dir_fd=backup_fd, dst_dir_fd=output_fd)
+                except OSError as error:
+                    rollback_errors.append(str(error))
+            preserve_backup = bool(rollback_errors)
+            details = (
+                f" Rollback issues: {'; '.join(rollback_errors)}. Recoverable backups remain at {directory / backup_name}"
+                if rollback_errors else ""
+            )
+            raise metadata.DataLoadError(
+                "artifact-persistence", f"Unable to publish the complete sample batch: {exc}.{details}"
+            ) from exc
+        finally:
             try:
-                if backup.exists():
-                    os.replace(backup, target)
-            except OSError as rollback_exc:
-                rollback_errors.append(str(rollback_exc))
-        preserve_backup = bool(rollback_errors)
-        details = (
-            f" Rollback issues: {'; '.join(rollback_errors)}. Recoverable backups remain at {backup_dir}"
-            if rollback_errors
-            else ""
-        )
-        raise metadata.DataLoadError(
-            "artifact-persistence",
-            f"Unable to publish the complete sample batch: {exc}.{details}",
-        ) from exc
-    finally:
-        if not preserve_backup:
-            shutil.rmtree(backup_dir, ignore_errors=True)
+                if backup_fd is not None and not preserve_backup:
+                    for name in os.listdir(backup_fd):
+                        os.unlink(name, dir_fd=backup_fd)
+            finally:
+                if backup_fd is not None:
+                    os.close(backup_fd)
+            if not preserve_backup:
+                os.rmdir(backup_name, dir_fd=output_fd)
 
 
 def generate_samples(
@@ -683,7 +780,7 @@ def generate_samples(
 
     destination = output_dir.expanduser()
     try:
-        destination.mkdir(parents=True, exist_ok=True)
+        metadata.ensure_artifact_directory(destination)
     except OSError as exc:
         raise metadata.DataLoadError(
             "artifact-persistence", f"Unable to create output directory {destination}: {exc}"
@@ -790,10 +887,9 @@ def generate_attribute_details(
         byte_getter=byte_getter,
         allow_attribute_schema_fallback=True,
     )
-    output_path = output_dir.expanduser() / (
-        schema.discriminator + "_attribute-details.xlsx"
-    )
+    output_path = _sample_output_path(output_dir, schema.discriminator, "_attribute-details.xlsx")
     try:
+        _check_sample_destinations((output_path,))
         product_metadata = rest_sample_data.product_attribute_metadata(
             config,
             schema.discriminator,

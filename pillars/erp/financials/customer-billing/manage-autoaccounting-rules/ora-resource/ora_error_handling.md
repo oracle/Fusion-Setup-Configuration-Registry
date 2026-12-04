@@ -1,6 +1,7 @@
 # Manage AutoAccounting Rules Error Handling
 
 
+
 ## Failure Classification
 
 | Failure | Classification | Required Response | Retry Boundary |

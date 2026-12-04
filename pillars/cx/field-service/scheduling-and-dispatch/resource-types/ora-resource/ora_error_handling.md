@@ -35,3 +35,7 @@
 |---|---|---|---|---|---|---|---|
 | RT.RETURN_SUCCESS | terminal | 12 | terminal | none | RT.CHECK_CONTRACTOR_SEPARATION | stop | The applicable Resource Type design rules pass |
 | RT.RETURN_ISSUES | terminal | 13 | terminal | none | none | stop | Workbook validation or design enforcement returns a blocker |
+
+## Diagnostic retention
+
+The shared runner saves allow-listed HTTP status/code/field and standard problem titles before temporary execution cleanup, including a failure at the first write. Project evidence includes the approval digest, failing sequence, completed count and failure class; no raw request or response body is copied there. A bounded, redacted problem-detail record is retained separately in a fresh private directory outside the repository, with directory mode 0700 and file mode 0600. The failure message identifies this private troubleshooting path. Request values, URLs and credential patterns are masked; do not publish this diagnostic as a reusable repository artifact. If the client provides no structured response, record responseAvailable=false and do not invent an API cause. No failed write is retried automatically. Previously discarded responses cannot be reconstructed by this fix.

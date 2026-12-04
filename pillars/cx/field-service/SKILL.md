@@ -60,7 +60,8 @@ applicability:
     - "All"
   fusion_releases:
     - "Current Oracle Fusion Cloud release"
-side_effects: []
+side_effects:
+  - "Persists local offering scope and token-usage metadata in the selected project workspace."
 required_privileges: []
 ---
 
@@ -88,28 +89,24 @@ Setup task count: `32`
 - `ORA_FFS_FA_MOBILE_EXPERIENCE`: Mobile Experience
 - `ORA_FFS_FA_SCHEDULING_AND_DISPATCH`: Scheduling and Dispatch
 
-### Field Service guarded workbook intake
+## Execution Responsibility Boundaries
 
-`pillars/cx/field-service/scripts/guarded_xlsx.py` provides the Field Service `GuardedWorkbook`,
-`column_index`, and `shared_string` Python interfaces for local XLSX intake.
-It bounds ZIP inflation, XML structure, worksheet allocation, string sizes,
-and elapsed parsing time before callers construct task-specific Field Service records.
-Callers use a context manager and handle `ValueError` as an input-validation
-failure. Limits are cumulative for one open workbook. Field mappings and
-business validation remain with the caller. The primitive reads local files
-only and performs no network requests, archive extraction, or writes. Using
-this primitive does not initiate a load or grant approval for execution.
+This offering skill owns scope, catalog navigation and delegation to the selected
+functional-area skill. Execution routes belong to the individual task workflows;
+there is no offering-wide direct-API, Data Loader or ESS default.
 
-Architecture exception `FFS-LAYER-001` is accepted by the user for this helper
-and its six Field Service consumers. The bounded reader remains owned and
-maintained inside Field Service. This exception concerns placement only; it
-does not waive input limits, adversarial tests, approval checks, or other
-security findings.
+The six packaged direct Spectra Configuration API tasks are owned by
+[Scheduling and Dispatch](scheduling-and-dispatch/SKILL.md). Its local runtime
+owns their workbook validation, immutable previews, task approval, no-retry
+execution and verification through the declared Core clients.
 
-### Typed REST read failures
+[Users and Security](users-and-security/SKILL.md) retains its task-specific
+Data Loader, FSM and ESS delegation. It does not import or invoke the Scheduling
+and Dispatch API runtime. Catalog tasks without a packaged workflow remain
+explicit planning gaps; an API route must not be inferred for them.
 
-`scripts/rest_client_status.py` delegates to the existing Core REST client and
-returns a small JSON error envelope based on its typed HTTP exception. The
-shared task runner treats only an authoritative numeric HTTP 404 as absence.
-Response-body text and authentication diagnostics cannot establish a creation
-baseline. The adapter adds no authentication, transport, or retry mechanism.
+Keep general project initialization, prevalidation, authentication and Run Book
+creation in their selected router/shared/Core workflows. Each execution model
+retains its own input, identity, privilege, approval, failure and security checks.
+An unsupported task route blocks only the selected task; do not substitute a
+sibling functional area's executor.

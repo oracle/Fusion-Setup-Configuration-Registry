@@ -132,14 +132,14 @@ def main():
     args = parser.parse_args()
     try:
         project = args.project_root.absolute()
-        paths = intake.module('artifact_paths', intake.REPO / 'core/project-mgmt/artifact-registry-manager/scripts/project_artifact_paths.py')
+        paths = intake.module('expenses_ebs_artifacts', intake.EXPENSES / 'scripts/ebs_artifacts.py')
         # Validate project identity even for a no-write run, without reserving a file.
-        paths.validate_artifact_path(project / 'artifacts' / 'ebs-tax-preflight-unused.json', project)
+        paths.validate_artifact_path(project / 'artifacts' / 'ebs-tax-preflight-unused.json', project, repository_root=intake.REPO)
         intake.require(args.baseline_zip.resolve().is_relative_to(project / 'exports'), 'Baseline must be a current-project export')
         intake.require(bool(args.output_zip) == bool(args.report), 'A written candidate requires a new companion report; dry-run writes neither')
         if args.output_zip:
-            paths.validate_artifact_path(args.output_zip.absolute(), project)
-            paths.validate_artifact_path(args.report.absolute(), project)
+            paths.validate_artifact_path(args.output_zip.absolute(), project, repository_root=intake.REPO)
+            paths.validate_artifact_path(args.report.absolute(), project, repository_root=intake.REPO)
             intake.require(args.output_zip.absolute() != args.report.absolute(), 'Distinct ZIP and report paths required')
         qualification = json.loads(args.qualification_decision.read_text()) if args.qualification_decision else None
         decisions = json.loads(args.decisions.read_text())
@@ -152,10 +152,9 @@ def main():
         candidate, report = prepare(args.input.read_bytes(), args.environment, decisions,
                                     args.baseline_zip.read_bytes(), qualification)
         if args.output_zip and candidate is not None:
-            paths.validate_artifact_path(args.output_zip.absolute(), project)
-            args.output_zip.parent.mkdir(parents=True, exist_ok=True)
-            with args.output_zip.open('xb') as handle:
-                handle.write(candidate)
+            paths.validate_artifact_path(args.output_zip.absolute(), project, repository_root=intake.REPO)
+            with paths.artifact_directory(args.output_zip.absolute().parent, project, repository_root=intake.REPO) as directory:
+                paths.publish_bytes(directory, args.output_zip.name, candidate)
         if args.report:
             inputs = [args.input, args.decisions, args.baseline_zip]
             intake.persist_report(report, args.report.absolute(), project, inputs,

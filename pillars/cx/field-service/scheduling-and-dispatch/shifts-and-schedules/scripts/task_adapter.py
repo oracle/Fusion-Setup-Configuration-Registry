@@ -8,13 +8,13 @@ import zipfile
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 from xml.etree import ElementTree as ET
 
 import sys
 
 TASK_ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(TASK_ROOT.parents[1] / "scripts"))
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
+sys.path.insert(0, str(TASK_ROOT.parent / "scripts"))
 from guarded_xlsx import GuardedWorkbook, column_index, shared_string
 from task_orchestration import WorkflowBlocked, resolve_execution_route
 
@@ -42,7 +42,7 @@ def _workbook_rows(workbook: Path) -> list[dict[str, Any]]:
             book = archive.xml("xl/workbook.xml")
             sheet = next((s for s in book.findall(f".//{NS}sheet") if s.attrib.get("name") == "Shift Items REST Payload"), None)
             if sheet is None:
-                raise WorkflowBlocked("Workbook has no 'Shift Items REST Payload' worksheet.")
+                return []
             target = paths.get(sheet.attrib.get("{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id", ""))
             if not target:
                 raise WorkflowBlocked("Shift Items REST Payload worksheet relationship is unreadable.")
@@ -89,7 +89,7 @@ def _named_rows(workbook: Path, sheet_name: str, first_header: str) -> list[dict
             book = archive.xml("xl/workbook.xml")
             sheet = next((s for s in book.findall(f".//{NS}sheet") if s.attrib.get("name") == sheet_name), None)
             if sheet is None:
-                raise WorkflowBlocked(f"Workbook has no '{sheet_name}' worksheet.")
+                return []
             target = paths.get(sheet.attrib.get("{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id", ""))
             if not target:
                 raise WorkflowBlocked(f"{sheet_name} worksheet relationship is unreadable.")
@@ -104,7 +104,7 @@ def _named_rows(workbook: Path, sheet_name: str, first_header: str) -> list[dict
                 raw = cell.findtext(f"{NS}v")
                 values[index] = shared_string(shared, raw) if cell.attrib.get("t") == "s" and raw is not None else ("".join(cell.itertext()) if cell.attrib.get("t") == "inlineStr" else raw)
             rows.append(values)
-        header_at = next((i for i, row in enumerate(rows) if row and str(row[0]).strip().rstrip("*").casefold() == first_header.casefold()), None)
+        header_at = next((i for i, row in enumerate(rows) if row and str(row[0]).strip().rstrip("*").casefold() in {first_header.casefold(), "label"}), None)
         if header_at is None:
             raise WorkflowBlocked(f"{sheet_name} worksheet has no '{first_header}' header.")
         headers = [str(value).strip().rstrip("*").strip() if value is not None else "" for value in rows[header_at]]
@@ -120,7 +120,7 @@ def _text(row: dict[str, Any], field: str) -> str:
 
 
 def _issue(rule_id: str, condition: str, correction: str) -> dict[str, str]:
-    return {"ruleId": rule_id, "severity": "Error", "blockingCondition": condition, "recommendation": correction}
+    return {"ruleId": rule_id, "severity": "Warning", "blockingCondition": condition, "recommendation": correction}
 
 
 def _integer(value: Any, field: str, row: int) -> int:
@@ -153,9 +153,9 @@ def _boolean(value: Any, field: str, row: int) -> bool:
 
 
 def _label(value: Any, field: str, row: int) -> str:
-    label = str(value or "").strip()
-    if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", label):
-        raise WorkflowBlocked(f"Row {row}: {field} must be an API-safe label beginning with a letter.")
+    label = str(value or "")
+    if not label or len(label) > 32 or label != label.strip() or label in {".", ".."} or any(ord(c) < 32 or ord(c) == 127 for c in label):
+        raise WorkflowBlocked(f"Row {row}: {field} must be a stable identifier of 1–32 characters without surrounding whitespace, controls or dot segments.")
     return label
 
 
@@ -237,9 +237,9 @@ class ShiftsAndSchedulesAdapter:
         schedules = _named_rows(workbook, "Work Schedules", "Runtime ID")
         shifts = _named_rows(workbook, "Shifts", "Work Schedule Label")
         item_rows = _workbook_rows(workbook)
-        if not item_rows:
-            raise WorkflowBlocked("Shift Items REST Payload table has no request rows.")
-        missing_columns = REQUIRED - set(item_rows[0])
+        if not (schedules or shifts or item_rows):
+            raise WorkflowBlocked("No work schedule, shift or schedule-item rows were supplied.")
+        missing_columns = REQUIRED - set(item_rows[0]) if item_rows else set()
         if missing_columns:
             raise WorkflowBlocked(f"Shift Items REST Payload table is missing required columns: {', '.join(sorted(missing_columns))}.")
         # Resolve each concrete Configuration API parent. A structured label
@@ -258,17 +258,14 @@ class ShiftsAndSchedulesAdapter:
             if label in schedule_labels:
                 raise WorkflowBlocked(f"Row {row_number}: duplicate work schedule label {label}.")
             schedule_labels.add(label)
-            path = f"{WORK_SCHEDULES_PATH}/{label}"
+            path = f"{WORK_SCHEDULES_PATH}/{quote(label, safe='')}"
             baseline_key = f"workSchedule:{label}"
-            body = {"name": name, "active": _boolean(row.get("Active") or row.get("Status"), "Active", row_number)}
+            body = {"name": name, "active": _boolean(row.get("Active") if row.get("Active") not in (None, "") else row.get("Status"), "Active", row_number)}
             requests.append({"method": "PUT", "path": path, "verifyPath": path, "identity": baseline_key,
                              "resourceType": "workSchedule", "body": body, "parentLabel": label})
 
         for row_number, row in enumerate(shifts, 2):
             label = _label(row.get("Label"), "Shift Label", row_number)
-            schedule_label = _label(row.get("Work Schedule Label"), "Work Schedule Label", row_number)
-            if schedule_label not in schedule_labels:
-                raise WorkflowBlocked(f"Row {row_number}: shift {label} references unknown work schedule {schedule_label}.")
             name = _text(row, "Name")
             shift_type = _text(row, "Type").casefold().replace(" ", "-")
             if not name or shift_type not in {"regular", "on-call"}:
@@ -277,16 +274,21 @@ class ShiftsAndSchedulesAdapter:
                 raise WorkflowBlocked(f"Row {row_number}: duplicate shift label {label}.")
             shift_labels.add(label)
             shift_details[label] = {"type": shift_type, "decoration": _text(row, "Decoration").casefold()}
-            path = f"{SHIFTS_PATH}/{label}"
+            path = f"{SHIFTS_PATH}/{quote(label, safe='')}"
             baseline_key = f"shift:{label}"
-            body: dict[str, Any] = {"name": name, "active": _boolean(row.get("Active") or row.get("Status"), "Active", row_number),
+            body: dict[str, Any] = {"name": name, "active": _boolean(row.get("Active") if row.get("Active") not in (None, "") else row.get("Status"), "Active", row_number),
                                     "type": shift_type, "workTimeStart": _text(row, "Start Time"), "workTimeEnd": _text(row, "End Time")}
             if not body["workTimeStart"] or not body["workTimeEnd"]:
                 raise WorkflowBlocked(f"Row {row_number}: Start Time and End Time are required.")
+            for field in ("workTimeStart", "workTimeEnd"):
+                if not re.fullmatch(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]", body[field]):
+                    raise WorkflowBlocked(f"Row {row_number}: {field} must use HH:MM in 00:00–23:59.")
             if _text(row, "Points Limit"):
                 body["points"] = _integer(row.get("Points Limit"), "Points Limit", row_number)
             decoration = _text(row, "Decoration").casefold()
             if shift_type == "on-call":
+                if "points" in body:
+                    raise WorkflowBlocked(f"Row {row_number}: Points Limit is not allowed for an on-call shift.")
                 if decoration not in ON_CALL_DECORATIONS:
                     raise WorkflowBlocked(f"Row {row_number}: on-call shift Decoration must be one of {', '.join(sorted(ON_CALL_DECORATIONS))}.")
                 body["decoration"] = decoration
@@ -295,12 +297,16 @@ class ShiftsAndSchedulesAdapter:
             requests.append({"method": "PUT", "path": path, "verifyPath": path, "identity": baseline_key,
                              "resourceType": "shift", "body": body, "parentLabel": label})
 
+        referenced_schedules: set[str] = set()
+        referenced_shifts: set[str] = set()
         for row_number, row in enumerate(item_rows, 6):
             operation = str(row.get("operation") or "").upper()
             schedule_label = _label(row.get("work_schedule_label"), "work_schedule_label", row_number)
-            if operation not in {"POST", "PUT", "DELETE"} or schedule_label not in schedule_labels:
-                raise WorkflowBlocked(f"Row {row_number}: operation must be POST, PUT, or DELETE and work_schedule_label must identify a workbook schedule.")
-            base = f"{WORK_SCHEDULES_PATH}/{schedule_label}/items"
+            if operation not in {"POST", "PUT", "DELETE"}:
+                raise WorkflowBlocked(f"Row {row_number}: operation must be POST, PUT, or DELETE.")
+            if schedule_label not in schedule_labels:
+                referenced_schedules.add(schedule_label)
+            base = f"{WORK_SCHEDULES_PATH}/{quote(schedule_label, safe='')}/items"
             item_id = _integer(row.get("itemId"), "itemId", row_number) if operation in {"PUT", "DELETE"} else None
             if operation == "POST" and _text(row, "itemId"):
                 raise WorkflowBlocked(f"Row {row_number}: itemId is OFSC-generated for POST and must be blank.")
@@ -321,12 +327,13 @@ class ShiftsAndSchedulesAdapter:
                         raise WorkflowBlocked(f"Row {row_number}: endDate cannot precede startDate.")
                 if item_type == "shift":
                     shift_label = _label(row.get("shiftLabel"), "shiftLabel", row_number)
-                    if shift_label not in shift_labels:
-                        raise WorkflowBlocked(f"Row {row_number}: shiftLabel {shift_label} must identify a workbook shift.")
                     body["label"] = shift_label
-                    body["shiftType"] = shift_details[shift_label]["type"]
-                    if body["shiftType"] == "on-call":
-                        body["decoration"] = shift_details[shift_label]["decoration"]
+                    if shift_label not in shift_labels:
+                        referenced_shifts.add(shift_label)
+                    else:
+                        body["shiftType"] = shift_details[shift_label]["type"]
+                        if body["shiftType"] == "on-call":
+                            body["decoration"] = shift_details[shift_label]["decoration"]
                 else:
                     reason = _text(row, "nonWorkingReasonLabel")
                     if not reason:
@@ -339,6 +346,8 @@ class ShiftsAndSchedulesAdapter:
                 if repeat_type:
                     if repeat_type not in {"daily", "weekly", "yearly"}:
                         raise WorkflowBlocked(f"Row {row_number}: repeatType must be daily, weekly, or yearly.")
+                    if repeat_type == "yearly" and "endDate" not in body:
+                        raise WorkflowBlocked(f"Row {row_number}: yearly recurrence requires endDate as well as startDate.")
                     recurrence: dict[str, Any] = {"type": repeat_type, "every": 1, "startDate": body["startDate"], "endDate": body.get("endDate", "")}
                     if repeat_type == "weekly":
                         names = {"mon":"monday","tue":"tuesday","wed":"wednesday","thu":"thursday","fri":"friday","sat":"saturday","sun":"sunday"}
@@ -346,11 +355,37 @@ class ShiftsAndSchedulesAdapter:
                     body["recurrence"] = recurrence
                 request["body"] = body
             requests.append(request)
+        # Assignment-only input references existing metadata. Resolve it without
+        # creating or rewriting parents absent from the selected workbook scope.
+        for label in sorted(referenced_schedules):
+            baseline = get(f"{WORK_SCHEDULES_PATH}/{quote(label, safe='')}", temp / f"reference-{len(baselines) + 1}.json")
+            if not isinstance(baseline, dict):
+                raise WorkflowBlocked("Referenced work schedule does not exist; supply its metadata row to create it.")
+            baselines[f"workSchedule:{label}"] = baseline
+        for label in sorted(referenced_shifts):
+            baseline = get(f"{SHIFTS_PATH}/{quote(label, safe='')}", temp / f"reference-{len(baselines) + 1}.json")
+            if not isinstance(baseline, dict) or baseline.get("type") not in {"regular", "on-call"}:
+                raise WorkflowBlocked("Referenced shift is absent or lacks a valid type; supply its metadata row to create it.")
+            if baseline["type"] == "on-call" and baseline.get("decoration") not in ON_CALL_DECORATIONS:
+                raise WorkflowBlocked("Referenced on-call shift lacks a valid decoration.")
+            baselines[f"shift:{label}"] = baseline
+            for request in requests:
+                body = request.get("body", {})
+                if request["resourceType"] == "workScheduleItem" and body.get("type") == "shift" and body.get("label") == label:
+                    body["shiftType"] = baseline["type"]
+                    if baseline["type"] == "on-call":
+                        body["decoration"] = baseline["decoration"]
         for request in requests:
             if request["resourceType"] in {"workSchedule", "shift"}:
                 baseline = get(request["path"], temp / f"baseline-{len(baselines) + 1}.json")
+                if request["resourceType"] == "shift" and isinstance(baseline, dict) and baseline.get("type") != request["body"]["type"]:
+                    raise WorkflowBlocked("An existing shift type cannot be changed; create a separate shift identity.")
+                if request["resourceType"] == "workSchedule" and baseline is not None:
+                    from configuration_preservation import preserve_replacement_fields
+                    preserve_replacement_fields(request["body"], baseline, ("organization", "translations"))
                 baselines[request["identity"]] = baseline
                 request["headers"] = {"If-None-Match": request["parentLabel"]} if baseline is None else {}
+        planned_count = len(requests)
         # Preserve an actual parent change or a missing parent to be created.
         # Omit only a parent that already equals the workbook state.
         requests = [
@@ -399,7 +434,7 @@ class ShiftsAndSchedulesAdapter:
                 continue  # The exact item already exists; do not POST it again.
             request = {**request, "existingItemIds": [_integer(item.get("itemId"), "existing itemId", 0) for item in items]}
             reconciled.append(request)
-        return {"requests": reconciled}, baselines
+        return {"requests": reconciled, "unchangedCount": planned_count - len(reconciled)}, baselines
 
     @staticmethod
     def _item_key(item: dict[str, Any]) -> str:
@@ -430,7 +465,7 @@ class ShiftsAndSchedulesAdapter:
 
     def build_preview(self, payload: dict[str, Any], environment: str, baselines: dict[str, Any]) -> dict[str, Any]:
         preview = {"taskCode": self.task_code, "executionDirection": "ora_rest_execution", "environment": environment,
-                   "requests": payload["requests"], "currentState": baselines, "designValidation": payload.get("designValidation")}
+                   "requests": payload["requests"], "currentState": baselines, "designValidation": payload.get("designValidation"), "unchangedCount": payload.get("unchangedCount", 0)}
         preview["sha256"] = hashlib.sha256(json.dumps(preview, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         return preview
 
@@ -438,11 +473,13 @@ class ShiftsAndSchedulesAdapter:
         if request["resourceType"] in {"workSchedule", "shift"}:
             if not isinstance(actual, dict):
                 return ["parent resource was not found after PUT"]
-            return [
-                key for key, value in request["body"].items()
-                if (_ofsc_time(actual.get(key)) if key in {"workTimeStart", "workTimeEnd"} else str(actual.get(key)))
-                != (_ofsc_time(value) if key in {"workTimeStart", "workTimeEnd"} else str(value))
-            ]
+            from configuration_preservation import translation_state
+            def normalized(key, value):
+                if key in {"workTimeStart", "workTimeEnd"}:
+                    return _ofsc_time(value)
+                return translation_state(value) if key == "translations" else value
+            return [key for key, value in request["body"].items()
+                    if normalized(key, actual.get(key)) != normalized(key, value)]
         items = actual.get("items", []) if isinstance(actual, dict) else []
         item_id = request.get("itemId")
         matched = next((item for item in items if item_id and str(item.get("itemId")) == str(item_id)), None)

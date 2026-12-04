@@ -13,18 +13,19 @@ import sys
 
 
 ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT.parents[2] / "scripts"))
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT.parents[1] / "scripts"))
 from guarded_xlsx import GuardedWorkbook, column_index, shared_string
 from task_orchestration import WorkflowBlocked, resolve_execution_route
+import condition_collection as CONDITIONS
 
 
 TASK_CODE = "ORA_FFS_TS_WORK_SKILLS"
 MAX_WORKBOOK_RECORDS = 20000
 LIVE_DIRECTION = "ora_rest_execution"
-WORK_SKILLS_PATH = "/rest/ofscMetadata/v1/workSkills/"
-WORK_SKILL_GROUPS_PATH = "/rest/ofscMetadata/v1/workSkillGroups/"
-LANGUAGES_PATH = "/rest/ofscMetadata/v1/languages"
+WORK_SKILLS_PATH = "/api/field-service/configuration/v1/workSkills/"
+WORK_SKILL_GROUPS_PATH = "/api/field-service/configuration/v1/workSkillGroups/"
+LANGUAGES_PATH = "/api/field-service/configuration/v1/languages"
 FIELD_ALIASES = {
     "label": ("work skill label", "label", "id", "work skill id"),
     "name": ("english name", "work skill name", "name"),
@@ -91,12 +92,8 @@ def _as_boolean(value: Any, field: str, sheet: str) -> bool:
 
 def _as_sharing(value: Any, sheet: str) -> str:
     sharing = _normalized(value)
-    # The supplied Configuration API contract demonstrates ``maximal``.  Do
-    # not translate UI display strings to undocumented API enum values.
-    if sharing != "maximal":
-        raise WorkSkillsInputError(
-            f"{sheet}: Sharing must be Maximal until the API enum for other sharing modes is confirmed."
-        )
+    if sharing not in {"no sharing", "maximal", "minimal", "summary"}:
+        raise WorkSkillsInputError(f"{sheet}: Sharing must be No Sharing, Maximal, Minimal, or Summary.")
     return sharing
 
 
@@ -112,8 +109,8 @@ def _as_ratio(value: Any, sheet: str) -> int:
         ratio = int(text)
     except ValueError as error:
         raise WorkSkillsInputError(f"{sheet}: Ratio must be a whole number.") from error
-    if ratio < 0:
-        raise WorkSkillsInputError(f"{sheet}: Ratio must not be negative.")
+    if not 1 <= ratio <= 100:
+        raise WorkSkillsInputError(f"{sheet}: Ratio must be between 1 and 100.")
     return ratio
 
 
@@ -172,6 +169,18 @@ def _read_workbook(workbook_path: Path) -> list[tuple[str, dict[str, Any]]]:
                     if cells:
                         rows.append(cells)
                 sheet_name = sheet.attrib.get("name", "Unnamed worksheet")
+                if "work skill condition" in _normalized(sheet_name):
+                    condition_header = None
+                    for cells in rows:
+                        labels = {column: _normalized(value) for column, value in cells.items()}
+                        if {"internal id", "work skill label", "condition label", "model code/skill"} & set(labels.values()) and condition_header is None:
+                            condition_header = labels
+                            continue
+                        if condition_header is not None and any(value not in (None, "") for value in cells.values()):
+                            append_record(sheet_name, {condition_header[column]: value for column, value in cells.items() if column in condition_header})
+                    if rows and condition_header is None:
+                        raise WorkSkillsInputError("WS.CONDITION_SOURCE: populated Conditions worksheet has no recognized API input header; refusing to ignore its data.")
+                    continue
                 free_format: dict[str, Any] = {}
                 for cells in rows:
                     archive.check_time()
@@ -291,12 +300,27 @@ def build_preview_data(workbook: Path) -> dict[str, Any]:
     skill_requests = []
     skill_design_records = []
     sources = _read_workbook(workbook)
-    conditions_configured = any(values.get("__work_skill_conditions_configured") for _, values in sources)
+    condition_rows = [values for sheet, values in sources if "work skill condition" in _normalized(sheet)]
+    condition_items = []
+    for values in condition_rows:
+        try:
+            condition_items.append({"internalId": int(str(values["internal id"])),
+                                    "label": str(values["work skill label"]),
+                                    "requiredLevel": int(str(values["required level"])),
+                                    "preferableLevel": int(str(values["preferred level"])),
+                                    "conditions": json.loads(str(values["conditions json"])),
+                                    "dependencies": json.loads(str(values.get("dependencies json") or "[]"))})
+        except (KeyError, TypeError, ValueError) as error:
+            raise WorkSkillsInputError("WS.CONDITION_SOURCE: Conditions rows require Internal ID (request-local), Work Skill Label, Required Level, Preferred Level, Conditions JSON and optional Dependencies JSON. Display names are not API attribute labels.") from error
+    try:
+        condition_items = CONDITIONS.validate(condition_items)
+    except ValueError as error:
+        raise WorkSkillsInputError(f"WS.CONDITION_LOGIC: {error}") from error
     named_sources = [(sheet, values) for sheet, values in sources if _normalized(sheet) == "work skills"]
     generic_sources = [
         (sheet, values)
         for sheet, values in sources
-        if not _is_group_record(values) and not _is_group_member_record(values)
+        if not _is_group_record(values) and not _is_group_member_record(values) and "work skill condition" not in _normalized(sheet)
     ]
     for sheet, values in named_sources or generic_sources:
         if not any(alias in values for alias in FIELD_ALIASES["label"]):
@@ -341,7 +365,7 @@ def build_preview_data(workbook: Path) -> dict[str, Any]:
         if label in groups:
             raise WorkSkillsInputError("Work Skill Group Label values must be unique.")
         name = _as_text(_group_field(values, "name", sheet), "English Name", sheet)
-        purpose = _as_text(_group_field(values, "purpose", sheet), "Business Purpose / Capacity Rationale", sheet)
+        purpose = str(_group_field(values, "purpose", sheet, required=False) or "").strip()
         add_to_capacity_category = _as_optional_boolean(
             _group_field(values, "add_to_capacity_category", sheet, required=False),
             "Add to Capacity Category",
@@ -376,7 +400,7 @@ def build_preview_data(workbook: Path) -> dict[str, Any]:
             raise WorkSkillsInputError(f"Work Skill Groups: {label} contains duplicate Work Skill Group Members.")
         group_requests.append({"operationId": "put-work-skill-group", "method": "PUT", "path": f"{WORK_SKILL_GROUPS_PATH}{quote(label, safe='')}", "expectedStatuses": [200], "body": body, "label": label, "memberLabels": members})
     requests = skill_requests + group_requests
-    if not requests:
+    if not requests and not condition_items:
         raise WorkSkillsInputError("No worksheet supplied Work Skills or Work Skill Groups input.")
     return {
         "operation": "upsert",
@@ -384,7 +408,8 @@ def build_preview_data(workbook: Path) -> dict[str, Any]:
         "skillLabels": set(labels),
         "skillDesignRecords": skill_design_records,
         "groupDesignRecords": group_design_records,
-        "conditionsConfigured": conditions_configured,
+        "conditionsConfigured": bool(condition_items),
+        "conditionItems": condition_items,
     }
 
 
@@ -410,7 +435,7 @@ def _design_rule_ids() -> set[str]:
     }
 
 
-def enforce_design_rules(payload: dict[str, Any]) -> None:
+def enforce_design_rules(payload: dict[str, Any]) -> list[dict[str, str]]:
     """Execute every registered Work Skills design gate before a live preview.
 
     The workbook is the available evidence source.  These checks therefore
@@ -430,7 +455,7 @@ def enforce_design_rules(payload: dict[str, Any]) -> None:
     if not isinstance(skills, list) or not isinstance(groups, list):
         raise WorkSkillsInputError("Design-enforcement input is incomplete.")
     def condition_rules() -> list[str]:
-        if not payload.get("conditionsConfigured"):
+        if not payload.get("conditionsConfigured") or payload.get("conditionItems"):
             return []
         return [
             "WS.CONDITION_SOURCE: Work Skill Conditions require a separately approved payload and reliable activity attributes.",
@@ -463,7 +488,7 @@ def enforce_design_rules(payload: dict[str, Any]) -> None:
         return [
             f"WS.TEAMWORK_SHARING: {record.get('label', 'unknown')} has unsupported sharing semantics."
             for record in skills
-            if record.get("sharing") != "maximal"
+            if record.get("sharing") not in {"no sharing", "maximal", "minimal", "summary"}
         ]
 
     def groups_and_capacity() -> list[str]:
@@ -494,8 +519,8 @@ def enforce_design_rules(payload: dict[str, Any]) -> None:
     if set(validators) != registered:
         raise WorkSkillsInputError("Work Skills executable validator coverage is incomplete.")
     failures = [failure for rule_id in DESIGN_RULE_IDS for failure in validators[rule_id]() if failure.startswith(rule_id)]
-    if failures:
-        raise WorkSkillsInputError("Work Skills design enforcement blocked preview: " + " ".join(failures))
+    return [{"ruleId": failure.split(":", 1)[0], "severity": "Warning", "blockingCondition": failure,
+             "recommendation": "Complete business review; metadata verification does not prove routing eligibility."} for failure in failures]
 
 
 def _canonical_json(value: Any) -> bytes:
@@ -520,7 +545,8 @@ class WorkSkillsAdapter:
 
     def preflight(self, workbook: Path, get: Any, temp: Path) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
         payload = build_preview_data(workbook)
-        enforce_design_rules(payload)
+        issues = enforce_design_rules(payload)
+        payload["designValidation"] = {"status": "review_required" if issues else "passed", "issues": issues}
         languages = get(LANGUAGES_PATH, temp / "languages.json")
         if not _active_english_is_available(languages):
             raise WorkflowBlocked("Target environment does not expose an active English language.")
@@ -535,6 +561,16 @@ class WorkSkillsAdapter:
         for sequence, request in enumerate(payload["requests"], 1):
             label = request["label"]
             baseline = get(request["path"], temp / f"baseline-{sequence}.json")
+            if isinstance(baseline, dict) and 'translations' in baseline:
+                translations = baseline['translations']
+                if not isinstance(translations, list) or any(not isinstance(t, dict) or not isinstance(t.get('language'), str) or not isinstance(t.get('name'), str) for t in translations):
+                    raise WorkflowBlocked('Work Skill baseline translations are incomplete.')
+                proposed = request['body']['translations'][0]
+                request['body']['translations'] = [
+                    dict(proposed) if t['language'] == proposed['language'] else {k: t[k] for k in ('language', 'name')}
+                    for t in translations]
+                if not any(t['language'] == proposed['language'] for t in translations):
+                    request['body']['translations'].append(proposed)
             if request.get("operationId", "put-work-skill") == "put-work-skill":
                 baselines[label] = baseline
             else:
@@ -550,6 +586,36 @@ class WorkSkillsAdapter:
                     raise WorkflowBlocked(
                         f"Work Skill Group {request['label']} references Work Skill {member}, which is absent from the workbook and target environment."
                     )
+        unchanged_conditions = 0
+        if payload.get("conditionItems"):
+            baseline = get(CONDITIONS.PATH, temp / "conditions-baseline.json")
+            body = CONDITIONS.merge(baseline, payload["conditionItems"])
+            for index, label in enumerate(sorted({item['label'] for item in payload['conditionItems']}), 1):
+                if label not in payload['skillLabels'] and get(f"{WORK_SKILLS_PATH}{quote(label, safe='')}", temp / f"condition-skill-{index}.json") is None:
+                    raise WorkflowBlocked("Conditions reference a work skill absent from the workbook and target environment.")
+            attributes = sorted({condition['label'] for item in payload['conditionItems'] for condition in item['conditions']})
+            for index, label in enumerate(attributes, 1):
+                prop = get(f"/api/field-service/configuration/v1/properties/{quote(label, safe='')}", temp / f"condition-property-{index}.json")
+                if not isinstance(prop, dict) or prop.get('label') != label or prop.get('entity') != 'activity':
+                    raise WorkflowBlocked("Conditions attribute must resolve to an exact activity-property label; display names and unresolved built-ins are blocked.")
+            if self.mismatches(body, baseline):
+                # Approval and a second GET cannot protect the interval before
+                # a full replacement reaches the server. The selected route
+                # has no verified atomic precondition contract. As with Core's
+                # guarded updates, refuse a change rather than publish stale
+                # state. Do this before returning ANY task write candidates.
+                raise WorkflowBlocked(
+                    "WS.CONDITION_CONCURRENCY: Conditions changes require a verified "
+                    "server-enforced concurrency contract for the selected Configuration API. "
+                    "No task writes were attempted. Keep Conditions unchanged until that "
+                    "contract is implemented and tested; another GET or a local lock is insufficient.",
+                    failure_class="catalog_or_metadata_mismatch",
+                )
+            unchanged_conditions = 1
+        planned = payload['requests']
+        payload['requests'] = [request for request in planned if baselines.get(request['path'], baselines.get(request['label'])) is None
+                               or self.mismatches(request['body'], baselines.get(request['path'], baselines.get(request['label'])))]
+        payload['unchangedCount'] = len(planned) - len(payload['requests']) + unchanged_conditions
         return payload, baselines
 
     def build_preview(self, payload: dict[str, Any], environment: str, baselines: dict[str, dict[str, Any]]) -> dict[str, Any]:
@@ -558,14 +624,29 @@ class WorkSkillsAdapter:
         requests = []
         for request in payload.get("requests", []):
             label = request.get("label")
+            supported_path = {
+                "put-work-skill": WORK_SKILLS_PATH,
+                "put-work-skill-group": WORK_SKILL_GROUPS_PATH,
+            }.get(request.get("operationId"))
+            if (not isinstance(label, str) or supported_path is None
+                    or request.get("path") != supported_path + quote(label, safe="")):
+                raise WorkSkillsInputError(
+                    "Only exact Work Skill and Work Skill Group operations can enter an executable preview; "
+                    "Conditions collection replacement has no verified concurrency contract."
+                )
             baseline = baselines.get(request.get("path"), baselines.get(label))
             if request.get("method") != "PUT" or not isinstance(label, str) or baseline is not None and not isinstance(baseline, dict):
                 raise WorkSkillsInputError("A valid PUT request and an object-or-absent baseline are required for every Work Skill.")
             requests.append({"operationId": request["operationId"], "method": "PUT", "path": request["path"], "body": request["body"], "baseline": baseline, "label": label})
-        draft = {"schemaVersion": "1.0", "taskCode": TASK_CODE, "executionDirection": LIVE_DIRECTION, "environment": environment.strip(), "requests": requests}
+        draft = {"schemaVersion": "1.0", "taskCode": TASK_CODE, "executionDirection": LIVE_DIRECTION, "environment": environment.strip(), "requests": requests, "designValidation": payload.get("designValidation"), "unchangedCount": payload.get("unchangedCount", 0)}
         return {**draft, "sha256": hashlib.sha256(_canonical_json(draft)).hexdigest(), "approvalRequired": True, "retryPolicy": "never"}
 
     def mismatches(self, expected: dict[str, Any], actual: dict[str, Any]) -> list[str]:
+        if 'items' in expected:
+            try:
+                return [] if sorted(CONDITIONS.fingerprints(CONDITIONS.collection(actual)).values()) == sorted(CONDITIONS.fingerprints(expected['items']).values()) else ['conditions']
+            except ValueError:
+                return ['conditions']
         if "workSkills" in expected:
             differences = [key for key in ("active", "assignToResource", "addToCapacityCategory") if actual.get(key) != expected.get(key)]
             if actual.get("workSkills") != expected.get("workSkills"):

@@ -118,6 +118,7 @@ Use this functional-area skill after Project Financial Management scope is confi
 4. [Manage Organization Hierarchies and Classifications](manage-organization-hierarchies-and-classifications/SKILL.md) (`PJF_MANAGE_ORGANIZATION_HIERARCHIES_AND_CLASSIFICATIONS`)
 5. [Submit Process to Maintain Project Organizations](submit-process-to-maintain-project-organizations/SKILL.md) (`PJF_SUBMIT_PROCESS_TO_DENORMALIZE_ORGANIZATION_HIERARCHY`)
 6. [Configure Project Accounting Business Function](configure-project-accounting-business-function/SKILL.md) (`PJF_CONFIGURE_PROJECT_ACCOUNTING_BUSINESS_FUNCTION`)
+7. [Manage Project Unit Set Assignments](manage-project-unit-set-assignments/SKILL.md) (`PJF_MANAGE_PROJECT_UNIT_SET_ASSIGNMENTS`)
 
 ## Inputs
 
