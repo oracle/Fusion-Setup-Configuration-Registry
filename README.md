@@ -68,7 +68,8 @@ workflow and its checks.
 
 ## Software Requirements
 
-FSCR skills require Oracle Fusion Applications Release 26D or a higher release or maintenance pack.
+FSCR skills require Oracle Fusion Applications Release 26D or higher.
+Release 26D requires the November 6, 2026 (1106) CWB or later for non-Payroll skills, and the December 4, 2026 (1204) CWB or later for Payroll skills.
 
 ## Prerequisites
 
