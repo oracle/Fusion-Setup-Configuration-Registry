@@ -1,0 +1,205 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "AP_MANAGE_PAYABLES_DOCUMENT_SEQUENCES",
+      "task_name": "Manage Payables Document Sequences",
+      "start_node": "APDS.VALIDATE_INPUT",
+      "nodes": [
+        {
+          "id": "APDS.VALIDATE_INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "APDS.RESOLVE_REFERENCES",
+            "invalid": "APDS.DIAGNOSE"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate native Ledger/Legal Entity A/G/M definition creation with or without assignments; require full new-parent fields, no generated IDs, and zero child data rows when no assignments are requested. Validate requested child inputs and nullable method/date intent independently of numbering Type; retain the existing generic/BU definition, application-level assignment and generic/BU assignment EndDate maintenance input contracts",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 82
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APDS.RESOLVE_REFERENCES",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "APDS.CHECK_DEPENDENCIES",
+            "blocked": "APDS.DIAGNOSE"
+          },
+          "prerequisites": [
+            "APDS.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve native Ledger/Legal Entity A/G/M new-definition contracts with zero or requested children; resolve supplied identities without adding assignments, and each requested child's category, native determinant selector and independent method. Use the proposed parent Name and generated-ID inheritance for new parents; retain existing-parent application-level Manual/Automatic assignment and generic/BU EndDate maintenance contracts, exact existing-child resolution and current target schema checks",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 587
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APDS.CHECK_DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "APDS.APPLY_CREATE_DEFAULTS",
+            "blocked": "APDS.DIAGNOSE"
+          },
+          "prerequisites": [
+            "APDS.RESOLVE_REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate native Ledger/Legal Entity A/G/M creation dependencies for definitions with or without assignments. Require target schema, application/module, enabled Type and collision evidence; require category, determinant and assignment evidence only for requested children or explicit reference requests. Resolve supplied identities; retain applicable policy, access and Core binding checks and existing generic/BU operation dependencies",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 102
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APDS.APPLY_CREATE_DEFAULTS",
+          "node_type": "step",
+          "sequence": 35,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "APDS.ENFORCE_DESIGN",
+            "not_applicable": "APDS.ENFORCE_DESIGN",
+            "blocked": "APDS.DIAGNOSE"
+          },
+          "prerequisites": [
+            "APDS.CHECK_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only the three source-backed defaults to omitted new-definition inputs; otherwise return not_applicable without changing inputs",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 38
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APDS.ENFORCE_DESIGN",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "APDS.RETURN_RULE_RESULTS",
+            "blocked": "APDS.DIAGNOSE"
+          },
+          "prerequisites": [
+            "APDS.APPLY_CREATE_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Enforce native Ledger/Legal Entity A/G/M definition creation with zero or requested children, exact-name collision checks and current plus candidate-to-candidate assignment conflicts. Preserve native scope, full new-parent fields, generated-ID inheritance and requested method/date intent. Retain generic/BU and existing-parent operation boundaries, exact Core import approval, independent parent/child readback and baseline preservation; package-only work stops before upload",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 144
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APDS.RETURN_RULE_RESULTS",
+          "node_type": "terminal",
+          "sequence": 50,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "APDS.ENFORCE_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "All applicable task rules passed; return findings without asserting a Fusion write",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 95
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APDS.DIAGNOSE",
+          "node_type": "step",
+          "sequence": 90,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "A validation, lookup, dependency or design rule returns a failure",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 96
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 100,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return classified issues and a safe next action without retrying or mutating setup",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 97
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

@@ -58,7 +58,7 @@
 | An exact GET ID is absent or ambiguous | Do not infer an ID from display text. |
 | A supplied record type cannot be normalized to SALES_PLAY or CONTENT_BUNDLE | Do not call Fusion, silently drop the type, or broaden the request to both types. |
 | A CONTENT_SEARCH question or Sales Play ID is absent or ambiguous | Do not infer either value, weaken the fixed filters, or call Fusion. |
-| Target release contract differs from the verified 26C read paths, fields, accessors, or enums | Do not infer the contract; obtain the target-release OpenAPI source. |
+| Evidence from the target shows a mismatch with the documented BOSS read paths, fields, accessors, or enums | Do not infer the contract; obtain the target-release OpenAPI source. |
 
 ## Task Nodes
 

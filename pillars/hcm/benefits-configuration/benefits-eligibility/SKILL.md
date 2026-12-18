@@ -10,7 +10,7 @@ functional_area_code: "ORA_BENEFITS_ELIGIBILITY"
 type: "orchestration"
 execution_mode: "assisted"
 owner_team: "HCM Benefits Configuration pillar team"
-version: "0.2.1"
+version: "0.2.2"
 inputs: ["implementation_objective", "eligibility_profile_requirements"]
 outputs: ["eligibility_profile_result"]
 depends_on: []
@@ -30,6 +30,16 @@ required_setup_tasks:
 ---
 
 # Benefits Eligibility
+
+## Shared Benefits Knowledge
+
+For requirements, design or validation guidance, read the applicable checks in
+[Benefits base practices](../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/benefits-base-practices.md) and use the
+[Benefits reference index](../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/reference.md) for Oracle sources.
+Select practices relevant to this task; record findings with their IDs and
+supporting evidence in the task's existing output when applicable. Shared
+knowledge is advisory: retain this skill's implemented scope, validation,
+execution route and approval gates. Placeholder capabilities remain unsupported.
 
 ## Purpose
 

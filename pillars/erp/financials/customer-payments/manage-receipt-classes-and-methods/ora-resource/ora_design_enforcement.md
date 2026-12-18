@@ -41,7 +41,7 @@ AR_CC_ERROR_MAPPINGS::CcActionCode, AR_CC_ERROR_MAPPINGS::CcErrorText, AR_CC_ERR
 | Account completeness | Every account row identifies an exact BU, bank account, currency, start date, and primary choice. | Stop before preview. |
 | Currency coverage | A remitting method has at least one remittance account for each required currency. | Block and list uncovered currencies. |
 | Primary account | Exactly one applicable primary account exists per currency and effective period. | Block on zero or multiple primary accounts. |
-| Accounting roles | Cash, remittance, clearing, factoring, short-term debt, bank charges, and risk accounts are supplied only when applicable and validated against target accounting evidence. Before ZIP creation, every populated `*CcidSegments` display value must resolve uniquely to the exact target-native 30-slot LF-delimited vector with 30 LF terminators, including the terminal LF. | Block; never synthesize account segments or write a hyphenated display string directly to the task CSV. |
+| Accounting roles | Cash, On Account, Unapplied, and Unidentified are mandatory; additional roles follow the selected business branch. Require operation/target/value-bound accounting validation before preview/build for every new or changed account, whether display or native input. Preserve unchanged existing roles. Serialize the exact resolved 30-slot LF vector, including terminal LF. | Return FOLLOW_UP_REQUIRED for missing/invalid roles or evidence; never waive mandatory roles, synthesize segments, or reuse another assignment's report. |
 | Account overrides | Override behavior must be explicit and compatible with the bank-account and method design. | Ask one business-language question. |
 
 ## Card error mapping rules

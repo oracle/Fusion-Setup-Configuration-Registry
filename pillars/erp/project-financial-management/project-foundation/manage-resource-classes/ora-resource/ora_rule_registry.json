@@ -69,7 +69,7 @@
             "PJFRC.ARTIFACTS"
           ],
           "on_failure": "stop",
-          "applies_when": "Spread request uses inspect_resource_class_spread_curve_artifact; additive seeded-class request uses resolve_expenditure_association; do not execute the inapplicable resolver",
+          "applies_when": "Spread request uses inspect_resource_class_spread_curve_artifact; additive seeded-class request uses resolve_expenditure_association and resolves PRORATED_EVEN only if its selected parent was omitted",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
@@ -119,7 +119,7 @@
             "PJFRC.DEPENDENCIES"
           ],
           "on_failure": "stop",
-          "applies_when": "Preserve existing values; additive seeded-class child uses resolved identity mappings only; infer no business reference or clock",
+          "applies_when": "Preserve exported values and use the documented defaults for omitted seeded parents; additive child uses resolved identity mappings only",
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",

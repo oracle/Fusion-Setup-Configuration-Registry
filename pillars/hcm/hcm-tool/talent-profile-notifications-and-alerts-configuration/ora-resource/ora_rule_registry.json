@@ -17,15 +17,18 @@
             "guidance_only": "TPN.RETURN_GUIDANCE",
             "blank_template": "TPN.RETURN_BLANK_TEMPLATE",
             "draft_questionnaire": "TPN.RETURN_DRAFT_QUESTIONNAIRE",
+            "runbook_only": "TPN.RETURN_RUNBOOK_HANDOFF",
+            "continuation": "TPN.RESUME_EXECUTION",
+            "inspect_current_settings": "TPN.VALIDATE_INPUT",
             "implementation": "TPN.VALIDATE_INPUT"
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Classify request intent locally before project, authentication, REST, FSM, or Data Loader work; never infer implementation from an informational question, file, row, or ambiguous desired state",
+          "applies_when": "Classify intent before project or Fusion work; inspection is not configuration and runbook creation is not execution",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 79
+            "line": 28
           },
           "readiness": {
             "status": "ready",
@@ -39,18 +42,20 @@
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
-            "valid": "TPN.CHECK_REST_CAPABILITY",
+            "valid": "TPN.CHECK_DEPENDENCIES",
+            "diagnostics_requested": "TPN.CHECK_REST_CAPABILITY",
+            "clarification": "TPN.RETURN_INPUT_CLARIFICATION",
             "invalid": "TPN.RETURN_VALIDATION_FAILED"
           },
           "prerequisites": [
             "TPN.CLASSIFY_REQUEST"
           ],
           "on_failure": "stop",
-          "applies_when": "For explicit implementation only, resolve the authenticated FDOS environment without release intake, then validate hybrid target input, explicit enabled state, whole-set behavior, or a durable clarification, approval, or readback continuation before any package or Fusion mutation",
+          "applies_when": "Validate mode-specific input and trusted environment without release intake; resolve material user ambiguity before exports; valid skips auxiliary REST and diagnostics_requested requires a separate explicit diagnostic request after validation",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 80
+            "line": 29
           },
           "readiness": {
             "status": "ready",
@@ -65,17 +70,17 @@
           "execution_route": "fusion-rest",
           "transitions": {
             "available": "TPN.CHECK_DEPENDENCIES",
-            "blocked": "TPN.RETURN_VALIDATION_FAILED"
+            "advisory": "TPN.CHECK_DEPENDENCIES"
           },
           "prerequisites": [
             "TPN.VALIDATE_INPUT"
           ],
-          "on_failure": "stop",
-          "applies_when": "For explicit implementation only, use the authenticated FDOS environment to run the one source-backed bounded Talent Notifications GET; retain only a sanitized capability receipt and no notification data",
+          "on_failure": "continue",
+          "applies_when": "Only for separately requested diagnostics after validated inspection or implementation input, issue the one bounded GET through the shared client; retain a sanitized receipt; every diagnostic failure is advisory and continues FSM",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 67
+            "line": 47
           },
           "readiness": {
             "status": "ready",
@@ -89,18 +94,44 @@
           "action_type": "resolve_dependency",
           "execution_route": "local",
           "transitions": {
-            "ready": "TPN.RESOLVE_TARGETS",
+            "ready": "TPN.REVIEW_INVENTORY",
             "blocked": "TPN.RETURN_VALIDATION_FAILED"
           },
           "prerequisites": [
-            "TPN.CHECK_REST_CAPABILITY"
+            "TPN.VALIDATE_INPUT"
           ],
           "on_failure": "stop",
-          "applies_when": "For explicit implementation only, validate run, authenticated environment, optional trusted release evidence, task support, fresh export and exact product-scope evidence, continuation, minimal-package, Data Loader, and optional Alert Foundation readiness for the current phase",
+          "applies_when": "Validate task support and required export consent, reuse a valid native template or obtain one when needed, obtain required fresh current evidence through shared services, and validate it; optional diagnostics never gate FSM and inspection never reaches import",
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 47
+            "line": 28
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TPN.REVIEW_INVENTORY",
+          "node_type": "decision",
+          "sequence": 5,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "inspection_complete": "TPN.RETURN_INVENTORY",
+            "implementation": "TPN.RESOLVE_TARGETS",
+            "blocked": "TPN.RETURN_VALIDATION_FAILED"
+          },
+          "prerequisites": [
+            "TPN.CHECK_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Display every relevant eligible notification with current state and generate review CSV; inspect_current_settings must end at inventory_ready regardless of selections",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 48
           },
           "readiness": {
             "status": "ready",
@@ -110,24 +141,25 @@
         {
           "id": "TPN.RESOLVE_TARGETS",
           "node_type": "decision",
-          "sequence": 5,
+          "sequence": 6,
           "action_type": "evaluate_result",
           "execution_route": "local",
           "transitions": {
             "resolved": "TPN.APPLY_TRACE_DEFAULTS",
+            "empty": "TPN.RETURN_NO_SELECTION",
             "mapping_confirmation_required": "TPN.RETURN_MAPPING_CONFIRMATION_REQUIRED",
             "candidate_selection_required": "TPN.RETURN_CANDIDATE_SELECTION_REQUIRED",
             "blocked": "TPN.RETURN_VALIDATION_FAILED"
           },
           "prerequisites": [
-            "TPN.CHECK_DEPENDENCIES"
+            "TPN.REVIEW_INVENTORY"
           ],
           "on_failure": "stop",
-          "applies_when": "Partition the fresh export by exact ProductCode, resolve direct or semantic targets only within eligible HRT rows, diagnose unsupported or out-of-scope identities, require confirmation, select a stable provider key, preserve complete rows, and compare only NotifEnabled",
+          "applies_when": "Implementation only: resolve exact or user-selected rows, normalize chat/CSV once, validate explicit desired states and unique provider keys; clarify material ambiguity",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 68
+            "line": 49
           },
           "readiness": {
             "status": "ready",
@@ -137,7 +169,7 @@
         {
           "id": "TPN.APPLY_TRACE_DEFAULTS",
           "node_type": "step",
-          "sequence": 6,
+          "sequence": 7,
           "action_type": "apply_default",
           "execution_route": "local",
           "transitions": {
@@ -148,11 +180,11 @@
             "TPN.RESOLVE_TARGETS"
           ],
           "on_failure": "stop",
-          "applies_when": "On the implementation path, apply trace-only defaults after eligible target and provider-key resolution; never default request intent to implementation, the authenticated environment, quarterly release, target, product scope, enabled state, or confirmation",
+          "applies_when": "Apply trace-only defaults after confirmed eligible target resolution; never invent selected rows or desired state",
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 32
+            "line": 21
           },
           "readiness": {
             "status": "ready",
@@ -162,7 +194,7 @@
         {
           "id": "TPN.ENFORCE_DESIGN",
           "node_type": "decision",
-          "sequence": 7,
+          "sequence": 8,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -174,11 +206,36 @@
             "TPN.APPLY_TRACE_DEFAULTS"
           ],
           "on_failure": "stop",
-          "applies_when": "On the explicit implementation path, enforce authenticated release-free preflight, exact ProductCode HRT scope, whole-set failure, confirmed target resolution, stable provider identity, raw-row preservation, minimal FSM upsert packaging, one approval, deferred readback, and Alert Foundation boundaries",
+          "applies_when": "Enforce selected-row scope, immutable source/review, single-field byte preservation, minimal upsert, explicit implementation authority, and Data Loader-only execution",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 69
+            "line": 28
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TPN.RESUME_EXECUTION",
+          "node_type": "decision",
+          "sequence": 9,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "TPN.EXECUTION_GATE",
+            "invalid": "TPN.RETURN_READBACK_FAILED"
+          },
+          "prerequisites": [
+            "TPN.CLASSIFY_REQUEST"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resume an accepted pending_readback run only after verifying saved environment, runbook binding, approved archive and execution reference; restore prior validation evidence, do not re-export, reselect, upload, or initiate",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 30
           },
           "readiness": {
             "status": "ready",
@@ -188,11 +245,10 @@
         {
           "id": "TPN.EXECUTION_GATE",
           "node_type": "decision",
-          "sequence": 8,
+          "sequence": 10,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
-            "no_change": "TPN.RETURN_EXACT_MATCH",
             "preview_ready": "TPN.RETURN_APPROVAL_REQUIRED",
             "approved_and_submitted": "TPN.RETURN_PENDING_READBACK",
             "execution_failed": "TPN.RETURN_EXECUTION_FAILED",
@@ -201,14 +257,14 @@
             "status_failed": "TPN.RETURN_READBACK_FAILED"
           },
           "prerequisites": [
-            "TPN.ENFORCE_DESIGN"
+            "TPN.CLASSIFY_REQUEST"
           ],
           "on_failure": "stop",
-          "applies_when": "On the explicit implementation path, delegate immutable preview, the single approval, submission, and continuation status to core.data-loader; never bypass it",
+          "applies_when": "Fresh implementation requires completed design enforcement; continuation requires validated saved execution. Delegate validation, immutable preview, approval, submission, and continuation status to core.data-loader; never reconstruct Task Hook envelopes",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 99
+            "line": 38
           },
           "readiness": {
             "status": "ready",
@@ -218,7 +274,7 @@
         {
           "id": "TPN.RESOLVE_READBACK",
           "node_type": "decision",
-          "sequence": 9,
+          "sequence": 11,
           "action_type": "evaluate_result",
           "execution_route": "local",
           "transitions": {
@@ -230,11 +286,11 @@
             "TPN.EXECUTION_GATE"
           ],
           "on_failure": "stop",
-          "applies_when": "Verify approved provider identifiers, exact ProductCode HRT scope, and NotifEnabled values using a fresh post-import export",
+          "applies_when": "On continuation after completed load, verify same eligible identities and approved enabled states from fresh FSM export; no replay",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 69
+            "line": 50
           },
           "readiness": {
             "status": "ready",
@@ -244,17 +300,17 @@
         {
           "id": "TPN.RETURN_VALIDATION_FAILED",
           "node_type": "terminal",
-          "sequence": 10,
+          "sequence": 12,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Return validation_failed with request-mode, preflight, or row-level causes, including deterministic scope reason codes, whole-set failure, and no Fusion mutation",
+          "applies_when": "validation_failed with whole-set errors; no mutation",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 100
+            "line": 39
           },
           "readiness": {
             "status": "ready",
@@ -264,7 +320,7 @@
         {
           "id": "TPN.RETURN_MAPPING_CONFIRMATION_REQUIRED",
           "node_type": "terminal",
-          "sequence": 11,
+          "sequence": 13,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -272,11 +328,11 @@
             "TPN.RESOLVE_TARGETS"
           ],
           "on_failure": "stop",
-          "applies_when": "Persist mapping_confirmation_required and return the exact delivered correction without persistence approval",
+          "applies_when": "mapping_confirmation_required; show exact corrected target",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 101
+            "line": 40
           },
           "readiness": {
             "status": "ready",
@@ -286,7 +342,7 @@
         {
           "id": "TPN.RETURN_CANDIDATE_SELECTION_REQUIRED",
           "node_type": "terminal",
-          "sequence": 12,
+          "sequence": 14,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -294,11 +350,11 @@
             "TPN.RESOLVE_TARGETS"
           ],
           "on_failure": "stop",
-          "applies_when": "Persist candidate_selection_required with original intent, candidates, rationale, state, and export reference",
+          "applies_when": "candidate_selection_required; complete review and one focused selection question",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 102
+            "line": 41
           },
           "readiness": {
             "status": "ready",
@@ -308,7 +364,7 @@
         {
           "id": "TPN.RETURN_EXACT_MATCH",
           "node_type": "terminal",
-          "sequence": 13,
+          "sequence": 15,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -316,11 +372,11 @@
             "TPN.ENFORCE_DESIGN"
           ],
           "on_failure": "stop",
-          "applies_when": "Return exact_match_no_change without package, approval, or import",
+          "applies_when": "exact_match_no_change; no archive or import approval",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 103
+            "line": 42
           },
           "readiness": {
             "status": "ready",
@@ -330,7 +386,7 @@
         {
           "id": "TPN.RETURN_APPROVAL_REQUIRED",
           "node_type": "terminal",
-          "sequence": 14,
+          "sequence": 16,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -338,11 +394,11 @@
             "TPN.EXECUTION_GATE"
           ],
           "on_failure": "stop",
-          "applies_when": "Return the immutable business preview and one Data Loader submission question",
+          "applies_when": "approval_required; return mandatory Data Loader preview unchanged",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 104
+            "line": 43
           },
           "readiness": {
             "status": "ready",
@@ -352,7 +408,7 @@
         {
           "id": "TPN.RETURN_PENDING_READBACK",
           "node_type": "terminal",
-          "sequence": 15,
+          "sequence": 17,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -360,11 +416,11 @@
             "TPN.EXECUTION_GATE"
           ],
           "on_failure": "stop",
-          "applies_when": "Persist pending_readback after accepted or active execution and stop without claiming success",
+          "applies_when": "pending_readback; end the Core invocation without claiming verification; the pillar automatically monitors the same request every 30 seconds for up to 1800 seconds under status-continuation, honoring submission-only and stop; retain pending until separately authorized readback matches",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 105
+            "line": 44
           },
           "readiness": {
             "status": "ready",
@@ -374,7 +430,7 @@
         {
           "id": "TPN.RETURN_VERIFIED",
           "node_type": "terminal",
-          "sequence": 16,
+          "sequence": 18,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -382,11 +438,11 @@
             "TPN.RESOLVE_READBACK"
           ],
           "on_failure": "stop",
-          "applies_when": "Return verified only after successful completion and matching fresh-export readback",
+          "applies_when": "verified only after every requested row matches fresh readback",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 106
+            "line": 45
           },
           "readiness": {
             "status": "ready",
@@ -396,17 +452,17 @@
         {
           "id": "TPN.RETURN_READBACK_FAILED",
           "node_type": "terminal",
-          "sequence": 17,
+          "sequence": 19,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Return readback_failed for failed, uncertain, missing, ambiguous, changed-key, or mismatched post-import evidence",
+          "applies_when": "readback_failed with discrepancy; no replay",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 107
+            "line": 46
           },
           "readiness": {
             "status": "ready",
@@ -416,7 +472,7 @@
         {
           "id": "TPN.RETURN_EXECUTION_FAILED",
           "node_type": "terminal",
-          "sequence": 18,
+          "sequence": 20,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -424,11 +480,11 @@
             "TPN.EXECUTION_GATE"
           ],
           "on_failure": "stop",
-          "applies_when": "Return a sanitized execution failure without retry or replay",
+          "applies_when": "Sanitized execution failure; no automatic retry",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 108
+            "line": 47
           },
           "readiness": {
             "status": "ready",
@@ -438,7 +494,7 @@
         {
           "id": "TPN.RETURN_GUIDANCE",
           "node_type": "terminal",
-          "sequence": 19,
+          "sequence": 21,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -446,11 +502,11 @@
             "TPN.CLASSIFY_REQUEST"
           ],
           "on_failure": "stop",
-          "applies_when": "Return guidance_provided from local checked-in guidance without project, authentication, REST, FSM, Data Loader, or persistence approval",
+          "applies_when": "guidance_provided; local only",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 109
+            "line": 48
           },
           "readiness": {
             "status": "ready",
@@ -460,7 +516,7 @@
         {
           "id": "TPN.RETURN_BLANK_TEMPLATE",
           "node_type": "terminal",
-          "sequence": 20,
+          "sequence": 22,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -468,11 +524,11 @@
             "TPN.CLASSIFY_REQUEST"
           ],
           "on_failure": "stop",
-          "applies_when": "Return blank_template_provided with the existing checked-in XLSX unchanged and no runtime generation or Fusion-dependent work",
+          "applies_when": "blank_template_provided; existing workbook unchanged",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 110
+            "line": 49
           },
           "readiness": {
             "status": "ready",
@@ -482,7 +538,7 @@
         {
           "id": "TPN.RETURN_DRAFT_QUESTIONNAIRE",
           "node_type": "terminal",
-          "sequence": 21,
+          "sequence": 23,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -490,11 +546,99 @@
             "TPN.CLASSIFY_REQUEST"
           ],
           "on_failure": "stop",
-          "applies_when": "Return draft_questionnaire_provided containing user-supplied values and open questions only under the required unvalidated label, without XLSX conversion or Fusion-dependent work",
+          "applies_when": "draft_questionnaire_provided; unvalidated supplied values only",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 111
+            "line": 50
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TPN.RETURN_INVENTORY",
+          "node_type": "terminal",
+          "sequence": 24,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TPN.REVIEW_INVENTORY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "inventory_ready; complete table and selection CSV, no desired state required, no package or import",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 51
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TPN.RETURN_NO_SELECTION",
+          "node_type": "terminal",
+          "sequence": 25,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TPN.RESOLVE_TARGETS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "no_selection; no package or completion claim",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 52
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TPN.RETURN_INPUT_CLARIFICATION",
+          "node_type": "terminal",
+          "sequence": 26,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TPN.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Clarify missing intent or material business ambiguity without dependent live actions",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 53
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TPN.RETURN_RUNBOOK_HANDOFF",
+          "node_type": "terminal",
+          "sequence": 27,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TPN.CLASSIFY_REQUEST"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return runbook-only objective to router/core.runbook; do not configure notifications",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 54
           },
           "readiness": {
             "status": "ready",

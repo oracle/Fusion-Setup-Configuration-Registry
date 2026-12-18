@@ -3,7 +3,8 @@
 
 Formula mode models calculateRate's UI inputs and final ROUND(,10).
 Life mode models DepreciationMethodEOImpl's month/period representation.
-It does not execute Oracle Java/SQL, generate import expressions or access Fusion.
+It also prepares maintained import profiles from business text and explicit rates.
+It does not execute Oracle Java/SQL or access Fusion.
 """
 
 import argparse
@@ -30,6 +31,95 @@ ARITY = {"GREATEST": (1, 32), "LEAST": (1, 32), "DECODE": (3, 65),
          "NVL": (2, 2), "SIGN": (1, 1), "FLOOR": (1, 1), "CEIL": (1, 1),
          "ABS": (1, 1), "ROUND": (1, 2), "POWER": (2, 2)}
 QUANTUM = Decimal("0.0000000001")
+LIFE_TOKEN = re.compile(r"<\s*life\s*>", re.IGNORECASE)
+GUARANTEE_FORMULA = (
+    "DECODE(SIGN(FLOOR(<COST>*<GUARANTEERATE>)-"
+    "FLOOR(<BEGINNBV>*<ORIGINALRATE>)),1,<REVISEDRATE>,<ORIGINALRATE>)"
+)
+FORMULA_RATES = {"GuaranteeRate": "Guarantee Rate", "OriginalRate": "Original Rate",
+                 "RevisedRate": "Revised Rate"}
+GUARANTEE_TOKENS = {
+    "<COST>": r"<\s*Cost\s*>", "<GUARANTEERATE>": r"<\s*Guarantee\s+Rate\s*>",
+    "<BEGINNBV>": r"<\s*Begin\s+NBV\s*>", "<ORIGINALRATE>": r"<\s*Original\s+Rate\s*>",
+    "<REVISEDRATE>": r"<\s*Revised\s+Rate\s*>"}
+GUARANTEE_PATTERN = re.compile(
+    r"\s*" + r"\s*".join(GUARANTEE_TOKENS.get(token, re.escape(token))
+                         for token in re.findall(r"<[^>]+>|[A-Z]+|\d+|.", GUARANTEE_FORMULA))
+    + r"\s*", re.IGNORECASE)
+
+
+def calculation_expression(formula):
+    """Translate the business Life token for local arithmetic, retaining source text."""
+    return LIFE_TOKEN.sub("LIFE_IN_YEARS", formula) if isinstance(formula, str) else formula
+
+
+def prepare_formula(formula, dry_run=False, *, rates=None):
+    """Emit exact maintained profiles, not arbitrary Oracle expressions.
+
+    Guarantee-switch evidence: ora_erp_core_fixedAssetsSetup/sources/model/self/
+    modules/oraErpCoreFixedAssetsSetup/businessObjects/AssetDepreciationMethodFormula/
+    test/AssetDepreciationMethodFormulaReadDefaultView.json5 (display/actual/parsed
+    triple), plus bo.json5 column mappings. This is a source fixture, not a live
+    target verification. Its parsed Begin NBV uses NVL(ADJUSTED_COST,0).
+    Rates are explicit decimal fractions; fixture rates are never defaults.
+    """
+    report = {"validation_scope": "local_formula_preparation",
+              "fusion_test_status": "not_run", "target_compatibility": "not_verified",
+              "formula_sha256": hashlib.sha256(str(formula).encode()).hexdigest()}
+    if not isinstance(formula, str) or not formula.strip():
+        return {**report, "status": "invalid_input", "message": "Supply the business formula."}
+    if len(formula) > 4000:
+        return {**report, "status": "unsupported", "message": "Formula exceeds the local 4000-character limit."}
+    reciprocal = re.fullmatch(r"\s*1\s*/\s*<\s*life\s*>\s*", formula, re.IGNORECASE)
+    guarantee = GUARANTEE_PATTERN.fullmatch(formula)
+    if not reciprocal and not guarantee:
+        return {**report, "status": "unsupported",
+                "message": "The business formula has no supported import-conversion profile. "
+                           "This is a framework capability gap, not missing customer JSON. "
+                           "Local calculation testing remains separate."}
+    if reciprocal:
+        if rates is not None:
+            return {**report, "status": "invalid_input", "message": "Rates do not apply to the reciprocal-life profile."}
+        profile = "reciprocal-life-v1"
+        representations = {
+            "FormulaDisplayed": formula,
+            "FormulaActual": LIFE_TOKEN.sub("LIFE_IN_YEARS", formula),
+            "FormulaParsed": LIFE_TOKEN.sub("(NVL(LIFE_IN_MONTHS,0) / 12)", formula)}
+    else:
+        if rates is None:
+            rates = {}
+        if not isinstance(rates, dict) or any(key not in FORMULA_RATES for key in rates):
+            return {**report, "status": "invalid_input", "message": "Use only GuaranteeRate, OriginalRate and RevisedRate as decimal fractions."}
+        missing = [label for key, label in FORMULA_RATES.items()
+                   if rates.get(key) is None or (isinstance(rates[key], str) and not rates[key].strip())]
+        if missing:
+            return {**report, "status": "missing_input", "fields": missing,
+                    "message": "Supply the formula's rates with explicit units; the helper accepts decimal fractions."}
+        try:
+            values = {}
+            for key in FORMULA_RATES:
+                rate = number(rates[key])
+                values[key] = format(rate, "f") if rate else "0"
+        except FormulaIssue as exc:
+            return {**report, "status": exc.status, "message": str(exc)}
+        profile = "guarantee-rate-switch-v1"
+        replacements = {"COST": "COST", "GUARANTEERATE": "GUARANTEE_RATE",
+                        "BEGINNBV": "BEGIN_NBV", "ORIGINALRATE": "ORIGINAL_RATE",
+                        "REVISEDRATE": "REVISED_RATE"}
+        actual = re.sub(r"<([^<>]+)>",
+                        lambda match: replacements[re.sub(r"\s+", "", match[1]).upper()], formula)
+        guarantee_rate, original, revised = (values[key] for key in FORMULA_RATES)
+        parsed = (f"DECODE(SIGN(FLOOR(NVL(COST,0)*{guarantee_rate})-"
+                  f"FLOOR(NVL(ADJUSTED_COST,0)*{original})),1,{revised},{original})")
+        representations = {"FormulaDisplayed": formula, "FormulaActual": actual,
+                           "FormulaParsed": parsed}
+        report.update(formula_rates=values, rate_units="decimal_fraction")
+    if any(len(value) > 4000 for value in representations.values()):
+        return {**report, "status": "unsupported",
+                "message": "Prepared formula exceeds the local 4000-character limit."}
+    return {**report, "status": "ready" if dry_run else "prepared",
+            "conversion_profile": profile,
+            "formula_representations": representations}
 
 
 class FormulaIssue(Exception):
@@ -214,7 +304,7 @@ def check_formula(formula, inputs, expected_rate=None, dry_run=False):
             context.prec, context.Emax, context.Emin = 70, 100, -100
             for signal in (Underflow, Subnormal, Clamped):
                 context.traps[signal] = True
-            text, tree, variables = parse(formula)
+            text, tree, variables = parse(calculation_expression(formula))
             values = prepare_inputs(variables, inputs)
             report["required_inputs"] = [INPUTS[k] for k in sorted(variables)]
             report["test_inputs"] = {INPUTS[k]: str(inputs.get(k, "NO")) for k in sorted(variables)}
@@ -307,7 +397,9 @@ def input_json(text):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--formula", help="Approved FormulaActual, not displayed or parsed text.")
+    mode.add_argument("--formula", help="Business formula with <Life>, or a supported actual expression; local test only.")
+    mode.add_argument("--prepare-formula", help="Prepare a maintained reciprocal-life or guarantee-rate-switch profile; no Fusion calls.")
+    parser.add_argument("--rates", help="Preparation-only JSON with GuaranteeRate, OriginalRate and RevisedRate as decimal fractions (0.026 = 2.6%%).")
     mode.add_argument("--normalize-life", action="store_true", help="Preview month/period life mapping; no depreciation calculation.")
     parser.add_argument("--inputs", help="JSON object with referenced Test Formula input keys.")
     parser.add_argument("--expected-rate", help="Expected decimal rate: 0.4 means 40 percent.")
@@ -317,6 +409,10 @@ def main():
     parser.add_argument("--life-in-periods", help="Positive whole periods; never converted to months.")
     parser.add_argument("--dry-run", action="store_true", help="Check formula syntax/inputs without evaluation, or preview life mapping.")
     args = parser.parse_args()
+    if args.rates is not None and args.prepare_formula is None:
+        parser.error("Use --rates only with --prepare-formula; calculation inputs are separate.")
+    if args.prepare_formula is not None and (args.inputs is not None or args.expected_rate is not None):
+        parser.error("Use --formula for calculation inputs and expected rates; preparation is separate.")
     if args.normalize_life and (args.inputs is not None or args.expected_rate is not None):
         parser.error("Formula inputs and expected rate cannot be used with --normalize-life.")
     if not args.normalize_life and any(value is not None for value in
@@ -327,6 +423,9 @@ def main():
             result = normalize_life(years=args.years, months=args.months,
                                     life_in_months=args.life_in_months,
                                     life_in_periods=args.life_in_periods, dry_run=args.dry_run)
+        elif args.prepare_formula is not None:
+            result = prepare_formula(args.prepare_formula, args.dry_run,
+                                     rates=input_json(args.rates) if args.rates is not None else None)
         else:
             result = check_formula(args.formula, input_json(args.inputs if args.inputs is not None else "{}"),
                                    args.expected_rate, args.dry_run)
@@ -334,7 +433,7 @@ def main():
         result = {"status": "invalid_input", "validation_scope": "local_calculation",
                   "fusion_test_status": "not_run", "message": "Inputs must be valid JSON without duplicate keys."}
     print(json.dumps(result, indent=2))
-    return 0 if result["status"] in ("passed", "calculated", "normalized", "ready") else 1
+    return 0 if result["status"] in ("passed", "calculated", "normalized", "prepared", "ready") else 1
 
 
 if __name__ == "__main__":

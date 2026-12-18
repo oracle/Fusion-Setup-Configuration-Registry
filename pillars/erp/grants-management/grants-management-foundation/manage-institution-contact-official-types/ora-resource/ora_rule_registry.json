@@ -1,0 +1,330 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_GMS_MANAGE_INSTITUTION_CONTACT_OFFICIAL_TYPES",
+      "task_name": "Manage Institution Contact Official Types",
+      "start_node": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.INPUT",
+      "nodes": [
+        {
+          "id": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.DEFAULTS",
+            "invalid": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate the selected operation, record shape and field values",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.DEFAULTS",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.ROUTE",
+            "issues": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.BLOCKED"
+          },
+          "prerequisites": [
+            "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Select approved defaults for use only after absence is verified. Preserve supplied standard and DFF values",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 20
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.ROUTE",
+          "node_type": "decision",
+          "sequence": 25,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "selected": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.PARENT",
+            "issues": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.BLOCKED"
+          },
+          "prerequisites": [
+            "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Select the applicable Standard Lookup and DFF phase under Apps Common Lookups",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 41
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.PARENT",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.CODES",
+            "issues": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.BLOCKED"
+          },
+          "prerequisites": [
+            "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.ROUTE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve the extant Standard Lookup using resolve_official_type_lookup",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 48
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.CODES",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.DFF",
+            "read_verified": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.READ_VERIFIED",
+            "not_applicable": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.DFF",
+            "issues": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.BLOCKED"
+          },
+          "prerequisites": [
+            "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.PARENT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Read code state through read_official_type_codes. For a standalone code read verify the item through read_official_type_item. Lookup type text updates use the parent only",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 49
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.DFF",
+          "node_type": "step",
+          "sequence": 42,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.DEPENDENCIES",
+            "not_applicable": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.DEPENDENCIES",
+            "issues": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.BLOCKED"
+          },
+          "prerequisites": [
+            "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.CODES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve applicable field and context evidence through read_official_type_dff_metadata for any absent code or explicit DFF intent",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 50
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.READ_VERIFIED",
+          "node_type": "terminal",
+          "sequence": 45,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.CODES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return ITEM_READ_VERIFIED and the saved base fields from the independently verified item GET",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.DESIGN",
+            "missing": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.BLOCKED"
+          },
+          "prerequisites": [
+            "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.DFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Check that applicable resolver results and the active Grants workflow are established",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 31
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.DESIGN",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "allowed": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.PREVIEW",
+            "already_configured": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.NO_CHANGE",
+            "issues": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.BLOCKED"
+          },
+          "prerequisites": [
+            "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate scope and preservation. Classify exact matches and require the approved staged preview and base evidence before proposing DFF continuation",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 33
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.PREVIEW",
+          "node_type": "step",
+          "sequence": 70,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.VALIDATED",
+            "issues": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.BLOCKED"
+          },
+          "prerequisites": [
+            "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the proposal for the selected Apps Common Lookups workflow. The proposal grants no approval",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.VALIDATED",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.PREVIEW"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Report VALIDATED_FOR_PREVIEW",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 41
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.NO_CHANGE",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Report ALREADY_CONFIGURED with no writes",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 42
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS.INSTITUTION_CONTACT_OFFICIAL_TYPES.BLOCKED",
+          "node_type": "terminal",
+          "sequence": 100,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Report the blocker and a safe next action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 43
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

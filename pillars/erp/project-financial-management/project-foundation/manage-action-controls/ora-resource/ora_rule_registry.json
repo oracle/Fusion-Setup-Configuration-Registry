@@ -1,0 +1,306 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJF_MANAGE_ACTION_CONTROLS",
+      "task_name": "Manage Action Controls",
+      "start_node": "MAC.INPUT",
+      "nodes": [
+        {
+          "id": "MAC.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "MAC.SOURCE_LOOKUP",
+            "issues": "MAC.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Normalize and validate explicit business intent, scope, required groups and independently assessable fields before the mandatory source REST gate",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 50
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MAC.SOURCE_LOOKUP",
+          "node_type": "step",
+          "sequence": 15,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "MAC.DEFAULTS",
+            "issues": "MAC.ERROR"
+          },
+          "prerequisites": [
+            "MAC.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Invoke resolve_mac_source_application through core.fusion-api.apps-common.lookups and its supported REST client. Require exact target/parent, all collection pages and one exact source code or uniquely resolved meaning per requested source. Missing, ambiguous, failed or incomplete reads stop before native acquisition/preparation; record current evidence for the whole selected request",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 43
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MAC.DEFAULTS",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "MAC.DEPENDENCIES",
+            "issues": "MAC.ERROR"
+          },
+          "prerequisites": [
+            "MAC.SOURCE_LOOKUP"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only the explicit no-default and presence policies after upfront source REST validation; retain preserve-current as unresolved until authoritative baseline resolution; no native file is serialized here",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 23
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MAC.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "MAC.BASELINE_RESULT",
+            "issues": "MAC.ERROR"
+          },
+          "prerequisites": [
+            "MAC.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Establish declared reference/schema/baseline dependencies and acquisition authorization; record technical gaps without inventing prerequisite creation or treating supplied values as target authority",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MAC.BASELINE_RESULT",
+          "node_type": "step",
+          "sequence": 35,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "MAC.LOOKUPS",
+            "issues": "MAC.ERROR"
+          },
+          "prerequisites": [
+            "MAC.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Invoke resolve_mac_baseline_result for the existing authorized data-export process. Require the matching completed process, a complete successful result collection and successful original native metadata before accepting a baseline. Empty result rows permit candidate download only after process completion; missing evidence or any unsuccessful returned status blocks",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MAC.LOOKUPS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "MAC.MATCH",
+            "issues": "MAC.ERROR"
+          },
+          "prerequisites": [
+            "MAC.BASELINE_RESULT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate the packaged delivered profile and completed owner reference/schema/baseline evidence. Saved-state inspection applies only during the later requested verification workflow",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 45
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MAC.MATCH",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "classified": "MAC.DESIGN",
+            "issues": "MAC.ERROR"
+          },
+          "prerequisites": [
+            "MAC.LOOKUPS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Classify each row as already matches, candidate add or same-key To Date update using complete authoritative evidence; reject ambiguity and preserve original rows for changed From Date",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 51
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MAC.DESIGN",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "MAC.HANDOFF",
+            "issues": "MAC.ERROR"
+          },
+          "prerequisites": [
+            "MAC.MATCH"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate business constraints, native profile checks, full preservation and supported owner boundary before original-package preparation and owner handoff",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 48
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MAC.HANDOFF",
+          "node_type": "step",
+          "sequence": 70,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "MAC.RETURN_READY",
+            "issues": "MAC.ERROR"
+          },
+          "prerequisites": [
+            "MAC.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "All required task checks and native contracts must pass before the current core.data-loader owner workflow can prepare its immutable preview; this gate performs no upload, initiation or approval",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 82
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MAC.ERROR",
+          "node_type": "step",
+          "sequence": 80,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "MAC.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Consolidate established independent issues and exact owner next actions; mark dependent checks Not assessed and uncertain effects unverified",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 83
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MAC.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "MAC.ERROR"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return blocked, conflict, missing-input or unverified results with safe next action; never continue to mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 84
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MAC.RETURN_READY",
+          "node_type": "terminal",
+          "sequence": 100,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "MAC.HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return validated owner-handoff scope only; no task completion or live execution claim. Already-matching rows remain no-op",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 85
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

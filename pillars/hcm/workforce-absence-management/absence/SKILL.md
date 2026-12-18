@@ -10,7 +10,7 @@ functional_area_code: "ORA_ABSENCE"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "HCM workforce absence management pillar team"
-version: "1.0.0"
+version: "1.1.0"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -23,10 +23,14 @@ outputs:
   - "skill_run_record"
   - "token_usage_record"
 depends_on:
+  - "hcm.benefits-configuration.benefits-eligibility.eligibility-profiles"
   - "shared.implementation-planning.offering-task-map-builder"
   - "shared.implementation-planning.task-dependency-resolver"
   - "shared.setup-export.functional-area-export"
 uses_core:
+  - "core.fusion-api.apps-common.descriptive-flexfields"
+  - "core.fusion-api.apps-common.lookups"
+  - "core.fusion-api.apps-common.value-sets"
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
   - "core.project-mgmt.project-state-manager"
@@ -156,6 +160,12 @@ Use the generated nested setup-task skills for task-level planning, sequencing, 
 
 ## Shared Absence Source Preparation
 
+The shared helper handles explicitly empty root attribute collections only for
+its bounded template-backed parent-create cases. Follow the six-task eligibility
+and retained validation requirements in Portable Source Preparation; child,
+maintenance, Type hierarchy and Leave Agreement relationship checks remain
+metadata-backed.
+
 Keep the shared offline source helpers in this functional-area skill's
 `scripts/` folder. [Portable Source Preparation](references/portable-source-preparation.md)
 documents the contract used by Absence Types, Plans, Categories, Reasons,
@@ -166,3 +176,11 @@ formatting, execution, or approval gates.
 The certification-specific History resolver belongs to
 [Absence Certifications](../absences-additional/absence-certifications/SKILL.md)
 and is reused for certification deletion evidence validation.
+
+## Eligibility Profile Dependencies
+
+Route profile-only creation requests to the Benefits owner before requiring
+Absence task inputs. For creation plus association, select the consuming Plans,
+Types, Certifications, or Leave Agreements task and follow the
+[shared eligibility handoff](references/eligibility-profile-handoff.md). The owner creates the profile;
+the consuming task validates and associates its verified identity.

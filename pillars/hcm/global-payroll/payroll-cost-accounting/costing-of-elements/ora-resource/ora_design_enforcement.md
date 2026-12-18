@@ -1,5 +1,20 @@
 # Costing of Elements HDL Design Enforcement
 
+HDL service references in this file use the submission_context provider defined
+in [HDL Service Dependency and Apps Common Boundary](ora_dependency_readiness.md#hdl-service-dependency-and-apps-common-boundary).
+
+## Minimum Release Design Rules
+
+| Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
+|---|---|---|---|---|---|
+| Minimum-release eligibility is checked by COE.CHECK_RELEASE | Blocker | find_target_environment_release | Current releaseVersion is missing, malformed, unverified for the exact target, or lower than 11.13.26.10.0 | Compare the five numeric components as an integer tuple against (11, 13, 26, 10, 0), inclusively; never compare version strings lexicographically. A lower release is unavailable; unknown or invalid evidence is blocked. Stop at COE.RELEASE_BLOCKED before task input validation, costing or reference reads, metadata, sample generation, export, preparation, preview, approval, or import. No waiver, alternate route, or registry-readiness override may bypass eligibility. | No |
+
+## Minimum Release Lookup Requirements
+
+| Resolver | When Required | Values Needed | Source File |
+|---|---|---|---|
+| find_target_environment_release | Every task operation before task-specific reads or artifacts | Verified current target releaseVersion and target identity | ora_reference_lookups.md |
+
 ## Enforcement Order
 
 | Sequence | Step | What Must Happen |
@@ -8,7 +23,7 @@
 | 2 | Operation scope | Evaluate complete history/detail using the bounded contracts below. |
 | 3 | Account design | For Create/Update/Correct apply the relevant subtype, representation and value rules. End Date changes only dates, preserving accounts and CostInfo options from the baseline. |
 | 4 | Prepare | Resolve applicable values/templates and render source. The explicit artifact-only branch returns its locally checked ZIP; submission requires full validation and Task Hook. |
-| 5 | Handoff | core.data-loader owns the single approval and submission; do not replay the HAR batch. |
+| 5 | Handoff | The submission_context provider owns the single approval and submission; do not replay the HAR batch. |
 
 ## Operation Contracts
 
@@ -67,7 +82,7 @@ successful PM load is not an executed EL/LIV Zap test.
 | Preparation and preview | For execution, finish the immutable ZIP, source/schema checks, persisted loader preflight, task-specific Task Hook preview and preapproval freshness before the single core.data-loader approval. Show the target environment, eligibility/LDG, full date span, interval count and per-component DELETE counts. The approval must cover the whole history and every account/EL/LIV target; no separate pillar confirmation. |
 | Validation-only | An explicit prepare/validate-only request finishes with validated deliverables and no upload or approval prompt. It still requires the full DELETE contract; it cannot use the End Date special-attribute artifact-only exception. Later execution requires current preparation, loader preflight and its own exact-artifact approval. |
 | Approval resume | A contextual approval restores COE.ZAP.GATE with saved completed preparation and freshness evidence. Use the loader's Task Hook approval and approved-archive verification against exact bytes and bound environment/Run Book; preserve its returned taskValidationEnvelope. Do not rediscover identities or rebuild the archive on intact approval. Changed or missing control artifacts invalidate approval and require new preparation. |
-| Accepted submission | Submit once through core.data-loader, bind the actual accepted identifiers to the archive/baseline and return pending without polling. Explicit status/verification enters the dedicated Zap result branch. An earlier Create/End Date approval or job cannot authorize or prove a Zap. |
+| Accepted submission | Submit once through the submission_context provider, bind the actual accepted identifiers to the archive/baseline and return pending without polling. Explicit status/verification enters the dedicated Zap result branch. An earlier Create/End Date approval or job cannot authorize or prove a Zap. |
 | Partial result | Successful parent deletion with failed CostInfo or accounts is partial failure. Preserve outcomes and stop for supported reconciliation; do not automatically replay the archive, reuse old approval or transplant payment-source orphan-recovery calls into this task. |
 
 ## Account and Change Rules
@@ -83,7 +98,7 @@ successful PM load is not an executed EL/LIV Zap test.
 | Create/Update supplied accounts | Blocker | resolve_element_costing_kff | Account labels, structure, values or date validity are unproven. | Use the declared runtime resolvers for the effective date. Optional COST/BAL segments may remain absent. | Yes |
 | Update preservation | Blocker | read_element_costing_record | A requested delta lacks a unique baseline target, an unrequested value is dropped, or retained account data is incomplete. | COST/BAL select by unique subtype; OVRRIDE requires stable row identity/old full account and unambiguous priority order. Preserve unedited values. | No |
 | Input replacement | Blocker | | Request implicitly disables other costed inputs or creates a new LIV during Update/Correct. | Treat named changes independently; require an explicit supported change for each existing input. New inputs are supported in Create only. | No |
-| Source route | Blocker | | Batch/REST costing writes, arbitrary actions or an import outside core.data-loader. | Use declared lookups and the immutable HDL workflow. | No |
+| Source route | Blocker | | Batch/REST costing writes, arbitrary actions or an import outside the submission_context provider. | Use declared lookups and the immutable HDL workflow. | No |
 | Progress | Blocker | | Lookup, defaults, rendering or validation success is treated as an intermediate approval pause except for the explicitly requested End Date artifact-only terminal. | Continue to exact-archive preview, stopping only for missing input, actual failure or the loader approval gate. | Yes |
 | Approval integrity | Blocker | | Context, evidence or archive differs from its retained preflight. | Reprepare before requesting approval. Later approval verifies retained bytes; it does not rerender or repeat identity discovery. End Date also follows its declared read-only state recheck; unchanged facts preserve approval, changed facts invalidate it. | Yes |
 
@@ -103,9 +118,14 @@ successful PM load is not an executed EL/LIV Zap test.
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| COE.SEARCH.ENFORCE_ROUTE | decision | 7 | design_enforcement | ready->COE.SEARCH.FETCH;blocked->COE.HDL.HANDLE_ERROR | COE.SEARCH.CHECK_DEPENDENCIES | stop | Shared Search uses its two public GET contracts; LDG-text branch must have resolved its LDG. |
-| COE.IDENTITY.CHECK_OPERATION | decision | 12 | design_enforcement | supported->COE.HDL.VALIDATE_INPUT;zap->COE.ZAP.VALIDATE_INPUT;unsupported->COE.OPERATION.UNSUPPORTED;blocked->COE.HDL.HANDLE_ERROR | COE.IDENTITY.SELECT | stop | Create requires explicit N; Update/Correct/End Date explicit Y. Explicit Zap uses the dedicated branch after unique source selection; Search's costing flag cannot replace complete historical scope or prove absence. State checks remain provisional until history/detail. |
-| COE.HDL.CHECK_SCOPE | decision | 17 | design_enforcement | ready->COE.HDL.RESOLVE_VALUES;unchanged->COE.END_DATE.UNCHANGED;unsupported->COE.OPERATION.UNSUPPORTED;blocked->COE.HDL.HANDLE_ERROR | COE.HDL.RESOLVE_CONTEXT | stop | Apply Operation Contracts before value resolution. Build Update's preserved snapshot and uniquely selected deltas. End Date applies End Date Scope to build its complete target set, expected result and change set; unchanged requires every target already at the requested end. A narrowed End Date scope is unsupported; missing or conflicting component evidence is blocked. Unsupported Correct account/new-input scope has no write. |
-| COE.HDL.ENFORCE_ROUTE | decision | 30 | design_enforcement | ready_create->COE.HDL.GATE_CREATE;ready_update->COE.HDL.GATE_UPDATE;ready_correct->COE.HDL.GATE_CORRECT;ready_end_date->COE.HDL.GATE_END_DATE;blocked->COE.HDL.HANDLE_ERROR | COE.HDL.VALIDATE_SOURCE | stop | Enforce final account/change rules and project prerequisites against the loader-validated immutable archive before the single approval. |
-| COE.ZAP.CHECK_SCOPE | decision | 31 | design_enforcement | ready->COE.ZAP.CHECK_DEPENDENCIES;unsupported->COE.OPERATION.UNSUPPORTED;blocked->COE.HDL.HANDLE_ERROR | COE.ZAP.DETAILS | stop | Apply Zap Scope and Handoff to complete history/detail. Require full logical history, target exclusivity and explicit coverage of allocation, accounts and all existing EL/LIV; reject split-only or partial-object deletion. |
-| COE.ZAP.ENFORCE | decision | 36 | design_enforcement | ready->COE.ZAP.REFRESH;blocked->COE.HDL.HANDLE_ERROR | COE.ZAP.VALIDATE_SOURCE | stop | Enforce Zap component coverage, source preservation and validated loader dependency handling. Require persisted preflight and Task Hook preview for execution; validation-only retains its distinct no-upload intent. Continue to freshness before requesting approval. |
+| COE.CHECK_RELEASE | decision | 2 | design_enforcement | supported->COE.ROUTE_OPERATION;unsupported->COE.RELEASE_BLOCKED;blocked->COE.RELEASE_BLOCKED | COE.LOOKUP_RELEASE | stop | Every task operation; evaluate only minimum-release eligibility, not later costing design rules |
+| COE.SEARCH.ENFORCE_ROUTE | decision | 9 | design_enforcement | ready->COE.SEARCH.FETCH;blocked->COE.HDL.HANDLE_ERROR | COE.SEARCH.CHECK_DEPENDENCIES | stop | Shared Search uses its two public GET contracts; LDG-text branch must have resolved its LDG. |
+| COE.IDENTITY.CHECK_OPERATION | decision | 14 | design_enforcement | supported->COE.HDL.VALIDATE_INPUT;zap->COE.ZAP.VALIDATE_INPUT;unsupported->COE.OPERATION.UNSUPPORTED;blocked->COE.HDL.HANDLE_ERROR | COE.IDENTITY.SELECT | stop | Create requires explicit N; Update/Correct/End Date explicit Y. Explicit Zap uses the dedicated branch after unique source selection; Search's costing flag cannot replace complete historical scope or prove absence. State checks remain provisional until history/detail. |
+| COE.HDL.CHECK_SCOPE | decision | 19 | design_enforcement | ready->COE.HDL.RESOLVE_VALUES;unchanged->COE.END_DATE.UNCHANGED;unsupported->COE.OPERATION.UNSUPPORTED;blocked->COE.HDL.HANDLE_ERROR | COE.HDL.RESOLVE_CONTEXT | stop | Apply Operation Contracts before value resolution. Build Update's preserved snapshot and uniquely selected deltas. End Date applies End Date Scope to build its complete target set, expected result and change set; unchanged requires every target already at the requested end. A narrowed End Date scope is unsupported; missing or conflicting component evidence is blocked. Unsupported Correct account/new-input scope has no write. |
+| COE.HDL.ENFORCE_ROUTE | decision | 32 | design_enforcement | ready_create->COE.HDL.GATE_CREATE;ready_update->COE.HDL.GATE_UPDATE;ready_correct->COE.HDL.GATE_CORRECT;ready_end_date->COE.HDL.GATE_END_DATE;blocked->COE.HDL.HANDLE_ERROR | COE.HDL.VALIDATE_SOURCE | stop | Enforce final account/change rules and project prerequisites against the loader-validated immutable archive before the single approval. |
+| COE.ZAP.CHECK_SCOPE | decision | 33 | design_enforcement | ready->COE.ZAP.CHECK_DEPENDENCIES;unsupported->COE.OPERATION.UNSUPPORTED;blocked->COE.HDL.HANDLE_ERROR | COE.ZAP.DETAILS | stop | Apply Zap Scope and Handoff to complete history/detail. Require full logical history, target exclusivity and explicit coverage of allocation, accounts and all existing EL/LIV; reject split-only or partial-object deletion. |
+| COE.ZAP.ENFORCE | decision | 38 | design_enforcement | ready->COE.ZAP.REFRESH;blocked->COE.HDL.HANDLE_ERROR | COE.ZAP.VALIDATE_SOURCE | stop | Enforce Zap component coverage, source preservation and validated loader dependency handling. Require persisted preflight and Task Hook preview for execution; validation-only retains its distinct no-upload intent. Continue to freshness before requesting approval. |
+
+## Minimum Release Enforcement Source
+
+- Developer instruction: all Payroll Cost Accounting tasks must be unavailable in environments below 11.13.26.10.0. Only release-discovery preflight may run before eligibility passes. Informational help may explain availability without executing the tasks.

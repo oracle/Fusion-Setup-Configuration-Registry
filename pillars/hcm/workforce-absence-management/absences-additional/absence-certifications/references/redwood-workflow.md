@@ -2,8 +2,8 @@
 
 ## Evidence and scope
 
-Reviewed again on 2026-10-06 against [WFM-82961](https://jira.oraclecorp.com/jira/browse/WFM-82961)
-and the live Redwood Absence Certifications page in HCM_FSCR_BRONZE_2701B.
+Reviewed again on 2026-10-06 against the certification acceptance requirements
+and a live Redwood Absence Certifications page in a test environment.
 Inspection covered both
 Add classifications, Details, Rules, conditional controls, and unsaved-form
 validation. No configuration was saved. Observed choices are evidence of that
@@ -77,7 +77,7 @@ Legislation, Status, Effective Start Date, Effective End Date, and Description,
 plus the requested rule details. Distinguish blank Description from a field not
 retrieved. Never report a six-column identity lookup as the full detail view.
 
-For **Update**, WFM-82961 forbids changing Name, Classification, Legislation,
+For **Update**, the certification acceptance contract forbids changing Name, Classification, Legislation,
 Trigger, and the stored Effective Start Date. An operation date selects the new
 context; it does not authorize changing the stored start-date attribute.
 Use the resolved identifier and mutable changes only in the loader record.
@@ -136,6 +136,13 @@ resolved User-defined Management, complete History and current run/environment/
 principal, with SHA-256 integrity checks and adapterContract
 `DELETE_CHANGES_PHYSICAL_ROW`. The legacy `uiContext` container name does not
 select a UI execution route. It does not authorize execution.
+
+The resolver validates the read evidence and emits an intent only. It does not
+import Data Loader or OAuth and takes no `--contract` argument. The required
+next step is `prepare_absence_source.py --contract <current-contract.json>
+--intent <resolved-intent.json> --output-dir <new-directory>`, followed by exact
+source verification and core Data Loader validation, preview and approval.
+An emitted intent alone is never a validated loader source.
 
 The inspected Pre-defined Entitlement record exposed only a disabled Update
 button; Correct, End Date and Delete Certification were absent. Preserve this

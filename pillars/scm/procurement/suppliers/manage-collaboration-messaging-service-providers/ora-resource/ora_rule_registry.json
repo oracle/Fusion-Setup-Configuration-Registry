@@ -20,11 +20,11 @@
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "First apply FSM-Only Route Enforcement: runbook_rest_operation, export_message_transformation_package and assisted UI setup/execute return blocked locally without any external call. Then apply Early Supplied-Value Design Checks only to explicit invalid combinations already established by the customer inputs. No external call occurs. For customer_acceptance_prepare, customer_acceptance_execute, customer_acceptance_verify, assisted_delivery_setup with no explicit invalid combination, assisted verification and every unrelated/unchanged-import stage return not_applicable without GET. Dynamic design checks remain downstream.",
+          "applies_when": "First apply FSM-Only Route Enforcement: runbook_rest_operation, unprofiled export_message_transformation_package, every other action export and assisted UI setup/execute return blocked locally without any external call. Only the explicitly profiled source export/verification in Transformation Source Acquisition may continue to its dedicated request branch; this does not permit setup REST writes. Then apply Early Supplied-Value Design Checks only to explicit invalid combinations already established by the customer inputs. No external call occurs. For customer_acceptance_prepare, customer_acceptance_execute, customer_acceptance_verify, assisted_delivery_setup with no explicit invalid combination, assisted verification and every unrelated/unchanged-import stage return not_applicable without GET. Dynamic design checks remain downstream.",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 175
+            "line": 164
           },
           "readiness": {
             "status": "ready",
@@ -38,6 +38,8 @@
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
+            "source_export": "CMKSP.SOURCE_EXPORT_INPUT",
+            "source_export_verification": "CMKSP.SOURCE_EXPORT_RESULT",
             "task_composition": "CMKSP.COMPOSITION_INPUT",
             "task_composition_verification": "CMKSP.COMPOSITION_STATE",
             "identifier_update": "CMKSP.IDENTIFIER_UPDATE_INPUT",
@@ -52,11 +54,11 @@
             "CMKSP.EARLY_DESIGN"
           ],
           "on_failure": "stop",
-          "applies_when": "When no operation is explicitly selected, for a request for one same-task package containing multiple rows or BOs, retain the entire row vector and select qualify_provider_task_composition_fsm with task_composition before narrower component branches; do not infer single-object scope from the first requirement. For qualify_provider_task_composition_fsm select task_composition; for verify_provider_task_composition_fsm select task_composition_verification with original immutable intent and actual terminal native result. These operations use Provider Task Composition; explicit qualify_combined_provider_setup retains its own bounded contract. For update_provider_identifier_fsm select identifier_update only for the bounded Existing Provider Identifier Update Inputs; for post_import_verify_provider_identifier_update select identifier_update_verification with the original approved correction intent and actual terminal result. These operations do not enter provider-create defaults or duplicate-create checks. For qualify_combined_provider_setup apply Combined Provider Creation Qualification and return combined_trial only for its bounded scope; for post_import_verify_combined_provider_setup return combined_verification only with original approved intent, successful terminal job evidence and complete fresh before/after snapshots; all other operations retain their existing paths. Apply Early Business Input Shape before any reference GET. Invalid connection field scope or missing explicit XSL inputs returns issues with the existing field-level customer correction. Do not query a reference merely to reject an already invalid shape. customer_acceptance_prepare, assisted_delivery_setup, assisted_delivery_verify, assisted_task_setup, assisted_task_verify and unrelated/verification/unchanged-import operations return not_applicable without GET. Valid applicable intake still reaches all existing reference, dependency, design and approval gates.",
+          "applies_when": "First, only export_message_transformation_package with source_profile existing_definition_source_package returns source_export; verify_message_transformation_package with that same profile returns source_export_verification. These branches retain the selected source tuple and do not enter provider-create defaults. When no operation is explicitly selected, for a request for one same-task package containing multiple rows or BOs, retain the entire row vector and select qualify_provider_task_composition_fsm with task_composition before narrower component branches; do not infer single-object scope from the first requirement. For qualify_provider_task_composition_fsm select task_composition; for verify_provider_task_composition_fsm select task_composition_verification with original immutable intent and actual terminal native result. These operations use Provider Task Composition; explicit qualify_combined_provider_setup retains its own bounded contract. For update_provider_identifier_fsm select identifier_update only for the bounded Existing Provider Identifier Update Inputs; for post_import_verify_provider_identifier_update select identifier_update_verification with the original approved correction intent and actual terminal result. These operations do not enter provider-create defaults or duplicate-create checks. For qualify_combined_provider_setup apply Combined Provider Creation Qualification and return combined_trial only for its bounded scope; for post_import_verify_combined_provider_setup return combined_verification only with original approved intent, successful terminal job evidence and complete fresh before/after snapshots; all other operations retain their existing paths. Apply Early Business Input Shape before any reference GET. Invalid connection field scope or missing explicit XSL inputs returns issues with the existing field-level customer correction. Do not query a reference merely to reject an already invalid shape. customer_acceptance_prepare, assisted_delivery_setup, assisted_delivery_verify, assisted_task_setup, assisted_task_verify and unrelated/verification/unchanged-import operations return not_applicable without GET. Valid applicable intake still reaches all existing reference, dependency, design and approval gates.",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 944
+            "line": 902
           },
           "readiness": {
             "status": "ready",
@@ -83,7 +85,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 510
+            "line": 522
           },
           "readiness": {
             "status": "ready",
@@ -110,7 +112,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 511
+            "line": 523
           },
           "readiness": {
             "status": "ready",
@@ -137,7 +139,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 512
+            "line": 524
           },
           "readiness": {
             "status": "ready",
@@ -164,7 +166,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 513
+            "line": 525
           },
           "readiness": {
             "status": "ready",
@@ -191,7 +193,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 514
+            "line": 526
           },
           "readiness": {
             "status": "ready",
@@ -218,7 +220,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 515
+            "line": 527
           },
           "readiness": {
             "status": "ready",
@@ -245,7 +247,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 516
+            "line": 528
           },
           "readiness": {
             "status": "ready",
@@ -288,7 +290,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 421
+            "line": 433
           },
           "readiness": {
             "status": "ready",
@@ -316,7 +318,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 709
+            "line": 721
           },
           "readiness": {
             "status": "ready",
@@ -341,7 +343,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 722
+            "line": 734
           },
           "readiness": {
             "status": "ready",
@@ -394,7 +396,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 517
+            "line": 529
           },
           "readiness": {
             "status": "ready",
@@ -419,7 +421,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 518
+            "line": 530
           },
           "readiness": {
             "status": "ready",
@@ -447,7 +449,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 654
+            "line": 666
           },
           "readiness": {
             "status": "ready",
@@ -474,7 +476,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 655
+            "line": 667
           },
           "readiness": {
             "status": "ready",
@@ -524,7 +526,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 47
+            "line": 59
           },
           "readiness": {
             "status": "ready",
@@ -552,7 +554,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 676
+            "line": 688
           },
           "readiness": {
             "status": "ready",
@@ -577,7 +579,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 200
+            "line": 241
           },
           "readiness": {
             "status": "ready",
@@ -602,7 +604,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 519
+            "line": 531
           },
           "readiness": {
             "status": "ready",
@@ -628,7 +630,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 520
+            "line": 532
           },
           "readiness": {
             "status": "ready",
@@ -650,7 +652,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 210
+            "line": 251
           },
           "readiness": {
             "status": "ready",
@@ -677,7 +679,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 48
+            "line": 60
           },
           "readiness": {
             "status": "ready",
@@ -699,7 +701,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 211
+            "line": 252
           },
           "readiness": {
             "status": "ready",
@@ -721,7 +723,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 212
+            "line": 253
           },
           "readiness": {
             "status": "ready",
@@ -739,11 +741,11 @@
             "CMKSP.RECONCILE_SETUP"
           ],
           "on_failure": "continue",
-          "applies_when": "Return meaningful differences, exact missing decision or unsupported change and safe next action; no implicit update or create replay Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation.",
+          "applies_when": "Return meaningful differences, exact missing decision or unsupported change and safe next action; no implicit update or create replay Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation. Apply Actionable Blocker Disclosure and Provider Blocker Continuation for unresolved findings; retain the existing terminal outcome and exact-message exceptions.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 213
+            "line": 254
           },
           "readiness": {
             "status": "ready",
@@ -765,7 +767,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 201
+            "line": 242
           },
           "readiness": {
             "status": "ready",
@@ -790,7 +792,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 521
+            "line": 533
           },
           "readiness": {
             "status": "ready",
@@ -816,7 +818,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 522
+            "line": 534
           },
           "readiness": {
             "status": "ready",
@@ -842,7 +844,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 523
+            "line": 535
           },
           "readiness": {
             "status": "ready",
@@ -869,7 +871,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 49
+            "line": 61
           },
           "readiness": {
             "status": "ready",
@@ -894,7 +896,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 88
+            "line": 100
           },
           "readiness": {
             "status": "ready",
@@ -921,7 +923,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 656
+            "line": 668
           },
           "readiness": {
             "status": "ready",
@@ -947,7 +949,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 659
+            "line": 671
           },
           "readiness": {
             "status": "ready",
@@ -991,11 +993,11 @@
             "CMKSP.CONNECTION_DOCUMENT"
           ],
           "on_failure": "continue",
-          "applies_when": "Return MISSING: apply Connection Choice Presentation for Document in ora_reference_lookups.md; preserve other supplied values and derive Direction only after selection Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation.",
+          "applies_when": "Return MISSING: apply Connection Choice Presentation for Document in ora_reference_lookups.md; preserve other supplied values and derive Direction only after selection Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation. Apply Actionable Blocker Disclosure and Provider Blocker Continuation for unresolved findings; retain the existing terminal outcome and exact-message exceptions.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 205
+            "line": 246
           },
           "readiness": {
             "status": "ready",
@@ -1013,11 +1015,11 @@
             "CMKSP.CONNECTION_PROVIDER"
           ],
           "on_failure": "continue",
-          "applies_when": "Return MISSING: apply Connection Choice Presentation for Provider in ora_reference_lookups.md; retain selected Document and derived Direction when applicable; standalone delivery setup retains its provider request without asking for Document Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation.",
+          "applies_when": "Return MISSING: apply Connection Choice Presentation for Provider in ora_reference_lookups.md; retain selected Document and derived Direction when applicable; standalone delivery setup retains its provider request without asking for Document Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation. Apply Actionable Blocker Disclosure and Provider Blocker Continuation for unresolved findings; retain the existing terminal outcome and exact-message exceptions.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 206
+            "line": 247
           },
           "readiness": {
             "status": "ready",
@@ -1035,11 +1037,11 @@
             "CMKSP.CONNECTION_MESSAGE"
           ],
           "on_failure": "continue",
-          "applies_when": "Return MISSING: ask only for missing transformation mode, then apply Connection Choice Presentation for Message Definition in ora_reference_lookups.md; do not create a definition Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation.",
+          "applies_when": "Return MISSING: ask only for missing transformation mode, then apply Connection Choice Presentation for Message Definition in ora_reference_lookups.md; do not create a definition Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation. Apply Actionable Blocker Disclosure and Provider Blocker Continuation for unresolved findings; retain the existing terminal outcome and exact-message exceptions.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 207
+            "line": 248
           },
           "readiness": {
             "status": "ready",
@@ -1057,11 +1059,11 @@
             "CMKSP.CONNECTION_STATUS"
           ],
           "on_failure": "continue",
-          "applies_when": "Return MISSING: apply immediate Status choices under Connection Choice Presentation in ora_reference_lookups.md; retain resolved Document, Provider and Message Definition Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation.",
+          "applies_when": "Return MISSING: apply immediate Status choices under Connection Choice Presentation in ora_reference_lookups.md; retain resolved Document, Provider and Message Definition Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation. Apply Actionable Blocker Disclosure and Provider Blocker Continuation for unresolved findings; retain the existing terminal outcome and exact-message exceptions.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 208
+            "line": 249
           },
           "readiness": {
             "status": "ready",
@@ -1079,11 +1081,11 @@
             "CMKSP.CONNECTION_DELIVERY"
           ],
           "on_failure": "continue",
-          "applies_when": "Return MISSING for outbound only: apply Connection Choice Presentation for the requested primary/alternate Delivery Method in ora_reference_lookups.md, retaining applicable skip behavior Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation.",
+          "applies_when": "Return MISSING for outbound only: apply Connection Choice Presentation for the requested primary/alternate Delivery Method in ora_reference_lookups.md, retaining applicable skip behavior Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation. Apply Actionable Blocker Disclosure and Provider Blocker Continuation for unresolved findings; retain the existing terminal outcome and exact-message exceptions.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 209
+            "line": 250
           },
           "readiness": {
             "status": "ready",
@@ -1105,7 +1107,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 214
+            "line": 255
           },
           "readiness": {
             "status": "ready",
@@ -1127,7 +1129,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 215
+            "line": 256
           },
           "readiness": {
             "status": "ready",
@@ -1145,11 +1147,11 @@
             "CMKSP.DELIVERY_RECONCILE"
           ],
           "on_failure": "continue",
-          "applies_when": "Return review_required with supplied/current business differences and supported next action; no overwrite, duplicate create or fabricated update Apply Business Name Presentation.",
+          "applies_when": "Return review_required with supplied/current business differences and supported next action; no overwrite, duplicate create or fabricated update Apply Business Name Presentation. Apply Actionable Blocker Disclosure and Provider Blocker Continuation for unresolved findings; retain the existing terminal outcome and exact-message exceptions.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 216
+            "line": 257
           },
           "readiness": {
             "status": "ready",
@@ -1167,11 +1169,11 @@
             "CMKSP.DELIVERY_TYPE"
           ],
           "on_failure": "continue",
-          "applies_when": "Return MISSING with readable fresh Type choices and preserved other inputs; ask only for that business choice Apply Business Name Presentation.",
+          "applies_when": "Return MISSING with readable fresh Type choices and preserved other inputs; ask only for that business choice Apply Business Name Presentation. Apply Actionable Blocker Disclosure and Provider Blocker Continuation for unresolved findings; retain the existing terminal outcome and exact-message exceptions.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 217
+            "line": 258
           },
           "readiness": {
             "status": "ready",
@@ -1193,7 +1195,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 339
+            "line": 380
           },
           "readiness": {
             "status": "ready",
@@ -1211,11 +1213,11 @@
             "CMKSP.DELIVERY_PREPARATION_CHECK"
           ],
           "on_failure": "continue",
-          "applies_when": "Return MISSING with only the unresolved transport-specific business field, such as email recipients after Email was selected. Retain all current selections; do not request a developer ZIP, task code, internal ID or unsupported setting Apply Business Name Presentation.",
+          "applies_when": "Return MISSING with only the unresolved transport-specific business field, such as email recipients after Email was selected. Retain all current selections; do not request a developer ZIP, task code, internal ID or unsupported setting Apply Business Name Presentation. Apply Actionable Blocker Disclosure and Provider Blocker Continuation for unresolved findings; retain the existing terminal outcome and exact-message exceptions.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 359
+            "line": 400
           },
           "readiness": {
             "status": "ready",
@@ -1237,7 +1239,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 378
+            "line": 419
           },
           "readiness": {
             "status": "ready",
@@ -1259,7 +1261,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 395
+            "line": 436
           },
           "readiness": {
             "status": "ready",
@@ -1281,7 +1283,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 396
+            "line": 437
           },
           "readiness": {
             "status": "ready",
@@ -1299,11 +1301,11 @@
             "CMKSP.MESSAGE_REFERENCES"
           ],
           "on_failure": "continue",
-          "applies_when": "Return only the unresolved readable Document/original/external-definition selection or native external-format business field, retaining valid inputs. Do not request DocOperationId or reinterpret a failed read as invalid customer data Apply Business Name Presentation.",
+          "applies_when": "Return only the unresolved readable Document/original/external-definition selection or native external-format business field, retaining valid inputs. Do not request DocOperationId or reinterpret a failed read as invalid customer data Apply Business Name Presentation. Apply Actionable Blocker Disclosure and Provider Blocker Continuation for unresolved findings; retain the existing terminal outcome and exact-message exceptions.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 397
+            "line": 438
           },
           "readiness": {
             "status": "ready",
@@ -1325,7 +1327,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 404
+            "line": 445
           },
           "readiness": {
             "status": "ready",
@@ -1343,11 +1345,11 @@
             "CMKSP.RESOLVE_PROVIDER_TYPES"
           ],
           "on_failure": "continue",
-          "applies_when": "Provider Type is missing or invalid; return MISSING with live choices and preserved other inputs Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation.",
+          "applies_when": "Provider Type is missing or invalid; return MISSING with live choices and preserved other inputs Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation. Apply Actionable Blocker Disclosure and Provider Blocker Continuation for unresolved findings; retain the existing terminal outcome and exact-message exceptions.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 203
+            "line": 244
           },
           "readiness": {
             "status": "ready",
@@ -1365,11 +1367,11 @@
             "CMKSP.RESOLVE_PROVIDER_ID_TYPES"
           ],
           "on_failure": "continue",
-          "applies_when": "Required ID Type is missing or invalid; return MISSING with live choices and preserved other inputs Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation.",
+          "applies_when": "Required ID Type is missing or invalid; return MISSING with live choices and preserved other inputs Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation. Apply Actionable Blocker Disclosure and Provider Blocker Continuation for unresolved findings; retain the existing terminal outcome and exact-message exceptions.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 204
+            "line": 245
           },
           "readiness": {
             "status": "ready",
@@ -1394,7 +1396,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 735
+            "line": 747
           },
           "readiness": {
             "status": "ready",
@@ -1419,7 +1421,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 420
+            "line": 452
           },
           "readiness": {
             "status": "ready",
@@ -1441,7 +1443,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 421
+            "line": 453
           },
           "readiness": {
             "status": "ready",
@@ -1466,7 +1468,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 748
+            "line": 760
           },
           "readiness": {
             "status": "ready",
@@ -1488,7 +1490,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 428
+            "line": 460
           },
           "readiness": {
             "status": "ready",
@@ -1514,7 +1516,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 804
+            "line": 773
           },
           "readiness": {
             "status": "ready",
@@ -1536,7 +1538,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 446
+            "line": 467
           },
           "readiness": {
             "status": "ready",
@@ -1561,7 +1563,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 123
+            "line": 120
           },
           "readiness": {
             "status": "ready",
@@ -1586,7 +1588,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 447
+            "line": 468
           },
           "readiness": {
             "status": "ready",
@@ -1608,7 +1610,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 448
+            "line": 469
           },
           "readiness": {
             "status": "ready",
@@ -1637,7 +1639,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 805
+            "line": 774
           },
           "readiness": {
             "status": "ready",
@@ -1659,7 +1661,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 450
+            "line": 471
           },
           "readiness": {
             "status": "ready",
@@ -1681,7 +1683,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 451
+            "line": 472
           },
           "readiness": {
             "status": "ready",
@@ -1703,7 +1705,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 452
+            "line": 473
           },
           "readiness": {
             "status": "ready",
@@ -1725,7 +1727,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 453
+            "line": 474
           },
           "readiness": {
             "status": "ready",
@@ -1752,7 +1754,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 823
+            "line": 781
           },
           "readiness": {
             "status": "ready",
@@ -1774,7 +1776,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 460
+            "line": 481
           },
           "readiness": {
             "status": "ready",
@@ -1796,7 +1798,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 449
+            "line": 470
           },
           "readiness": {
             "status": "ready",
@@ -1822,7 +1824,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 843
+            "line": 801
           },
           "readiness": {
             "status": "ready",
@@ -1844,7 +1846,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 474
+            "line": 495
           },
           "readiness": {
             "status": "ready",
@@ -1869,7 +1871,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 146
+            "line": 135
           },
           "readiness": {
             "status": "ready",
@@ -1894,7 +1896,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 475
+            "line": 496
           },
           "readiness": {
             "status": "ready",
@@ -1916,7 +1918,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 476
+            "line": 497
           },
           "readiness": {
             "status": "ready",
@@ -1943,7 +1945,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 844
+            "line": 802
           },
           "readiness": {
             "status": "ready",
@@ -1965,7 +1967,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 477
+            "line": 498
           },
           "readiness": {
             "status": "ready",
@@ -1987,7 +1989,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 478
+            "line": 499
           },
           "readiness": {
             "status": "ready",
@@ -2003,11 +2005,11 @@
           "transitions": {},
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Record the actual input, auth/authz, transport/environment, catalog mismatch or approval blocker and one concrete resume action. No synthetic passing result Apply Business Name Presentation.",
+          "applies_when": "Record the actual input, auth/authz, transport/environment, catalog mismatch or approval blocker and one concrete resume action. No synthetic passing result Apply Business Name Presentation. Apply Actionable Blocker Disclosure and Provider Blocker Continuation for unresolved findings; retain the existing terminal outcome and exact-message exceptions.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 479
+            "line": 500
           },
           "readiness": {
             "status": "ready",
@@ -2029,7 +2031,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 480
+            "line": 501
           },
           "readiness": {
             "status": "ready",
@@ -2056,7 +2058,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 760
+            "line": 772
           },
           "readiness": {
             "status": "ready",
@@ -2078,7 +2080,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 486
+            "line": 507
           },
           "readiness": {
             "status": "ready",
@@ -2096,11 +2098,11 @@
             "CMKSP.PROVIDER_REVIEW"
           ],
           "on_failure": "continue",
-          "applies_when": "Return business provider name not found after complete live read; preserve request and ask for corrected name or separately scoped create, never create a supplier Apply Business Name Presentation.",
+          "applies_when": "Return business provider name not found after complete live read; preserve request and ask for corrected name or separately scoped create, never create a supplier Apply Business Name Presentation. Apply Actionable Blocker Disclosure and Provider Blocker Continuation for unresolved findings; retain the existing terminal outcome and exact-message exceptions.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 487
+            "line": 508
           },
           "readiness": {
             "status": "ready",
@@ -2118,11 +2120,11 @@
             "CMKSP.PROVIDER_REVIEW"
           ],
           "on_failure": "continue",
-          "applies_when": "Return readable current choices or ambiguity for the business user; no arbitrary first-row selection or technical IDs Apply Business Name Presentation.",
+          "applies_when": "Return readable current choices or ambiguity for the business user; no arbitrary first-row selection or technical IDs Apply Business Name Presentation. Apply Actionable Blocker Disclosure and Provider Blocker Continuation for unresolved findings; retain the existing terminal outcome and exact-message exceptions.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 488
+            "line": 509
           },
           "readiness": {
             "status": "ready",
@@ -2147,7 +2149,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 930
+            "line": 888
           },
           "readiness": {
             "status": "ready",
@@ -2169,7 +2171,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 510
+            "line": 531
           },
           "readiness": {
             "status": "ready",
@@ -2194,7 +2196,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 960
+            "line": 918
           },
           "readiness": {
             "status": "ready",
@@ -2216,7 +2218,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 524
+            "line": 545
           },
           "readiness": {
             "status": "ready",
@@ -2241,7 +2243,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 1134
+            "line": 1051
           },
           "readiness": {
             "status": "ready",
@@ -2263,7 +2265,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 15
+            "line": 27
           },
           "readiness": {
             "status": "ready",
@@ -2288,7 +2290,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 1135
+            "line": 1052
           },
           "readiness": {
             "status": "ready",
@@ -2310,7 +2312,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 16
+            "line": 28
           },
           "readiness": {
             "status": "ready",
@@ -2335,7 +2337,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 1223
+            "line": 1140
           },
           "readiness": {
             "status": "ready",
@@ -2361,7 +2363,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 1101
+            "line": 1104
           },
           "readiness": {
             "status": "ready",
@@ -2387,7 +2389,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 1224
+            "line": 1141
           },
           "readiness": {
             "status": "ready",
@@ -2409,7 +2411,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 602
+            "line": 589
           },
           "readiness": {
             "status": "ready",
@@ -2431,7 +2433,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 603
+            "line": 590
           },
           "readiness": {
             "status": "ready",
@@ -2456,7 +2458,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 1225
+            "line": 1142
           },
           "readiness": {
             "status": "ready",
@@ -2478,7 +2480,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 604
+            "line": 591
           },
           "readiness": {
             "status": "ready",
@@ -2500,7 +2502,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 605
+            "line": 592
           },
           "readiness": {
             "status": "ready",
@@ -2525,7 +2527,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 1190
+            "line": 1107
           },
           "readiness": {
             "status": "ready",
@@ -2550,7 +2552,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 1079
+            "line": 1082
           },
           "readiness": {
             "status": "ready",
@@ -2575,7 +2577,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 1191
+            "line": 1108
           },
           "readiness": {
             "status": "ready",
@@ -2597,7 +2599,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 578
+            "line": 565
           },
           "readiness": {
             "status": "ready",
@@ -2622,7 +2624,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 1198
+            "line": 1115
           },
           "readiness": {
             "status": "ready",
@@ -2644,7 +2646,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 585
+            "line": 572
           },
           "readiness": {
             "status": "ready",
@@ -2660,11 +2662,11 @@
           "transitions": {},
           "prerequisites": [],
           "on_failure": "continue",
-          "applies_when": "A validation or execution gate blocks import. Apply Feature State Presentation when the blocker concerns the Simplified B2B Messaging feature. Apply Business Name Presentation.",
+          "applies_when": "A validation or execution gate blocks import. Apply Feature State Presentation when the blocker concerns the Simplified B2B Messaging feature. Apply Business Name Presentation. Apply Actionable Blocker Disclosure and Provider Blocker Continuation for unresolved findings; retain the existing terminal outcome and exact-message exceptions.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 202
+            "line": 243
           },
           "readiness": {
             "status": "ready",
@@ -2685,11 +2687,11 @@
             "CMKSP.REQUEST_SHAPE"
           ],
           "on_failure": "stop",
-          "applies_when": "Only qualify_provider_task_composition_fsm: apply Provider Task Composition request-derived scope, requirement coverage, supported per-row operations, stages and explicit field states. Do not require a fixed example row count; relationship policy belongs to COMPOSITION_DESIGN",
+          "applies_when": "Only qualify_provider_task_composition_fsm: apply All-New Messaging Scope and Template Provenance when applicable, then Active File Export Provider Inputs or Existing Message New Provider Inputs only for its explicitly selected profile, then Provider Task Composition request-derived scope, requirement coverage, supported per-row operations, stages and explicit field states. Do not require a fixed example row count; relationship policy belongs to COMPOSITION_DESIGN For a nonempty composition expected to need preparation, apply Template selection to plan sources before requesting a template export; report a missing compatible template as an export prerequisite, not an invalid business request.",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 1249
+            "line": 1186
           },
           "readiness": {
             "status": "ready",
@@ -2710,11 +2712,11 @@
             "CMKSP.COMPOSITION_INPUT"
           ],
           "on_failure": "stop",
-          "applies_when": "Only the selected task composition: execute qualify_cmk_provider_task_composition for each requested component, including any selected bounded projection; preserve supported component classifications, current references, exact intended parents and remaining edge findings; no setup writes",
+          "applies_when": "Only the selected task composition: execute qualify_cmk_provider_task_composition for each requested component, including the selected Active File Export Provider Construction Profile through qualify_cmk_active_file_provider_composition and check_cmk_new_provider_active_connections, the selected Existing Message New Provider Construction Profile through qualify_cmk_existing_message_provider_composition and qualify_cmk_new_provider_existing_messages, including check_cmk_new_provider_active_connections for Active Email, or Delivered Source Attachment Diagnosis through diagnose_cmk_delivered_source_attachments only when explicitly selected, Composition Parent Reference Dispatch through resolve_cmk_composition_parent_references, match_cmk_composition_relationship_evidence, All-New Messaging Relationship Assessment and assess_cmk_all_new_messaging_scope when applicable, and any selected bounded projection and its New Provider Inbound Message Eligibility branch through qualify_cmk_custom_xsl_chain; preserve supported component classifications, current references, exact intended parents and remaining edge findings; no setup writes",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 1165
+            "line": 1296
           },
           "readiness": {
             "status": "ready",
@@ -2735,11 +2737,11 @@
             "CMKSP.COMPOSITION_REFERENCES"
           ],
           "on_failure": "stop",
-          "applies_when": "Only the selected composition: apply Reusable Component Relationship Contracts, Supported Same Package Custom XSL Relationships, Provider Composition Design and Provider Composition Qualification to the complete requested row dependency graph. Supported component/projection construction needs no historical customer bundle; other package-new edges retain qualification or explicit exact-edge exception requirements. Fixed example counts do not select or split the package; no mutation",
+          "applies_when": "Only the selected composition: apply All-New Messaging Qualification Boundary when applicable, then Active File Export Provider Design or Existing Message New Provider Design for its explicitly selected profile, Reusable Component Relationship Contracts, Supported Same Package Custom XSL Relationships, Provider Composition Design and Provider Composition Qualification to the complete requested row dependency graph. Supported component/projection construction needs no historical customer bundle; other package-new edges retain qualification or explicit exact-edge exception requirements. Fixed example counts do not select or split the package; no mutation",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 235
+            "line": 238
           },
           "readiness": {
             "status": "ready",
@@ -2761,11 +2763,11 @@
             "CMKSP.COMPOSITION_DESIGN"
           ],
           "on_failure": "stop",
-          "applies_when": "Qualified intake/source_export returns prepare_needed. prepared_import requires Provider Task Composition request-derived changed-row inventory, every component and design result, native metadata/member/header/type preservation, complete requirement coverage, exact round-trip, Reproducible archive and immutable Core preflight. Apply Package path and archive safety to the current stage before a package outcome. Do not auto-split, omit requested rows or write setup",
+          "applies_when": "Qualified intake/source_export returns prepare_needed. prepared_import requires Provider Task Composition request-derived changed-row inventory, every component and design result, native metadata/member/header/type preservation, complete requirement coverage, exact round-trip, Reproducible archive and immutable Core preflight. Apply Package path and archive safety to the current stage before a package outcome. Do not auto-split, omit requested rows or write setup Apply Template selection before preparation and revalidate the selected source during prepared_import.",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 1250
+            "line": 1187
           },
           "readiness": {
             "status": "ready",
@@ -2787,7 +2789,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 625
+            "line": 634
           },
           "readiness": {
             "status": "ready",
@@ -2809,7 +2811,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 626
+            "line": 635
           },
           "readiness": {
             "status": "ready",
@@ -2830,11 +2832,11 @@
             "CMKSP.REQUEST_SHAPE"
           ],
           "on_failure": "stop",
-          "applies_when": "Only verify_provider_task_composition_fsm: validate Provider Task Composition verification evidence and apply Provider Composition Results and Recovery in ora_error_handling.md to approved intent and actual successful or failed terminal result with private full snapshots. Partial failures remain blocked with per-component comparison; no reference GET, export, preparation or retry",
+          "applies_when": "Only verify_provider_task_composition_fsm: validate Provider Task Composition verification evidence and apply Provider Composition Results and Recovery in ora_error_handling.md to approved intent and actual successful or failed terminal result with private full snapshots. For the selected Active File Export profile apply Active File Export Provider Results before choosing an outcome. For the selected Active Email profile apply Active Email Provider Results before choosing an outcome. Qualifying service-populated values require original approved unspecified field-state evidence and leave every other cell strict. Partial failures remain blocked with per-component comparison; no reference GET, export, preparation or retry",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 1251
+            "line": 1188
           },
           "readiness": {
             "status": "ready",
@@ -2852,11 +2854,11 @@
             "CMKSP.COMPOSITION_STATE"
           ],
           "on_failure": "stop",
-          "applies_when": "Apply Provider Composition Results and Recovery. Return actual one-job/per-object processing and every approved component disposition, exact original-intent/saved-cell comparisons and complete six-object preservation coverage. Derive counts from approved intent; report partial failures and unchanged settings separately. No activation, transmission, transformation execution or rollback claim",
+          "applies_when": "Apply Active File Export Provider Results or Active Email Provider Results for its selected profile, Provider Composition Results and Recovery and Verified Connection Reference Handoff when downstream intent is present. Return actual one-job/per-object processing and every approved component disposition, exact original-intent/saved-cell comparisons and complete six-object preservation coverage. Derive counts from approved intent; report partial failures and unchanged settings separately. No activation beyond the explicitly approved and verified connection-create status, transmission, transformation execution or rollback claim",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 627
+            "line": 636
           },
           "readiness": {
             "status": "ready",
@@ -2874,11 +2876,200 @@
             "CMKSP.REQUEST_SHAPE"
           ],
           "on_failure": "stop",
-          "applies_when": "Apply Provider Composition Results and Recovery. Return the exact failing composition input/reference/package/job/cell check, actual per-component saved side effects and errors, complete source/request fingerprints and safe resume context. Do not omit scope, infer approval or retry a mutation",
+          "applies_when": "Apply Provider Composition Results and Recovery. Return the exact failing composition input/reference/package/job/cell check, actual per-component saved side effects and errors, complete source/request fingerprints and safe resume context. Do not omit scope, infer approval or retry a mutation Apply Actionable Blocker Disclosure and Provider Blocker Continuation for unresolved findings; retain the existing terminal outcome and exact-message exceptions.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 628
+            "line": 637
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CMKSP.SOURCE_EXPORT_INPUT",
+          "node_type": "decision",
+          "sequence": 500,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "CMKSP.SOURCE_EXPORT_REFERENCES",
+            "issues": "CMKSP.SOURCE_EXPORT_ISSUES"
+          },
+          "prerequisites": [
+            "CMKSP.REQUEST_SHAPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Only the selected source export: apply Transformation Source Export Inputs for request scope and destinations; source ID is resolved by the owning lookup. No external call",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 1321
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CMKSP.SOURCE_EXPORT_REFERENCES",
+          "node_type": "decision",
+          "sequence": 501,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "qualified": "CMKSP.SOURCE_EXPORT_GATE",
+            "blocked": "CMKSP.SOURCE_EXPORT_ISSUES"
+          },
+          "prerequisites": [
+            "CMKSP.SOURCE_EXPORT_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Only source-only package export: execute qualify_cmk_transformation_source_export and apply resolved identity validation; GET qualification only, no action dispatch",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 1308
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CMKSP.SOURCE_EXPORT_GATE",
+          "node_type": "decision",
+          "sequence": 502,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "approval_needed": "CMKSP.SOURCE_EXPORT_PREVIEW",
+            "approved": "CMKSP.SOURCE_EXPORT_READY",
+            "blocked": "CMKSP.SOURCE_EXPORT_ISSUES"
+          },
+          "prerequisites": [
+            "CMKSP.SOURCE_EXPORT_REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply Transformation Source Export Gate: prepare the exact source-only preview under the owning execution reference. Missing approval returns approval_needed without POST; matching current explicit approval returns approved for one bound Run Book/Core dispatch only; invalid qualification or changed intent blocks",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 735
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CMKSP.SOURCE_EXPORT_PREVIEW",
+          "node_type": "terminal",
+          "sequence": 503,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CMKSP.SOURCE_EXPORT_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return MISSING approval with exact immutable per-source action preview; no POST, source-byte success, setup change or import readiness",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 736
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CMKSP.SOURCE_EXPORT_READY",
+          "node_type": "terminal",
+          "sequence": 504,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CMKSP.SOURCE_EXPORT_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return approved source-only handoff to the invoking Run Book for one Core REST client action as declared in SKILL.md and its execution reference. This terminal performs no dispatch; re-enter verification with the actual result. No setup-write route, automatic replay or import approval",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 737
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CMKSP.SOURCE_EXPORT_RESULT",
+          "node_type": "decision",
+          "sequence": 505,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "verified": "CMKSP.SOURCE_EXPORT_VERIFIED",
+            "blocked": "CMKSP.SOURCE_EXPORT_ISSUES"
+          },
+          "prerequisites": [
+            "CMKSP.REQUEST_SHAPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Only verify_message_transformation_package: apply Bound actual result and Result and artifact checks from references/transformation-source-export.md to actual approved response and private ZIP. No external call or transform execution. Require actual valid source bytes and complete required member coverage; preserve per-source partial failures",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 1322
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CMKSP.SOURCE_EXPORT_VERIFIED",
+          "node_type": "terminal",
+          "sequence": 506,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CMKSP.SOURCE_EXPORT_RESULT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return verified source acquisition only with actual approved response, safe ZIP and required source bytes. Record native source-export acceptance separately from semantic fitness, native FSM import acceptance, saved-state verification and runtime message behavior; preserve remaining composition blockers",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 738
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CMKSP.SOURCE_EXPORT_ISSUES",
+          "node_type": "terminal",
+          "sequence": 507,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CMKSP.REQUEST_SHAPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply Transformation Source Export Failures and existing actionable blocker disclosure. Return exact source, failed stage, failure class, artifact coverage and safe next action; no source success, setup write, automatic retry or scope substitution",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 739
           },
           "readiness": {
             "status": "ready",

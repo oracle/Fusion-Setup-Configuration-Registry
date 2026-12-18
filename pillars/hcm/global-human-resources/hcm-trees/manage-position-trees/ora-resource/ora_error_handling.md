@@ -40,5 +40,7 @@ Defines safe stop, disclosure, and common-Trees handoff behavior for Position Tr
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| POSTREE.ERROR | terminal | 6 | terminal | none | none | stop | Validation, dependency, lookup, defaulting, or design failure |
-| POSTREE.CORE_HANDOFF | terminal | 7 | terminal | none | POSTREE.DESIGN | stop | The resolved ID-based request is ready for core.fusion-api.apps-common.trees |
+| POSTREE.BEST_PRACTICE_DECISION_REQUIRED | terminal | 8 | terminal | none | POSTREE.BEST_PRACTICE_DECISION | stop | One or more applicable recommendation decisions are missing; return the evidence cards and safe resume context without treating the advisory as a failure or authorizing a mutation |
+| POSTREE.BEST_PRACTICE_RESTART_REQUIRED | terminal | 9 | terminal | none | POSTREE.BEST_PRACTICE_DECISION | continue | A recommendation changed the working request; return the exact changed business values and a new request fingerprint, then rerun this same task from its start node so all validation, dependency, lookup, defaulting, and design checks execute again before preview |
+| POSTREE.ERROR | terminal | 10 | terminal | none | none | stop | Validation, dependency, lookup, defaulting, or design failure |
+| POSTREE.CORE_HANDOFF | terminal | 11 | terminal | none | POSTREE.DESIGN | stop | The resolved ID-based request is ready for core.fusion-api.apps-common.trees |

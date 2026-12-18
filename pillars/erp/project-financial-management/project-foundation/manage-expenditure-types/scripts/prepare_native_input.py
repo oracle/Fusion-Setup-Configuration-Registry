@@ -137,12 +137,10 @@ def checked_date(value, field, optional=False):
 
 
 def check_baseline_dates(rows, member):
-    """Require observed, consistent date formats for both date columns."""
+    """Validate nonblank baseline dates against the fixed native date format."""
     header = rows[0]
     for column in ('StartDateActive', 'EndDateActive'):
         values = [row[header.index(column)] for row in rows[1:] if row[header.index(column)]]
-        if not values:
-            fail(f'{member}: no baseline values establish {column} format')
         for value in values:
             if not re.fullmatch(r'\d{4}/\d{2}/\d{2}', value):
                 fail(f'{member}: inconsistent {column} format')

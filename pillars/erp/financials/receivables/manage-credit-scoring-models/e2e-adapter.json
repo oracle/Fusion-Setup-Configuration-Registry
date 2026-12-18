@@ -1,0 +1,988 @@
+{
+  "schemaVersion": "fscr-fsm-task-adapter-v2",
+  "task": {
+    "name": "Manage Credit Scoring Models",
+    "code": "ORA_AR_MANAGE_CREDIT_SCORING_MODELS",
+    "offering": "Financials",
+    "functionalArea": "Receivables",
+    "csvSupported": true,
+    "importMode": "FSM"
+  },
+  "package": {
+    "metadataMember": "ASM_SETUP_CSV_METADATA.xml",
+    "objectShortName": "ORA_AR_MANAGE_CREDIT_SCORING_MODELS",
+    "evidenceRelease": "11.13.27.01.0",
+    "schemaFingerprint": "704ea9cc5da77254c6da024c669b944460d5e3d63cc752ca9033bd6ccb34064e",
+    "entities": [
+      {
+        "name": "ORA_AR_CM_SCORING_MODEL",
+        "member": "ORA_AR_CM_SCORING_MODEL.csv",
+        "nodePath": "/ScoreModelVO/ScoreModelVORow",
+        "nodeSequence": "1",
+        "headers": [
+          "Name",
+          "CreatedBy",
+          "Currency",
+          "Description",
+          "EnabledFlag",
+          "EndDate",
+          "LastUpdatedBy",
+          "NullZeroFlag",
+          "StartDate",
+          "Attribute1",
+          "Attribute10",
+          "Attribute11",
+          "Attribute12",
+          "Attribute13",
+          "Attribute14",
+          "Attribute15",
+          "Attribute2",
+          "Attribute3",
+          "Attribute4",
+          "Attribute5",
+          "Attribute6",
+          "Attribute7",
+          "Attribute8",
+          "Attribute9",
+          "AttributeCategory",
+          "AttributeDate1",
+          "AttributeDate2",
+          "AttributeDate3",
+          "AttributeDate4",
+          "AttributeDate5",
+          "AttributeNumber1",
+          "AttributeNumber2",
+          "AttributeNumber3",
+          "AttributeNumber4",
+          "AttributeNumber5"
+        ],
+        "types": {
+          "Name": "string",
+          "CreatedBy": "string",
+          "Currency": "string",
+          "Description": "string",
+          "EnabledFlag": "string",
+          "EndDate": "date",
+          "LastUpdatedBy": "string",
+          "NullZeroFlag": "string",
+          "StartDate": "date",
+          "Attribute1": "string",
+          "Attribute10": "string",
+          "Attribute11": "string",
+          "Attribute12": "string",
+          "Attribute13": "string",
+          "Attribute14": "string",
+          "Attribute15": "string",
+          "Attribute2": "string",
+          "Attribute3": "string",
+          "Attribute4": "string",
+          "Attribute5": "string",
+          "Attribute6": "string",
+          "Attribute7": "string",
+          "Attribute8": "string",
+          "Attribute9": "string",
+          "AttributeCategory": "string",
+          "AttributeDate1": "date",
+          "AttributeDate2": "date",
+          "AttributeDate3": "date",
+          "AttributeDate4": "date",
+          "AttributeDate5": "date",
+          "AttributeNumber1": "decimal",
+          "AttributeNumber2": "decimal",
+          "AttributeNumber3": "decimal",
+          "AttributeNumber4": "decimal",
+          "AttributeNumber5": "decimal"
+        },
+        "keyFields": [
+          "Name"
+        ],
+        "auditFields": [
+          "CreatedBy",
+          "LastUpdatedBy"
+        ],
+        "createFields": {},
+        "updateFields": {
+          "Description": {
+            "sourceIds": [
+              "CS-EO",
+              "CS-VO",
+              "CS-HOOK"
+            ]
+          }
+        },
+        "unresolvedUpdateFields": {},
+        "requiredFields": [
+          "Name"
+        ],
+        "createDefaults": {},
+        "nonPersistedFields": {},
+        "valueContracts": {},
+        "fieldConstraints": {
+          "Description": {
+            "maxLength": 256,
+            "lengthUnit": "characters",
+            "sourceIds": [
+              "CS-EO"
+            ]
+          }
+        },
+        "conditionallyBlockedFields": [],
+        "operationOwnership": {
+          "update": {
+            "implementorTarget": true,
+            "roles": [
+              "implementor-target",
+              "reconciliation-target"
+            ],
+            "sourceIds": [
+              "CS-HOOK",
+              "CS-BO",
+              "CS-SEED"
+            ],
+            "boundary": "Existing header description; identity by Name",
+            "reconciliationEntity": "ORA_AR_CM_SCORING_MODEL"
+          }
+        }
+      },
+      {
+        "name": "ORA_RECEIVABLES_CREDIT_SCORING_MODEL_DETAIL",
+        "member": "ORA_RECEIVABLES_CREDIT_SCORING_MODEL_DETAIL.csv",
+        "nodePath": "/ScoreModelVO/ScoreModelVORow/ScoreModelDetail/ScoreModelDetailVORow",
+        "nodeSequence": "2",
+        "headers": [
+          "ORA_AR_CM_SCORING_MODEL.Name",
+          "DataPointName",
+          "Category",
+          "DataPointSourceCode",
+          "Weight",
+          "LastUpdatedBy",
+          "CreatedBy",
+          "Attribute1",
+          "Attribute10",
+          "Attribute11",
+          "Attribute12",
+          "Attribute13",
+          "Attribute14",
+          "Attribute15",
+          "Attribute2",
+          "Attribute3",
+          "Attribute4",
+          "Attribute5",
+          "Attribute6",
+          "Attribute7",
+          "Attribute8",
+          "Attribute9",
+          "AttributeCategory",
+          "AttributeDate1",
+          "AttributeDate2",
+          "AttributeDate3",
+          "AttributeDate4",
+          "AttributeDate5",
+          "AttributeNumber1",
+          "AttributeNumber2",
+          "AttributeNumber3",
+          "AttributeNumber4",
+          "AttributeNumber5"
+        ],
+        "types": {
+          "ORA_AR_CM_SCORING_MODEL.Name": "",
+          "DataPointName": "string",
+          "Category": "string",
+          "DataPointSourceCode": "string",
+          "Weight": "decimal",
+          "LastUpdatedBy": "string",
+          "CreatedBy": "string",
+          "Attribute1": "string",
+          "Attribute10": "string",
+          "Attribute11": "string",
+          "Attribute12": "string",
+          "Attribute13": "string",
+          "Attribute14": "string",
+          "Attribute15": "string",
+          "Attribute2": "string",
+          "Attribute3": "string",
+          "Attribute4": "string",
+          "Attribute5": "string",
+          "Attribute6": "string",
+          "Attribute7": "string",
+          "Attribute8": "string",
+          "Attribute9": "string",
+          "AttributeCategory": "string",
+          "AttributeDate1": "date",
+          "AttributeDate2": "date",
+          "AttributeDate3": "date",
+          "AttributeDate4": "date",
+          "AttributeDate5": "date",
+          "AttributeNumber1": "decimal",
+          "AttributeNumber2": "decimal",
+          "AttributeNumber3": "decimal",
+          "AttributeNumber4": "decimal",
+          "AttributeNumber5": "decimal"
+        },
+        "keyFields": [
+          "ORA_AR_CM_SCORING_MODEL.Name",
+          "DataPointName",
+          "Category",
+          "DataPointSourceCode"
+        ],
+        "auditFields": [
+          "LastUpdatedBy",
+          "CreatedBy"
+        ],
+        "createFields": {},
+        "updateFields": {},
+        "unresolvedUpdateFields": {},
+        "requiredFields": [
+          "ORA_AR_CM_SCORING_MODEL.Name",
+          "DataPointName",
+          "Category",
+          "DataPointSourceCode"
+        ],
+        "createDefaults": {},
+        "nonPersistedFields": {},
+        "valueContracts": {},
+        "fieldConstraints": {},
+        "conditionallyBlockedFields": [],
+        "operationOwnership": {
+          "update": {
+            "implementorTarget": false,
+            "roles": [
+              "reconciliation-target"
+            ],
+            "sourceIds": [
+              "CS-HOOK",
+              "CS-BO",
+              "CS-SEED"
+            ],
+            "boundary": "Preserve every existing row. No direct business change in this header update.",
+            "reconciliationEntity": "ORA_RECEIVABLES_CREDIT_SCORING_MODEL_DETAIL"
+          }
+        }
+      },
+      {
+        "name": "ORA_RECEIVABLES_CREDIT_SCORING_MODEL_RANGE",
+        "member": "ORA_RECEIVABLES_CREDIT_SCORING_MODEL_RANGE.csv",
+        "nodePath": "/ScoreModelVO/ScoreModelVORow/ScoreModelDetail/ScoreModelDetailVORow/ScoreModelRange/ScoreModelRangeVORow",
+        "nodeSequence": "3",
+        "headers": [
+          "ORA_AR_CM_SCORING_MODEL.Name",
+          "ORA_RECEIVABLES_CREDIT_SCORING_MODEL_DETAIL.DataPointName",
+          "ORA_RECEIVABLES_CREDIT_SCORING_MODEL_DETAIL.Category",
+          "ORA_RECEIVABLES_CREDIT_SCORING_MODEL_DETAIL.DataPointSourceCode",
+          "CharRangeFrom",
+          "CharRangeTo",
+          "NumRangeFrom",
+          "NumRangeTo",
+          "CreatedBy",
+          "LastUpdatedBy",
+          "NumCharFlag",
+          "RangeFrom",
+          "RangeSequenceNum",
+          "RangeTo",
+          "Scores",
+          "Attribute1",
+          "Attribute10",
+          "Attribute11",
+          "Attribute12",
+          "Attribute13",
+          "Attribute14",
+          "Attribute15",
+          "Attribute2",
+          "Attribute3",
+          "Attribute4",
+          "Attribute5",
+          "Attribute6",
+          "Attribute7",
+          "Attribute8",
+          "Attribute9",
+          "AttributeCategory",
+          "AttributeDate1",
+          "AttributeDate2",
+          "AttributeDate3",
+          "AttributeDate4",
+          "AttributeDate5",
+          "AttributeNumber1",
+          "AttributeNumber2",
+          "AttributeNumber3",
+          "AttributeNumber4",
+          "AttributeNumber5"
+        ],
+        "types": {
+          "ORA_AR_CM_SCORING_MODEL.Name": "",
+          "ORA_RECEIVABLES_CREDIT_SCORING_MODEL_DETAIL.DataPointName": "",
+          "ORA_RECEIVABLES_CREDIT_SCORING_MODEL_DETAIL.Category": "",
+          "ORA_RECEIVABLES_CREDIT_SCORING_MODEL_DETAIL.DataPointSourceCode": "",
+          "CharRangeFrom": "string",
+          "CharRangeTo": "string",
+          "NumRangeFrom": "decimal",
+          "NumRangeTo": "decimal",
+          "CreatedBy": "string",
+          "LastUpdatedBy": "string",
+          "NumCharFlag": "string",
+          "RangeFrom": "string",
+          "RangeSequenceNum": "decimal",
+          "RangeTo": "string",
+          "Scores": "decimal",
+          "Attribute1": "string",
+          "Attribute10": "string",
+          "Attribute11": "string",
+          "Attribute12": "string",
+          "Attribute13": "string",
+          "Attribute14": "string",
+          "Attribute15": "string",
+          "Attribute2": "string",
+          "Attribute3": "string",
+          "Attribute4": "string",
+          "Attribute5": "string",
+          "Attribute6": "string",
+          "Attribute7": "string",
+          "Attribute8": "string",
+          "Attribute9": "string",
+          "AttributeCategory": "string",
+          "AttributeDate1": "date",
+          "AttributeDate2": "date",
+          "AttributeDate3": "date",
+          "AttributeDate4": "date",
+          "AttributeDate5": "date",
+          "AttributeNumber1": "decimal",
+          "AttributeNumber2": "decimal",
+          "AttributeNumber3": "decimal",
+          "AttributeNumber4": "decimal",
+          "AttributeNumber5": "decimal"
+        },
+        "keyFields": [
+          "ORA_AR_CM_SCORING_MODEL.Name",
+          "ORA_RECEIVABLES_CREDIT_SCORING_MODEL_DETAIL.DataPointName",
+          "ORA_RECEIVABLES_CREDIT_SCORING_MODEL_DETAIL.Category",
+          "ORA_RECEIVABLES_CREDIT_SCORING_MODEL_DETAIL.DataPointSourceCode",
+          "CharRangeFrom",
+          "CharRangeTo",
+          "NumRangeFrom",
+          "NumRangeTo"
+        ],
+        "auditFields": [
+          "CreatedBy",
+          "LastUpdatedBy"
+        ],
+        "createFields": {},
+        "updateFields": {},
+        "unresolvedUpdateFields": {},
+        "requiredFields": [
+          "ORA_AR_CM_SCORING_MODEL.Name",
+          "ORA_RECEIVABLES_CREDIT_SCORING_MODEL_DETAIL.DataPointName",
+          "ORA_RECEIVABLES_CREDIT_SCORING_MODEL_DETAIL.Category",
+          "ORA_RECEIVABLES_CREDIT_SCORING_MODEL_DETAIL.DataPointSourceCode"
+        ],
+        "createDefaults": {},
+        "nonPersistedFields": {},
+        "valueContracts": {},
+        "fieldConstraints": {},
+        "conditionallyBlockedFields": [],
+        "nullableKeyFields": {
+          "CharRangeFrom": {
+            "sourceIds": [
+              "CS-RANGE",
+              "PUB-HELP",
+              "SRC-FSM-PACKAGE"
+            ],
+            "boundary": "The inactive character or numeric endpoints remain blank within the complete parent/range alternate key. Preserve all endpoints exactly as exported."
+          },
+          "CharRangeTo": {
+            "sourceIds": [
+              "CS-RANGE",
+              "PUB-HELP",
+              "SRC-FSM-PACKAGE"
+            ],
+            "boundary": "The inactive character or numeric endpoints remain blank within the complete parent/range alternate key. Preserve all endpoints exactly as exported."
+          }
+        },
+        "operationOwnership": {
+          "update": {
+            "implementorTarget": false,
+            "roles": [
+              "reconciliation-target"
+            ],
+            "sourceIds": [
+              "CS-HOOK",
+              "CS-BO",
+              "CS-SEED"
+            ],
+            "boundary": "Preserve every existing row. No direct business change in this header update.",
+            "reconciliationEntity": "ORA_RECEIVABLES_CREDIT_SCORING_MODEL_RANGE"
+          }
+        }
+      },
+      {
+        "name": "ORA_DATA_POINT",
+        "member": "ORA_DATA_POINT.csv",
+        "nodePath": "/DataPointVO/DataPointVORow",
+        "nodeSequence": "1",
+        "headers": [
+          "DataPointName",
+          "DataPointCategory",
+          "DataPointSourceCode",
+          "CreatedBy",
+          "CreationDate",
+          "DataPointCode",
+          "DataType",
+          "Description",
+          "EnabledFlag",
+          "LastUpdateDate",
+          "LastUpdateLogin",
+          "LastUpdatedBy",
+          "ObjectVersionNumber",
+          "ReturnDateFormat",
+          "ScorableFlag",
+          "SystemDerivedFlag"
+        ],
+        "types": {
+          "DataPointName": "string",
+          "DataPointCategory": "string",
+          "DataPointSourceCode": "string",
+          "CreatedBy": "string",
+          "CreationDate": "dateTime",
+          "DataPointCode": "string",
+          "DataType": "string",
+          "Description": "string",
+          "EnabledFlag": "string",
+          "LastUpdateDate": "dateTime",
+          "LastUpdateLogin": "string",
+          "LastUpdatedBy": "string",
+          "ObjectVersionNumber": "int",
+          "ReturnDateFormat": "string",
+          "ScorableFlag": "string",
+          "SystemDerivedFlag": "string"
+        },
+        "keyFields": [
+          "DataPointName",
+          "DataPointCategory",
+          "DataPointSourceCode"
+        ],
+        "auditFields": [
+          "CreatedBy",
+          "CreationDate",
+          "LastUpdateDate",
+          "LastUpdateLogin",
+          "LastUpdatedBy"
+        ],
+        "createFields": {},
+        "updateFields": {},
+        "unresolvedUpdateFields": {},
+        "requiredFields": [
+          "DataPointName",
+          "DataPointCategory",
+          "DataPointSourceCode"
+        ],
+        "createDefaults": {},
+        "nonPersistedFields": {},
+        "valueContracts": {},
+        "fieldConstraints": {},
+        "conditionallyBlockedFields": [],
+        "operationOwnership": {
+          "update": {
+            "implementorTarget": false,
+            "roles": [
+              "reconciliation-target"
+            ],
+            "sourceIds": [
+              "CS-HOOK",
+              "CS-BO",
+              "CS-SEED"
+            ],
+            "boundary": "Preserve every existing row. No direct business change in this header update.",
+            "reconciliationEntity": "ORA_DATA_POINT"
+          }
+        }
+      },
+      {
+        "name": "ORA_DATA_POINT_TRANSLATION",
+        "member": "ORA_DATA_POINT_TRANSLATION.csv",
+        "nodePath": "/DataPointVO/DataPointVORow/DataPointTranslation/DataPointTranslationVORow",
+        "nodeSequence": "1",
+        "headers": [
+          "ORA_DATA_POINT.DataPointName",
+          "ORA_DATA_POINT.DataPointCategory",
+          "ORA_DATA_POINT.DataPointSourceCode",
+          "CreatedBy",
+          "CreationDate",
+          "DataPointName",
+          "Description",
+          "Language",
+          "LastUpdateDate",
+          "LastUpdateLogin",
+          "LastUpdatedBy",
+          "ObjectVersionNumber",
+          "SourceLang"
+        ],
+        "types": {
+          "ORA_DATA_POINT.DataPointName": "",
+          "ORA_DATA_POINT.DataPointCategory": "",
+          "ORA_DATA_POINT.DataPointSourceCode": "",
+          "CreatedBy": "string",
+          "CreationDate": "dateTime",
+          "DataPointName": "string",
+          "Description": "string",
+          "Language": "string",
+          "LastUpdateDate": "dateTime",
+          "LastUpdateLogin": "string",
+          "LastUpdatedBy": "string",
+          "ObjectVersionNumber": "int",
+          "SourceLang": "string"
+        },
+        "keyFields": [
+          "ORA_DATA_POINT.DataPointName",
+          "ORA_DATA_POINT.DataPointCategory",
+          "ORA_DATA_POINT.DataPointSourceCode",
+          "Language"
+        ],
+        "auditFields": [
+          "CreatedBy",
+          "CreationDate",
+          "LastUpdateDate",
+          "LastUpdateLogin",
+          "LastUpdatedBy"
+        ],
+        "createFields": {},
+        "updateFields": {},
+        "unresolvedUpdateFields": {},
+        "requiredFields": [
+          "ORA_DATA_POINT.DataPointName",
+          "ORA_DATA_POINT.DataPointCategory",
+          "ORA_DATA_POINT.DataPointSourceCode",
+          "Language"
+        ],
+        "createDefaults": {},
+        "nonPersistedFields": {},
+        "valueContracts": {},
+        "fieldConstraints": {},
+        "conditionallyBlockedFields": [],
+        "operationOwnership": {
+          "update": {
+            "implementorTarget": false,
+            "roles": [
+              "reconciliation-target"
+            ],
+            "sourceIds": [
+              "CS-HOOK",
+              "CS-BO",
+              "CS-SEED"
+            ],
+            "boundary": "Preserve every existing row. No direct business change in this header update.",
+            "reconciliationEntity": "ORA_DATA_POINT_TRANSLATION"
+          }
+        }
+      }
+    ],
+    "nodeSequencePolicy": {
+      "mode": "export-local",
+      "xmlFileByEntity": {
+        "ORA_AR_CM_SCORING_MODEL": "SCORES.xml",
+        "ORA_RECEIVABLES_CREDIT_SCORING_MODEL_DETAIL": "SCORES.xml",
+        "ORA_DATA_POINT": "DATA_POINT.xml",
+        "ORA_DATA_POINT_TRANSLATION": "DATA_POINT.xml",
+        "ORA_RECEIVABLES_CREDIT_SCORING_MODEL_RANGE": "SCORES.xml"
+      },
+      "sourceEvidence": [
+        "SetupBusinessObjectSD.xml lines 28670, 70412, 28726, 70528, 70644 and 31790 identify XML files. Translation rows are generated on the data point parent path and sequence in both task exports.",
+        "Builder 60 FSM node sequence producer/consumer reference: XML hierarchy levels and file groups control ordering; translation generation reuses the parent sequence. The independent scoring-model template/current exports assign different sequences to the same model nodes."
+      ]
+    }
+  },
+  "capabilities": {
+    "identity": {
+      "status": "ready",
+      "evidence": [
+        "effective setup-task catalog selected_tasks entry",
+        "Nested task metadata generated by pillar-skill-gen"
+      ]
+    },
+    "promptNormalization": {
+      "status": "ready",
+      "evidence": [
+        "schema-constrained agent-assisted normalization",
+        "deterministic stable requirement generation"
+      ]
+    },
+    "prerequisiteChecks": {
+      "status": "ready",
+      "evidence": [
+        "compiled ora_rule_registry.json",
+        "selected task ORA_AR_MANAGE_CREDIT_SCORING_MODELS readiness=ready",
+        "baseline exact-key and conditional-field checks"
+      ]
+    },
+    "packageBuild": {
+      "status": "ready",
+      "evidence": [
+        "genuine template-derived schema/header preservation without manual retyping",
+        "exact row field-count validation with explicit trailing blank serialization",
+        "fresh-current metadata and row preservation"
+      ]
+    },
+    "rollbackBuild": {
+      "status": "ready",
+      "evidence": [
+        "original-to-current narrow update reversal"
+      ]
+    },
+    "semanticValidation": {
+      "status": "ready",
+      "evidence": [
+        "independent blueprint/baseline/candidate comparison"
+      ]
+    },
+    "determinism": {
+      "status": "ready",
+      "evidence": [
+        "template ZipInfo reuse and stable CSV serialization",
+        "repeat-build SHA-256 comparison"
+      ]
+    },
+    "reconciliation": {
+      "status": "ready",
+      "evidence": [
+        "stable requirement matrix",
+        "target and unspecified-row preservation comparison"
+      ]
+    }
+  },
+  "entrypoints": {
+    "runtime": "scripts/fsm_task_adapter.py",
+    "descriptor": "e2e-adapter.json",
+    "commands": {
+      "manifest": "manifest",
+      "normalize": "normalize",
+      "build": "build",
+      "validate": "validate",
+      "determinism": "determinism",
+      "rollback": "rollback",
+      "reconcile": "reconcile"
+    }
+  },
+  "protocol": {
+    "name": "fscr-fsm-task-runtime",
+    "version": "1.0",
+    "implementationKind": "generated-generic",
+    "commands": {
+      "manifest": {
+        "command": "manifest",
+        "requiredArguments": [
+          "package",
+          "environment",
+          "base-url",
+          "template-only"
+        ],
+        "outputs": [
+          "sourceManifest"
+        ]
+      },
+      "normalize": {
+        "command": "normalize",
+        "requiredArguments": [
+          "baseline",
+          "request",
+          "design",
+          "blueprint-output",
+          "preview-output",
+          "requirements-output"
+        ],
+        "outputs": [
+          "blueprint",
+          "preview",
+          "requirements"
+        ]
+      },
+      "build": {
+        "command": "build",
+        "requiredArguments": [
+          "template",
+          "baseline",
+          "blueprint",
+          "requirements",
+          "output"
+        ],
+        "outputs": [
+          "candidateZip",
+          "candidateHandoff"
+        ]
+      },
+      "validate": {
+        "command": "validate",
+        "requiredArguments": [
+          "template",
+          "baseline",
+          "blueprint",
+          "requirements",
+          "package"
+        ],
+        "outputs": [
+          "validationReport"
+        ]
+      },
+      "determinism": {
+        "command": "determinism",
+        "requiredArguments": [
+          "template",
+          "baseline",
+          "blueprint",
+          "requirements"
+        ],
+        "outputs": [
+          "determinismReport"
+        ]
+      },
+      "rollback": {
+        "command": "rollback",
+        "requiredArguments": [
+          "template",
+          "before",
+          "current",
+          "forward-blueprint",
+          "blueprint-output",
+          "requirements-output",
+          "output"
+        ],
+        "outputs": [
+          "rollbackBlueprint",
+          "rollbackRequirements",
+          "candidateZip",
+          "candidateHandoff"
+        ]
+      },
+      "reconcile": {
+        "command": "reconcile",
+        "requiredArguments": [
+          "baseline",
+          "candidate",
+          "blueprint",
+          "requirements",
+          "export"
+        ],
+        "outputs": [
+          "reconciliationReport"
+        ]
+      }
+    },
+    "artifacts": {
+      "sourceManifest": {
+        "format": "json-object",
+        "producer": "manifest",
+        "requiredFields": [
+          "environment",
+          "baseUrl",
+          "taskName",
+          "taskCode",
+          "status",
+          "templateOnly",
+          "release",
+          "schemaFingerprint",
+          "members",
+          "headers",
+          "populatedMembers",
+          "unrelatedPopulatedMembers"
+        ]
+      },
+      "blueprint": {
+        "format": "json-object",
+        "producer": "normalize",
+        "requiredFields": [
+          "task",
+          "operations",
+          "resolvedScope",
+          "explicitDefaults",
+          "preservedValues",
+          "prerequisites",
+          "warnings"
+        ]
+      },
+      "preview": {
+        "format": "json-object",
+        "producer": "normalize",
+        "requiredFields": [
+          "task",
+          "operations",
+          "explicitDefaults",
+          "preservedValues",
+          "prerequisites",
+          "warnings",
+          "designSha256"
+        ]
+      },
+      "requirements": {
+        "format": "json-array",
+        "producer": "normalize",
+        "requiredFields": [
+          "id",
+          "requirement"
+        ]
+      },
+      "candidateHandoff": {
+        "format": "json-object",
+        "producer": "build",
+        "requiredFields": [
+          "status",
+          "task",
+          "candidateSha256",
+          "templateSha256",
+          "baselineSha256",
+          "designSha256",
+          "schemaFingerprint",
+          "memberInventory",
+          "rowCounts",
+          "errors",
+          "warnings",
+          "unresolvedWarnings",
+          "businessSummary"
+        ]
+      },
+      "validationReport": {
+        "format": "json-object",
+        "producer": "validate",
+        "requiredFields": [
+          "status",
+          "task",
+          "candidateSha256",
+          "designSha256",
+          "requirementIds",
+          "errors",
+          "warnings",
+          "unresolvedWarnings"
+        ]
+      },
+      "reconciliationReport": {
+        "format": "json-object",
+        "producer": "reconcile",
+        "requiredFields": [
+          "status",
+          "task",
+          "candidateSha256",
+          "exportSha256",
+          "requirementMatrix",
+          "mismatchCount"
+        ]
+      }
+    },
+    "governance": {
+      "offlineOnly": true,
+      "fusionMutationAllowed": false,
+      "importApprovalOwner": "core.data-loader"
+    }
+  },
+  "semanticModel": {
+    "mode": "generated-contract",
+    "rulePlan": "ora-resource/ora_rule_registry.json",
+    "fieldContract": "package.entities",
+    "relationships": [],
+    "extension": {
+      "status": "not_applicable",
+      "runtime": "",
+      "validatorCommand": "",
+      "evidence": [
+        "No task-specific semantic extension is registered; deterministic behavior is generated from the descriptor and compiled rule plan."
+      ]
+    },
+    "coverage": {
+      "entityCount": 5,
+      "fieldCount": 138,
+      "relationshipCount": 0,
+      "conditionalBlockerCount": 0,
+      "supportedOperations": [
+        "update"
+      ]
+    }
+  },
+  "normalization": {
+    "mode": "agent-assisted-schema-validated",
+    "supportedOperations": [
+      "update"
+    ],
+    "procedure": [
+      "Preserve the unchanged customer request outside the business blueprint.",
+      "Use the selected task skill and compiled ora_rule_registry.json to resolve task semantics and blockers.",
+      "Write only explicit operations, target keys, requested values, resolved scope, defaults, prerequisites, preservation assertions, and warnings into the normalized design input.",
+      "Apply every known deterministic validation first; when an update field remains explicitly evidence-unresolved, disclose the gap and offer the implementor the exact governed application-validation override without relabeling the field as supported.",
+      "Run the normalize command to validate the design and emit the portable blueprint, complete preview, and stable requirements list."
+    ],
+    "designInput": {
+      "required": [
+        "operations"
+      ],
+      "operationRequired": [
+        "id",
+        "action",
+        "entity",
+        "targetKey",
+        "values"
+      ],
+      "optional": [
+        "evidenceUnresolvedUpdateOverrides"
+      ],
+      "defaults": {
+        "preserveOtherValues": true,
+        "preserveUnspecifiedRows": true
+      }
+    },
+    "evidenceUnresolvedUpdateOverridePolicy": {
+      "mode": "governed-application-validation",
+      "operation": "update",
+      "requiresExplicitImplementorApproval": true,
+      "requiresEnvironmentAuthorization": true,
+      "requiresExactOperationBinding": true,
+      "requiresExactFieldBinding": true,
+      "requiresImmutablePreview": true,
+      "requiresCandidateSpecificApproval": true,
+      "requiresPreserveOtherValues": true,
+      "requiresPreserveUnspecifiedRows": true,
+      "singleSubmissionOnly": true,
+      "automaticRetryAllowed": false,
+      "authoritativeValidator": "FSM",
+      "executionOwner": "runbook-and-core.data-loader"
+    },
+    "entityOperationOwnershipPolicy": {
+      "mode": "evidence-backed-complete-matrix",
+      "packageMembershipDoesNotEstablishOwnership": true,
+      "overrideCannotBypassEntityOwnership": true
+    }
+  },
+  "reconciliationPolicy": {
+    "baselineRows": "fail-on-change-or-removal",
+    "concurrentUnrelatedRows": "allow",
+    "requestedRows": "exact",
+    "duplicateRequestedRows": "fail"
+  },
+  "deletionPolicy": {
+    "disposition": "unresolved",
+    "executionOwner": "unresolved",
+    "mechanism": "TBD - no source-backed removal mechanism recorded",
+    "exactKeyRequired": true,
+    "childHandling": "TBD - child/cascade behavior unresolved",
+    "recovery": "TBD - recovery or recreation path unresolved",
+    "irreversible": true,
+    "sourceIds": [],
+    "boundary": "Do not infer physical delete from status or end-date updates."
+  },
+  "generation": {
+    "generator": "fscr-deliverable-builder/scripts/generate_fsm_task_adapter.py",
+    "contractReference": "fscr-deliverable-builder/references/fsm-task-adapter-contract-v1.md",
+    "sourceEvidence": [
+      "run-state.json selected task and representation",
+      "same-task current export, template export, and ASM_SETUP_CSV_METADATA.xml",
+      "Attributes Workbook field roles",
+      "Resolver Coverage readiness",
+      "compiled ora_rule_registry.json"
+    ],
+    "operationEvidence": {
+      "update": [
+        "CS-HOOK",
+        "CS-EO",
+        "CS-VO"
+      ]
+    },
+    "keyInferenceEvidence": [],
+    "auditInferenceEvidence": [
+      "Standard Fusion who-column names are cleared for import candidates"
+    ],
+    "readiness": "ready",
+    "blockers": []
+  }
+}

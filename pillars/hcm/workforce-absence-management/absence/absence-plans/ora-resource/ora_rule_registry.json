@@ -5,8 +5,33 @@
     {
       "task_code": "ORA_ANC_MANAGE_ABSENCE_PLANS",
       "task_name": "Absence Plans",
-      "start_node": "AP.VALIDATE_INPUT",
+      "start_node": "AP.CHECK_REDWOOD_PROFILE",
       "nodes": [
+        {
+          "id": "AP.CHECK_REDWOOD_PROFILE",
+          "node_type": "decision",
+          "sequence": 5,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "enabled": "AP.VALIDATE_INPUT",
+            "not_enabled": "AP.HANDLE_ISSUE",
+            "unresolved": "AP.HANDLE_ISSUE",
+            "lookup_failed": "AP.HANDLE_ISSUE"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every invocation uses resolve_absence_redwood_site_profile before business reads, source preparation, execution or DFF delegation; only the exact configured Site Y result permits the selected task to continue",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 167
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
         {
           "id": "AP.VALIDATE_INPUT",
           "node_type": "step",
@@ -17,13 +42,15 @@
             "valid": "AP.RESOLVE_DEPENDENCIES",
             "invalid": "AP.HANDLE_ISSUE"
           },
-          "prerequisites": [],
+          "prerequisites": [
+            "AP.CHECK_REDWOOD_PROFILE"
+          ],
           "on_failure": "stop",
-          "applies_when": "Every Absence Plans validation or Data Loader preparation request",
+          "applies_when": "Every Absence Plans validation or Data Loader preparation request; classify Compensatory fixed-control input and mark maintenance type for resolution at AP.RESOLVE_PLAN_IDENTITY before preparation",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 130
+            "line": 169
           },
           "readiness": {
             "status": "ready",
@@ -48,7 +75,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 61
+            "line": 82
           },
           "readiness": {
             "status": "ready",
@@ -62,22 +89,22 @@
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
-            "exact_resolved": "AP.RESOLVE_REFERENCES",
+            "exact_resolved": "AP.CHECK_FORMULA_DEPENDENCY",
             "history_seed_resolved": "AP.RETRIEVE_PLAN_HISTORY",
             "keyword_results": "AP.RETURN_SEARCH_RESULTS",
             "advanced_results": "AP.RETURN_SEARCH_RESULTS",
-            "not_required": "AP.RESOLVE_REFERENCES",
+            "not_required": "AP.CHECK_FORMULA_DEPENDENCY",
             "unresolved": "AP.HANDLE_ISSUE"
           },
           "prerequisites": [
             "AP.RESOLVE_DEPENDENCIES"
           ],
           "on_failure": "stop",
-          "applies_when": "AC1 list/view uses the Absence Plans work-area route in search_absence_plans_advanced and returns advanced_results; AC9 resolves one exact history seed; legacy exact-name or keyword discovery retains its existing defaults; all search results are read-only candidates",
+          "applies_when": "AC1 list/view uses the Absence Plans work-area route in search_absence_plans_advanced and returns advanced_results; AC9 resolves one exact history seed; legacy exact-name or keyword discovery retains its existing defaults; parent control-changing maintenance retains the verified AbsencePlanTypeCode as resolvedPlanTypeCode for source validation; all search results are read-only candidates",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 164
+            "line": 168
           },
           "readiness": {
             "status": "ready",
@@ -102,7 +129,38 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 165
+            "line": 169
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AP.CHECK_FORMULA_DEPENDENCY",
+          "node_type": "decision",
+          "sequence": 38,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "not_required": "AP.RESOLVE_REFERENCES",
+            "resolved": "AP.RESOLVE_REFERENCES",
+            "missing": "AP.FORMULA_HANDOFF_REQUIRED",
+            "uncompiled": "AP.FORMULA_HANDOFF_REQUIRED",
+            "owner_work_requested": "AP.FORMULA_CREATE_AND_RESUME",
+            "ambiguous": "AP.HANDLE_ISSUE",
+            "incompatible": "AP.HANDLE_ISSUE",
+            "lookup_failed": "AP.HANDLE_ISSUE"
+          },
+          "prerequisites": [
+            "AP.RESOLVE_PLAN_IDENTITY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Before existing formula attachment lookups, apply the shared contract for selected/changed/revalidated formulas; return not_required for unrelated work, unchanged references, plain View or History. Validate each component/attribute independently and retain owner evidence. Return owner_work_requested only after a successful complete missing lookup plus explicit creation intent, or for a persisted formula with requested compilation; preserve pending jobs and all completed attachments.",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "conditional-fast-formula-dependency-and-resume",
+            "line": 103
           },
           "readiness": {
             "status": "ready",
@@ -121,14 +179,14 @@
             "unresolved": "AP.HANDLE_ISSUE"
           },
           "prerequisites": [
-            "AP.RESOLVE_PLAN_IDENTITY"
+            "AP.CHECK_FORMULA_DEPENDENCY"
           ],
           "on_failure": "stop",
           "applies_when": "After plan identity resolution and before date-effective normalization and conditional defaults",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 166
+            "line": 170
           },
           "readiness": {
             "status": "ready",
@@ -154,7 +212,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 131
+            "line": 170
           },
           "readiness": {
             "status": "ready",
@@ -180,7 +238,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 167
+            "line": 171
           },
           "readiness": {
             "status": "ready",
@@ -206,7 +264,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 168
+            "line": 172
           },
           "readiness": {
             "status": "ready",
@@ -227,11 +285,11 @@
             "AP.REFRESH_DESCRIBE"
           ],
           "on_failure": "stop",
-          "applies_when": "Apply every applicable omitted default to the normalized DAT value set after the current template and describe contract pass",
+          "applies_when": "Apply every applicable omitted default, including Compensatory fixed H/A controls, to the normalized DAT value set after the current template and describe contract pass; reject conflicting supplied controls or policy defaults rather than overwriting them",
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 119
+            "line": 200
           },
           "readiness": {
             "status": "ready",
@@ -252,11 +310,11 @@
             "AP.APPLY_DEFAULTS"
           ],
           "on_failure": "stop",
-          "applies_when": "After validation, dependency resolution, refreshed metadata, default application, and date-effective normalization",
+          "applies_when": "After validation, dependency resolution, refreshed metadata, default application, and date-effective normalization; enforce the Compensatory fixed controls before final source verification",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 117
+            "line": 130
           },
           "readiness": {
             "status": "ready",
@@ -277,11 +335,11 @@
             "AP.ENFORCE_DESIGN"
           ],
           "on_failure": "stop",
-          "applies_when": "Inspect the exact final DAT, verify every applicable default was carried into its parent METADATA and MERGE row, and require the durable AC10 policy-to-configuration artifact before preview",
+          "applies_when": "Inspect the exact final DAT, verify every applicable default was carried into its parent METADATA and MERGE row, require Compensatory H/A fixed controls and bound maintenance type context, and require the durable AC10 policy-to-configuration artifact before preview",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 132
+            "line": 171
           },
           "readiness": {
             "status": "ready",
@@ -306,7 +364,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 136
+            "line": 152
           },
           "readiness": {
             "status": "ready",
@@ -328,7 +386,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 137
+            "line": 153
           },
           "readiness": {
             "status": "ready",
@@ -350,7 +408,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 138
+            "line": 154
           },
           "readiness": {
             "status": "ready",
@@ -372,7 +430,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 139
+            "line": 155
           },
           "readiness": {
             "status": "ready",
@@ -394,7 +452,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 140
+            "line": 156
           },
           "readiness": {
             "status": "ready",
@@ -416,7 +474,51 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 141
+            "line": 157
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AP.FORMULA_HANDOFF_REQUIRED",
+          "node_type": "terminal",
+          "sequence": 150,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "AP.CHECK_FORMULA_DEPENDENCY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "A selected formula is missing or not compiled-valid and owner work has not been requested; return the recovery offer and durable resume context.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "fast-formula-owner-recovery",
+            "line": 176
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AP.FORMULA_CREATE_AND_RESUME",
+          "node_type": "terminal",
+          "sequence": 151,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "AP.CHECK_FORMULA_DEPENDENCY"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Explicit owner work was requested for a missing formula after a successful complete lookup, or for a persisted formula requiring compilation; return confirmed owner dispatch, missing-input collection and automatic fresh-consumer resume context under the shared create-save-compile-attach contract. No direct formula write or inherited mutation approval.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "fast-formula-owner-recovery",
+            "line": 177
           },
           "readiness": {
             "status": "ready",

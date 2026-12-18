@@ -42,6 +42,17 @@ Redwood current-version View, Create, Edit, and Delete are the supported busines
 | dataloader_contract | Registered Data Loader business object and current template | Yes | Every supported mutation request | Verify | core.data-loader read-only metadata for absenceLeaveAgreementTemplates | refresh_leave_agreement_dataloader_contract | Current metadata establishes action, section, identity-key and mutable-field support; an exposed effectiveOf column is not a dated lifecycle | Refresh metadata and rebuild stale source; missing Edit/Delete mapping blocks that execution only | Current selected-action loader contract and validation evidence |
 | effective_context | Native Create context or current-version maintenance controls | Yes | Every supported mutation request | Satisfied | New parent Start Date for Create; verified stored parent Start Date for Edit and child Add; exact current identity for Edit/Delete |  | Create derives RangeStartDate; Edit derives internal CORRECTION with the verified stored Start Date; whole-object Delete derives date-free ZAP. No new Edit or Delete date is accepted | Review a disclosed Create date default if applied; Edit/Delete require no new operation date | Derived Create/Edit effectiveOf where required; date-free Delete effectiveOf; retained stored dates |
 
+## Requested Eligibility Profile Creation
+
+Explicit creation and create-if-missing intent follows the
+[Benefits eligibility handoff](../../../absence/references/eligibility-profile-handoff.md).
+Creation is owned by `hcm.benefits-configuration.benefits-eligibility.eligibility-profiles` through SKILL.md,
+not by the lookup resolver or this task's local rule registry. Require verified
+provider completion, then resume this task from its start node and re-run
+`resolve_agreement_eligibility_profile` before association. A failed lookup, missing
+profile, or supplied name alone never authorizes creation. Identity-only
+maintenance retains its existing operation-relevant dependency rules.
+
 ## Dependency Classification
 
 | Result Category | When Used | Can Run Lookup/Create? |
@@ -57,3 +68,24 @@ Redwood current-version View, Create, Edit, and Delete are the supported busines
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
 | LA.CHECK_DEPENDENCIES | decision | 140 | resolve_dependency | ready->LA.ENFORCE_DESIGN;blocked->LA.HANDLE_ISSUE | LA.VALIDATE_EFFECTIVE_CONTEXT | stop | After supported-operation validation, full existing before state, applicable changed-field lookups, current metadata, create-only defaults, and operation-specific control validation; require impact evidence only where applicable |
+
+## Conditional Fast Formula Dependency and Resume
+
+Apply the [shared Absences contract](../../../absence/references/fast-formula-dependency.md)
+only to affected formula attachments. Persist formula_dependency_resolution and
+formula_dependency_handoff in the existing blueprint/run outputs. The owner
+verifies identity, expected type, scope, effective coverage and compiled-valid
+state; this task retains exact attachment selectability and component bindings.
+A missing formula with explicit create-if-missing intent, or a persisted
+formula with requested compilation work, returns owner_work_requested and
+FORMULA_CREATE_AND_RESUME. Continue the existing owner workflow, gathering only
+missing business inputs; preserve separate save, compile and consumer approvals.
+Missing/uncompiled results without requested owner work return a recovery offer;
+failed/incomplete reads remain failures. After verified owner completion, the
+original compound request automatically re-enters this task at its registry
+start_node, revalidates the exact attachment and prepares the consumer preview.
+A consumer binding/LOV failure is an attachment blocker, not another FF create.
+
+| Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
+|---|---|---|---|---|---|---|---|
+| LA.CHECK_FORMULA_DEPENDENCY | decision | 55 | resolve_dependency | not_required->LA.RESOLVE_STATUS;resolved->LA.RESOLVE_STATUS;missing->LA.FORMULA_HANDOFF_REQUIRED;uncompiled->LA.FORMULA_HANDOFF_REQUIRED;owner_work_requested->LA.FORMULA_CREATE_AND_RESUME;ambiguous->LA.HANDLE_ISSUE;incompatible->LA.HANDLE_ISSUE;lookup_failed->LA.HANDLE_ISSUE | LA.RESOLVE_MANAGEMENT_TYPE | stop | Before existing formula attachment lookups, apply the shared contract for selected/changed/revalidated formulas; return not_required for unrelated work, unchanged references, plain View or History. Validate each component/attribute independently and retain owner evidence. Return owner_work_requested only after a successful complete missing lookup plus explicit creation intent, or for a persisted formula with requested compilation; preserve pending jobs and all completed attachments. |

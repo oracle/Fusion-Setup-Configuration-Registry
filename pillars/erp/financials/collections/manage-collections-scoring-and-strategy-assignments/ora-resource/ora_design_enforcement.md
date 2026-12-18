@@ -22,6 +22,14 @@ Evidence: refreshed PT source label FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261102.1
 
 ## Design Rules
 
+Apply the task-owned `references/assignment-ui-parity-contract.md` before
+candidate generation and independently during candidate validation. Compare
+the effective complete batch against preserved baseline rows, not only names.
+Keep the literal inspected UI date predicate visible; do not silently replace
+its finite-date OR with AND. Require explicit target calendar context for a
+changed nonblank EndDate. Do not retry an unknown import or derive a reverse
+update from an unverified/drifted selected row.
+
 |Applies When|Severity|Required Lookup|Blocking Condition|Recommendation|Fix Allowed?|
 |---|---|---|---|---|---|
 | Any amount supplied | Error |  | Low/high amounts must be >0; amount and corresponding group must be paired; when both amounts exist high must exceed low | Request corrected intent; never silently alter thresholds | No |

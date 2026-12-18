@@ -1,6 +1,6 @@
 # Creation-first CAP write assessment
 
-Use the visible FDD rules and current product contracts, not its example names or
+Use the packaged behavior and current product contracts, not example names or
 counts. One root-only create can proceed through the evidence-gated preparation
 and exact-approved shared submission continuation. Sparse basic updates now have
 a separate evidence-gated [update contract](update-contract.md); other writes remain unavailable.
@@ -8,25 +8,15 @@ Read-only inspection is not create readiness or proof of account grants.
 
 ## Supported integration, not a private service
 
-Shared Task Hook intentionally returns a plan for pillar-owned rule evaluation.
-After actual executable CAP rules pass against final bytes, its public
-build_data_load_preview can build a preview; approve_data_load_preview and
-verify_approved_data_load_archive follow only exact user approval. Generic
-submission checks task context and exact ZIP; CAP must bind its extra inputs/evidence and derive the
-displayed business fields from that same ZIP. A central CAP-specific plugin is
-not a requirement. The current read/refusal graph is not a create validation plan.
-
-Shared validate_source_attributes and prepare_archive support prepared DAT
-without a spreadsheet runtime. A real template and verified product create
-contract remain required. Do not use a synthetic fixture as deployment evidence.
-Current Data Loader upload/initiation reaches ordinary urllib.request.urlopen,
-not the configured-host redirect guard. No production adapter is established;
-test-callable injection is not permission to implement a CAP HTTP client or
-multipart encoder. This route uses that unchanged shared transport behavior;
-project-specific acceptance is not reusable authorization. Do not reintroduce an
-unconditional transport blocker, alter shared policy or disable TLS.
-Preparation uses cap_create_handoff; exact-approved submission uses
-cap_create_submission and the [frozen submission contract](create-submission.md).
+Use the [current session route](../../references/session-import.md).
+The Catalog launcher verifies the task and starts unchanged Core. The operation
+adapter evaluates current evidence and exact captured rows; Core renders the
+preview and owns same-process approval and upload. A central CAP plugin is not
+required. No saved ZIP, preflight, preview hash or approval envelope can resume
+execution. Current template and product contracts remain required; synthetic
+fixtures never establish deployed behavior. Preserve separate shared REST routes
+and their declared approval contracts; never substitute a transport or mutate to
+probe privileges. Accepted initiation is distinct from verified creation.
 
 ## Sequence and per-operation acceptance
 
@@ -46,9 +36,9 @@ exact-change approval. Root POST does not inherit unrelated PATCH or child-key
 blockers. Default flags/mandatory markers are not proof of omission behavior.
 Template child visibility is not successful contributor-load evidence.
 
-## FDD conflicts and semantic safeguards
+## Semantic safeguards
 
-FDD mandatory-people wording conflicts with empty-contributor warnings. Accepted
+The mandatory-people rule conflicts with empty-contributor warnings. Accepted
 policy permits an empty custom CAP only after its actual effects are verified
 and disclosed. Never infer its access from the special delivered default CAP.
 Everyone is catalog-manager visibility, not management grants or learner access.
@@ -66,8 +56,9 @@ an unapproved preview only after all evidence passes. Submission requires the
 later exact-preview approval, verifies frozen inputs/evidence/ZIP/context, uses
 the public shared approval and uploader APIs, and records an anti-repeat marker.
 
-An approved initiation is only submitted. A separately requested shared status
-step must inspect terminal dataset status, object counts and every required
+An approved initiation is only submitted. The automatic Learning monitoring
+stage uses shared status checks every 30 seconds to inspect dataset status, object
+counts and every required
 error endpoint. Then cap_write_contract.verify_root_readback requires a complete
 unique exact-number result and compares all supplied approved fields; it reports
 root_fields_match, never created-and-complete. ORA_NEEDS_PROCESSING is pending;

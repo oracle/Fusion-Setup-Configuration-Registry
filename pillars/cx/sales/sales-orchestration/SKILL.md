@@ -161,6 +161,46 @@ to more than one task and that choice changes the answer.
   Create, Update, and Delete may be added only after that support and the
   repository's write contracts are reviewed.
 
+## Sales Orchestration Smoke Test
+
+When the user asks for a Sales Orchestration smoke test or prerequisite
+verification, coordinate a read-only readiness run instead of changing setup.
+Use the parent skill to assemble the report and the owning nested skills to
+execute task-specific checks.
+
+1. Confirm the target environment and acting-user context from the active
+   workflow or configured Fusion properties. Ask only when the target cannot be
+   determined.
+2. Use the Pre-requisites skill for functional readiness checks: required signal
+   definitions, Dispatcher routing, Email/Outlook integration service records,
+   and any profile, scheduled-process, Microsoft 365, or Outlook UI checks that
+   are readable in the current environment.
+3. Use Sales Motions, Sales Plays and Content, and Data Capture Rules nested
+   skills for bounded BOSS read access, Data Loader business-object/template
+   readiness, and supported semantic-read checks. A smoke test must include the
+   Sales Plays and Content `/api/knowledge-management/v2/contentIntelligence`
+   semantic-read check when an exact Sales Play ID and non-empty test question
+   are available. Route that check through the Sales Plays and Content skill's
+   Content Intelligence workflow and use its fixed request contract,
+   regular-`scope` Knowledge token selection, result classification, and retry limits. When
+   the Sales Play ID, question, OAuth configuration, or endpoint access cannot
+   be proven, report the Content Intelligence check as `UNKNOWN` with the exact
+   missing input or administrator verification step; do not omit the check.
+4. Never activate signals, submit scheduled processes, change profile options,
+   edit Dispatcher rules, alter Microsoft setup, mutate roles, or create,
+   update, or delete business records during a smoke test.
+5. Report every check as `PASS`, `FAIL`, or `UNKNOWN` using the owning skill's
+   result rules. `PASS` and `FAIL` require evidence from the requested
+   environment. Use `UNKNOWN` when the current user, OAuth client, endpoint,
+   or sources cannot prove the check.
+6. For each `UNKNOWN`, give the user a concrete manual verification step, the
+   expected value or evidence, and the owning setup area. Do not infer role
+   membership, licensing, feature opt-in, UI-only secret presence, or Data
+   Loader execution privilege from an unrelated successful read.
+
+A successful smoke test is a readiness report, not an approval to perform
+mutation. Preserve child-skill failure classifications and retry limits.
+
 ## Execution Safety
 
 ### Preflight

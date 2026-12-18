@@ -89,6 +89,9 @@ required_setup_tasks:
   - "ORA_IEX_MANAGE_COLLECTIONS_SCORING_AND_STRATEGIES_ASSIGNMENTS"
   - "IEX_MANAGE_DUNNING_CONFIGURATIONS"
   - "IEX_MANAGE_COLLECTIONS_PREFERENCES"
+  - "IEX_MANAGE_COLLECTIONS_TASK_DEFAULT_PROFILE_OPTION"
+  - "IEX_MANAGE_COLLECTIONS_LOOKUPS"
+  - "IEX_MANAGE_COLLECTIONS_TASK_STANDARD_LOOKUPS"
 applicability:
   industries:
     - "All"
@@ -128,6 +131,10 @@ Use this functional-area skill after Financials scope is confirmed and the proje
 8. [Manage Collections Scoring and Strategy Assignments](manage-collections-scoring-and-strategy-assignments/SKILL.md) (`ORA_IEX_MANAGE_COLLECTIONS_SCORING_AND_STRATEGIES_ASSIGNMENTS`)
 9. [Manage Dunning Configurations](manage-dunning-configurations/SKILL.md) (`IEX_MANAGE_DUNNING_CONFIGURATIONS`)
 10. [Manage Collections Preferences](manage-collections-preferences/SKILL.md) (`IEX_MANAGE_COLLECTIONS_PREFERENCES`)
+11. [Manage Collections Task Default Profile Option](manage-collections-task-default-profile-option/SKILL.md) (`IEX_MANAGE_COLLECTIONS_TASK_DEFAULT_PROFILE_OPTION`)
+12. [Manage Collections Lookups](manage-collections-lookups/SKILL.md) (`IEX_MANAGE_COLLECTIONS_LOOKUPS`)
+13. [Manage Collections Task Standard Lookups](manage-collections-task-standard-lookups/SKILL.md) (`IEX_MANAGE_COLLECTIONS_TASK_STANDARD_LOOKUPS`)
+
 
 ## Inputs
 

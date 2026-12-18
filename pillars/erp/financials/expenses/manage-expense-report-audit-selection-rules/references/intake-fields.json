@@ -1,0 +1,488 @@
+{
+  "task_code": "EXM_MANAGE_EXPENSE_REPORT_AUDIT_RULES",
+  "sheet": "Audit Selection Rules",
+  "header_row": 8,
+  "first_data_row": 9,
+  "fields": [
+    {
+      "key": "operation",
+      "label": "Operation *",
+      "kind": "operation",
+      "required": true,
+      "legacy_labels": [],
+      "section": "Rule Details",
+      "entry_guidance": "Create or Update.",
+      "when": "Every request.",
+      "workbook_label": "Operation *"
+    },
+    {
+      "key": "Name",
+      "label": "Name *",
+      "kind": "text",
+      "maxLength": 60,
+      "required": true,
+      "legacy_labels": [],
+      "section": "Rule Details",
+      "entry_guidance": "Exact rule name. Maximum 60 characters.",
+      "when": "Every request. Use the existing name for an update.",
+      "workbook_label": "Rule Name *"
+    },
+    {
+      "key": "Description",
+      "label": "Description",
+      "kind": "text",
+      "maxLength": 240,
+      "required": false,
+      "legacy_labels": [],
+      "section": "Rule Details",
+      "entry_guidance": "Description. Maximum 240 characters.",
+      "when": "Optional.",
+      "workbook_label": "Description"
+    },
+    {
+      "key": "RandomAuditFlag",
+      "label": "Audit a percentage of all expense reports",
+      "kind": "choice",
+      "maxLength": 1,
+      "required": false,
+      "legacy_labels": [
+        "Random selection"
+      ],
+      "section": "Random Selection Rules",
+      "entry_guidance": "Yes or No.",
+      "when": "Yes enables random selection.",
+      "workbook_label": "Audit a Percentage of Reports?"
+    },
+    {
+      "key": "RandomAuditPercentage",
+      "label": "Audit Percentage",
+      "kind": "positive",
+      "maxLength": null,
+      "required": false,
+      "legacy_labels": [
+        "Percentage"
+      ],
+      "section": "Random Selection Rules",
+      "entry_guidance": "A positive percentage, for example 5 for 5%.",
+      "when": "Required when Audit a percentage of all expense reports is Yes.",
+      "workbook_label": "Audit Percentage"
+    },
+    {
+      "key": "IgnoreCreditOnlyFlag",
+      "label": "Ignore Expense Reports That Contain: Credit lines only",
+      "kind": "choice",
+      "maxLength": 1,
+      "required": false,
+      "legacy_labels": [
+        "Exclude credit-only reports"
+      ],
+      "section": "Random Selection Rules",
+      "entry_guidance": "Yes ignores reports containing credit lines only. No does not exclude them.",
+      "when": "Applies to random selection.",
+      "workbook_label": "Ignore Credit-Only Reports?"
+    },
+    {
+      "key": "IgnoreRcptNotReqFlag",
+      "label": "Ignore Expense Reports That Contain: Expense items that don't require receipts",
+      "kind": "choice",
+      "maxLength": 1,
+      "required": false,
+      "legacy_labels": [
+        "Exclude expenses without required receipts"
+      ],
+      "section": "Random Selection Rules",
+      "entry_guidance": "Yes ignores reports containing expense items that don't require receipts. No does not exclude them.",
+      "when": "Applies to random selection.",
+      "workbook_label": "Ignore Items Not Requiring Receipts?"
+    },
+    {
+      "key": "TotalAmountFlag",
+      "label": "Audit expense reports greater than a specified amount",
+      "kind": "choice",
+      "maxLength": 1,
+      "required": false,
+      "legacy_labels": [
+        "Report amount"
+      ],
+      "section": "Additional Selection Rules",
+      "entry_guidance": "Yes or No.",
+      "when": "Yes requires Amount and Currency.",
+      "workbook_label": "Audit Reports Above Amount?"
+    },
+    {
+      "key": "TotalAmountLimit",
+      "label": "Amount",
+      "kind": "positive",
+      "maxLength": null,
+      "required": false,
+      "legacy_labels": [],
+      "section": "Additional Selection Rules",
+      "entry_guidance": "Positive amount in the selected currency.",
+      "when": "Required when Audit expense reports greater than a specified amount is Yes.",
+      "workbook_label": "Amount Limit"
+    },
+    {
+      "key": "TotalAmountCurrencyCode",
+      "label": "Currency",
+      "kind": "currency",
+      "maxLength": 15,
+      "required": false,
+      "legacy_labels": [],
+      "section": "Additional Selection Rules",
+      "entry_guidance": "Choose the code - name value from the refreshed Currency list.",
+      "when": "Required when the report-amount criterion is Yes. Currency choices must match the selected environment.",
+      "workbook_label": "Currency"
+    },
+    {
+      "key": "ReceiptsRequiredFlag",
+      "label": "Audit expense reports with required receipts",
+      "kind": "choice",
+      "maxLength": 1,
+      "required": false,
+      "legacy_labels": [
+        "Original receipt required"
+      ],
+      "section": "Additional Selection Rules",
+      "entry_guidance": "Yes or No.",
+      "when": "Yes selects this audit criterion.",
+      "workbook_label": "Audit Reports Requiring Receipts?"
+    },
+    {
+      "key": "ImageReceiptMissingFlag",
+      "label": "Audit expense reports with missing imaged receipts",
+      "kind": "choice",
+      "maxLength": 1,
+      "required": false,
+      "legacy_labels": [
+        "Receipt image missing"
+      ],
+      "section": "Additional Selection Rules",
+      "entry_guidance": "Yes or No.",
+      "when": "Yes selects this audit criterion.",
+      "workbook_label": "Audit Reports Missing Receipt Images?"
+    },
+    {
+      "key": "PolicyViolationsFlag",
+      "label": "Audit expense reports with policy violations",
+      "kind": "choice",
+      "maxLength": 1,
+      "required": false,
+      "legacy_labels": [
+        "Policy violations"
+      ],
+      "section": "Additional Selection Rules",
+      "entry_guidance": "Yes or No.",
+      "when": "Yes selects this audit criterion.",
+      "workbook_label": "Audit Reports with Policy Violations?"
+    },
+    {
+      "key": "EmployeeOnAuditListFlag",
+      "label": "Audit expense reports of individuals on the audit list",
+      "kind": "choice",
+      "maxLength": 1,
+      "required": false,
+      "legacy_labels": [
+        "Employee on audit list"
+      ],
+      "section": "Additional Selection Rules",
+      "entry_guidance": "Yes or No.",
+      "when": "Yes selects this audit criterion.",
+      "workbook_label": "Audit Reports from Audit-Listed People?"
+    },
+    {
+      "key": "AgedExpenseFlag",
+      "label": "Audit expense reports with expenses older than a specified number of days",
+      "kind": "choice",
+      "maxLength": 1,
+      "required": false,
+      "legacy_labels": [
+        "Aged expenses"
+      ],
+      "section": "Additional Selection Rules",
+      "entry_guidance": "Yes or No.",
+      "when": "Yes requires Days.",
+      "workbook_label": "Audit Reports by Expense Age?"
+    },
+    {
+      "key": "AgedExpenseDays",
+      "label": "Days",
+      "kind": "positive",
+      "maxLength": null,
+      "required": false,
+      "legacy_labels": [],
+      "section": "Additional Selection Rules",
+      "entry_guidance": "Positive whole number of days; fractions are not accepted.",
+      "when": "Required when Audit expense reports with expenses older than a specified number of days is Yes.",
+      "workbook_label": "Expense Age (Days)",
+      "whole_number": true
+    },
+    {
+      "key": "EmploymentStatusFlag",
+      "label": "Audit expense reports of individuals with a specific status",
+      "kind": "choice",
+      "maxLength": 1,
+      "required": false,
+      "legacy_labels": [
+        "Employment status"
+      ],
+      "section": "Additional Selection Rules",
+      "entry_guidance": "Yes or No.",
+      "when": "Yes requires Employment Status.",
+      "workbook_label": "Audit Reports by Employment Status?"
+    },
+    {
+      "key": "EmploymentStatusCode",
+      "label": "Employment Status",
+      "kind": "status",
+      "maxLength": 30,
+      "required": false,
+      "legacy_labels": [
+        "Employment status code"
+      ],
+      "section": "Additional Selection Rules",
+      "entry_guidance": "Choose On leave of absence, Both, or Terminated. The parser converts the label to its stored code.",
+      "when": "Required when the specific-status audit criterion is Yes. No default is silently applied by the workbook.",
+      "workbook_label": "Employment Status"
+    },
+    {
+      "key": "AutoApprovalTag",
+      "label": "Automatic Approval",
+      "kind": "text",
+      "maxLength": 80,
+      "required": false,
+      "legacy_labels": [
+        "Automatic approval tag"
+      ],
+      "section": "Confirmation Page Audit Type",
+      "entry_guidance": "Confirmation-page text. Maximum 80 characters.",
+      "when": "Optional text, not a Yes/No audit criterion.",
+      "workbook_label": "Automatic Approval"
+    },
+    {
+      "key": "ReceiptAuditTag",
+      "label": "Original Receipts Audit",
+      "kind": "text",
+      "maxLength": 80,
+      "required": false,
+      "legacy_labels": [
+        "Original receipt audit tag"
+      ],
+      "section": "Confirmation Page Audit Type",
+      "entry_guidance": "Confirmation-page text. Maximum 80 characters.",
+      "when": "Optional text, not a Yes/No audit criterion.",
+      "workbook_label": "Original Receipts Audit"
+    },
+    {
+      "key": "ReceiptImageAuditTag",
+      "label": "Imaged Receipts Audit",
+      "kind": "text",
+      "maxLength": 80,
+      "required": false,
+      "legacy_labels": [
+        "Receipt image audit tag"
+      ],
+      "section": "Confirmation Page Audit Type",
+      "entry_guidance": "Confirmation-page text. Maximum 80 characters.",
+      "when": "Optional text, not a Yes/No audit criterion.",
+      "workbook_label": "Imaged Receipts Audit"
+    },
+    {
+      "key": "ReceiptlessAuditTag",
+      "label": "No Receipts Required Audit",
+      "kind": "text",
+      "maxLength": 80,
+      "required": false,
+      "legacy_labels": [
+        "Receiptless audit tag"
+      ],
+      "section": "Confirmation Page Audit Type",
+      "entry_guidance": "Confirmation-page text. Maximum 80 characters.",
+      "when": "Optional text, not a Yes/No audit criterion.",
+      "workbook_label": "No Receipts Required Audit"
+    }
+  ],
+  "sections": [
+    {
+      "label": "Rule Details",
+      "first": "operation",
+      "last": "Description"
+    },
+    {
+      "label": "Random Selection Rules",
+      "first": "RandomAuditFlag",
+      "last": "IgnoreRcptNotReqFlag"
+    },
+    {
+      "label": "Additional Selection Rules",
+      "first": "TotalAmountFlag",
+      "last": "EmploymentStatusCode"
+    },
+    {
+      "label": "Confirmation Page Audit Type",
+      "first": "AutoApprovalTag",
+      "last": "ReceiptlessAuditTag"
+    }
+  ],
+  "ui_only_options": [
+    {
+      "label": "Audit expense reports with keywords",
+      "entry": "UI only. This option is absent from this task CSV template.",
+      "when": "Configure separately in the setup page; it is not an Excel import field."
+    },
+    {
+      "label": "Lookup Type",
+      "entry": "Part of the UI-only keyword criterion.",
+      "when": "Configure separately in the setup page."
+    },
+    {
+      "label": "Score Percentage",
+      "entry": "Part of the UI-only keyword criterion.",
+      "when": "Configure separately in the setup page."
+    }
+  ],
+  "layout_version": 5,
+  "input_sheets": [
+    {
+      "name": "Rule Details",
+      "fields": [
+        "operation",
+        "Name",
+        "Description"
+      ],
+      "color": "#595959"
+    },
+    {
+      "name": "Random Selection Rules",
+      "fields": [
+        "Name",
+        "RandomAuditFlag",
+        "RandomAuditPercentage",
+        "IgnoreCreditOnlyFlag",
+        "IgnoreRcptNotReqFlag"
+      ],
+      "color": "#365F82"
+    },
+    {
+      "name": "Additional Selection Rules",
+      "fields": [
+        "Name",
+        "TotalAmountFlag",
+        "TotalAmountLimit",
+        "TotalAmountCurrencyCode",
+        "ReceiptsRequiredFlag",
+        "ImageReceiptMissingFlag",
+        "PolicyViolationsFlag",
+        "EmployeeOnAuditListFlag",
+        "AgedExpenseFlag",
+        "AgedExpenseDays",
+        "EmploymentStatusFlag",
+        "EmploymentStatusCode"
+      ],
+      "color": "#466653"
+    },
+    {
+      "name": "Confirmation Page Audit Type",
+      "fields": [
+        "Name",
+        "AutoApprovalTag",
+        "ReceiptAuditTag",
+        "ReceiptImageAuditTag",
+        "ReceiptlessAuditTag"
+      ],
+      "color": "#65547B"
+    }
+  ],
+  "field_guide_version": 2,
+  "form_layout": {
+    "sheet": "Audit Selection Rules",
+    "column_header_row": 6,
+    "default_rule_columns": 3,
+    "field_rows": {
+      "operation": 8,
+      "Name": 9,
+      "Description": 10,
+      "RandomAuditFlag": 13,
+      "RandomAuditPercentage": 14,
+      "IgnoreCreditOnlyFlag": 15,
+      "IgnoreRcptNotReqFlag": 16,
+      "TotalAmountFlag": 20,
+      "TotalAmountLimit": 21,
+      "TotalAmountCurrencyCode": 22,
+      "ReceiptsRequiredFlag": 24,
+      "ImageReceiptMissingFlag": 25,
+      "PolicyViolationsFlag": 27,
+      "EmployeeOnAuditListFlag": 28,
+      "AgedExpenseFlag": 30,
+      "AgedExpenseDays": 31,
+      "EmploymentStatusFlag": 33,
+      "EmploymentStatusCode": 34,
+      "AutoApprovalTag": 37,
+      "ReceiptAuditTag": 38,
+      "ReceiptImageAuditTag": 39,
+      "ReceiptlessAuditTag": 40
+    },
+    "reference_start_row": 49,
+    "blank_list_cell": "A47",
+    "yes_no_rows": [
+      50,
+      51
+    ]
+  },
+  "dependencies": [
+    {
+      "flag": "RandomAuditFlag",
+      "fields": [
+        "RandomAuditPercentage",
+        "IgnoreCreditOnlyFlag",
+        "IgnoreRcptNotReqFlag"
+      ],
+      "required_when_yes": [
+        "RandomAuditPercentage"
+      ]
+    },
+    {
+      "flag": "TotalAmountFlag",
+      "fields": [
+        "TotalAmountLimit",
+        "TotalAmountCurrencyCode"
+      ],
+      "required_when_yes": [
+        "TotalAmountLimit",
+        "TotalAmountCurrencyCode"
+      ]
+    },
+    {
+      "flag": "AgedExpenseFlag",
+      "fields": [
+        "AgedExpenseDays"
+      ],
+      "required_when_yes": [
+        "AgedExpenseDays"
+      ]
+    },
+    {
+      "flag": "EmploymentStatusFlag",
+      "fields": [
+        "EmploymentStatusCode"
+      ],
+      "required_when_yes": [
+        "EmploymentStatusCode"
+      ]
+    }
+  ],
+  "table_layout": {
+    "sheet": "Audit Selection Rules",
+    "header_row": 4,
+    "first_data_row": 5,
+    "last_data_row": 504,
+    "field_guide_row": 508,
+    "reference_columns": [
+      "X",
+      "Y",
+      "Z"
+    ],
+    "header_note_policy": "Full setup UI label, entry guidance and controlling criterion are available as Excel Notes on column headings.",
+    "has_field_guide": false,
+    "field_guide_row_purpose": "Legacy workbook recognition only"
+  }
+}

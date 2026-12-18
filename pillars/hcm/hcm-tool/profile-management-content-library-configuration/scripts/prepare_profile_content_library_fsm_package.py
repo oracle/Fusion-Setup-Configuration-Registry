@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Prepare deterministic create-only FSM packages for GROW-8154 tasks.
+"""Prepare deterministic FSM packages for supplied Profile Content Library creation intent.
 
 This helper is deliberately local-only. It validates approved proposal rows,
-fresh current-state evidence, and an export-derived package baseline, then
+optional existing-record evidence, and a native package baseline, then
 writes one immutable FSM ZIP plus a sanitized readiness receipt. It has no
-OAuth, network, UCM, Data Loader, or Fusion mutation capability.
+OAuth, network, UCM, Data Loader, or Fusion mutation capability. FSM may update
+matching records; the normal immutable approval must disclose this effect.
 """
 
 from __future__ import annotations
@@ -377,7 +378,7 @@ def canonical_json_bytes(value: Any) -> bytes:
 
 
 def provider_rows_fingerprint(value: Mapping[str, Any]) -> str:
-    """Bind exact provider rows and dependency evidence to package approval."""
+    """Bind exact provider rows and dependency evidence to local integrity checks."""
     material = {
         "schema_version": value.get("schema_version"),
         "operation": value.get("operation"),
@@ -581,6 +582,7 @@ def _validate_receipt(
     target: str,
     release: str,
     as_of: datetime,
+    allow_expired: bool = False,
 ) -> dict[str, Any]:
     receipt = require_exact_keys(value, expected_keys, label)
     if receipt["task_code"] != contract.task_code:
@@ -591,7 +593,7 @@ def _validate_receipt(
         raise PackageContractError(f"{label}.sha256 does not match the supplied archive")
     captured_at = parse_rfc3339(receipt["captured_at"], f"{label}.captured_at")
     valid_through = parse_rfc3339(receipt["valid_through"], f"{label}.valid_through")
-    if captured_at > as_of or as_of > valid_through or captured_at > valid_through:
+    if captured_at > as_of or captured_at > valid_through or (as_of > valid_through and not allow_expired):
         raise PackageContractError(f"{label} is stale or has an invalid freshness window")
     return receipt
 
@@ -940,10 +942,6 @@ def _validate_content_types(
     for row in headers:
         if row["FreeFormFlag"] not in {"", "Y", "N"}:
             raise PackageContractError("Content Type FreeFormFlag must be blank, Y, or N")
-        if row["ContextName"] in current_contexts or row["ContextName"] in seeded_contexts:
-            raise PackageContractError(
-                "a proposed Content Type matches the fresh-or-seeded duplicate lock"
-            )
     allowed_pairs = set(dependencies["allowed_property_pairs"])
     for row in properties:
         if row["HRT_CONTENT_TYPES_B.ContextName"] not in proposed_contexts:
@@ -996,16 +994,7 @@ def _validate_content_items(
     allowed_supplier_codes = set(dependencies["content_supplier_codes"])
     dynamic_by_context = dependencies["applicable_dynamic_fields_by_context"]
     current_items = current["HRT_CONTENT_ITEMS_B.csv"]
-    current_keys = {(row.get("ContextName", ""), row.get("ContentItemCode", "")) for row in current_items}
     seeded_items = seeded_content_items.records_by_file["content-items.csv"]
-    seeded_keys = {
-        (row.get("ContextName", ""), row.get("ContentItemCode", ""))
-        for row in seeded_items
-    }
-    existing_name_keys = {
-        (row.get("ContextName", ""), row.get("Name", ""))
-        for row in (*current_items, *seeded_items)
-    }
     seeded_type_properties = seeded_content_types.records_by_file[
         "content-type-properties.csv"
     ]
@@ -1037,12 +1026,6 @@ def _validate_content_items(
             )
         if context not in known_contexts:
             raise PackageContractError("a Content Item owning Content Type is not in approved dependency evidence")
-        key = context, row["ContentItemCode"]
-        if (key in current_keys or key in seeded_keys
-                or (context, row["Name"]) in existing_name_keys):
-            raise PackageContractError(
-                "a proposed Content Item matches the fresh-or-seeded duplicate identity or code lock"
-            )
         properties = [
             prop
             for prop in seeded_type_properties
@@ -1080,10 +1063,6 @@ def _validate_content_items(
     }
     endpoints = proposed_endpoints | current_endpoints | seeded_endpoints
     type_relationships = set(dependencies["content_type_relationships"])
-    current_relationship_keys = {
-        tuple(row.get(field, "") for field in relationship_key)
-        for row in current["ORA_HRT_CONTENT_ITEM_RLAT.csv"]
-    }
     for row in relationships:
         if row["MandatoryFlag"] not in {"", "Y", "N"}:
             raise PackageContractError("Content Item relationship MandatoryFlag must be blank, Y, or N")
@@ -1100,8 +1079,6 @@ def _validate_content_items(
         )
         if type_key not in type_relationships:
             raise PackageContractError("the corresponding Content Type relationship is not approved")
-        if tuple(row[field] for field in relationship_key) in current_relationship_keys:
-            raise PackageContractError("a proposed Content Item relationship already exists")
 
 
 def _validate_educational_establishments(
@@ -1110,8 +1087,6 @@ def _validate_educational_establishments(
 ) -> None:
     establishments = rows["HRT_SCHOOL.csv"]
     _reject_duplicate_keys(establishments, ("SchoolCode",), "Educational Establishments")
-    current_rows = current["HRT_SCHOOL.csv"]
-    current_codes = {row.get("SchoolCode", "") for row in current_rows}
     for row in establishments:
         if row["ViewInstanceName"] != "EstablishmentVO" or row["GroupingKey"] != row["SchoolCode"]:
             raise PackageContractError(
@@ -1123,11 +1098,6 @@ def _validate_educational_establishments(
             raise PackageContractError("Educational Establishment geography codes must be supplied in pairs")
         if any(state_pair) and not all(country_pair):
             raise PackageContractError("state geography requires explicit country geography")
-        code = row["SchoolCode"]
-        if code in current_codes:
-            raise PackageContractError(
-                "a proposed Educational Establishment matches the fresh current-state duplicate lock"
-            )
 
 
 def _validate_item_catalogs(
@@ -1194,17 +1164,6 @@ def _validate_item_catalogs(
             "catalog_or_metadata_mismatch",
         )
     approved_contexts = set(dependencies["content_type_contexts"])
-    current_keys = {
-        (row.get("ContextName", ""), row.get("ContentValueSetCode", ""))
-        for row in current_catalogs
-    }
-    current_names = {
-        (
-            row.get("ContextName", ""),
-            " ".join(row.get("ValueSetName", "").split()).casefold(),
-        )
-        for row in current_catalogs
-    }
     for row in catalogs:
         context = row["ContextName"]
         if context not in approved_contexts:
@@ -1218,16 +1177,6 @@ def _validate_item_catalogs(
         if row["GroupingKey"] != f"{context},{row['ContentValueSetCode']}":
             raise PackageContractError(
                 "Item Catalog GroupingKey must follow the approved task contract"
-            )
-        key = context, row["ContentValueSetCode"]
-        if key in current_keys and (not has_content_item or candidate_new_set):
-            raise PackageContractError(
-                "a proposed Item Catalog matches the fresh current-state provider-key duplicate lock"
-            )
-        name_key = context, " ".join(row["ValueSetName"].split()).casefold()
-        if name_key in current_names and (not has_content_item or candidate_new_set):
-            raise PackageContractError(
-                "a proposed Item Catalog name already exists for the owning Content Type"
             )
     if not has_content_item:
         if dependencies["item_catalog_content_item_provider_use"] != "not-applicable":
@@ -1402,57 +1351,112 @@ def _validate_item_catalog_child(item, parent, context, provider, dependencies, 
             + ", ".join(unsupported_fields),
             "catalog_or_metadata_mismatch",
         )
-    current_items = current["ORA_TALENT_CATALOG_CONTENT_ITEM.csv"]
-    item_key = context, item["Name"], parent["ContentValueSetCode"]
-    exact_items = [
-        row
-        for row in current_items
-        if (
-            row.get("ContextName", ""),
-            row.get("Name", ""),
-            row.get("ContentValueSetCode", ""),
-        )
-        == item_key
-    ]
-    if exact_items:
-        raise PackageContractError(
-            "a proposed Item Catalog Content Item matches the fresh current-state provider-key duplicate lock",
-            "catalog_or_metadata_mismatch",
-        )
-    normalized_name = " ".join(item["Name"].split()).casefold()
-    name_collisions = [
-        row
-        for row in current_items
-        if (
-            row.get("ContextName", "") == context
-            and row.get("ContentValueSetCode", "") == parent["ContentValueSetCode"]
-            and " ".join(row.get("Name", "").split()).casefold() == normalized_name
-        )
-    ]
-    if name_collisions:
-        raise PackageContractError(
-            "a proposed Item Catalog Content Item has a case-insensitive name collision in the anchored catalog",
-            "catalog_or_metadata_mismatch",
-        )
-    code_collisions = [
-        row
-        for row in current_items
-        if row.get("ContentItemCode", "").casefold()
-        == item["ContentItemCode"].casefold()
-    ]
-    if code_collisions:
-        raise PackageContractError(
-            "a proposed Item Catalog ContentItemCode already exists in the current Item Catalog export",
-            "catalog_or_metadata_mismatch",
-        )
+
+
+
+EXISTING_RECORD_KEYS = {
+    "HRT_CONTENT_TYPES_B.csv": ("ContextName",),
+    "HRT_CONTENT_ITEMS_B.csv": ("ContextName", "Name"),
+    "ORA_HRT_CONTENT_ITEM_RLAT.csv": ("ContentTypeContextName", "ContentItemName", "RelatedContentTypeContextName", "RelatedContentItemName"),
+    "HRT_SCHOOL.csv": ("SchoolCode",),
+    "ORA_TALENT_PROFILE_ITEM_CATALOG.csv": ("ContextName", "ContentValueSetCode"),
+    "ORA_TALENT_CATALOG_CONTENT_ITEM.csv": ("ContextName", "Name", "ContentValueSetCode"),
+}
+
+
+def existing_record_advisory(rows, current, *, current_available, seeded_content_types=None, seeded_content_items=None):
+    """Known matches inform approval; they never prove the eventual FSM action."""
+    candidates = {member: list(values) for member, values in current.items()}
+    for catalog, file, member in (
+        (seeded_content_types, "content-types.csv", "HRT_CONTENT_TYPES_B.csv"),
+        (seeded_content_items, "content-items.csv", "HRT_CONTENT_ITEMS_B.csv"),
+    ):
+        if catalog is not None:
+            keys = EXISTING_RECORD_KEYS[member]
+            target = candidates.setdefault(member, [])
+            current_keys = {tuple(row.get(field, "") for field in keys) for row in target}
+            target.extend(row for row in catalog.records_by_file[file]
+                          if tuple(row.get(field, "") for field in keys) not in current_keys)
+    matches = []
+    for member, keys in EXISTING_RECORD_KEYS.items():
+        for index, row in enumerate(rows.get(member, ()), 1):
+            key = tuple(row.get(field, "") for field in keys)
+            exact = [candidate for candidate in candidates.get(member, ())
+                     if tuple(candidate.get(field, "") for field in keys) == key]
+            # A code/name collision is evidence to review, not proof of FSM key matching.
+            collisions = [candidate for candidate in candidates.get(member, ())
+                          if any(row.get(field) and " ".join(row[field].split()).casefold() == " ".join(candidate.get(field, "").split()).casefold()
+                                 for field in ("ContentItemCode", "ValueSetName"))]
+            if exact or collisions:
+                matches.append({"member": member, "row": index,
+                                "provider_key": dict(zip(keys, key)),
+                                "kind": "existing_key" if exact else "possible_name_or_code_collision",
+                                "differing_fields": sorted({field for candidate in exact for field in row
+                                                            if field in candidate and row[field] != candidate[field]})})
+    return {"status": "existing_records_found" if matches else "unknown",
+            "blocking": False, "target_evidence_available": current_available,
+            "matches": matches,
+            "choices": ["continue_with_zip", "optionally_remove_existing"],
+            "import_semantics": "FSM creates missing keys, leaves identical matches unchanged, and may update differing matches. Absence of advisory matches does not prove every row is new."}
+
+def load_current_evidence(path, proposal, contract, as_of, *, required):
+    """Discard unusable duplicate-only evidence; required parent evidence stays strict."""
+    if path is None:
+        validate_export_omission(proposal.get("current_state_receipt"), contract.task_code,
+                                 proposal.get("target_environment"))
+        return None, None, None
+    def unavailable(reason):
+        if required:
+            raise PackageContractError("required current parent evidence is unavailable: " + reason,
+                                       "catalog_or_metadata_mismatch")
+        return None, None, {"code": reason, "blocking": False,
+                            "disposition": "ignored_optional_current_evidence"}
+    receipt = require_exact_keys(proposal.get("current_state_receipt"), CURRENT_RECEIPT_KEYS,
+                                 "current_state_receipt")
+    receipt = _validate_receipt(
+        receipt, CURRENT_RECEIPT_KEYS, "current_state_receipt", contract=contract,
+        actual_sha256=require_sha256(receipt["sha256"], "current_state_receipt.sha256"),
+        target=proposal.get("target_environment"), release=proposal.get("fusion_release"),
+        as_of=as_of, allow_expired=True)
+    if not path.is_file():
+        return unavailable("current_evidence_missing")
+    try:
+        digest = sha256_file(path)
+    except OSError:
+        return unavailable("current_evidence_unreadable")
+    if digest != receipt["sha256"]:
+        raise PackageContractError("current_state_receipt.sha256 does not match the supplied archive")
+    if as_of > parse_rfc3339(receipt["valid_through"], "current_state_receipt.valid_through"):
+        return unavailable("current_evidence_expired")
+    if receipt["complete"] is not True or receipt["unfiltered_task_export"] is not True:
+        return unavailable("current_evidence_incomplete_or_filtered")
+    try:
+        evidence = inspect_fsm_evidence(
+            path, task_code=contract.task_code,
+            source_environment_alias=proposal.get("target_environment", ""),
+            target_environment_alias=proposal.get("target_environment", ""),
+            fusion_release=proposal.get("fusion_release", ""),
+            purpose="current-state", unfiltered_task_export=True)
+        issues = customer_layer_issues(evidence, contract.task_code,
+                                      allow_header_only_with_seed=contract.task_code in {CT, CI})
+        if issues:
+            return unavailable("current_evidence_coverage_unusable")
+        inspect_archive(path, contract)
+    except (EvidenceContractError, PackageContractError, OSError):
+        if required:
+            raise PackageContractError("required current parent archive is invalid", "catalog_or_metadata_mismatch") from None
+        return unavailable("current_evidence_archive_unusable")
+    if sha256_file(path) != digest:
+        raise PackageContractError("current-state archive changed during validation", "artifact_persistence")
+    return evidence, digest, None
 
 
 def validate_export_omission(receipt: Any, task_code: str, target: str) -> dict[str, Any]:
     """Record an optional export honestly; absence never means an empty target."""
     receipt = require_exact_keys(receipt, {"status", "task_code", "target_environment", "diagnostic_reference"},
                                  "current_state_receipt")
-    if task_code != IC or receipt["task_code"] != IC or receipt["target_environment"] != target:
-        raise PackageContractError("optional current-state export applies only to the selected Item Catalog target")
+    if task_code not in PACKAGE_CONTRACTS or receipt["task_code"] != task_code or receipt["target_environment"] != target:
+        raise PackageContractError("optional current-state export must match the selected FSM task and target")
     if not isinstance(receipt["status"], str) or receipt["status"] not in {"skipped", "failed"}:
         raise PackageContractError("optional current-state export status must be skipped or failed")
     reference = receipt["diagnostic_reference"]
@@ -1478,6 +1482,7 @@ def validate_proposal(
     candidate_new_catalog_set: bool = False,
     complete_new_catalog_set: bool = False,
     existing_skill_canary: bool = False,
+    current_evidence_ignored: bool = False,
 ) -> tuple[dict[str, Any], dict[str, tuple[dict[str, str], ...]]]:
     expected_keys = TOP_LEVEL_KEYS | ({"catalog_set_contract"} if complete_new_catalog_set or existing_skill_canary else set())
     root = require_exact_keys(proposal, expected_keys, "proposal")
@@ -1499,17 +1504,17 @@ def validate_proposal(
         raise PackageContractError("proposal.task_code does not match the selected task")
     fingerprint = require_sha256(root["proposal_fingerprint"], "proposal.proposal_fingerprint")
     if fingerprint != supplied_fingerprint:
-        raise PackageContractError("proposal fingerprint does not match the approved fingerprint")
+        raise PackageContractError("proposal fingerprint does not match the supplied snapshot fingerprint")
     row_fingerprint = require_sha256(
         root["provider_rows_fingerprint"], "proposal.provider_rows_fingerprint"
     )
     if row_fingerprint != supplied_provider_rows_fingerprint:
         raise PackageContractError(
-            "provider-row fingerprint does not match the separately approved fingerprint"
+            "provider-row fingerprint does not match the supplied snapshot fingerprint"
         )
     if row_fingerprint != provider_rows_fingerprint(root):
         raise PackageContractError(
-            "provider rows or dependency evidence changed after fingerprint approval"
+            "provider rows or dependency evidence changed after fingerprint capture"
         )
     target = require_text(root["target_environment"], "proposal.target_environment")
     release = require_text(root["fusion_release"], "proposal.fusion_release")
@@ -1518,7 +1523,8 @@ def validate_proposal(
     if not SAFE_RELEASE_PATTERN.fullmatch(release):
         raise PackageContractError("fusion_release contains unsupported characters")
     if current_sha256 is None:
-        validate_export_omission(root["current_state_receipt"], contract.task_code, target)
+        if not current_evidence_ignored:
+            validate_export_omission(root["current_state_receipt"], contract.task_code, target)
         if any(current_records.values()):
             raise PackageContractError("unavailable export cannot supply purported current-state rows")
     else:
@@ -1540,6 +1546,7 @@ def validate_proposal(
         baseline_receipt = _validate_receipt(
             root["package_baseline_receipt"], BASELINE_RECEIPT_KEYS, "package_baseline_receipt",
             contract=contract, actual_sha256=baseline_sha256, target=target, release=release, as_of=as_of,
+            allow_expired=root["package_baseline_receipt"].get("kind") == "template-only",
         )
         if baseline_receipt["kind"] not in {"template-only", "complete-export"}:
             raise PackageContractError("package_baseline_receipt.kind must be template-only or complete-export")
@@ -1671,7 +1678,7 @@ def prepare(args: argparse.Namespace) -> dict[str, Any]:
             "project_root must be an existing project workspace", "artifact_persistence"
         )
     proposal_path = resolve_project_path(project_root, args.proposal_json, "proposal_json", must_exist=True)
-    current_path = (resolve_project_path(project_root, args.current_state_zip, "current_state_zip", must_exist=True)
+    current_path = (resolve_project_path(project_root, args.current_state_zip, "current_state_zip", must_exist=False)
                     if args.current_state_zip else None)
     baseline_path = resolve_project_path(project_root, args.baseline_zip, "baseline_zip", must_exist=True)
     output_path = resolve_project_path(project_root, args.output_zip, "output_zip", must_exist=False)
@@ -1689,7 +1696,7 @@ def prepare(args: argparse.Namespace) -> dict[str, Any]:
         raise PackageContractError("input and output paths must be distinct", "artifact_persistence")
     contract = PACKAGE_CONTRACTS.get(args.task_code)
     if contract is None:
-        raise PackageContractError("unsupported GROW-8154 task code")
+        raise PackageContractError("unsupported Profile Content Library task code")
     supplied_fingerprint = require_sha256(args.proposal_fingerprint, "proposal_fingerprint")
     supplied_provider_rows_fingerprint = require_sha256(
         args.provider_rows_fingerprint, "provider_rows_fingerprint"
@@ -1703,58 +1710,26 @@ def prepare(args: argparse.Namespace) -> dict[str, Any]:
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise PackageContractError("proposal JSON is unreadable or malformed", "artifact_persistence") from exc
 
-    if current_path is None:
-        validate_export_omission(proposal.get("current_state_receipt"), contract.task_code,
-                                 proposal.get("target_environment"))
-    current_sha = sha256_file(current_path) if current_path is not None else None
+    current_required = existing_skill_canary or (
+        contract.task_code == IC and not any(modes) and
+        bool(proposal.get("rows", {}).get("ORA_TALENT_CATALOG_CONTENT_ITEM.csv")))
+    current_evidence, current_sha, current_warning = load_current_evidence(
+        current_path, proposal, contract, as_of, required=current_required)
+    current_records = (current_evidence.records_by_member if current_evidence is not None
+                       else {member: () for member in contract.headers})
     baseline_sha = sha256_file(baseline_path)
-    current_records = {member: () for member in contract.headers}
     try:
-        current_evidence = inspect_fsm_evidence(
-            current_path,
-            task_code=contract.task_code,
-            source_environment_alias=proposal.get("target_environment", ""),
-            target_environment_alias=proposal.get("target_environment", ""),
-            fusion_release=proposal.get("fusion_release", ""),
-            purpose="current-state",
-            unfiltered_task_export=(
-                proposal.get("current_state_receipt", {}).get(
-                    "unfiltered_task_export"
-                )
-                is True
-            ),
-        ) if current_path is not None else None
         baseline_evidence = inspect_fsm_evidence(
-            baseline_path,
-            task_code=contract.task_code,
+            baseline_path, task_code=contract.task_code,
             source_environment_alias=proposal.get("target_environment", ""),
-            fusion_release=proposal.get("fusion_release", ""),
-            purpose="schema",
-        )
+            fusion_release=proposal.get("fusion_release", ""), purpose="schema")
     except EvidenceContractError as exc:
         raise PackageContractError(str(exc), "catalog_or_metadata_mismatch") from exc
-    customer_issues = customer_layer_issues(
-        current_evidence,
-        contract.task_code,
-        allow_header_only_with_seed=contract.task_code in {CT, CI},
-    ) if current_evidence is not None else []
-    if customer_issues:
-        raise PackageContractError(
-            "current-state archive is not usable as an unfiltered same-target customer layer: "
-            + "; ".join(customer_issues),
-            "catalog_or_metadata_mismatch",
-        )
     if baseline_evidence.status != "ready":
         raise PackageContractError("package baseline schema is not ready", "catalog_or_metadata_mismatch")
-    if current_path is not None:
-        inspect_archive(current_path, contract)
-        current_records = current_evidence.records_by_member
     baseline = inspect_archive(baseline_path, contract)
-    if (current_path is not None and sha256_file(current_path) != current_sha) or sha256_file(baseline_path) != baseline_sha:
-        raise PackageContractError(
-            "current-state or baseline archive changed during validation",
-            "artifact_persistence",
-        )
+    if sha256_file(baseline_path) != baseline_sha:
+        raise PackageContractError("baseline archive changed during validation", "artifact_persistence")
     seeded_content_types: SeededCatalog | None = None
     seeded_content_items: SeededCatalog | None = None
     try:
@@ -1784,6 +1759,7 @@ def prepare(args: argparse.Namespace) -> dict[str, Any]:
         candidate_new_catalog_set=any(modes),
         complete_new_catalog_set=new_set_mode,
         existing_skill_canary=existing_skill_canary,
+        current_evidence_ignored=current_warning is not None,
     )
     if proposal["package_baseline_receipt"]["kind"] == "template-only" and any(
         shape.rows for shape in baseline.csv_by_member.values()
@@ -1792,10 +1768,23 @@ def prepare(args: argparse.Namespace) -> dict[str, Any]:
             "template-only baseline contains business rows", "catalog_or_metadata_mismatch"
         )
 
+    warnings = [current_warning] if current_warning else []
+    baseline_receipt = proposal["package_baseline_receipt"]
+    if (baseline_receipt["kind"] == "template-only" and
+            as_of > parse_rfc3339(baseline_receipt["valid_through"], "baseline.valid_through")):
+        warnings.append({"code": "template_age_advisory", "blocking": False,
+                         "disposition": "reused_validated_template"})
+    effective_export = ({"status": "failed", "task_code": contract.task_code,
+                         "target_environment": proposal["target_environment"],
+                         "diagnostic_reference": current_warning["code"]} if current_warning else
+                        proposal["current_state_receipt"] if current_sha is None else
+                        {"status": "completed", "sha256": current_sha})
     new_set_fingerprint = None
     export_checks = {
-        "pre_import_export": proposal["current_state_receipt"] if current_path is None else {"status": "completed", "sha256": current_sha},
-        "unverified_checks": ["target_duplicates", "existing_parent_no_drift", "profile_v2_export_preflight"] if current_path is None else [],
+        "warnings": warnings,
+        "existing_record_advisory": existing_record_advisory(rows, current_records, current_available=current_sha is not None, seeded_content_types=seeded_content_types, seeded_content_items=seeded_content_items),
+        "pre_import_export": effective_export,
+        "unverified_checks": (["target_duplicates"] + (["existing_parent_no_drift", "profile_v2_export_preflight"] if contract.task_code == IC else [])) if current_sha is None else [],
     }
     if controlled_mode:
         from item_catalog_set_contract import preview, require_approval
@@ -1807,7 +1796,7 @@ def prepare(args: argparse.Namespace) -> dict[str, Any]:
             approval_arg = "existing_skill_canary_approval" if existing_skill_canary else "new_catalog_set_approval"
             new_set_fingerprint = require_approval(proposal, getattr(args, approval_arg, None), existing_skill=existing_skill_canary)
         except (ValueError, KeyError, TypeError) as exc:
-            raise PackageContractError("catalog certification package approval failed: " + str(exc), "approval_blocker") from exc
+            raise PackageContractError("catalog certification package binding failed: " + str(exc), "approval_blocker") from exc
 
     if modes[0]:
         # Deliberately return before any temporary ZIP/report is created. The
@@ -1815,6 +1804,7 @@ def prepare(args: argparse.Namespace) -> dict[str, Any]:
         return {
             "schema_version": SCHEMA_VERSION,
             "status": "candidate_validation_only",
+            **export_checks,
             "task_code": IC,
             "target_environment": proposal["target_environment"],
             "proposal_fingerprint": supplied_fingerprint,
@@ -1878,8 +1868,8 @@ def prepare(args: argparse.Namespace) -> dict[str, Any]:
                 if catalog is not None
             ),
         }
+        validation_basis.update(export_checks)
         if contract.task_code == IC:
-            validation_basis.update(export_checks)
             validation_basis["item_catalog_content_item_provider_sha256"] = proposal[
                 "dependency_evidence"
             ]["item_catalog_content_item_provider_sha256"]
@@ -1900,6 +1890,10 @@ def prepare(args: argparse.Namespace) -> dict[str, Any]:
             "fusion_release": proposal["fusion_release"],
             "as_of": args.as_of,
             "operation": "create",
+            "existing_record_advisory": export_checks["existing_record_advisory"],
+            "warnings": warnings,
+            "pre_import_export": effective_export,
+            "unverified_checks": export_checks["unverified_checks"],
             "proposal_fingerprint": supplied_fingerprint,
             "provider_rows_fingerprint": supplied_provider_rows_fingerprint,
             "proposal_input_sha256": sha256_bytes(proposal_bytes),
@@ -1950,12 +1944,11 @@ def prepare(args: argparse.Namespace) -> dict[str, Any]:
                 "Do not upload until Task Hook validation passes and the user separately approves the preview."
             ),
         }
+        report["data_loader_handoff"]["task_hook_final_data"].update(
+            preImportExport=export_checks["pre_import_export"],
+            unverifiedChecks=export_checks["unverified_checks"],
+        )
         if contract.task_code == IC:
-            report.update(export_checks)
-            report["data_loader_handoff"]["task_hook_final_data"].update(
-                preImportExport=export_checks["pre_import_export"],
-                unverifiedChecks=export_checks["unverified_checks"],
-            )
             report["item_catalog_content_item_provider_sha256"] = proposal[
                 "dependency_evidence"
             ]["item_catalog_content_item_provider_sha256"]
@@ -2009,7 +2002,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--proposal-json", required=True)
     parser.add_argument("--proposal-fingerprint", required=True)
     parser.add_argument("--provider-rows-fingerprint", required=True)
-    parser.add_argument("--current-state-zip", help="Omit for ordinary Item Catalog imports with a skipped receipt; supplied current evidence is required for existing SKILL certification and other tasks")
+    parser.add_argument("--current-state-zip", help="Optional existing-record evidence; omit with a skipped/failed receipt for supported FSM tasks. Existing SKILL certification still requires its parent evidence.")
     parser.add_argument("--baseline-zip", required=True, help="Validated package/template metadata; Item Catalogs may reuse a reviewed template without exporting")
     parser.add_argument("--as-of", required=True)
     parser.add_argument("--output-zip", required=True)
@@ -2028,9 +2021,9 @@ def build_parser() -> argparse.ArgumentParser:
     mode.add_argument("--prepare-existing-skill-canary", action="store_true",
                       help="Prepare one approved non-production existing-catalog SKILL certification package")
     parser.add_argument("--existing-skill-canary-approval",
-                        help="Exact PREPARE EXISTING SKILL CANARY statement; local preparation only")
+                        help="Optional legacy PREPARE EXISTING SKILL CANARY statement; if supplied, must match")
     parser.add_argument("--new-catalog-set-approval",
-                        help="Exact PREPARE CATALOG SET statement from the complete package preview; not upload approval")
+                        help="Optional legacy PREPARE CATALOG SET statement; if supplied, must match; not upload approval")
     return parser
 
 

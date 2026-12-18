@@ -1,0 +1,25 @@
+{
+  "workflowCode": "PrjPjcLaborDistTxnDrv",
+  "lookups": [
+    {
+      "key": "organization",
+      "endpoint": "/hcmRestApi/resources/11.13.18.05/organizations",
+      "nameField": "Name",
+      "idField": "OrganizationId",
+      "classification": "PA_EXPENDITURE_ORG",
+      "effectiveDateParameter": "effectiveDate",
+      "startField": "EffectiveStartDate",
+      "endField": "EffectiveEndDate",
+      "fields": ["Name", "OrganizationId", "ClassificationCode", "EffectiveStartDate", "EffectiveEndDate"]
+    },
+    {
+      "key": "expenditureType",
+      "endpoint": "/fscmRestApi/resources/11.13.18.05/expenditureTypesLOV",
+      "nameField": "ExpenditureTypeName",
+      "idField": "ExpenditureTypeId",
+      "startField": "ExpenditureTypeStartDate",
+      "endField": "ExpenditureTypeEndDate",
+      "fields": ["ExpenditureTypeName", "ExpenditureTypeId", "ExpenditureTypeStartDate", "ExpenditureTypeEndDate"]
+    }
+  ]
+}

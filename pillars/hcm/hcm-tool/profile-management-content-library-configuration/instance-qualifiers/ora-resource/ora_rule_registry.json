@@ -5,12 +5,35 @@
     {
       "task_code": "HRT_MANAGE_INSTANCE_QUALIFIERS",
       "task_name": "Instance Qualifiers",
-      "start_node": "IQ.CAPTURE_CONFIGURATION",
+      "start_node": "HRT_MANAGE_INSTANCE_QUALIFIERS.SOURCE_MODE",
       "nodes": [
+        {
+          "id": "HRT_MANAGE_INSTANCE_QUALIFIERS.SOURCE_MODE",
+          "node_type": "decision",
+          "sequence": 1,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "generated_configuration": "IQ.CAPTURE_CONFIGURATION",
+            "native_source": "HRT_MANAGE_INSTANCE_QUALIFIERS.NATIVE.VALIDATE"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Select source mode from trusted request and confirmed native format; guided requirements and pillar-generated candidates retain generated_configuration",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "native-source-task-nodes",
+            "line": 57
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
         {
           "id": "IQ.CAPTURE_CONFIGURATION",
           "node_type": "decision",
-          "sequence": 1,
+          "sequence": 2,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -25,7 +48,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 37
+            "line": 40
           },
           "readiness": {
             "status": "ready",
@@ -35,7 +58,7 @@
         {
           "id": "IQ.CHECK_DEPENDENCIES",
           "node_type": "decision",
-          "sequence": 2,
+          "sequence": 3,
           "action_type": "resolve_dependency",
           "execution_route": "local",
           "transitions": {
@@ -55,7 +78,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 36
+            "line": 39
           },
           "readiness": {
             "status": "ready",
@@ -65,24 +88,24 @@
         {
           "id": "IQ.CHECK_EXACT_EXISTING",
           "node_type": "decision",
-          "sequence": 3,
+          "sequence": 4,
           "action_type": "evaluate_result",
           "execution_route": "local",
           "transitions": {
-            "exact": "IQ.RETURN_EXACT_DUPLICATE",
+            "exact": "IQ.ENFORCE_DESIGN",
             "not_found": "IQ.ENFORCE_DESIGN",
-            "multiple_exact": "IQ.RETURN_BLOCKED",
-            "evidence_unavailable": "IQ.RETURN_BLOCKED"
+            "multiple_exact": "IQ.ENFORCE_DESIGN",
+            "evidence_unavailable": "IQ.ENFORCE_DESIGN"
           },
           "prerequisites": [
             "IQ.CHECK_DEPENDENCIES"
           ],
           "on_failure": "stop",
-          "applies_when": "A source-backed field contract and complete target-bound evidence are available",
+          "applies_when": "FSM duplicate-only check is advisory, including existing, ambiguous or unavailable evidence; no export is required solely for this check. Non-FSM routes retain their own identity gates.",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 26
+            "line": 29
           },
           "readiness": {
             "status": "ready",
@@ -92,7 +115,7 @@
         {
           "id": "IQ.ENFORCE_DESIGN",
           "node_type": "decision",
-          "sequence": 4,
+          "sequence": 5,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -107,7 +130,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 38
+            "line": 41
           },
           "readiness": {
             "status": "ready",
@@ -117,7 +140,7 @@
         {
           "id": "IQ.BUILD_REVIEW_PROPOSAL",
           "node_type": "decision",
-          "sequence": 5,
+          "sequence": 6,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -133,7 +156,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 46
+            "line": 49
           },
           "readiness": {
             "status": "ready",
@@ -143,7 +166,7 @@
         {
           "id": "IQ.RETURN_PROPOSAL",
           "node_type": "terminal",
-          "sequence": 6,
+          "sequence": 7,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -155,29 +178,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 47
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "IQ.RETURN_EXACT_DUPLICATE",
-          "node_type": "terminal",
-          "sequence": 7,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [
-            "IQ.CHECK_EXACT_EXISTING"
-          ],
-          "on_failure": "stop",
-          "applies_when": "An exact qualifier set blocks creation; display its matched identifier",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 48
+            "line": 50
           },
           "readiness": {
             "status": "ready",
@@ -187,7 +188,7 @@
         {
           "id": "IQ.RETURN_QUESTION",
           "node_type": "terminal",
-          "sequence": 8,
+          "sequence": 9,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -199,7 +200,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 49
+            "line": 51
           },
           "readiness": {
             "status": "ready",
@@ -209,7 +210,7 @@
         {
           "id": "IQ.RETURN_BLOCKED",
           "node_type": "terminal",
-          "sequence": 9,
+          "sequence": 10,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -219,7 +220,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 50
+            "line": 52
           },
           "readiness": {
             "status": "ready",
@@ -229,7 +230,7 @@
         {
           "id": "IQ.RETURN_UNSUPPORTED",
           "node_type": "terminal",
-          "sequence": 10,
+          "sequence": 11,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -239,7 +240,99 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 51
+            "line": 53
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HRT_MANAGE_INSTANCE_QUALIFIERS.NATIVE.VALIDATE",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "HRT_MANAGE_INSTANCE_QUALIFIERS.NATIVE.GATE",
+            "invalid": "HRT_MANAGE_INSTANCE_QUALIFIERS.NATIVE.BLOCKED"
+          },
+          "prerequisites": [
+            "HRT_MANAGE_INSTANCE_QUALIFIERS.SOURCE_MODE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Supplied native source only; validate the current Core event with native_profile_source.py, preserve all data and reject unauthorized DELETE or mismatched task metadata",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "native-source-task-nodes",
+            "line": 58
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HRT_MANAGE_INSTANCE_QUALIFIERS.NATIVE.GATE",
+          "node_type": "step",
+          "sequence": 21,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "HRT_MANAGE_INSTANCE_QUALIFIERS.NATIVE.READY",
+            "blocked": "HRT_MANAGE_INSTANCE_QUALIFIERS.NATIVE.BLOCKED"
+          },
+          "prerequisites": [
+            "HRT_MANAGE_INSTANCE_QUALIFIERS.NATIVE.VALIDATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Supplied native source only; resolve actual required checks/user conditions and known negative task capability before the same Core session approval",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "native-source-task-nodes",
+            "line": 70
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HRT_MANAGE_INSTANCE_QUALIFIERS.NATIVE.READY",
+          "node_type": "terminal",
+          "sequence": 22,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "HRT_MANAGE_INSTANCE_QUALIFIERS.NATIVE.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return native-rule findings to Core; this terminal grants no submission authority",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "native-source-task-nodes",
+            "line": 71
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HRT_MANAGE_INSTANCE_QUALIFIERS.NATIVE.BLOCKED",
+          "node_type": "terminal",
+          "sequence": 23,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Report the actual native validation failure without submission, fallback or automatic retry",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "native-source-task-nodes",
+            "line": 72
           },
           "readiness": {
             "status": "ready",

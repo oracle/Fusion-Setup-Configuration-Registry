@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Programmatic read adapter for Oracle CPQ v19 operations.
+"""Programmatic read adapter for Fusion ABO prerequisites.
 
 This module belongs to the Fusion ABO pillar skill. It exposes a
-relative-path-only GET surface; task capabilities
-remain responsible for endpoint allowlists and response validation. Mutations
+fixed ABO endpoint GET surface; task capabilities
+remain responsible for business response validation. Mutations
 are deliberately absent from this public adapter.
 """
 
@@ -11,9 +11,8 @@ from __future__ import annotations
 
 import argparse
 import sys
-import urllib.request
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any, Mapping
 
 
 def _find_repo_root(start: Path) -> Path:
@@ -37,15 +36,13 @@ from cpq_rest_transport import (  # noqa: E402
     CpqResponseError,
     CpqTransportError,
     OAuthOptions,
-    build_cpq_oauth_properties,
-    get_access_token,
     validate_cpq_base_url,
 )
 from fusion_auth import DEFAULT_CALLBACK_TIMEOUT_SECONDS, read_properties  # noqa: E402
 
 
 class CpqRestClient:
-    """Run caller-governed, read-only CPQ v19 REST operations."""
+    """Read only the CPQ settings and process needed for Fusion ABO."""
 
     def __init__(
         self,
@@ -54,17 +51,14 @@ class CpqRestClient:
         token_cache: str | None = None,
         timeout: int = 60,
         oauth_options: OAuthOptions | None = None,
-        token_provider: Callable[..., str] = get_access_token,
-        opener: Callable[..., Any] | None = None,
+        properties_path: Path | None = None,
     ) -> None:
         transport_options: dict[str, Any] = {
             "token_cache": token_cache,
             "timeout": timeout,
             "oauth_options": oauth_options,
-            "token_provider": token_provider,
+            "properties_path": properties_path,
         }
-        if opener is not None:
-            transport_options["opener"] = opener
         self._transport = CpqOAuthTransport(oauth_properties, **transport_options)
         self._base_url = self._transport.base_url
 
@@ -85,30 +79,29 @@ class CpqRestClient:
             raise CpqConfigurationError("Unable to read the local CPQ OAuth properties file.") from exc
         return cls(
             properties,
+            properties_path=properties_path,
             token_cache=token_cache,
             timeout=timeout,
             oauth_options=oauth_options,
         )
 
-    def _access_token(self, *, force_login: bool = False) -> str:
-        self._transport.ensure_authenticated(force_login=force_login)
-        # Preserve the existing private compatibility hook without returning
-        # the token itself to a caller.
-        return "authenticated"
+    def request_fresh_login(self) -> None:
+        """Force Core login on the next allowed read."""
+        self._transport.request_fresh_login()
 
     def get_json(self, path: str) -> CpqResponse:
-        """GET one relative CPQ v19 path selected by a governing caller."""
+        """GET one allowlisted Fusion ABO prerequisite path."""
 
         return self._transport.get_json(path)
 
 def add_connection_arguments(parser: argparse.ArgumentParser) -> None:
     """Add safe OAuth/connection arguments shared by CPQ client commands."""
 
-    parser.add_argument("--properties", default=str(DEFAULT_PROPERTIES_PATH), help="Secure CPQ OAuth properties file.")
-    parser.add_argument("--token-cache", help="Optional local OAuth token-cache path; keep it gitignored.")
+    parser.add_argument("--properties", default=str(DEFAULT_PROPERTIES_PATH), help="Local Fusion/CPQ profile; Core resolves OAuth endpoints from enrolled trust.")
+    parser.add_argument("--token-cache", help="Optional private OAuth token-cache path outside the repository.")
     parser.add_argument("--timeout", type=int, default=60, help="HTTPS timeout in seconds (1-300).")
-    parser.add_argument("--auth-code", help="OAuth authorization code, used only when OAuth login is required.")
-    parser.add_argument("--code-verifier", help="PKCE verifier for --auth-code when PKCE is enabled.")
+    parser.add_argument("--auth-code", help="Manual OAuth authorization code for non-PKCE login only. For PKCE, use Core's interactive login.")
+    parser.add_argument("--code-verifier", help="Unsupported for CPQ reads: manual PKCE input is rejected. Use Core's interactive login.")
     parser.add_argument("--redirect-url", help="OAuth redirect URI override.")
     parser.add_argument("--callback-timeout", type=int, default=DEFAULT_CALLBACK_TIMEOUT_SECONDS)
     parser.add_argument("--no-open-browser", action="store_true", help="Do not open the OAuth browser automatically.")
@@ -132,5 +125,5 @@ def client_from_args(args: argparse.Namespace) -> CpqRestClient:
         oauth_options=options,
     )
     if args.force_login:
-        client._access_token(force_login=True)  # noqa: SLF001 - explicit CLI login request
+        client.request_fresh_login()
     return client

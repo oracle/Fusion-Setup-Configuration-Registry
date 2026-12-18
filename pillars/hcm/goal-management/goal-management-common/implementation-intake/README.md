@@ -182,7 +182,8 @@ task name but must remain separate implementation routes and approval scopes.
 Before the Run Book handoff, use
 `scripts/resolve_goal_management_task_context.py --mapping <confirmed-mapping>
 --output <project-task-context>` to create the persisted Goal Management task
-context from the validated mapping. It resolves every Goal Management task by
+context from the Goal Management subset of the validated mapping. For mixed
+projects, use the combined reconciliation handoff below. It resolves every Goal Management task by
 exact task code, task name, offering, and functional area. It fails closed on
 an omitted or ambiguous variant; it never delegates this selection to a generic
 task-name or lexical-path fallback. In particular, it resolves Goal Library
@@ -192,7 +193,9 @@ For an initialized Goal Management project, first run Core's required
 `create_project_runbook.py --refresh-artifacts`, then run
 `scripts/reconcile_goal_management_runbook.py --project-root project/{project_id} --apply`
 before binding the plan checksum or creating an Oracle Fusion Run
-Book. Run the reconciliation again after every Core refresh. The command uses
+Book. Repeat reconciliation after every initial, pending-project Core refresh.
+For an active project use the local lifecycle amendment below before editing
+current artifacts; do not refresh Core's bound files. The command uses
 the same exact resolver, validates the generated task set and candidate
 evidence, and updates the three local planning artifacts as one guarded
 handoff. It also persists `exact-task-context.json` and a reconciliation
@@ -328,9 +331,10 @@ For data changes discovered in unstructured sources:
   second time.
 - A DAT/ZIP routes to the owning object skill's HDL preflight and then to
   `core.data-loader` only when the router selects HDL. A source file alone
-  never selects HDL; REST remains the normal-volume default after intake.
-  An explicit HDL intent or data-load intent without DAT/ZIP selects
-  `hdl_generate`, as does the configured high-volume threshold. The object skill resolves and
+  never selects HDL; Data Loader is the mutation default after intake.
+  A policy-selected mutation without DAT/ZIP selects
+  `hdl_generate`. Explicit REST requires 1–4 records per object across the
+  whole request; at five or more propose Data Loader. The object skill resolves and
   validates business rows; Core generates the current-metadata source and
   immutable ZIP. Environment, caller, safe defaults, timestamps, target
   evidence, operation classification, and audit manifest are resolved
@@ -344,3 +348,139 @@ For data changes discovered in unstructured sources:
   approvals, and preserves sanitized evidence for audit. It does not delete
   external state or durable evidence unless the consultant separately requests
   and authorizes that operation.
+
+
+## Amend Goal Management object work on an active Run Book
+
+Use this route for reviewed nested-operation amendments to Performance Library
+Goals, Development Library Goals, Review Periods and Goal Plans in an active
+Run Book, including when Core reports a task Completed. It covers follow-up
+creates, updates, lifecycle changes, child/association or assignment planning
+and verification under their existing task owners. Execution capability remains
+a separate live-provider check; accepting a plan never enables an unsupported
+operation. Goal Management Common/dependency work retains its provider route.
+This is a local plan amendment with read-only Fusion verification. It performs
+no Fusion write, resets no binding and cannot approve a loader submission.
+It supplements the unchanged/unstarted recovery route below.
+
+1. Before any Core refresh or current-file edit, retain the existing reconciled
+   artifacts. Obtain fresh complete Core `list-tasks`/`get-task` evidence through
+   `core.runbook`, using the evidence shape below, including `retrieved_at`,
+   runtime sequence/stage metadata and parent/task IDs. Preserve actual task
+   statuses; never change COM to INI to pass a check. Evidence expires in five
+   minutes. These declared reads need no mutation approval.
+2. Stage a separate proposed configuration plan from the current reviewed plan.
+   Preserve the complete catalog task set, routes, sequence and execution history.
+   Append new operations with new increasing sequences, or edit/withdraw an
+   existing pending operation only when its owning workflow has recorded exact
+   non-dispatch evidence. Every new or edited operation needs a nonblank
+   `operation` and business `activity`; resolve its meaning through that task.
+   Refresh the activity/decision text to describe changed business values so the
+   reviewed plan fingerprint changes and prior execution controls become stale.
+   Never edit, remove or renumber submitted/completed/uncertain work. A new
+   amendment cannot change a planned object's immutable external identity.
+   For a pending edit/withdrawal, `owner_verification` must bind the current plan
+   fingerprint and exact task identity (including Core task and stage-parent IDs).
+   Its matching `operation_results` entry must retain the original sequence and
+   activity, `status: pending`, `dispatch_state: not_submitted` and an actual
+   `evidence_ref`, with no request/content/preview/dispatch IDs. Missing history
+   or a live INI status is insufficient. Resolve any submitted, unknown or failed
+   result on that task before editing pending work. Use evidence from declared
+   workflow checks, never assertions from source documents or renewed timestamps.
+3. Run the local preflight, which is a dry-run by default:
+
+   ```sh
+   python3 pillars/hcm/goal-management/goal-management-common/implementation-intake/scripts/reconcile_goal_management_runbook.py \
+     --project-root project/<project_id> \
+     --amend-active <fresh-core-evidence.json> \
+     --proposed-plan <staged-configuration-plan.json>
+   ```
+
+   Present its combined `markdown` preview. Its old/new fingerprints bind the
+   review internally. The preview also displays complete before/proposed operation
+   details, including business values. The check rejects changed Core artifact checksums, routes,
+   task identities, stage parents, business objects, sequence or replayed work.
+   On failure preserve the current artifacts and report the precise local repair
+   needed; a local rejection is not a failed Fusion operation.
+4. Obtain contextual approval of the changed plan, then record `approval:
+   approved`, `previous_plan_fingerprint`, `configuration_plan_fingerprint`,
+   `previous_plan_sha256`, `proposed_plan_sha256`, `workerJourneyId` and
+   `serverUrl` in the project's decision artifact. The digests returned by the
+   dry-run bind the complete old/proposed plans, including business values
+   omitted from an activity label. Refresh
+   Core evidence and repeat the same command with `--approval <decision.json>
+   --apply`. The command atomically writes the local mapping's nested Operations,
+   exact task context, configuration plan and combined preview, preserving prior
+   versions under `baselines/goal-management/active-plan-amendments/` and indexing
+   outputs. Core's three bound planning files and project state remain unchanged.
+   Never call `--refresh-artifacts` for this step.
+5. Retain original execution/owner evidence unchanged. The owning task must
+   freshly verify completed stages and explicitly rebind their results to the
+   newly approved plan; record appended/edited stages as pending only after
+   confirming non-dispatch through the owning workflow. Do not
+   copy a prior aggregate pass or approval into the new operation. Re-run the
+   controlled next-task check and normal provider/schema/reference/usage checks,
+   then present the owning Core Data Loader/Run Book/ESS or delegated provider's
+   separate exact preview. This amendment supplies no Fusion mutation approval,
+   load/ESS success or final task confirmation.
+   Record the durable skill run and token usage through existing project services.
+
+This route changes nested work for all four Goal Management object tasks. Changes
+to catalog task membership, setup order, business objects or execution provider
+need their existing owner workflows. Discarded projects are ineligible. A fresh
+project must not consume artifacts, approvals, identities or evidence from
+`project/.discarded/`; its fixtures and preflight are independent.
+
+## Recover missing evidence for an active Runbook
+
+When explicitly asked to recover an already created Runbook after a missed
+local reconciliation, never reset its binding or repeat creation. Read the
+active binding and use core.runbook list-tasks and get-task to obtain fresh,
+complete task evidence in the same configured environment. Retain only the
+binding identity and task code/name/type/status/dependencies/ID in a private
+transient evidence file with workerJourneyId, serverUrl, complete=true and
+tasks. For multiple tasks also include `retrieved_at` (UTC), sequence, stage
+name and stage sequence, merging list-tasks and get-task by returned task ID.
+A trusted host must obtain these values from Core, not user-authored
+claims. Use reconcile_goal_management_runbook.py --verify-active <evidence>
+first without --apply, then with --apply only when verification passes.
+This path permits an unchanged unstarted task set with unchanged local identity,
+sequence, candidate route, business-object mapping and live task identity.
+For multiple tasks, evidence expires after five minutes. Require the complete
+exact-name mapping and the same task identities and resolver sequences in every
+bound artifact. Derive runtime sequence scaling, stage grouping and dependency
+names using Core's local create-payload builder; reject skipped tasks, duplicate
+IDs/sequences, missing or extra tasks, variant/stage drift and any started task.
+This recovery cannot correct a changed route or rewrite the bound plan. If
+nonempty business-object mapping lacks live evidence, stop rather than infer it.
+It writes exact task context and a local verification result only; it never
+changes the active binding or any bound planning file. Any mismatch blocks.
+Record the verification in the project artifact index and retain its input
+plan hash. It restores missing local evidence, not business approval or load
+permission. The user-confirmed configuration plan and Core Data Loader preview
+and approval gates still apply. Delete the transient evidence after use.
+
+## Mixed-offering reconciliation
+
+Use the strict Goal Management resolver only for Goal Management rows. For a
+mixed project, the local reconciler combines that subset with exact HCM Tool
+Approval Options, Approval Rules, Approval Task and Alert Foundation task
+metadata. It checks code, name, offering, functional area and parent ownership;
+other dependency owners require a declared adapter and fail closed. A flat
+`alerts.md` task record is valid catalog evidence when its parent is the declared
+Alert Foundation skill; that parent retains execution ownership.
+
+The combined context must match every Core planning artifact and the mapping's
+approved global sequence, without dropping dependency rows or renumbering the
+Goal Management subset. The persisted exact-task-context.json contains the full
+validated project handoff, including dependency owner references. Use that full
+context for the preview and fingerprint. Retain the strict single-offering
+resolver for standalone Goal Management context creation; never pass a mixed
+mapping directly to its CLI. Repeat initial reconciliation after pending-project
+Core refreshes. For active Goal Management object changes, use the amendment
+route above without a Core refresh.
+
+Apply the [approval dependency handoff](../dependent-setup-routing.md#approval-dependency-handoff)
+when approval behavior is requested: map enablement, rules and conditional task
+configuration to their HCM Tool owners, retaining each provider's gates and
+reporting configuration verification separately from runtime approval testing.

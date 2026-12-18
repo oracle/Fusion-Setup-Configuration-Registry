@@ -1,10 +1,10 @@
 # Supplied-Configuration Intake and Routing Contract
 
+> For FSM imports, [existing-record policy](../profile-types-and-content-section-configuration/references/fsm-existing-record-policy.md) governs duplicate-only checks and reporting: no duplicate-check exports, REST failures are advisory, and users may continue with existing records or optionally remove them. Older duplicate-only blocking rules in this resource are superseded; required payload/provider checks and non-FSM contracts still apply.
+
 ## Purpose
 
-Capture configuration supplied in ordinary language or a readable file. Offer direct entry, a blank requirements template, or an existing-file upload. Use a spreadsheet by default for repeating data. The filename is retained for existing references; current V1 behavior follows GROW-8154 FDD v3 AC1-AC7 and GROW-8688-GROW-8712.
-
-For user-requested manual examples, use the [filled synthetic task prompts](references/manual-testing-prompts.md). They are guided scenarios, not executed evidence or standing approval.
+Capture configuration supplied in ordinary language or a readable file. Offer direct entry, a blank requirements template, or an existing-file upload. Use a spreadsheet by default for repeating data. The filename is retained for existing references; current V1 behavior follows the supplied-configuration requirements and acceptance checks documented in this contract.
 
 Do not ask for business purpose, workforce design, downstream consumers, or intended use to select a task. A request without values may receive the blank template immediately. A request with values enters normalization and review without a business-language restatement.
 
@@ -109,7 +109,7 @@ Fingerprint the complete supplied set, target, source, confirmed mappings, valid
 
 Only a separately requested supported create-only FSM package may proceed through the [FSM import contract](references/fsm-import-contract.md) and Core Data Loader's authoritative Task Hook, immutable preview and approval gate. Preserve its actual approval/auto-approval rules. Strict V1 acceptance excludes HDL/HSDL/DAT and direct REST/browser creation. A separately selected [verified GOAL fallback exception](references/verified-fallback-contract.md) may proceed only under its exact provider and Core Data Loader gates. It does not supply FSM-only acceptance; other historical HDL artifacts remain regression history.
 
-Retain single-parent/single-child catalog and rating-description guards. Complete new-catalog/multiple-child relationships and non-invasive qualifiers require their reviewed provider contracts. After a supported approved import, retain accepted IDs, terminal state and ProcessLog, independently read back all saved values and protected references, report discrepancies and never auto-correct or retry.
+Retain single-parent/single-child catalog and rating-description guards for the default existing-catalog route. A complete new catalog with portable children uses only the separate [controlled new-set contract](references/new-catalog-set-contract.md); it does not enable competency-to-behavior relationships or non-invasive qualifiers. After a supported approved import, retain accepted IDs, terminal state and ProcessLog, independently read back all saved values and protected references, report discrepancies and never auto-correct or retry.
 
 ## Traceability and Data Safety
 

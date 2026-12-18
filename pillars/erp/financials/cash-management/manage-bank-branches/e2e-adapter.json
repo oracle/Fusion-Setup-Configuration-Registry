@@ -373,7 +373,8 @@
         },
         "operationOwnership": {
           "create": {
-            "boundary": "Preserve the exact member and header as a package dependency. Do not duplicate the requested create row into this companion member; CE_BRANCH_INFORMATION is the service-owned implementor target.",
+            "boundary": "Write the same requested create row under this member's own header. CE_BRANCH_INFORMATION remains the implementor and reconciliation target.",
+            "candidateRowSource": "CE_BRANCH_INFORMATION",
             "implementorTarget": false,
             "reconciliationEntity": "CE_BRANCH_INFORMATION",
             "roles": [

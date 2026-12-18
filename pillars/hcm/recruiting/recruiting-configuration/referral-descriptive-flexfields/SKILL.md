@@ -19,7 +19,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "hybrid"
 owner_team: "HCM recruiting pillar team"
-version: "0.4.5"
+version: "0.4.6"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -300,7 +300,9 @@ This completion requirement applies whenever the requester has asked to wait, mo
 
 ## Preflight and Error Handling
 
-Before archive construction or submission, preflight the exact task/DFF/application identity, scope, selected environment, applicable current-definition or historical-contract route, complete confirmed design, package members and headers, metadata presence, checksum, Run Book state, privileges, and approval status. In historical-contract fallback mode, also verify the exact contract fingerprint and show every unavailable current-state check as `UNVERIFIED`.
+Before archive construction or submission, preflight the exact task/DFF/application identity, scope, selected environment, applicable current-definition or historical-contract route, complete confirmed design, package members and headers, metadata presence, checksum, Run Book state, and approval status. In historical-contract fallback mode, also verify the exact contract fingerprint and show every unavailable current-state check as `UNVERIFIED`.
+
+Do not require separate maintenance-access confirmation, a flexfields-enabled sandbox, a verification owner, or a verification plan before FSM archive preparation or import. Report actual authorization failures returned by the declared workflow; perform sandbox testing or runtime verification only when requested.
 
 Classify export, contract, archive, authorization, submission, monitoring, and ProcessLog failures using the task-local error-handling resource. Stop without automatic retry or route substitution. Persist sanitized diagnostics under the selected project workspace when available. Redact secrets, tokens, authorization headers, token-cache contents, historical submitter/environment provenance, and sensitive runtime or referral data from user-facing output and reusable skill files.
 

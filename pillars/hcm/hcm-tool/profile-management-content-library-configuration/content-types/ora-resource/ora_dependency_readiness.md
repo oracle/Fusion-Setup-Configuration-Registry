@@ -1,5 +1,8 @@
 # Content Types Dependency Readiness
 
+> For FSM imports, [existing-record policy](../../../profile-types-and-content-section-configuration/references/fsm-existing-record-policy.md) governs duplicate-only checks and reporting: no duplicate-check exports, REST failures are advisory, and users may continue with existing records or optionally remove them. Older duplicate-only blocking rules in this resource are superseded; required payload/provider checks and non-FSM contracts still apply.
+
+
 ## Required Dependency Order
 
 | Sequence | Dependency | What Must Happen |
@@ -16,7 +19,7 @@
 | supplied_configuration_capture | Supplied Content Types configuration | Yes | A review proposal is requested | Verify | Local normalized user input and confirmed source-to-field mappings | capture_content_type_supplied_configuration | All supplied type, property and relationship rows must survive normalization | Identify exact missing rows or mappings; leave optionals omitted | proposal_scope; proposed_values; assumption_ledger; exclusions |
 | complete_content_type_evidence | Fresh customer layer plus seeded Content Types evidence | Yes | Exact duplicate review, or configuration readiness is requested | Verify | Workflow-approved complete same-target task export plus the checked-in catalog with validated schema and fingerprints | find_complete_content_type_evidence | The task export can omit Oracle-seeded definitions, while a seed catalog alone cannot reveal customer overrides | Check the fresh export first, overlay the validated seed catalog second, and fail closed on incomplete or mismatched evidence | evidence_path; target_identity; customer_evidence_fingerprint; seed_manifest_fingerprint; fusion_release; completeness_status |
 | scope_ownership | Content Types ownership | Yes | Every request | Satisfied | Normalized supplied-object routing record | | Nearby profile and rating-model work belongs elsewhere | Split or reroute out-of-scope work | owned_scope; routed_scope |
-| create_import_provider | Approved Content Types create-only FSM provider | Yes | Create or import is requested | Verify | Approved proposal and provider-row fingerprints, fresh unfiltered customer layer, integrity-validated seed manifest fingerprint, reviewed same-task baseline, exact provider rows, and immutable package receipt | verify_content_type_fsm_import_contract | The local builder owns package preparation and core.data-loader owns Task Hook, preview, approval, upload, and initiation | Resolve every package gate; never substitute direct REST, HDL, HSDL, an internal service, or the seed catalog as a payload | package_path; package_sha256; provider_rows_fingerprint; readiness_fingerprint; seed_manifest_fingerprint; data_loader_route |
+| create_import_provider | Approved Content Types create-only FSM provider | Yes | Create or import is requested | Verify | Captured proposal and provider-row fingerprints, fresh unfiltered customer layer, integrity-validated seed manifest fingerprint, reviewed same-task baseline, exact provider rows, and immutable package receipt | verify_content_type_fsm_import_contract | The local builder owns package preparation and core.data-loader owns Task Hook, preview, approval, upload, and initiation | Resolve every package gate; never substitute direct REST, HDL, HSDL, an internal service, or the seed catalog as a payload | package_path; package_sha256; provider_rows_fingerprint; readiness_fingerprint; seed_manifest_fingerprint; data_loader_route |
 | unsupported_mutation | Unsupported Content Types mutation | Yes | Update, merge, delete, end-date, replace, or direct write is requested | Blocked | Create-only FSM contract | | Existing keys are duplicate locks and never become update operations | Change the request to create-only or route it to a future approved contract | blocker_reference |
 
 ## Dependency Classification
@@ -32,12 +35,8 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| CT.CHECK_DEPENDENCIES | decision | 2 | resolve_dependency | ready->CT.CHECK_EXACT_EXISTING;proposal_only->CT.ENFORCE_DESIGN;import_ready->CT.VALIDATE_FSM_IMPORT;evidence_unavailable->CT.RETURN_BLOCKED;unsupported_mutation->CT.RETURN_UNSUPPORTED;blocked->CT.RETURN_BLOCKED | CT.CAPTURE_CONFIGURATION | stop | A supplied-configuration Content Types proposal, exact review, or create-only import request is being resolved |
+| CT.CHECK_DEPENDENCIES | decision | 3 | resolve_dependency | ready->CT.CHECK_EXACT_EXISTING;proposal_only->CT.ENFORCE_DESIGN;import_ready->CT.VALIDATE_FSM_IMPORT;evidence_unavailable->CT.RETURN_BLOCKED;unsupported_mutation->CT.RETURN_UNSUPPORTED;blocked->CT.RETURN_BLOCKED | CT.CAPTURE_CONFIGURATION | stop | A supplied-configuration Content Types proposal, exact review, or create-only import request is being resolved |
 
 ## Sources
 
-- [GROW-8154 FDD v3 AC1-AC7](https://confluence.oraclecorp.com/confluence/pages/viewpage.action?pageId=21882990113)
-
-- [HCM Tool FSCR taxonomy](https://fabuddy-apps.oraclecorp.com/hcm-product-setup-tree/hcm-tool-fscr-taxonomy/)
-- [HCM Common Foundation Skill Baseline](https://fabuddy-apps.oraclecorp.com/hcm-product-setup-tree/hcm-common-foundation-skill-baseline/)
-- [GROW-8154](https://jira.oraclecorp.com/jira/browse/GROW-8154)
+- [Supplied configuration contract](../../business-intent-contract.md)

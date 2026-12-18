@@ -1,0 +1,207 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "CUSTOM_LEARNING_RECORDS",
+      "task_name": "Learning Records",
+      "start_node": "LR.VALIDATE_INPUT",
+      "nodes": [
+        {
+          "id": "LR.VALIDATE_INPUT",
+          "node_type": "decision",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "LR.CHECK_DEPENDENCIES",
+            "blocked": "LR.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Selected task request; apply only the documented operation and conditional rules",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 33
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LR.CHECK_DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 2,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "LR.RESOLVE_REFERENCES",
+            "blocked": "LR.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "LR.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Selected task request; apply only the documented operation and conditional rules",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LR.RESOLVE_REFERENCES",
+          "node_type": "decision",
+          "sequence": 3,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "LR.APPLY_DEFAULTS",
+            "blocked": "LR.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "LR.CHECK_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Selected task request; apply only the documented operation and conditional rules",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 26
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LR.APPLY_DEFAULTS",
+          "node_type": "decision",
+          "sequence": 4,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "LR.ENFORCE_DESIGN",
+            "blocked": "LR.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "LR.RESOLVE_REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Selected task request; apply only the documented operation and conditional rules",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 16
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LR.ENFORCE_DESIGN",
+          "node_type": "decision",
+          "sequence": 5,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "LR.CHECK_EXECUTION",
+            "blocked": "LR.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "LR.APPLY_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Selected task request; apply only the documented operation and conditional rules",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 32
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LR.CHECK_EXECUTION",
+          "node_type": "decision",
+          "sequence": 6,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "LR.READY",
+            "blocked": "LR.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "LR.ENFORCE_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Selected task request; apply only the documented operation and conditional rules",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 33
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LR.READY",
+          "node_type": "terminal",
+          "sequence": 7,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "LR.CHECK_EXECUTION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "All applicable task rules passed; ready for Core preview, not submission or business completion",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LR.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 8,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Any blocked, unsupported, failed or incomplete condition",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

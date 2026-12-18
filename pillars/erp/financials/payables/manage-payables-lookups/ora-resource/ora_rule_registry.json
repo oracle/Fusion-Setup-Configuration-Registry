@@ -19,11 +19,11 @@
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Read, type/code create or existing type update; reject code updates before lookup",
+          "applies_when": "Read or change only an existing seeded Payables type and its codes in view 200",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 39
+            "line": 24
           },
           "readiness": {
             "status": "ready",
@@ -44,11 +44,11 @@
             "APLKP.INPUT"
           ],
           "on_failure": "stop",
-          "applies_when": "For type create resolve absence and module ownership through the bounded split-scope BOSS reference route; otherwise discover omitted view and use resolve_payables_lookup_parent_context: sufficient current export evidence skips parent REST for view-200 code creation, missing or incomplete evidence uses the exact REST resolver; resolve other applicable resources through core",
+          "applies_when": "Resolve the exact parent, row, and set, plus UI editability and uniqueness evidence as applicable",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 53
+            "line": 32
           },
           "readiness": {
             "status": "ready",
@@ -69,11 +69,11 @@
             "APLKP.LOOKUPS"
           ],
           "on_failure": "stop",
-          "applies_when": "Evaluate references required by the selected operation; reuse sufficient exported parent context for view-200 FSM code creation without repeating parent REST resolution",
+          "applies_when": "Qualify the Core Lookups PATCH or code FSM route",
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 31
+            "line": 19
           },
           "readiness": {
             "status": "ready",
@@ -94,11 +94,11 @@
             "APLKP.DEPENDENCIES"
           ],
           "on_failure": "stop",
-          "applies_when": "Apply only the selected type/code create default; keep type updates minimal",
+          "applies_when": "Scope to view 200, default Enabled only on create, and retain omitted values on updates",
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 27
+            "line": 17
           },
           "readiness": {
             "status": "ready",
@@ -119,11 +119,11 @@
             "APLKP.DEFAULTS"
           ],
           "on_failure": "stop",
-          "applies_when": "Evaluate business policy for the selected REST effect or view-200 FSM package preflight; code-only preparation is not import readiness",
+          "applies_when": "Run the Payables lookup policy checker and validate the selected PATCH request or code ZIP",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 61
+            "line": 38
           },
           "readiness": {
             "status": "ready",
@@ -144,11 +144,11 @@
             "APLKP.DESIGN"
           ],
           "on_failure": "stop",
-          "applies_when": "Return rule readiness to the selected REST workflow or Core Data Loader FSM preflight; preparation alone is not readiness to import",
+          "applies_when": "Return evidence readiness to the selected Core Lookups or Data Loader workflow",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 68
+            "line": 38
           },
           "readiness": {
             "status": "ready",
@@ -166,11 +166,11 @@
             "APLKP.GATE"
           ],
           "on_failure": "stop",
-          "applies_when": "Return validation results; the selected caller retains package validation, preview, approval, execution and verification",
+          "applies_when": "Return validation results for approval, execution and verification by the selected workflow",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 69
+            "line": 39
           },
           "readiness": {
             "status": "ready",
@@ -188,11 +188,11 @@
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Disclose the exact rule, reference, approval or REST failure",
+          "applies_when": "Disclose the exact rule, evidence, approval or execution failure",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 70
+            "line": 40
           },
           "readiness": {
             "status": "ready",
@@ -208,11 +208,11 @@
           "transitions": {},
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Return blocking issues and a safe resume action",
+          "applies_when": "Return blocking issues and the safe resume stage",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 71
+            "line": 41
           },
           "readiness": {
             "status": "ready",

@@ -6,7 +6,7 @@ Delegate every effective-value, profile-definition, configured-value, and user-i
 
 | Source | Location | Version or Date | Included | Excluded |
 |---|---|---|---|---|
-| Recruiting and Candidate Experience Supported Modules | `https://confluence.oraclecorp.com/confluence/display/FRCE/Recruiting+and+Candidate+Experience+-+Lookups%2C+Valuesets%2C+Profile+Options#RecruitingandCandidateExperienceLookups%2CValuesets%2CProfileOptions-SupportedModules` | Complete table provided 2026-10-06 | Every concrete LBA ModuleId row | Rows marked `Not found in IRC seed artifacts`, duplicate headers, and the APPLICATION/IRC registration row |
+| Recruiting and Candidate Experience Supported Modules | Source document: Recruiting and Candidate Experience - Lookups, Valuesets, Profile Options; section: Supported Modules | Complete table provided 2026-10-06 | Every concrete LBA ModuleId row | Rows marked `Not found in IRC seed artifacts`, duplicate headers, and the APPLICATION/IRC registration row |
 
 ## Local Lookups
 
@@ -25,7 +25,7 @@ Delegate every effective-value, profile-definition, configured-value, and user-i
 | Evidence source | Reviewable approved source location or artifact reference. |
 | Evidence version | Immutable version or effective date used for freshness evaluation. |
 
-No approved ProfileOptionName crosswalk is present on the referenced Confluence page. The skill must receive a separately approved current crosswalk satisfying this contract before returning profile-specific values or permitting a mutation.
+No approved ProfileOptionName crosswalk is present in the named source document. The skill must receive a separately approved current crosswalk satisfying this contract before returning profile-specific values or permitting a mutation.
 
 ## Recruiting ModuleId Allowlist
 

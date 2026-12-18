@@ -1,7 +1,7 @@
 ---
 skill_id: "hcm.hcm-tool.profile-rating-model-configuration"
 name: "Profile Rating Model Configuration"
-description: "Provides guidance, questionnaires, and fillable intake templates for one Oracle HCM Profile Rating Model, or translates a plain-language workforce rating outcome into one reviewed model that can be validated, reused or created, read back, and handed off to Profile Management, Performance Management, Talent Review and Succession, Compensation, or Skills Center. Use for requests about rating-model guidance, a workbook or template to complete, employee proficiency ratings, calculated performance ratings, talent reviews, compensation calibration, or skill progression. Also accept expert JSON or workbook requirements. Do not activate for a generic template request with no Oracle HCM rating-model or rating-scale context, update or delete an existing model, or configure downstream consumers."
+description: "Provides guidance, questionnaires, and fillable intake templates for one Oracle HCM Profile Rating Model, or translates a plain-language workforce rating outcome into one reviewed model that can be validated, reused or created, read back, and handed off to Profile Management, Performance Management, Talent Review and Succession, Compensation, or Skills Center. Use for requests about rating-model guidance, a workbook or template to complete, employee proficiency ratings, calculated performance ratings, talent reviews, compensation calibration, or skill progression. Also accept expert JSON or workbook requirements. Do not activate for a generic template request with no Oracle HCM rating-model or rating-scale context, configure downstream consumers. Guided generation creates or reuses one model; supplied native loading also accepts server-supported updates with explicit scope and Core approval."
 layer: "pillar"
 pillar: "HCM"
 offering: "HCM Tool"
@@ -10,8 +10,9 @@ functional_area_code: "CUSTOM_PROFILE_RATING_MODEL"
 type: "orchestration"
 execution_mode: "hybrid"
 owner_team: "HCM Profile Management pillar team"
-version: "0.4.0"
+version: "0.4.10"
 inputs:
+  - "native_source_file"
   - "project_id"
   - "request_mode"
   - "fusion_environment_context"
@@ -21,6 +22,7 @@ inputs:
   - "business_exceptions"
   - "rating_model_request"
   - "requirements_source"
+  - "verified_fsm_template_and_sha256"
   - "template_consumers"
   - "template_level_count"
   - "technical_overrides"
@@ -39,6 +41,8 @@ outputs:
   - "rating_model_requirements_workbook"
   - "normalized_rating_model_requirements"
   - "requirements_validation_result"
+  - "local_fsm_package"
+  - "fsm_mapping_report"
   - "existing_model_suitability_result"
   - "reuse_or_create_decision"
   - "rating_model_configuration_blueprint"
@@ -53,9 +57,10 @@ outputs:
   - "skill_run_record"
   - "token_usage_record"
 depends_on:
+  - "hcm.hcm-tool.profile-types-and-content-section-configuration"
   - "shared.implementation-planning.offering-task-map-builder"
-  - "shared.implementation-planning.task-dependency-resolver"
   - "shared.setup-export.functional-area-export"
+  - "shared.setup-export.task-level-export"
   - "shared.validation.setup-data-validator"
   - "core.data-loader"
   - "core.fusion-api.apps-common.profile-options"
@@ -130,8 +135,8 @@ oracle_supplied_guidance_files:
   - purpose: "Failure classification, disclosure, and retry refusal"
     location: "ora-resource/ora_error_handling.md"
 oracle_supplied_guidance_status:
-  source_alignment: "GROW-8116, approved HCM Tool taxonomy and baseline, FA Latest rating-model documentation, and targeted 2607/2607.5 Profile Management source evidence"
-  execution_contract: "REST is read-only and capability-gated through a source-backed API version and bounded structured request; the quarterly release label is optional metadata and is never user-required; creation uses core.data-loader through a verified current FSM or Rating Model HDL contract; unlisted talentRatingModels writes are prohibited"
+  source_alignment: "Rating Model requirements, approved HCM Tool taxonomy and baseline, FA Latest rating-model documentation, and targeted 2607/2607.5 Profile Management source evidence"
+  execution_contract: "REST is read-only and capability-gated through a source-backed API version and bounded structured request; the quarterly release label is optional metadata and is never user-required; creation uses core.data-loader through a verified native FSM task CSV/XML contract; unlisted talentRatingModels writes are prohibited"
 required_setup_tasks:
   - "HRT_MANAGE_PROFILE_RATING_MODELS"
 applicability:
@@ -142,19 +147,89 @@ applicability:
   fusion_releases:
     - "Current Oracle Fusion Cloud release"
 side_effects:
+  - "May perform audited pillar-local Run Book recovery by binding a verified existing Run Book as active, or restore pending after not-sent evidence or explicit single-retry consent; the helper makes no Fusion calls."
   - "May generate a standalone fillable guidance workbook without accessing Fusion or requiring an implementation project."
   - "Creates requirements, workbook, validation, blueprint, decision, handoff, report, run, and token-usage artifacts in the selected project workspace."
   - "May read the effective Redwood profile option and Profile Rating Models through approved core skills after route-specific preflight."
-  - "May prepare a current FSM or Rating Model HDL source through core.data-loader after requirements and reuse validation."
+  - "May acquire a missing native FSM task template through shared.setup-export.task-level-export after export approval, and locally map reviewed requirements into a new FSM ZIP."
   - "May initiate one approved creation-only import through core.data-loader after its immutable-preview approval; no direct REST write is permitted."
   - "May perform bounded read-only Data Loader status monitoring and structured rating-model read-back after an approved creation submission."
 required_privileges:
   - "HRT_MANAGE_TALENT_PROFILE_RATING_MODEL_PRIV for the source-backed Profile Rating Models UI and REST resource in releases where no separate read privilege is published."
-  - "The current Data Loader roles and privileges required for the selected FSM or Rating Model HDL route."
+  - "The current Data Loader roles and privileges required for the FSM import route."
   - "Profile-option read access only when the Redwood UI route is selected."
 ---
 
 # Profile Rating Model Configuration
+
+## Proxy and Run Book recovery
+
+For proxy/TLS failures or a failed initial Run Book creation, apply
+[the pillar recovery route](../profile-types-and-content-section-configuration/references/proxy-and-runbook-recovery.md). Use bounded process-scoped proxy exclusions
+with TLS verification enabled. Retrieve known Run Book IDs directly and reconcile
+Core search, task-plan and FA UI evidence before another POST. Empty search results
+do not prove absence; positive candidate evidence prevents creation. Bind a fully
+verified existing Run Book as active through the audited helper. A confirmed
+request-not-sent case or one explicitly authorized uncertain retry can permit
+pending-state repair. Core owns login, creation and execution gates.
+
+## Preparation and advisory evidence
+
+Apply [preparation and advisory policy](../profile-types-and-content-section-configuration/references/preparation-and-advisory-policy.md) for optional
+evidence, template reuse, local package construction, ordering fallback and
+explicit selection of independent supported tasks. Only the normal executor
+preview authorizes submission; local preparation needs no extra approval prompt.
+
+## One approval for the complete workflow
+
+Apply the [Profile workflow approval policy](../profile-types-and-content-section-configuration/references/workflow-approval.md).
+One approval of the validated creation/import workflow and its declared
+conditional ESS steps covers the complete execution. This skill-level exception
+supersedes the repository's additional per-ESS approval prompt for this scoped
+workflow. Carry the same approval into each Core ESS handoff without asking
+again. Preserve Core validation, exact target/payload binding and retry rules.
+
+## Automatic monitoring after submission
+
+After an accepted configuration import or data-load submission, automatically
+check the same request every 30 seconds for up to 1800 seconds through the
+existing Core status helper. Announce the interval, limit and that the user can
+say “stop”; do not ask them to trigger the first poll. Honor explicit
+submission-only or stop instructions. Read [status continuation](../profile-types-and-content-section-configuration/references/status-continuation.md)
+for timing, terminal results, diagnostics and timeout handling. This pillar
+orchestrates separate status calls; Core submission remains unchanged. This
+policy grants no retry, new submission, export or additional readback permission.
+
+## FSM existing-record policy
+
+For FSM setup imports, apply [existing records and import results](../profile-types-and-content-section-configuration/references/fsm-existing-record-policy.md)
+before pre-import checks and when reporting the result. Do not export solely for
+duplicate detection. Efficient REST duplicate checks are advisory; failures or
+existing records do not block the ZIP. Offer continuing with the ZIP or optional
+removal in the normal preview, explaining possible unchanged or updated records.
+This supersedes older duplicate-only stop/zero-match/export requirements below
+and in task resources. Preserve required payload identities and provider checks;
+Direct REST writes remain prohibited.
+
+
+
+## Select the input and execution route
+
+For implementation, read [the FSM preparation and submission contract](references/fsm-preparation-and-submission.md)
+before template acquisition, source preparation or live validation. The catalog
+selects **FSM**, task `HRT_MANAGE_PROFILE_RATING_MODELS`. Business prompts and
+intake spreadsheets must be normalized and mapped into that task's native CSV
+ZIP; an XLSX extension does not select another loader route. Supplied native FSM ZIPs use the
+native-source branch below. A ZIP of business inputs still needs mapping.
+
+This skill is **FSM-only**. Do not select HDL, DAT generation, View Business
+Objects or generic business-object XLSX conversion. Validate native task CSV/XML
+metadata and the owning-skill mapping. Missing metadata for another loader is
+irrelevant to this workflow.
+
+## Supplied Native Data Loader Sources
+
+For user-supplied native FSM task ZIPs only, follow the [shared native-source route](../profile-management-data-load-migration-and-maintenance/references/native-server-source-route.md). This is an explicit route through Core live validation and the registry's SOURCE_MODE/native_source branch. It supersedes generated-package-only restrictions for those supplied native inputs, including finite seeded IDs, create-only coverage and missing saved-value readback. Keep all server-supported data and Core's approval boundary. Guided intake, business proposals, pillar-generated packages and controlled certifications retain their existing design, dependency and preservation checks. Do not relabel a failed generated candidate as native. Automatically monitor accepted submission every 30 seconds for up to 1800 seconds and honor user stop.
 
 ## Purpose
 
@@ -187,11 +262,13 @@ artifacts automatically.
 1. Read [business-first intake and proposal](references/business-first-intake-and-proposal.md) for every conversational request.
 2. Read [consumer requirements and handoffs](references/consumer-requirements-and-handoffs.md) while resolving consumers or technical components.
 3. Read [the requirements workbook contract](references/profile-rating-model-requirements-workbook.md) for workbook generation, upload, validation, or customer-spreadsheet mapping.
-4. Read [source and documentation evidence](references/source-and-documentation-evidence.md) before changing a release-sensitive route or rule.
-5. Before validation, preview, or execution, read [the task-node guide](references/task-node-execution.md), select the exact Profile Rating Models entry in `ora-resource/ora_rule_registry.json`, and verify readiness `ready`, graph edges, and source anchors. Stop on any other status.
+4. For implementation, read [FSM preparation and submission](references/fsm-preparation-and-submission.md); read [source and documentation evidence](references/source-and-documentation-evidence.md) when selecting a release-sensitive route or validating current metadata.
+5. Before validation, preview, or execution, read `core/data-loader/references/task-rule-registry-execution.md` and run `python3 core/data-loader/task-validator/scripts/task_validator.py resolve-task-rules --task-context <project-task-context.json> --task-name "Profile Rating Models" --sequence <persisted-task-sequence>` using the selected project task context. Require `taskValidationStatus: ready` and the exact selected task identity, then load the returned rule resources and their source anchors. Stop on any other status unless the owning Core workflow records an explicit readiness override.
 6. Load `ora-resource/ora_error_handling.md` before preview or any live operation.
 
-## Fixed V1 Boundary
+## Guided Generation V1 Boundary
+
+These construction limits apply to the guided/model-builder branch. Supplied native sources use SOURCE_MODE/native_source and the shared native-source route; updates and multiple records are evaluated by Core/server support and explicit user scope.
 
 - Process exactly one rating model per request.
 - Reuse one exact suitable model or propose one new model.
@@ -201,15 +278,15 @@ artifacts automatically.
   subscriber, meeting, assessment, or Skills Center association.
 - Never write through the unlisted `talentRatingModels` REST resource or its
   batch endpoint.
-- Use `core.data-loader` for every FSM or HDL import. Its immutable-preview
+- Use `core.data-loader` for every FSM import. Its immutable-preview
   approval is the single specialist approval immediately before creation; do
   not add a second approval for the same exact artifact.
 - Treat an implementation request as `end_to_end` completion by default. After
   the one approved submission, continue through bounded read-only Data Loader
   monitoring and structured rating-model read-back. Stop at initiation only
   when the user explicitly chooses `submit_only`.
-- Stop when current FSM or Rating Model HDL metadata doesn't prove the required
-  component hierarchy and attributes.
+- Validate the native FSM CSV/XML package and supported mapping. Stop on an
+  actual required contract gap; never substitute a different loader route.
 
 ## Guidance and Fillable Template Mode
 
@@ -315,6 +392,11 @@ consultant asks for it, regardless of the recommendation.
 
 Use the deterministic helper; don't hand-build workbook XML or invent sheets:
 
+Workbook input reuses the Profile Types local bounded-input helper and Core's
+parser worker. Package those declared dependencies together. See
+[Profile input resource limits](../profile-types-and-content-section-configuration/references/input-resource-limits.md)
+for supported sizes, coordinates and controlled rejection behavior.
+
 For a guidance/template-only request, use `generate-template` as described
 above. It deliberately accepts incomplete input and must not be represented as
 an implementation validation result.
@@ -374,10 +456,13 @@ Before preview, import, or polling:
 1. Validate the confirmed business proposal, assumption ledger, resolved
    consumers, source version, normalized requirements, workbook mappings, and
    local output paths.
-2. Verify the current Data Loader roles and privileges, resolve the task catalog
-   flags, and prove the current FSM package or Rating Model HDL component
-   hierarchy and attributes. Fail closed on absence, ambiguity,
-   incompatibility, or unsupported fields.
+2. Resolve the task catalog flags and validate the native task CSV/XML contract
+   and FSM mapping. Missing or incompatible required FSM metadata remains
+   blocking. Metadata for other loaders is not a prerequisite.
+   Separate role inspection is optional:
+   record unavailable inspection as access unverified and continue to Data Loader.
+   Actual authentication or authorization denial on a required operation blocks;
+   never infer import privilege from login or a successful read.
 3. Validate the complete proposed configuration, source/ZIP shape, artifact
    digest, exclusions, consumer handoffs, and read-back assertions.
 4. Require the normal `core.data-loader` immutable-preview approval immediately
@@ -550,7 +635,8 @@ initiating Data Loader operation.
 
 For `end_to_end` completion:
 
-1. Poll no more frequently than every 15 seconds for at most 20 minutes. Use
+1. Poll every 30 seconds for at most 1800 seconds, as specified in Automatic
+   monitoring after submission. Use
    the current parent run's remaining time when it is shorter. Keep the user
    informed at least once per minute while the request remains active.
 2. On each check, use the complete `core.data-loader` status contract. Treat a
@@ -590,7 +676,7 @@ approved submission → bounded monitoring → structured read-back → handoff.
 Require an initialized `project_id`, exact environment identity for live reads,
 and one `create_or_reuse` request. Reject update, delete, bulk multi-model, and
 downstream-configuration requests. Route configuration migration to
-`core.data-loader` under this task's FSM or Rating Model HDL contract.
+`core.data-loader` under this task's native FSM contract.
 
 ### 2. Capture the business intent
 
@@ -672,40 +758,35 @@ components and trace every value to its source.
 
 ### 10. Prepare the supported creation source
 
-Keep `dataloader_import_mode: FSM` as the catalog route. Before preparing an
-artifact, use `core.data-loader` to confirm the current task/package contract or
-the current HCM Data Loader `Rating Model` hierarchy through View Business
-Objects. Do not guess the hierarchy, worksheet, DAT component, field, ZIP, or
-operation. A missing or incomplete contract is an `approval_blocker` and ends
-the run with the blueprint intact.
+For a completed intake workbook on the FSM route, follow the
+[intake-to-FSM mapping](references/fsm-intake-mapping.md) and use
+`scripts/profile_rating_model_fsm.py build` with the verified task/target
+template. It derives grouping keys, level dates and native language rows from
+the validated business inputs. A requirements-validation pass is not a package
+preparation pass. Treat an unsupported conversion as a mapping limitation, not
+missing user input. Keep the generated-configuration rule branch and Core's
+approval boundary.
 
-#### Rating Model HDL source-format guard
+Follow [FSM preparation and submission](references/fsm-preparation-and-submission.md)
+to reuse or acquire the task's native template, validate and map the source,
+and hand the immutable ZIP to `core.data-loader`. Keep
+`dataloader_import_mode: FSM`. Validate FSM CSV/XML structure and supported
+field mapping through the native task contract.
+Preserve the original spreadsheet's ordered level codes through normalization
+and compare them with the CSV and mapping report before preview. Never reverse
+an explicitly best-first scale to match a low-to-high default. Disclose that the
+current native mapping has no sequence field and cannot certify Fusion display
+order; do not invent scores to force it.
+An unsupported field or template shape is a mapping/contract limitation with
+specific diagnostics, not missing business input or proof of a Fusion defect. Preserve the blueprint on failure.
 
-When the proven creation route is HCM Data Loader, use the same read-only View
-Business Objects result to check the intended root discriminator before asking
-`core.data-loader` to generate a source file. Compare unique registered
-top-level identities in this order: exact discriminator first, then longer
-discriminators that begin with the exact value.
+#### Supplied native FSM sources
 
-If exactly one `RatingModel` root exists but one or more other registered
-top-level discriminators also begin with `RatingModel`, treat a new map-free
-XLSX as unsupported for this Profile Rating Model run. This is a predictable
-XLSX root-resolution collision, not evidence that the rating-model blueprint or
-Fusion business-object metadata is invalid. Detect it before file generation;
-do not generate or validate the map-free XLSX and then report Business Object
-Validation as failed.
-
-Use an already-proven FSM task/package route when it can represent the complete
-blueprint. Otherwise explain the source-format constraint and offer
-`Prepare DAT source`. Generate DAT only after the user has clearly and
-explicitly requested DAT, whether by that action or equivalent words. A generic
-`Prepare model`, `submit`, or approval of the business proposal does not select
-DAT. After the explicit DAT request, let `core.data-loader` generate and
-validate the exact `RatingModel` DAT source from live metadata; never hand-build
-the DAT, rename the root worksheet, add a legacy workbook map, or weaken
-business-object validation. If neither a complete FSM package nor an explicitly
-requested DAT source is available, stop with the validated blueprint intact and
-identify the source-format decision as the only blocker.
+Pass a supplied native task CSV ZIP through the shared native-source rules and
+Core's normal live preview. Keep all server-supported records within the user's
+explicit scope. Guided intake spreadsheets still require normalization and FSM
+mapping; never send them to the generic XLSX loader or reinterpret a failed
+pillar-generated package as a supplied native source.
 
 ### 11. Preview, approve, and create once
 
@@ -781,7 +862,7 @@ Stop before exact lookup, preview, or creation when:
 - multiple existing models could satisfy the request;
 - the request requires update, delete, or downstream setup;
 - no source-backed REST API version and path is available, the bounded read
-  capability probe fails or lacks required coverage, or the current FSM/HDL
+  capability probe fails or lacks required coverage, or the current FSM
   contract is absent, incomplete, unlisted for the proposed write, or
   incompatible with observed target capabilities;
 - the immutable preview, approval, artifact digest, or environment changed.

@@ -1,0 +1,25 @@
+{
+  "provider_skill_id": "core.fusion-api.apps-common.lookups",
+  "is_allow_list": false,
+  "accept_consultant_supplied_exact_codes": true,
+  "restrict_by_prefix": false,
+  "known_lookup_types": [
+    "BEN_BENEFIT_RELATION_NAME",
+    "BEN_STUDENT_STATUS",
+    "REGISTERED_DISABLED",
+    "BEN_PROCESS",
+    "BEN_REGN_ADMN",
+    "BEN_REGY_PL_TYP",
+    "BEN_REGY_PRPS",
+    "BEN_PRDCT",
+    "BEN_PCP_CD",
+    "BEN_PCP_DSGN",
+    "BEN_PCP_SPCLTY",
+    "BEN_PCP_STRT_DT",
+    "BEN_PRMRY_CARE_PRVDR_TYP",
+    "BEN_BNF_CTFN_TYP",
+    "BEN_PRTN_CTFN_TYP",
+    "BEN_ENRT_CTFN_TYP",
+    "BEN_DPNT_CVG_CTFN_TYP"
+  ]
+}

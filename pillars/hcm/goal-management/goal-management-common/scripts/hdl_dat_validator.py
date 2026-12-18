@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path, PurePosixPath
 import stat
@@ -58,6 +59,14 @@ MAX_ZIP_MEMBERS = 20
 MAX_ZIP_MEMBER_BYTES = 50 * 1024 * 1024
 MAX_ZIP_TOTAL_BYTES = 100 * 1024 * 1024
 
+# Existing-plan goal additions are owned by Goal Management but loaded as Goal.
+PROFILES["goal_plan_template_goal"] = {
+    "required": ("Goal.dat",),
+    "optional": (),
+    "components": {"Goal.dat": {"Goal", "GoalPlanGoal"}},
+}
+
+
 USER_KEYS: dict[str, tuple[str, ...]] = {
     "GoalPlan": ("GoalPlanExternalId",),
     "GoalPlanTranslation": ("GoalPlanExternalId", "Language"),
@@ -103,6 +112,11 @@ GOAL_PLAN_CHILDREN = {
     "EligibilityProfileObject", "MassRequestHierarchy", "MassRequestExemption",
     "GoalPlanAssignment", "GoalPlanGoal",
 }
+
+
+_DAT_TOKEN = re.compile(r"(\\.|[|\\])")
+_DAT_ESCAPE = {"\\|": "|", "\\n": "\n", "\\\\": "\\"}
+_KEY_FIELDS = {"SourceSystemOwner", "SourceSystemId"}
 
 
 class HdlDatValidationError(ValueError):
@@ -243,7 +257,7 @@ def _issue(code: str, message: str, *, file: str | None = None, line: int | None
     return result
 
 
-def _read_source(source: Path) -> tuple[dict[str, bytes], list[dict[str, Any]], str]:
+def _read_source(source: Path, *, source_bytes: bytes | None = None) -> tuple[dict[str, bytes], list[dict[str, Any]], str]:
     """Read a directory, single DAT, or flat ZIP without extracting members."""
     issues: list[dict[str, Any]] = []
     if source.is_dir():
@@ -256,11 +270,11 @@ def _read_source(source: Path) -> tuple[dict[str, bytes], list[dict[str, Any]], 
     if not source.is_file():
         raise HdlDatValidationError("HDL source must be an existing DAT file, ZIP file, or directory.")
     if source.suffix.lower() == ".dat":
-        return {source.name: source.read_bytes()}, issues, "dat"
+        return {source.name: (source.read_bytes() if source_bytes is None else source_bytes)}, issues, "dat"
     if source.suffix.lower() != ".zip":
         raise HdlDatValidationError("HDL source must be a DAT file, ZIP file, or directory.")
     try:
-        with zipfile.ZipFile(source) as archive:
+        with zipfile.ZipFile(io.BytesIO(source_bytes) if source_bytes is not None else source) as archive:
             members = archive.infolist()
             if len(members) > MAX_ZIP_MEMBERS:
                 raise HdlDatValidationError("HDL ZIP exceeds the permitted member count.")
@@ -323,6 +337,26 @@ def _timestamp(value: Any, label: str) -> datetime:
     return parsed.astimezone(timezone.utc)
 
 
+def _parse_row(raw: str) -> tuple[list[str], set[int]]:
+    """Decode attribute escapes once using the default HDL file grammar."""
+    fields: list[str] = []
+    escaped_fields: set[int] = set()
+    current: list[str] = []
+    for token in _DAT_TOKEN.split(raw):
+        if token == "|":
+            fields.append("".join(current))
+            current.clear()
+        elif token.startswith("\\"):
+            if token not in _DAT_ESCAPE:
+                raise HdlDatValidationError("Unsupported or incomplete HDL escape.")
+            escaped_fields.add(len(fields))
+            current.append(_DAT_ESCAPE[token])
+        else:
+            current.append(token)
+    fields.append("".join(current))
+    return fields, escaped_fields
+
+
 def _field_map(fields: list[str], values: list[str]) -> dict[str, str]:
     return {name: values[index].strip() for index, name in enumerate(fields) if index < len(values)}
 
@@ -330,7 +364,12 @@ def _field_map(fields: list[str], values: list[str]) -> dict[str, str]:
 def _identity(object_name: str, row: dict[str, str], manifest: dict[str, Any]) -> str | None:
     owner = row.get("SourceSystemOwner", "")
     source_id = row.get("SourceSystemId", "")
-    if owner and source_id:
+    if owner or source_id:
+        if not owner or not source_id or ":" in owner or any(
+            value != value.strip() or any(char in value for char in "\n|") or value == "#NULL"
+            for value in (owner, source_id)
+        ):
+            return None
         identity = f"source:{owner}:{source_id}"
         if object_name == "ContentItemTranslation" and row.get("Language"):
             identity += f"|language:{row['Language']}"
@@ -415,7 +454,7 @@ def _validate_execution_row(row, object_name, operation, key, manifest, profile)
             raise HdlDatValidationError(f"Do not populate server-generated HDL field {field}.")
         if value and contract.get("allowedValues") and value not in contract["allowedValues"]:
             raise HdlDatValidationError(f"{field} is not in the current HDL value set.")
-        if value and manifest.get("resolutionContract") and len(value) > contract.get("maxLength", float("inf")):
+        if value not in ("", "#NULL") and contract.get("maxLength") is not None and len(value) > int(contract["maxLength"]):
             raise HdlDatValidationError(f"{field} exceeds its current HDL maximum length.")
         if value and contract.get("type") == "date":
             datetime.strptime(value, "%Y/%m/%d")
@@ -433,7 +472,30 @@ def _validate_execution_row(row, object_name, operation, key, manifest, profile)
                 f"SourceSystemOwner {source_owner} is not enabled and effective in HRC_SOURCE_SYSTEM_OWNER."
             )
     if operation == "delete":
+        # Identity/template evidence alone does not prove deletion is safe.
+        evidence = manifest.get("targetEvidence", {}).get(key, {})
+        guard = "assigneeCount" if object_name == "GoalPlan" else "usageCount"
+        if object_name in {"GoalPlan", "ContentItem"}:
+            count = evidence.get(guard)
+            if (not _evidence_is_confirmed(evidence)
+                    or evidence.get("deleteSupported") is not True
+                    or evidence.get("paginationComplete") is not True
+                    or type(count) is not int or count != 0):
+                raise HdlDatValidationError(
+                    f"Delete requires exact target evidence, deleteSupported, complete pagination and zero {guard}."
+                )
         return
+    if operation == "create" and profile in {"goal_plan", "goal_plan_template_goal"} and object_name == "Goal":
+        from goal_business_rules import goal_edit_permission_mapping, resolve_goal_edit_permission
+        try:
+            field, codes = goal_edit_permission_mapping(manifest, object_name)
+            if row.get(field) not in codes.values():
+                raise ValueError("Captured Goal create must contain an explicit mapped edit permission")
+            intent = manifest.get("resolvedSemanticValues", {}).get(key, {})
+            if "AllowKeyAttrUpdateFlag" in intent and row[field] != codes[resolve_goal_edit_permission(intent)]:
+                raise ValueError("Captured goal edit permission conflicts with approved intent")
+        except ValueError as exc:
+            raise HdlDatValidationError(str(exc)) from exc
     effective = dict(row)
     if operation == "update":
         existing = manifest.get("existingRows", {}).get(key)
@@ -571,7 +633,9 @@ def validate_bundle(source: Path, manifest: dict[str, Any], *, execution_validat
     if not isinstance(translation_parent_refs, dict):
         raise HdlDatValidationError("translationParentReferences must be an object when supplied.")
 
-    files, issues, source_type = _read_source(source)
+    source_bytes = source.read_bytes() if source.is_file() else None
+    source_digest = _digest(source_bytes) if source_bytes is not None else None
+    files, issues, source_type = _read_source(source, source_bytes=source_bytes)
     required = contract["required"]
     optional = contract["optional"]
     permitted = set(required) | set(optional)
@@ -601,6 +665,7 @@ def validate_bundle(source: Path, manifest: dict[str, Any], *, execution_validat
     library_relationships: set[tuple[str, str]] = set()
     library_translations: set[tuple[str, str]] = set()
     goal_keys: set[tuple[str, ...]] = set()
+    new_performance_goals: dict[tuple[str, ...], tuple[str, int]] = {}
     association_keys: list[tuple[tuple[str, ...], str, str, int]] = []
 
     for filename in ordered_files:
@@ -619,11 +684,25 @@ def validate_bundle(source: Path, manifest: dict[str, Any], *, execution_validat
         metadata: dict[str, list[str]] = {}
         for number, raw in enumerate(io.StringIO(text), start=1):
             raw = raw.rstrip("\r\n")
-            if not raw or raw.startswith("COMMENT"):
+            if not raw or raw == "COMMENT" or raw.startswith(("COMMENT ", "COMMENT\t", "COMMENT|")):
                 continue
-            values = raw.split("|")
+            try:
+                if "\r" in raw:
+                    raise HdlDatValidationError("Unexpected physical carriage return in HDL row.")
+                values, escaped_fields = _parse_row(raw)
+                if escaped_fields.intersection({0, 1}):
+                    raise HdlDatValidationError("HDL escapes are only supported in attribute values.")
+            except HdlDatValidationError as exc:
+                issues.append(_issue("INVALID_DAT_SYNTAX", str(exc), file=filename, line=number))
+                continue
             verb, object_name = values[0], values[1] if len(values) > 1 else ""
             if verb == "METADATA" and object_name:
+                if escaped_fields or len(set(values[2:])) != len(values[2:]):
+                    issues.append(_issue(
+                        "INVALID_DAT_SYNTAX", "METADATA fields must be literal and unique.",
+                        file=filename, line=number,
+                    ))
+                    continue
                 if object_name not in contract["components"].get(filename, set()):
                     issues.append(_issue(
                         "UNSUPPORTED_COMPONENT", "HDL component is not permitted in this DAT file.",
@@ -649,6 +728,9 @@ def validate_bundle(source: Path, manifest: dict[str, Any], *, execution_validat
                 ))
                 continue
             row = _field_map(fields, values)
+            for index in range(2, len(fields)):
+                if index in escaped_fields or fields[index] in _KEY_FIELDS:
+                    row[fields[index]] = values[index]
             identity = _identity(object_name, row, manifest)
             if identity is None:
                 issues.append(_issue(
@@ -673,6 +755,15 @@ def validate_bundle(source: Path, manifest: dict[str, Any], *, execution_validat
                     file=filename, line=number,
                 ))
                 continue
+            if execution_validation and escaped_fields:
+                try:
+                    mapped = mapped_values(manifest, object_name, manifest.get("resolvedSemanticValues", {}).get(scoped_key, {}))
+                    if any(fields[i] not in _KEY_FIELDS and mapped.get(fields[i]) != row[fields[i]]
+                           for i in escaped_fields):
+                        raise HdlDatValidationError("Escaped attributes must match approved logical values.")
+                except HdlDatValidationError as exc:
+                    issues.append(_issue("UNAPPROVED_SEMANTIC_VALUE", str(exc), file=filename, line=number))
+                    continue
             consumed_operations.add(scoped_key)
             # Compare transport-independent business identities here. Dates are
             # validated separately and do not distinguish business duplicates.
@@ -726,7 +817,10 @@ def validate_bundle(source: Path, manifest: dict[str, Any], *, execution_validat
                     effective = {**manifest.get("existingRows", {}).get(scoped_key, {}),
                                  **{field: value for field, value in row.items() if value != ""}}
                 if verb != "DELETE" and object_name == "Goal":
-                    goal_keys.add(worker_goal_key(effective, object_name, filename))
+                    goal_key = worker_goal_key(effective, object_name, filename)
+                    goal_keys.add(goal_key)
+                    if actual == "create" and effective.get("GoalTypeCode", "PERFORMANCE") == "PERFORMANCE":
+                        new_performance_goals[goal_key] = (filename, number)
                 elif verb != "DELETE" and object_name == "GoalPlanGoal":
                     association_keys.append((worker_goal_key(effective, object_name, filename), scoped_key, filename, number))
             if verb == "MERGE":
@@ -739,7 +833,7 @@ def validate_bundle(source: Path, manifest: dict[str, Any], *, execution_validat
                             file=filename, line=number,
                         ))
 
-            if profile == "goal_plan":
+            if profile in {"goal_plan", "goal_plan_template_goal"}:
                 parent_tokens = _goal_plan_tokens(row, parent=object_name == "GoalPlan")
                 if object_name == "GoalPlan" and parent_tokens:
                     for token in parent_tokens:
@@ -855,6 +949,10 @@ def validate_bundle(source: Path, manifest: dict[str, Any], *, execution_validat
                 "operation": actual,
             })
 
+    for goal_key, (goal_file, goal_line) in new_performance_goals.items():
+        matching = [a for a in association_keys if a[0] == goal_key]
+        if not matching or any(a[2] != goal_file or a[3] <= goal_line for a in matching):
+            issues.append(_issue("NEW_GOAL_HIERARCHY", "A new performance/template Goal requires its matching GoalPlanGoal after it in the same Goal.dat hierarchy.", file=goal_file, line=goal_line))
     for goal_key, key, filename, number in association_keys:
         binding = manifest.get("rowBindings", {}).get(key, {})
         evidence = references.get(binding.get("evidenceRef"), {})
@@ -882,7 +980,7 @@ def validate_bundle(source: Path, manifest: dict[str, Any], *, execution_validat
         "validationScope": "execution" if execution_validation else "structural_only_not_upload_authorization",
         "profile": profile,
         "sourceType": source_type,
-        "sourceSha256": _digest(source.read_bytes()) if source.is_file() else None,
+        "sourceSha256": source_digest,
         "files": [{"name": name, "sha256": _digest(files[name])} for name in ordered_files],
         "rows": parsed_rows,
         "issues": issues,

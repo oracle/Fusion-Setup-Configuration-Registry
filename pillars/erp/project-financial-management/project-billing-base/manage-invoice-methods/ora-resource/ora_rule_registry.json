@@ -1,0 +1,412 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJB_MANAGE_INVOICE_METHODS",
+      "task_name": "Manage Invoice Methods",
+      "start_node": "PJB.IM.INPUT",
+      "nodes": [
+        {
+          "id": "PJB.IM.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJB.IM.IDENTITY",
+            "issues": "PJB.IM.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Any requested preparation",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 9
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.IM.IDENTITY",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJB.IM.CHOICES",
+            "not_applicable": "PJB.IM.CHOICES",
+            "issues": "PJB.IM.ERROR"
+          },
+          "prerequisites": [
+            "PJB.IM.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Any create, maintenance, no-op comparison or recovery",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 9
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.IM.CHOICES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJB.IM.RATES",
+            "not_applicable": "PJB.IM.RATES",
+            "issues": "PJB.IM.ERROR"
+          },
+          "prerequisites": [
+            "PJB.IM.IDENTITY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Any selected class, status, assignment mode or calculation level",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 10
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.IM.RATES",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJB.IM.EXTENSION",
+            "not_applicable": "PJB.IM.EXTENSION",
+            "issues": "PJB.IM.ERROR"
+          },
+          "prerequisites": [
+            "PJB.IM.CHOICES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Rate Based creation or an explicitly requested rate change",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 11
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.IM.EXTENSION",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJB.IM.CONFIGURATOR",
+            "not_applicable": "PJB.IM.CONFIGURATOR",
+            "issues": "PJB.IM.ERROR"
+          },
+          "prerequisites": [
+            "PJB.IM.RATES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "An ordinary fee, automatic percentage or configurator extension is applicable",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 12
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.IM.CONFIGURATOR",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJB.IM.EVENT",
+            "not_applicable": "PJB.IM.EVENT",
+            "issues": "PJB.IM.ERROR"
+          },
+          "prerequisites": [
+            "PJB.IM.EXTENSION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "A Process Configurator Based child is requested",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 13
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.IM.EVENT",
+          "node_type": "step",
+          "sequence": 70,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJB.IM.USAGE",
+            "not_applicable": "PJB.IM.USAGE",
+            "issues": "PJB.IM.ERROR"
+          },
+          "prerequisites": [
+            "PJB.IM.CONFIGURATOR"
+          ],
+          "on_failure": "stop",
+          "applies_when": "A configurator BILLING_EVENT child is requested",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 14
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.IM.USAGE",
+          "node_type": "step",
+          "sequence": 80,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "PJB.IM.LANGUAGE",
+            "not_applicable": "PJB.IM.LANGUAGE",
+            "issues": "PJB.IM.ERROR"
+          },
+          "prerequisites": [
+            "PJB.IM.EVENT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every request: evaluate the source-backed usage applicability policy; unsupported protected operations return issues, never inferred unused state",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 15
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.IM.LANGUAGE",
+          "node_type": "step",
+          "sequence": 90,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJB.IM.DEPENDENCIES",
+            "not_applicable": "PJB.IM.DEPENDENCIES",
+            "issues": "PJB.IM.ERROR"
+          },
+          "prerequisites": [
+            "PJB.IM.USAGE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Creation/readback or a requested text/translation change",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 16
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.IM.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 100,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "PJB.IM.DEFAULTS",
+            "issues": "PJB.IM.ERROR"
+          },
+          "prerequisites": [
+            "PJB.IM.LANGUAGE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "After applicable reference checks",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.IM.DEFAULTS",
+          "node_type": "step",
+          "sequence": 110,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "defaulted": "PJB.IM.DESIGN",
+            "issues": "PJB.IM.ERROR"
+          },
+          "prerequisites": [
+            "PJB.IM.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Only documented applicable defaults; retain provenance",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.IM.DESIGN",
+          "node_type": "step",
+          "sequence": 120,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJB.IM.GATE",
+            "issues": "PJB.IM.ERROR"
+          },
+          "prerequisites": [
+            "PJB.IM.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Before any proposed change",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.IM.GATE",
+          "node_type": "step",
+          "sequence": 130,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "prepared": "PJB.IM.PREPARED",
+            "issues": "PJB.IM.ERROR"
+          },
+          "prerequisites": [
+            "PJB.IM.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate supported profile and return owning FSM handoff; success never claims saved state",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.IM.PREPARED",
+          "node_type": "terminal",
+          "sequence": 140,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJB.IM.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return prepared evidence and normal owning-workflow handoff; no saved-state claim",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 8
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.IM.ERROR",
+          "node_type": "step",
+          "sequence": 900,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Any established issue or uncertain outcome",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 9
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 910,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return consolidated unresolved issues",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 10
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

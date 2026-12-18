@@ -26,7 +26,14 @@ depends_on:
   - "shared.implementation-planning.offering-task-map-builder"
   - "shared.implementation-planning.task-dependency-resolver"
   - "shared.setup-export.functional-area-export"
+  - "hcm.goal-management.goal-management-common.manage-reference-data-sets"
+  - "hcm.hcm-tool.profile-management-data-load-migration-and-maintenance"
+  - "hcm.hcm-tool.profile-management-content-library-configuration"
 uses_core:
+  - "core.fusion-api.apps-common.profile-options"
+  - "core.fusion-api.apps-common.lookups"
+  - "core.fusion-api.apps-common.value-sets"
+  - "core.fusion-api.apps-common.descriptive-flexfields"
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
   - "core.project-mgmt.project-state-manager"
@@ -108,6 +115,43 @@ Use this functional-area skill after Goal Management scope is confirmed and the 
 
 1. [Goal Library](goal-library/SKILL.md) (`HRG_MANAGE_GOAL_LIBRARY`)
 
+## Conditional dependency handoffs
+
+Use [Dependent Setup Routing](../goal-management-common/dependent-setup-routing.md)
+for the providers below. These are conditional capabilities, not prerequisites
+for every goal operation. Select a handoff only for an explicit setup request
+or a dependency required by the owning task's current metadata and rules.
+Existing lookup and association routes remain with the owning Goal Management
+task. Preserve the selected provider's preview, approval, execution and
+verification contract; a dependency reference grants no execution authority.
+
+| Dependency | Canonical owner | When to hand off |
+| --- | --- | --- |
+| Profile options | `core.fusion-api.apps-common.profile-options` | An exact profile option or effective value is requested or required by the owning task; preserve the exact code. |
+| Lookups | `core.fusion-api.apps-common.lookups` | A supplied code needs validation or lookup maintenance is explicitly requested; use the owning task's effective-date checks. |
+| Value sets | `core.fusion-api.apps-common.value-sets` | An exact foundation value set or child value needs inspection or maintenance; a Target Outcome selector alone does not authorize value-set setup. |
+| Descriptive flexfields | `core.fusion-api.apps-common.descriptive-flexfields` | DFF setup is explicitly requested; runtime goal DFF values remain subject to the existing task metadata checks. |
+| Reference data sets | `hcm.goal-management.goal-management-common.manage-reference-data-sets` | Resolve the exact set through the existing facade only when needed. It is not an executable Common provider; return `PROVIDER_SKILL_UNAVAILABLE` for unsupported maintenance. |
+| Profile data migration | `hcm.hcm-tool.profile-management-data-load-migration-and-maintenance` | A separate supported Profile Management data load is requested; Goal Library and Goal Plan native HDL stay with their current owning tasks. |
+| Content Library setup | `hcm.hcm-tool.profile-management-content-library-configuration` | Required target-outcome content needs creation or maintenance; resolve existing content first and return verified identifiers to the goal task. |
+
+If a provider or requested operation is unavailable, return
+`PROVIDER_SKILL_UNAVAILABLE` with the requested operation and resume context.
+Do not substitute a direct API, browser action, local loader, or another
+provider. Resume the goal task only after fresh verification of the required
+dependency. Unsupported optional setup does not block unrelated goal work.
+
+## Related skills — reference only
+
+This reference documents the supplied dependency label for audit coverage.
+It does not declare a new execution dependency, register an alias, or
+authorize configuration changes. Existing routing and capability limitations
+remain authoritative.
+
+| Supplied reference label | Repository-local task or unresolved reference |
+| --- | --- |
+| `core/fusion-api/apps-common/references/reference-data-sets` | No skill exists at the supplied path. Related local task: [Manage Reference Data Sets](../goal-management-common/manage-reference-data-sets/SKILL.md); equivalence is unconfirmed. |
+
 ## Inputs
 
 - `implementation_objective`
@@ -126,3 +170,14 @@ Use this functional-area skill after Goal Management scope is confirmed and the 
 ## Implementation Notes
 
 Use the generated nested setup-task skills for task-level planning, sequencing, setup-data routing, and validation. Track token usage for any generated project artifact or skill-run record using the manifest policy.
+
+## HDL recovery policy
+
+Use supported Core Data Loader operations with current owner validations and
+Core approval. Evaluate native HDL first. If capability evidence shows a gap,
+or native preflight fails and no load was submitted, evaluate FSCR HDL under its
+own checks. Retain sanitized diagnostics and reconcile uncertain submissions
+before a new attempt.
+Direct REST mutations and saved REST recovery choices are unsupported. If no
+loader contract supports the operation, report a capability gap. Existing read,
+FSM, ESS and Common provider handoffs retain their declared contracts.

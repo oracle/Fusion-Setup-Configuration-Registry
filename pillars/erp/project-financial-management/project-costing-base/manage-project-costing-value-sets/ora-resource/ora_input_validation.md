@@ -153,6 +153,31 @@ browser execution route or replace the task's selected native/core workflow.
 | Table/Character edit | Manage Values is disabled. FROM Clause and Value Column Name have required markers. Source/column/expression/clause fields have controls; value/ID types and lengths are fixed text. The previously tested source displays VARCHAR2/80 for value and VARCHAR2/1 for ID, with blank description-column metadata | Corroborates the existing fixture's derived metadata. Later Verified TABLE Optional Contracts establishes the recorded optional-column create omissions. Neither the UI nor that campaign establishes other SQL sources/types, successful SQL updates or native update clearing |
 | Usage-specific attributes | Inspected numeric and dependent value grids expose value, description, enabled state, dates, sort order and the applicable parent key; subset exposes membership selection | No applicable SummaryFlag or FlexValueAttribute1–6 contract was established. Visible generic grids do not prove those attributes unsupported or define a consuming usage |
 
+## Explicit API Name on a New Table-Validated Definition
+
+Oracle's [26D value-set audit label change](https://docs.oracle.com/en/cloud/saas/readiness/erp/26d/risk26d/26D-risk-wn-f50803.htm)
+identifies API Name with `ValueSetIdentifier`. The native PJC definition CSV
+exposes that column, and historical populated PJC exports contain nonblank
+values in it. These facts support a controlled qualification of native
+serialization and independent readback for the new TABLE operation.
+
+For a controlled nonproduction qualification, use a new exact value set code
+and an explicitly supplied nonblank API Name. Use the target template's
+`ValueSetIdentifier` column in `FND_APP_FLEX_VALUE_SET.csv` and retain the
+supplied spelling and case. Keep `ValueSetCode` as the definition and TABLE
+child link. Verify both values in the final ZIP before Task Hook preview.
+Use the existing TABLE, module, security, Data Loader approval and result
+checks. If the current template lacks the column, report the contract mismatch.
+
+After terminal success, obtain a fresh completed PJC value-set data export
+and use the exact-code comparison in [Native API Name Readback](ora_reference_lookups.md#native-api-name-readback).
+Track the ordinary definition and TABLE settings through their existing REST
+readback. An unchanged, omitted or blank identifier in a different create
+profile supplies no evidence for this qualification. Do not extend this
+procedure to API-name updates, clearing, or other validation types. Record
+live qualification for the exact release and operation only after both reads
+match; until then present the explicit-name create as a test of persistence.
+
 ## Verified Native Create Evidence
 
 Source: approved 2026-09-25 initial create readback and Stage A complete

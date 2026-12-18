@@ -1,5 +1,7 @@
 # Gig Descriptive Flexfields Error Handling
 
+For empty exports, follow `SKILL.md` → **Empty Export Handling and Contract Intake**. Zero parent rows do not block Global design intake. A missing historical archive is an internal structural-evidence gap: preserve confirmed inputs and resolve accessible validated sources within the workflow. Do not ask the user for a populated Gig task-export ZIP or its local path. A validated current package with the required parent/transport structure may support create with zero Global rows, without a historical fallback. A supplied structural source never proves target current state.
+
 Global create, copy, update, and disable may use the [verified fallback export contract](ora_gig_global_segment_archive_contract.md), after a selected-environment exact-task export attempt fails, times out, or returns unusable rows. Confirm the complete design and disclose unavailable current-state checks as `UNVERIFIED`. Verification and context-sensitive work require a validated populated current-definition package. Global copy/update/disable use the confirmed fallback rules when fresh evidence is unavailable. Standalone list/inspect still requires a fresh export.
 
 Classify task-local failures, disclose sanitized evidence, and stop before retry. Resource guidance does not authorize Fusion authentication, setup mutation, deployment, export/import, or package reconstruction.
@@ -17,7 +19,7 @@ Classify task-local failures, disclose sanitized evidence, and stop before retry
 | Current-definition, context, or value-set evidence is absent, stale, incomplete, or ambiguous | Return BLOCKED with the exact missing runtime dependency and stop |
 | Storage, sequence, identifier, value-set, display, runtime compatibility fails | Return BLOCKED with the exact correction required |
 | Delete is requested | Return UNSUPPORTED and offer reversible PlanDisable for the exact segment after confirmation |
-| Gig FSM package construction or validation is unproven | Return ARTIFACT_PREPARATION and require the authoritative contract; never infer Referral structure |
+| Gig FSM package construction or validation is unproven | Record ARTIFACT_PREPARATION, retain the proposal and confirmed answers, and resolve accessible structural evidence within the workflow without requesting a ZIP or path from the user; never infer Referral structure |
 | Access is missing or rejected | Return AUTHORIZATION and route to the appropriate setup, deployment, or import owner |
 | Approval is absent, stale, or bound to another preview | Return APPROVAL_REQUIRED and stop before mutation |
 | Save, deployment, import, transport, or result fails or is uncertain | Preserve sanitized stage, status, identifier, and evidence; stop without automatic retry or resubmission |
@@ -35,7 +37,7 @@ Classify task-local failures, disclose sanitized evidence, and stop before retry
 | UNSUPPORTED | The request crosses task, DFF, context, delete, or execution-route boundaries | Return the supported boundary |
 | AUTHORIZATION | Required access is absent or rejected | Route to the responsible security or functional owner |
 | APPROVAL_REQUIRED | A mutation lacks approval bound to its exact current preview | Obtain approval immediately before execution |
-| ARTIFACT_PREPARATION | The Gig FSM artifact cannot be built from a proven contract | Supply or correct the exact package contract |
+| ARTIFACT_PREPARATION | The Gig FSM artifact cannot be built from a proven contract | Resolve or correct the package contract within the workflow; do not request a ZIP or path from the user |
 | PROCESS_FAILED | Save, export, import, or transport failed or is uncertain | Preserve diagnostics and reconcile state without retry |
 | PRODUCT_OR_DEPLOYMENT | Deployment or runtime verification failed or is uncertain | Preserve diagnostics and require approval for a safe next attempt |
 

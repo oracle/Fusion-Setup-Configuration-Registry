@@ -17,7 +17,7 @@
 | Create/update/copy | Blocker | find_rate_schedule | Duplicate/ambiguous or immutable-header change | Correct identity/create replacement | Yes |
 | Route | Blocker | verify_rate_route | Method/field/child/DFF coverage incomplete or route changed | Select complete route and re-preview | Yes |
 | References | Blocker | resolve_rate_references | Complete supported authority proves no match, actual ambiguity, inactive status where applicable, or dependency incompatibility | Resolve user intent in any language to one eligible canonical member | Yes |
-| Missing LOV authority/parity | Warning | record_unresolved_rate_reference | None; blocking=false; do not reinterpret as missing dependency or design violation | Preserve proven representation, disclose skipped check and continue remaining supported checks/preview without waiver | No invented replacement |
+| Unverified reference eligibility | Warning when the representation is proven | record_unresolved_rate_reference | Apply the [reference resolution policy](ora_reference_lookups.md#resolution-policy) | Evaluate remaining applicable design checks | Retain the resolver evidence |
 | Same-key effective intervals | Blocker | resolve_rate_lines | Requested/current intervals overlap including a shared endpoint for the same fully qualified subtype key | End the prior interval before the new start or correct the requested range; preserve differently qualified keys | Yes |
 | Delete schedule header | Blocker | find_rate_schedule | Current header contains one or more rate schedule lines, even with zero consumers | Report the observed PJF-2235397 via ora_error_handling.md; no automatic child deletion or cascade | No automatic correction |
 | Delete individual line | Blocker | resolve_rate_use | No supported line-delete operation/eligibility evidence, disabled/unavailable UI action, or protected use | Return the exact operation/eligibility gap; do not infer eligibility from a toolbar or from zero consumers alone | No automatic cascade |
@@ -41,7 +41,7 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| RATE.ENFORCE_DESIGN | decision | 8 | design_enforcement | pass->RATE.EXECUTION_GATE;warning->RATE.EXECUTION_GATE;blocked->RATE.RETURN_REFUSAL;failure->RATE.RETURN_ISSUES | RATE.RESOLVE_DEPENDENCIES | stop | After every supported check, with unresolved warnings preserved |
+| RATE.ENFORCE_DESIGN | decision | 9 | design_enforcement | pass->RATE.EXECUTION_GATE;warning->RATE.EXECUTION_GATE;blocked->RATE.RETURN_REFUSAL;failure->RATE.RETURN_ISSUES | RATE.RESOLVE_DEPENDENCIES | stop | After every supported check, with unresolved warnings preserved |
 
 ## Refined Best-Practice Gate
 

@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT.parents[1] / "scripts"))
 from guarded_xlsx import GuardedWorkbook, column_index, shared_string
+from diagnostic_output import diagnostic_text
 from task_orchestration import WorkflowBlocked, resolve_execution_route
 import condition_collection as CONDITIONS
 
@@ -66,6 +67,9 @@ DESIGN_RULE_IDS = (
 
 class WorkSkillsInputError(ValueError):
     """Raised when a free-format workbook cannot safely produce a PUT preview."""
+
+    def __init__(self, message: object) -> None:
+        super().__init__(diagnostic_text(message))
 
 
 def _normalized(value: Any) -> str:

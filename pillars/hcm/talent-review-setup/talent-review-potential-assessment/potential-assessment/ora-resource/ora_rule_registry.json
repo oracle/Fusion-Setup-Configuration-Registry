@@ -1,0 +1,231 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_HRR_MANAGE_POTENTIAL_ASSESSMENT",
+      "task_name": "Potential Assessment",
+      "start_node": "POTENTIAL_ASSESSMENT.VALIDATE_INPUT",
+      "nodes": [
+        {
+          "id": "POTENTIAL_ASSESSMENT.VALIDATE_INPUT",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "POTENTIAL_ASSESSMENT.APPLY_TALENT_REVIEW_DEFAULTS",
+            "invalid": "POTENTIAL_ASSESSMENT.BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate a Potential Assessment questionnaire request without accepting subscriber input or an association request.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "POTENTIAL_ASSESSMENT.APPLY_TALENT_REVIEW_DEFAULTS",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "POTENTIAL_ASSESSMENT.RESOLVE_TALENT_REVIEW_SUBSCRIBER"
+          },
+          "prerequisites": [
+            "POTENTIAL_ASSESSMENT.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "A Potential Assessment questionnaire request is normalized.",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "POTENTIAL_ASSESSMENT.RESOLVE_TALENT_REVIEW_SUBSCRIBER",
+          "node_type": "decision",
+          "sequence": 3,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "POTENTIAL_ASSESSMENT.RESOLVE_POTENTIAL_RATING_TEMPLATE",
+            "blocked": "POTENTIAL_ASSESSMENT.BLOCKED"
+          },
+          "prerequisites": [
+            "POTENTIAL_ASSESSMENT.APPLY_TALENT_REVIEW_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "A Potential Assessment questionnaire is created or updated.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 19
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "POTENTIAL_ASSESSMENT.RESOLVE_POTENTIAL_RATING_TEMPLATE",
+          "node_type": "decision",
+          "sequence": 4,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "POTENTIAL_ASSESSMENT.RESOLVE_AUTHENTICATED_OWNER",
+            "blocked": "POTENTIAL_ASSESSMENT.BLOCKED"
+          },
+          "prerequisites": [
+            "POTENTIAL_ASSESSMENT.RESOLVE_TALENT_REVIEW_SUBSCRIBER"
+          ],
+          "on_failure": "stop",
+          "applies_when": "A Potential Assessment is prepared for downstream Questionnaire handoff.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 20
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "POTENTIAL_ASSESSMENT.RESOLVE_AUTHENTICATED_OWNER",
+          "node_type": "decision",
+          "sequence": 5,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved_or_supplied": "POTENTIAL_ASSESSMENT.VERIFY_QUESTIONNAIRE_PREREQUISITES",
+            "blocked": "POTENTIAL_ASSESSMENT.BLOCKED"
+          },
+          "prerequisites": [
+            "POTENTIAL_ASSESSMENT.RESOLVE_POTENTIAL_RATING_TEMPLATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "A new Potential Assessment resolves an omitted owner or preserves a target-validated supplied owner for mandatory handoff and DAT emission, regardless of privacy.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 21
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "POTENTIAL_ASSESSMENT.VERIFY_QUESTIONNAIRE_PREREQUISITES",
+          "node_type": "decision",
+          "sequence": 6,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "POTENTIAL_ASSESSMENT.PREPARE_QUESTIONNAIRE_HANDOFF",
+            "blocked": "POTENTIAL_ASSESSMENT.BLOCKED"
+          },
+          "prerequisites": [
+            "POTENTIAL_ASSESSMENT.RESOLVE_AUTHENTICATED_OWNER"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Enforce the Talent Review subscriber boundary, resolved template, populated validated create-time owner, required prerequisites, distinct new direct answer codes and no-association scope; review-point coverage is advisory and never blocks handoff.",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "POTENTIAL_ASSESSMENT.PREPARE_QUESTIONNAIRE_HANDOFF",
+          "node_type": "decision",
+          "sequence": 7,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "handoff_ready": "POTENTIAL_ASSESSMENT.ROUTE_READY",
+            "handoff_invalid": "POTENTIAL_ASSESSMENT.BLOCKED"
+          },
+          "prerequisites": [
+            "POTENTIAL_ASSESSMENT.VERIFY_QUESTIONNAIRE_PREREQUISITES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "The target preflight and required checks passed, and the resolved SubscriberName, resolved template code, populated validated OwnerPersonNumber preserved in the create business specification, and validated Potential Assessment specification are ready; the returned DAT requires a separate owner-parity check before Data Loader handoff for the HCM Tool Questionnaires workflow.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 65
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "POTENTIAL_ASSESSMENT.ROUTE_READY",
+          "node_type": "terminal",
+          "sequence": 8,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "POTENTIAL_ASSESSMENT.PREPARE_QUESTIONNAIRE_HANDOFF"
+          ],
+          "on_failure": "continue",
+          "applies_when": "The validated Potential Assessment questionnaire handoff is ready; any DAT creation or import remains owned by the downstream Questionnaires workflow.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 66
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "POTENTIAL_ASSESSMENT.BLOCKED",
+          "node_type": "terminal",
+          "sequence": 9,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "continue",
+          "applies_when": "A validation, dependency, lookup, downstream, or artifact blocker is reached; return a sanitized diagnostic and safe next action without exposing protected values.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 67
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

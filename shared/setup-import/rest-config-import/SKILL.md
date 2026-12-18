@@ -75,3 +75,42 @@ Use this shared skill when another router, shared, or pillar skill needs a reusa
 ## Implementation Notes
 
 This file defines the contract for the capability. Implementations must record request parameters, environment identity, side effects, and any job or API identifiers returned by Fusion.
+
+## Preflight
+
+This skill is a capability contract without a declared REST import executor.
+Before execution, require an implemented owning workflow/client for the exact
+resource and operation; otherwise stop with the missing capability. Do not
+invent endpoints or substitute a direct REST call. For a supported delegated
+route, validate the target identity/profile, authentication/scope and privileges,
+resource metadata, JSON payload and input files, selected project/output paths,
+overwrite policy and exact live-operation approval before any side effects.
+Use that route's preview/dry-run when supported.
+
+## Failure handling
+
+Follow [Error Handling Guidelines](../../../governance/error-handling-guidelines.md) for failure classes and diagnostic fields.
+
+For a missing executor, report the unsupported route and required next action;
+do not claim an import was attempted. Classify actual validation, metadata,
+auth/privilege, transport/API, process and persistence failures using the
+guideline taxonomy. Preserve any request/job IDs and partial successes from a
+delegated implementation. Never retry POST/PATCH/DELETE after an ambiguous
+failure without idempotency protection or explicit approval. Token refresh may
+retry a safe read once through the owning auth workflow.
+
+Use the delegated route's polling deadline; on timeout stop, save the last
+status and IDs, report environment, operation, elapsed wait and supported resume
+guidance, and ask before another window. Retrieve available failure/status logs
+through the declared client. Persist redacted diagnostics in the selected
+project with stage, failure_class, message, recommended_action, external IDs,
+artifact_refs and partial errors. Record failure/unresolved results accurately;
+this documentation does not implement an executor or define new exit codes.
+
+## Redaction
+
+Redact diagnostic summaries and logs before saving or sharing them. Never print
+or persist credentials, access/refresh tokens, token-cache contents, private keys,
+Authorization headers or full base64 ZIP payloads. Keep customer row values out
+of diagnostics; retain authorized setup packages only in the selected project's
+untracked export/artifact destinations.

@@ -15,15 +15,64 @@ Defines deterministic, read-only reference resolution for this task.
 
 ## Lookup Execution Rules
 
+For `find_manage_person_name_styles`, send the required request header
+`Prefer: return=representation`. When invoking the shared REST client, pass
+`--header 'Prefer=return=representation'` together with the lookup query above.
+This applies only to this task's Name Styles read; do not change the shared
+client's default headers. The default minimal representation omits `NameStyle`,
+`AlternateNameRequired`, and component fields needed for complete results,
+including `DisplaySequence`, `Prompt`, and `RequiredFlag`.
+
 | Situation | What Happens |
 |---|---|
 | A lookup requires authentication | Use core.auth.fusion-oauth-authentication. |
 | An exact target or reference is required | Accept exactly one eligible result; stop on zero or multiple results. |
 | A collection is requested | Use bounded limit and offset pagination and follow hasMore or the next page only to the declared bound. |
-| Person Name Style components are presented | **Mandatory completion gate:** show every available component column from the read, export, or validation source in source order. `ColumnName` is mandatory in the presentation; do not omit any returned field or replace fields with a display-only summary. When an FSM export augments the live REST response, show the combined available columns and identify the source of every non-REST field. Do not mark the result complete until the full union is presented. |
+| Person Name Style components are presented | Follow [Component Table Presentation](#component-table-presentation): show every returned component as one row using exactly the six mapped columns and headers in the declared order. Keep provenance, IDs, and audit fields internal; verify source fidelity and completeness before reporting completion. |
 
 ## Task Nodes
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
 | PNS.READ | decision | 3 | reference_lookup | resolved->PNS.DEFAULTS;not_found->PNS.ERROR;ambiguous->PNS.ERROR;failed->PNS.ERROR | PNS.DEPENDENCY | stop | Read is requested, or exact target and reference resolution is required before create or edit |
+
+## Component Table Presentation
+
+For every Person Name Style component read, export, or validation result, use
+one component per row and exactly these six user-facing headers in this order.
+Attribute names in the mapping below are internal; do not include them in the
+output headers.
+
+| User-facing header | Source attribute | Rendering |
+|---|---|---|
+| Display Sequence | `DisplaySequence` | Preserve the numeric value. |
+| Name Component | `ColumnName` | Preserve the exact stored component code. |
+| Display Name | `Prompt` | Preserve the returned prompt. |
+| Required | `RequiredFlag` | Render true as Yes and false as No. |
+| Mark as Active | `ActiveFlag` | Render true as Yes and false as No. |
+| Name Component Lookup | `ColumnLookup` | Preserve a populated value; render null as —. |
+
+Sort rows by numeric `DisplaySequence` ascending, preserving source row order
+for ties. Include every returned component, including inactive components.
+Do not transpose the table or add IDs, audit fields, or provenance columns.
+Keep `component_field_order` and `field_sources` internally for source checking.
+This presentation does not remove or alter any fields in exports or import
+sources.
+
+Distinguish an explicitly returned null from an absent attribute. Show an
+absent mapped attribute as Unavailable, identify the missing field, and do not
+claim the result is complete. A null `ColumnLookup` is an available value and
+is not a completeness failure. Never interpret a missing or null boolean as No;
+show it as Unavailable. Preserve an explicitly blank text value as blank.
+Block completion when `ColumnName` is blank or duplicated, a required mapped
+source field is unavailable, or the displayed value conflicts with its source.
+When an approved export or validation source supplies a mapped field absent
+from REST, retain its provenance internally; do not invent or silently replace
+conflicting source values.
+
+Example with synthetic component values:
+
+| Display Sequence | Name Component | Display Name | Required | Mark as Active | Name Component Lookup |
+|---|---|---|---|---|---|
+| 10 | LAST_NAME | Family Name | Yes | Yes | — |
+| 20 | FIRST_NAME | Given Name | No | Yes | — |

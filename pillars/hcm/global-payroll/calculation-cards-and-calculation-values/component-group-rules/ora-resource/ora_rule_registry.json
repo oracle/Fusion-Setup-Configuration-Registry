@@ -5,24 +5,75 @@
     {
       "task_code": "PAY_MANAGE_DEDUCTION_GROUP_RULES",
       "task_name": "Component Group Rules",
-      "start_node": "CGR.REDIRECT",
+      "start_node": "CGR.LOOKUP_RELEASE",
       "nodes": [
+        {
+          "id": "CGR.LOOKUP_RELEASE",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "CGR.CHECK_RELEASE",
+            "blocked": "CGR.RELEASE_BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every task operation; execute only find_target_environment_release, not task-specific calculation, metadata, or reference lookups",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 13
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CGR.CHECK_RELEASE",
+          "node_type": "decision",
+          "sequence": 2,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "supported": "CGR.REDIRECT",
+            "unsupported": "CGR.RELEASE_BLOCKED",
+            "blocked": "CGR.RELEASE_BLOCKED"
+          },
+          "prerequisites": [
+            "CGR.LOOKUP_RELEASE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every task operation; evaluate only minimum-release eligibility, not later calculation design rules",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
         {
           "id": "CGR.REDIRECT",
           "node_type": "step",
-          "sequence": 1,
+          "sequence": 3,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
             "redirected": "CGR.REDIRECTED"
           },
-          "prerequisites": [],
+          "prerequisites": [
+            "CGR.CHECK_RELEASE"
+          ],
           "on_failure": "stop",
           "applies_when": "Always",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 24
+            "line": 37
           },
           "readiness": {
             "status": "ready",
@@ -32,7 +83,7 @@
         {
           "id": "CGR.REDIRECTED",
           "node_type": "terminal",
-          "sequence": 2,
+          "sequence": 4,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -44,7 +95,27 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 40
+            "line": 47
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CGR.RELEASE_BLOCKED",
+          "node_type": "terminal",
+          "sequence": 14,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Release eligibility failed; disclose unavailable with detected and required versions for a lower release, or blocked with the actual failure class for missing, invalid, or failed verification; no task-specific operation is authorized",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 46
           },
           "readiness": {
             "status": "ready",

@@ -143,11 +143,48 @@ def _verified(checks, name):
     return value
 
 
+def qualification_mode(evidence):
+    """Permit an explicit disposable test without claiming runtime acceptance.
+
+    This is not a general update bypass: only description, a number-only key,
+    an active nondefault disposable baseline and retained test provenance qualify.
+    All regular checks, shared preflight and exact artifact approval still apply.
+    """
+    mode = evidence.get("qualification")
+    if mode is None:
+        return False
+    baseline = evidence.get("baseline", {})
+    _require(isinstance(mode, dict) and mode.get("kind") == "disposable_description_patch"
+             and mode.get("profileNumber") == baseline.get(CONTRACT["identityField"])
+             and mode.get("disposable") is True and mode.get("runtimeAcceptanceVerified") is False
+             and mode.get("readbackRequired") is True
+             and isinstance(mode.get("source"), str) and bool(mode["source"].strip()),
+             "qualification requires attributed disposable-profile scope and pending acceptance")
+    _require(set(evidence.get("intendedFields", {})) == {"description"}
+             and baseline.get("isSystemDefault") == "N" and baseline.get("status") == "ORA_ACTIVE"
+             and baseline.get("providerNamesList") in (None, "")
+             and "providerNamesList" in baseline
+             and evidence.get("checks", {}).get("identity", {}).get("mapping") == "number_only",
+             "qualification is limited to an active nondefault, nonprovider description-only number mapping")
+    return True
+
+
+def _mapping_fact(evidence, name):
+    if not qualification_mode(evidence) or name not in {"identity", "omission"}:
+        return _verified(evidence.get("checks", {}), name)
+    fact = evidence.get("checks", {}).get(name, {})
+    _require(isinstance(fact, dict) and fact.get("status") == "assessed"
+             and isinstance(fact.get("source"), str) and bool(fact["source"].strip()),
+             name + " qualification needs attributed assessment, not claimed verification")
+    return fact
+
+
 def _mapping_contract(evidence):
     """Validate retained mapping semantics without time, disk or network checks."""
     checks = evidence.get("checks", {})
     _require(isinstance(checks, dict), "checks are required")
-    identity = _verified(checks, "identity")
+    canary = qualification_mode(evidence)
+    identity = _mapping_fact(evidence, "identity")
     _baseline(evidence.get("baseline"))
     number = evidence["baseline"][CONTRACT["identityField"]]
     strategy = identity.get("mapping")
@@ -156,28 +193,47 @@ def _mapping_contract(evidence):
     _require(identity.get("numberField") == CONTRACT["identityField"]
              and identity.get("profileNumber") == number
              and identity.get("itemRouteVerified") is True
-             and identity.get("loaderMappingVerified") is True
-             and identity.get("unchangedIdentityPayload") in {"excluded", "accepted"},
+             and identity.get("loaderMappingVerified") is (False if canary else True)
+             and identity.get("unchangedIdentityPayload") in ({"unverified"} if canary else {"excluded", "accepted"}),
              "verified existing-item loader identity mapping required")
     effective = _verified(checks, "effectiveContext")
     policy = "server_current" if strategy == "number_only" else "fixed_key_date"
     _require(effective.get("executionDatePolicy") == policy,
              "effective-date policy does not match the verified loader mapping")
-    try:
-        date.fromisoformat(effective["observedDate"])
-    except (KeyError, TypeError, ValueError) as exc:
-        raise ValueError("Update validation: observed effective date is required, not an execution-time guarantee") from exc
+    observed_date = effective.get("observedDate")
+    if strategy == "registered_composite" or observed_date is not None:
+        try:
+            _require(isinstance(observed_date, str)
+                     and date.fromisoformat(observed_date).isoformat() == observed_date,
+                     "observed effective date must be exact ISO text")
+        except ValueError as exc:
+            raise ValueError("Update validation: observed effective date is invalid") from exc
+    else:
+        # A number-only canonical item has no key date to observe. Its URL
+        # resolves at execution time; inventing a date would create false
+        # evidence and could bind a different effective row.
+        _require(effective.get("executionDatePolicy") == "server_current",
+                 "date-free identity requires server-current execution")
     template = evidence.get("templateFields")
     _require(isinstance(template, list) and all(isinstance(v, str) and v for v in template)
              and len(set(template)) == len(template)
              and {"RestAction", CONTRACT["identityField"]} <= set(template),
              "exact live template fields are required")
+    if strategy == "number_only":
+        _require(effective.get("effectiveOf") == "RangeMode=UPDATE",
+                 "number-only CAP PATCH requires effectiveOf=RangeMode=UPDATE")
     if "effectiveOf" in effective:
         _require(effective["effectiveOf"] == "RangeMode=UPDATE" and effective.get("mappingVerified") is True
                  and "effectiveOf" in template, "unverified effectiveOf helper mapping")
     if strategy == "number_only":
         _require(not (set(identity) & COMPOSITE_MAPPING_FIELDS),
                  "number-only mapping cannot carry composite-key helpers")
+        registration = _verified(checks, "registration")
+        _require(registration.get("patchUrl") == "/learningCatalogProfiles/<learningCatalogProfileNumber>"
+                 and registration.get("objectUserKeys") == []
+                 and registration.get("excludeInPayload") == []
+                 and "dateValue" not in template,
+                 "number-only mapping requires the exact cleared deployed registration")
         return {}
 
     # This is a deliberately bounded use of getConfiguredRestUrl's registered
@@ -194,9 +250,10 @@ def _mapping_contract(evidence):
              and identity.get("dateFieldMappingVerified") is True
              and identity.get("dateFieldDataType") in ("Date", "String"),
              "composite date helper needs verified staging, payload-exclusion and type evidence")
-    # Shared loader Date input is slash-formatted; the registered backend DATE
-    # formatter converts that staged value to ISO for the URL. String helpers
-    # are not converted. dateValue always denotes the canonical ISO key date.
+    # ADF REST core serialization preserves date text. This explicitly verified
+    # registration uses slash-formatted Date helpers and a backend DATE formatter
+    # to produce the ISO URL key. Do not infer conversion from DataType alone.
+    # dateValue always denotes the canonical ISO key date.
     dat_format = "yyyy/MM/dd" if identity["dateFieldDataType"] == "Date" else "yyyy-MM-dd"
     _require(identity.get("dateFieldFormat") == dat_format,
              "composite helper DAT format must match its verified Date or String mapping")
@@ -257,7 +314,8 @@ def validate_evidence(evidence, fingerprint, *, now=None):
         raise ValueError("Update validation: valid current evidence timestamps with timezone are required") from exc
     checks = evidence.get("checks", {})
     _require(isinstance(checks, dict), "checks are required")
-    facts = {name: _verified(checks, name) for name in (
+    canary = qualification_mode(evidence)
+    facts = {name: _mapping_fact(evidence, name) for name in (
         "registration", "fieldMapping", "identity", "omission", "effectiveContext",
         "baseline", "processingAcceptance", "concurrency")}
     try:
@@ -268,7 +326,8 @@ def validate_evidence(evidence, fingerprint, *, now=None):
              "privilege assessment must be operation-specific; GET/create is not PATCH access")
     _require(facts["fieldMapping"].get("restAction") == "PATCH",
              "explicit registered loader PATCH mapping is required")
-    _require(facts["omission"].get("absentFieldsPreserved") is True,
+    _require("absentFieldsPreserved" in facts["omission"]
+             and facts["omission"]["absentFieldsPreserved"] is (None if canary else True),
              "absent-field preservation must be verified")
     _require(type(facts["baseline"].get("matchCount")) is int
              and facts["baseline"]["matchCount"] == 1 and facts["baseline"].get("complete") is True,
@@ -350,7 +409,10 @@ def validate_archive(content, evidence):
 
 
 def verify_environment(evidence, config, run_id):
+    import cap_environment
     env = evidence["environment"]
+    cap_environment.identity(env['name'], env['host'])
+    cap_environment.identity(config.get('environment') or config['host'], config['host'])
     _require(config.get("host") == env["host"]
              and (config.get("environment") or config.get("host")) == env["name"]
              and run_id == evidence["runbook"]["runID"], "environment or Run Book binding changed")

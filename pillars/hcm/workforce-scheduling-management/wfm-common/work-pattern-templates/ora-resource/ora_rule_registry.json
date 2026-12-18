@@ -24,7 +24,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 129
+            "line": 138
           },
           "readiness": {
             "status": "ready",
@@ -51,7 +51,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 73
+            "line": 76
           },
           "readiness": {
             "status": "ready",
@@ -76,7 +76,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 130
+            "line": 139
           },
           "readiness": {
             "status": "ready",
@@ -128,7 +128,7 @@
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 55
+            "line": 56
           },
           "readiness": {
             "status": "ready",
@@ -149,11 +149,11 @@
             "WPT.APPLY_DEFAULTS"
           ],
           "on_failure": "stop",
-          "applies_when": "Before interpreting a generated sample for a business decision or treating any task result as preview-ready",
+          "applies_when": "Before interpreting a generated sample for a business decision or treating any task result as preview-ready; enforce Mandatory Restrictions, including Execution Approval Is Not a Restriction Waiver, and block failed, skipped, unevaluated, or overridden product update/deletion checks",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 247
+            "line": 252
           },
           "readiness": {
             "status": "ready",
@@ -178,7 +178,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 248
+            "line": 253
           },
           "readiness": {
             "status": "ready",
@@ -205,7 +205,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 74
+            "line": 77
           },
           "readiness": {
             "status": "ready",
@@ -219,15 +219,41 @@
           "action_type": "error_handler",
           "execution_route": "local",
           "transitions": {
-            "handled": "WPT.RETURN_ISSUES"
+            "handled": "WPT.FETCH_LOAD_DIAGNOSTICS"
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Any validation, lookup, dependency, defaulting, design, service, approval, or sanitization gate is blocked",
+          "applies_when": "Any validation, lookup, dependency, defaulting, design, service, approval, or sanitization gate is blocked. Classify and retain the failure context, then collect applicable Data Loader diagnostics before terminal disclosure.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 124
+            "line": 136
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WPT.FETCH_LOAD_DIAGNOSTICS",
+          "node_type": "step",
+          "sequence": 75,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "complete": "WPT.RETURN_ISSUES",
+            "unavailable": "WPT.RETURN_ISSUES",
+            "not_applicable": "WPT.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "WPT.HANDLE_ERROR"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Execute retrieve_failed_work_pattern_load_diagnostics for a failed Data Loader status before final disclosure; use not_applicable without external calls for non-load failures; retrieval gaps take unavailable and retain partial evidence",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 78
           },
           "readiness": {
             "status": "ready",
@@ -243,11 +269,11 @@
           "transitions": {},
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "A blocking issue was disclosed in business language with one safe next action",
+          "applies_when": "A blocking issue was disclosed in business language with one safe next action. For a failed load, disclose the matched error details and log links under Error Situations before returning.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 125
+            "line": 137
           },
           "readiness": {
             "status": "ready",
@@ -269,7 +295,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 126
+            "line": 138
           },
           "readiness": {
             "status": "ready",

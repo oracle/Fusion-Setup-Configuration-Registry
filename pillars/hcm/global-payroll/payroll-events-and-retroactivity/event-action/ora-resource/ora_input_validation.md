@@ -43,4 +43,4 @@ Source: developer-provided EventAction-HDL.md, sections Primary Goal, HDL Attrib
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| EA.VALIDATE_INPUT | step | 10 | validate_input | valid->EA.CHECK_DEPENDENCIES;invalid->EA.RETURN_ISSUES | none | stop | Any Event Action HDL request; evaluate Required Groups, Dependency-Aware Validation, and Field Validation |
+| EA.VALIDATE_INPUT | step | 10 | validate_input | valid->EA.CHECK_DEPENDENCIES;invalid->EA.RETURN_ISSUES | EA.CHECK_RELEASE | stop | Any Event Action HDL request; evaluate Required Groups, Dependency-Aware Validation, and Field Validation |

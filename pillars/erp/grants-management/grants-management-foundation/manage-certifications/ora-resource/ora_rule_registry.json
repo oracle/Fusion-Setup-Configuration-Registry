@@ -1,0 +1,233 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_GMS_MANAGE_CERTIFICATIONS",
+      "task_name": "Manage Certifications",
+      "start_node": "CRT.INPUT",
+      "nodes": [
+        {
+          "id": "CRT.INPUT",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "CRT.BASELINE",
+            "issues": "CRT.ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate supplied input shape and independently check names, lengths and supplied dates. Defer absent-field requirements that depend on a successful baseline match. An inspect-only request needs its authorized read scope, not a Create/Update selector",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 31
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CRT.BASELINE",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "complete": "CRT.DEPENDENCIES",
+            "unavailable": "CRT.ISSUES",
+            "incomplete": "CRT.ISSUES",
+            "ambiguous": "CRT.ISSUES",
+            "contract_mismatch": "CRT.ISSUES"
+          },
+          "prerequisites": [
+            "CRT.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate the supplied native acquisition using verify_certification_native_package and find_certification_exact_name, including selected-project binding and actual owner destination-check evidence under Lookup Execution Rules. Missing destination evidence is incomplete; mismatched binding/destination is contract_mismatch; both stop at CRT.ISSUES. Read already acquired evidence locally only; no API request, local writer or substitute lookup",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 64
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CRT.DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "CRT.DEFAULTS",
+            "blocked": "CRT.ISSUES"
+          },
+          "prerequisites": [
+            "CRT.BASELINE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Consume completed local resolver results; confirm task/environment, full native contract and complete definition/language state. Validate retained catalog evidence only on the applicable Create branch. No downstream association is required and no lookup is repeated by this node",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 31
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CRT.DEFAULTS",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "complete": "CRT.DESIGN",
+            "issues": "CRT.ISSUES"
+          },
+          "prerequisites": [
+            "CRT.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Inspection passes verified observations unchanged and creates no proposed values. For configuration, construct resulting values from explicit presence plus baseline. No missing operation input is invented. Confirmed absent Name needs explicit From Date only when creation is permitted. If explicit update-only forbids creation for that absent Name, preserve the omitted creation-only values and continue to CRT.DESIGN so its reconciliation restriction returns CRT.REFERENCE_NOT_FOUND before any creation row is prepared. Other missing required values produce CRT.MISSING_INPUT; never substitute today's date",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 20
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CRT.DESIGN",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "CRT.HANDOFF",
+            "issues": "CRT.ISSUES"
+          },
+          "prerequisites": [
+            "CRT.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Inspection passes verified observations without configuration constraints or proposed changes. For configuration evaluate resulting dates, optional user restrictions, full-row carry-forward and predicted translation effects. Conflicting restrictions or unresolved preservation block dependent preparation; identical values are a native no-change case",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CRT.HANDOFF",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "inspection": "CRT.OBSERVED",
+            "configuration": "CRT.READY",
+            "issues": "CRT.ISSUES"
+          },
+          "prerequisites": [
+            "CRT.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Inspect-only returns verified observations without preparing an import. Configuration returns task-validated resulting values, native member/field contract and preservation expectations to the invoking workflow. If final immutable source/preflight is present, confirm it represents those values before Task Hook preview. This gate does not require or fabricate a later import approval and never submits a load",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 47
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CRT.OBSERVED",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CRT.HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return OBSERVED with complete verified task observations; no configuration submitted",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 48
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CRT.READY",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CRT.HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return READY_FOR_DATA_LOADER with validated values and native artifact contract; no configuration success or import approval is asserted",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 49
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CRT.ISSUES",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return consolidated task issues with the failing rule, original fields/rows, owner, next action and dependent Not assessed checks; no configuration submitted",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 50
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

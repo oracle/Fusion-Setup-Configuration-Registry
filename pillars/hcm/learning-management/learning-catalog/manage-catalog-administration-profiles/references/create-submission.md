@@ -1,8 +1,19 @@
-# Frozen create submission
+# Historical frozen create submission
 
-Use only after cap_create_handoff has returned an exact unapproved preview and
-the user later approves that load. The one approval is core.data-loader's approval;
-there is no additional generic plan approval. Do not use synthetic test fixtures,
+> Historical reference only. The file-based executor is retired and rejects execution.
+> Do not follow the commands or approval/persistence instructions below. Use the
+> [current session route](../../references/session-import.md) with `cap_create_session.evaluate`. Retained old receipts
+> may be inspected for reconciliation; they cannot authorize another load.
+
+Before approval or execution, follow the mandatory [security prerequisite report](security-prerequisites.md). Apply this route’s existing readiness and assessment policy; known denials block, and unverified grants remain explicit. This report adds no execution route or approval authority.
+
+Use only after cap_create_handoff has returned an exact validated preview and
+core.data-loader approval has been obtained. Its policy permits either later
+contextual approval or explicit same-request auto-approval/no-confirmation wording.
+In both cases validate first, preserve the actual authorization source, and bind
+it through the shared approval mechanism to the exact preview, ZIP and target.
+A general plan approval alone is insufficient. There is no additional generic
+plan approval. Do not use synthetic test fixtures,
 raw retrieval readiness or a prior request to manufacture executable evidence.
 
 ## Supported continuation
@@ -58,11 +69,18 @@ ContentId. The pillar adds no automatic retry after uncertain upload/initiation.
 Accepted initiation means submitted, not CAP-created/processed. If saving the
 receipt fails, preserve/report the known returned result and retain recovery
 artifacts. Do not misreport no effects. Shared initiation Markdown is returned
-unchanged; local persistence warnings precede it separately. No automatic status
-polling. For the separately requested status/readback stage, use existing shared
-monitoring and CAP exact read routes. ORA_NEEDS_PROCESSING is pending; null is
+unchanged; local persistence warnings precede it separately. This submission
+helper does not poll. After it returns, the Learning orchestrator follows
+[automatic monitoring](../../../learning-management-common/references/data-loader-monitoring.md) every
+30 seconds through the shared status helper, then CAP exact read routes.
+Honor submit-only and stopped monitoring. ORA_NEEDS_PROCESSING is pending; null is
 unverified. Contributor-state inspection remains limited by its supported route.
 
 After accepted initiation and verified receipt, only the internal shared
 preflight and approved Task Hook envelopes are retired. The approved ZIP, CAP
 preview, durable attempt marker and sanitized receipt remain for reconciliation.
+
+On the next authorized completion verification, use the pillar-local
+[contributor follow-up](verified-creation-follow-up.md). A successful terminal
+load plus matching root readback enables that response; accepted initiation alone
+does not. Do not append the prompt to this command's shared initiation report.

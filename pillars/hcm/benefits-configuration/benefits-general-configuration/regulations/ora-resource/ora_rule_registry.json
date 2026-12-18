@@ -19,11 +19,11 @@
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Validate the operation, object, current per-section date-effectivity and effectiveOf contract, identity, date context, and immutable artifact",
+          "applies_when": "Ignore the DateEffectivity metadata property; ignore supplied Create EffectiveEndDate before validation and normalization under ora_defaulting_rules.md; normalize remaining unambiguous user dates to YYYY-MM-DD under Date Normalization Contract, clarify ambiguity, then validate operation, object, per-section contract, key inputs, and date context; apply parent identity resolution only to changed parent rows; skip regulatoryBodies and translations row identity checks and retain supplied child values under the Child Row Identity Exemption; apply Translation Child Defaults before validating included child rows and verify exact RestAction=PATCH with effectiveOf=RangeMode=CORRECTION only in the prepared source and final DAT; for parent End date (END_DATE), require exact RestAction=PATCH paired with the derived END_DATE effectiveOf in the prepared source and final DAT",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 31
+            "line": 77
           },
           "readiness": {
             "status": "ready",
@@ -44,11 +44,11 @@
             "BEN_REG.VALIDATE_REQUEST"
           ],
           "on_failure": "stop",
-          "applies_when": "Derive operation-specific YYYY-MM-DD effectiveOf only for sections that expose it, omit it elsewhere, apply the confirmed create start-date default, and default an omitted supported Create, Update, or Correction EffectiveEndDate to 4712-12-31",
+          "applies_when": "Always default each included translations child to RestAction=PATCH and effectiveOf=RangeMode=CORRECTION only, replacing supplied values without inheriting parent range directives; derive operation-specific YYYY-MM-DD effectiveOf for parent rows only for sections that expose it, omit it elsewhere, default omitted EffectiveStartDate to today's date for Create, Update, Correction, End date, and Delete (ZAP) without confirmation before validation and lookups, and ignore any supplied Create EffectiveEndDate before validation, notify the user, and proceed; default supported Create rows and omitted Update or Correction EffectiveEndDate to 4712-12-31",
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 22
+            "line": 70
           },
           "readiness": {
             "status": "ready",
@@ -62,18 +62,72 @@
           "action_type": "resolve_dependency",
           "execution_route": "local",
           "transitions": {
-            "ready": "BEN_REG.ENFORCE_DESIGN",
+            "ready": "BEN_REG.RESOLVE_IDENTITY",
             "missing": "BEN_REG.HANDLE_ISSUE"
           },
           "prerequisites": [
             "BEN_REG.APPLY_DEFAULTS"
           ],
           "on_failure": "stop",
-          "applies_when": "Verify Run Book, current sample, date-effective context, and immutable artifact",
+          "applies_when": "Verify Run Book, current sample, applicable parent identity inputs and resolved date-effective context; skip regulatoryBodies and translations row identity checks under ora_input_validation.md; child-only requests need no parent identity lookup",
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
             "line": 25
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_REG.RESOLVE_IDENTITY",
+          "node_type": "decision",
+          "sequence": 32,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "matched": "BEN_REG.LOOKUP_TRANSLATION_LANGUAGES",
+            "not_applicable": "BEN_REG.LOOKUP_TRANSLATION_LANGUAGES",
+            "invalid": "BEN_REG.HANDLE_ISSUE",
+            "unverified": "BEN_REG.HANDLE_ISSUE"
+          },
+          "prerequisites": [
+            "BEN_REG.CHECK_READINESS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Execute resolve_regulation_identity only for changed parent regulation rows on Update/Correction/Delete (ZAP)/End date using exact supplied RegulationId when present, otherwise exact supplied Name as of resolved EffectiveStartDate; validate resolved current-record HDL keys and block unresolved identity before artifact preparation; regulatoryBodies and translations child rows skip identity checks and retain supplied values; child-only requests, Create, and Read/verify are not applicable",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 58
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_REG.LOOKUP_TRANSLATION_LANGUAGES",
+          "node_type": "decision",
+          "sequence": 35,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "matched": "BEN_REG.ENFORCE_DESIGN",
+            "not_applicable": "BEN_REG.ENFORCE_DESIGN",
+            "invalid": "BEN_REG.HANDLE_ISSUE",
+            "unverified": "BEN_REG.HANDLE_ISSUE"
+          },
+          "prerequisites": [
+            "BEN_REG.RESOLVE_IDENTITY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Execute validate_translation_language_names for both supplied translation language-name fields on every child row; all applicable fields must pass before design checks",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 59
           },
           "readiness": {
             "status": "ready",
@@ -87,18 +141,176 @@
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
-            "compliant": "BEN_REG.GATE_EXECUTION",
+            "compliant": "BEN_REG.LOOKUP_NAME",
             "blocked": "BEN_REG.HANDLE_ISSUE"
           },
           "prerequisites": [
-            "BEN_REG.CHECK_READINESS"
+            "BEN_REG.LOOKUP_TRANSLATION_LANGUAGES"
           ],
           "on_failure": "stop",
-          "applies_when": "Enforce object scope, current-sample contract, date-effective derivation, immutable artifact inspection, and destructive-operation controls",
+          "applies_when": "Enforce mandatory object, sample, date-effective, artifact, and destructive-operation controls, applying the regulatoryBodies/translations Child Row Identity Exemption in ora_input_validation.md and preserving supplied child values, including exact translations child RestAction=PATCH and effectiveOf=RangeMode=CORRECTION only; uniqueness remains advisory",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 19
+            "line": 66
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_REG.LOOKUP_NAME",
+          "node_type": "decision",
+          "sequence": 41,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "checked": "BEN_REG.REVIEW_NAME",
+            "unverified": "BEN_REG.REVIEW_NAME",
+            "not_applicable": "BEN_REG.REVIEW_NAME"
+          },
+          "prerequisites": [
+            "BEN_REG.ENFORCE_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Execute find_regulations_by_name for applicable submitted names; read failure yields advisory unverified evidence, never a silent pass",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 60
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_REG.REVIEW_NAME",
+          "node_type": "decision",
+          "sequence": 42,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "clear": "BEN_REG.RECHECK_DECISION",
+            "apply": "BEN_REG.RECHECK_DECISION",
+            "keep": "BEN_REG.RECHECK_DECISION",
+            "skip": "BEN_REG.RECHECK_DECISION",
+            "pending": "BEN_REG.HANDLE_ISSUE"
+          },
+          "prerequisites": [
+            "BEN_REG.LOOKUP_NAME"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Check input uniqueness and application evidence; display Recommendation Presentation Contract and persist exact proposal and decision; clear only when not applicable or no recommendation fails",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 67
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_REG.RECHECK_DECISION",
+          "node_type": "decision",
+          "sequence": 44,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "BEN_REG.RECHECK_TRANSLATION_LANGUAGES",
+            "invalid": "BEN_REG.HANDLE_ISSUE"
+          },
+          "prerequisites": [
+            "BEN_REG.REVIEW_NAME"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Stage only exact displayed selected Apply values; revalidate changed values, metadata, keys, parent current-record user-key validation, dates, and source integrity; Keep as configured and Skip preserve submitted values; duplicate names alone are advisory",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 78
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_REG.RECHECK_TRANSLATION_LANGUAGES",
+          "node_type": "decision",
+          "sequence": 45,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "matched": "BEN_REG.RECHECK_NAME",
+            "not_applicable": "BEN_REG.RECHECK_NAME",
+            "invalid": "BEN_REG.HANDLE_ISSUE",
+            "unverified": "BEN_REG.HANDLE_ISSUE"
+          },
+          "prerequisites": [
+            "BEN_REG.RECHECK_DECISION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Execute validate_translation_language_names on final child values after revalidation; preserve mandatory failure behavior regardless of the advisory Name recommendation decision",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 61
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_REG.RECHECK_NAME",
+          "node_type": "decision",
+          "sequence": 46,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "checked": "BEN_REG.FINAL_WARNINGS",
+            "unverified": "BEN_REG.FINAL_WARNINGS",
+            "not_applicable": "BEN_REG.FINAL_WARNINGS"
+          },
+          "prerequisites": [
+            "BEN_REG.RECHECK_TRANSLATION_LANGUAGES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Execute find_regulations_by_name for final values after revalidation and repeat input uniqueness; preserve failed or incomplete lookup evidence for final warning",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 62
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_REG.FINAL_WARNINGS",
+          "node_type": "decision",
+          "sequence": 47,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "clear": "BEN_REG.GATE_EXECUTION",
+            "acknowledged": "BEN_REG.GATE_EXECUTION",
+            "pending": "BEN_REG.HANDLE_ISSUE"
+          },
+          "prerequisites": [
+            "BEN_REG.RECHECK_NAME"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate final input and application evidence after revalidation; accept only warnings not already acknowledged; advisory failure can proceed after explicit decision and acknowledgement",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 68
           },
           "readiness": {
             "status": "ready",
@@ -112,18 +324,18 @@
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
-            "approved": "BEN_REG.READY_FOR_APPROVAL",
+            "ready": "BEN_REG.READY_FOR_APPROVAL",
             "blocked": "BEN_REG.HANDLE_ISSUE"
           },
           "prerequisites": [
-            "BEN_REG.ENFORCE_DESIGN"
+            "BEN_REG.FINAL_WARNINGS"
           ],
           "on_failure": "stop",
-          "applies_when": "Confirm a data-changing action has current approval bound to the validated artifact and target",
+          "applies_when": "Confirm mandatory checks, final values, recommendation decisions, revalidation, and final warning acknowledgements before core.data-loader handoff; its preview, final artifact preflight, and separate approval remain authoritative",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 26
+            "line": 30
           },
           "readiness": {
             "status": "ready",
@@ -145,7 +357,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 27
+            "line": 31
           },
           "readiness": {
             "status": "ready",
@@ -167,7 +379,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 28
+            "line": 32
           },
           "readiness": {
             "status": "ready",
@@ -187,7 +399,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 29
+            "line": 33
           },
           "readiness": {
             "status": "ready",

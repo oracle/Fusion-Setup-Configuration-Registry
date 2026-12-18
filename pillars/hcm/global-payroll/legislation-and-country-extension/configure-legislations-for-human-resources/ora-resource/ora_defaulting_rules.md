@@ -1,39 +1,30 @@
-# Configure Legislations for Human Resources Defaults
+# Configure Legislations for Human Resources: Create Defaults
 
-This file owns omission behavior for Search, Create preparation and Delete.
-Lookup mechanics and response-to-field mappings belong to ora_reference_lookups.md.
-
-## Standard Defaults
-
-| Field | Default Value | Applies When | Override User Value? | Resolver |
-|---|---|---|---|---|
-| Optional search filters | Absent; do not infer a text, Predefined, or Implemented criterion | Search and a validated optional filter is absent | No | |
-| limit | 25 | Starting any installed-legislation collection traversal; preserve the existing Search page size | No | |
-| offset | 0 | Starting a primary, deletion-target, verification, or declared diagnostic traversal | No | |
-| InstalledLegislationKey | Resolved legCode; this dummy attribute repeats the exact target code | Delete and the draft value is absent after the resolver succeeds | No | resolve_installed_legislation_for_delete |
-| Content-Type | application/vnd.oracle.adf.action+json | Delete and the draft value is absent | No | |
-| REST-Framework-Version | 9 | Delete and the draft value is absent | No | |
-| RestAction | POST | Delete and the draft value is absent; the business operation is an ADF custom action | No | |
-| legislation_name / legCode | No default; require available-legislation selection | Create | No | resolve_available_legislation_for_create |
-| Tax Year Start Date | No default; ask the user for month/day | Create and value absent | No | |
-| Payroll Relationship Rule | Live Meaning Create New Record, whose returned LookupCode must be I | Create and value absent with no pending option-selection request; default candidate already validated | No | resolve_payroll_relationship_rule |
-| Deduction Card - Tax Reporting Unit Association Rule | No default; user must choose from live Meanings | Create and value absent | No | resolve_deduction_card_tru_rule |
-| Default Currency | Sole live default candidate for selected legCode | Create and currency omitted | No | resolve_default_currency |
-| Payroll Relationship Type Mapping | Complete ordered default mapping candidates | Create and mapping input omitted; explicit row edits apply to these defaults | No | resolve_default_relationship_mappings |
-| Explicit mapping replacement | Preserve the supplied final rows, including an explicitly empty list; do not restore removed defaults | Create and user replaces all mappings | No | |
-| Default disclosure | Retain a per-field default_used marker for the final summary; no separate confirmation of omitted defaults | Create | No | |
-
-Search never defaults a business record or code. Delete never defaults legCode:
-it must come from the selected Fusion record. Conflicting constants or a dummy
-key that differs from the selected code fail validation; they are not overwritten.
-For phase=validate_artifact, this node computes expected values in task context
-only; the next node compares the existing archive and rejects omissions or conflicts.
-Pagination after the first page belongs exclusively to ora_reference_lookups.md.
+Defaults initialize a new Create configuration only. Use the resolver definitions in ora_reference_lookups.md and record original state, applied value and resolver evidence. A proposed explicit value is validated before use; an invalid or unresolved override is not replaced by a default. Edit and Read-Only preserve installed values and do not initialize from these defaults.
 
 ## Task Nodes
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| CLHR.SEARCH_DEFAULTS | step | 4 | apply_default | applied->CLHR.ENFORCE_SEARCH_SCOPE;unchanged->CLHR.ENFORCE_SEARCH_SCOPE;invalid->CLHR.ERROR | CLHR.SELECT_OPERATION | stop | Search only; initialize omissions and page-start controls without changing supplied filters |
-| CLHR.DELETE_DEFAULTS | step | 12 | apply_default | applied->CLHR.VALIDATE_DELETE_CONTRACT;unchanged->CLHR.VALIDATE_DELETE_CONTRACT;invalid->CLHR.ERROR | CLHR.RESOLVE_DELETE_TARGET | stop | Delete only after unique target resolution; compute fixed values without changing a prepared immutable archive |
-| CLHR.CREATE_DEFAULTS | step | 63 | apply_default | applied->CLHR.VALIDATE_CREATE_RULE_INPUTS;unchanged->CLHR.VALIDATE_CREATE_RULE_INPUTS;invalid->CLHR.ERROR | CLHR.CREATE_OPTION_REQUEST | stop | Apply only omitted Create values from resolved candidates; preserve invalid explicit values for validation, edited rows and explicit empty replacement; never default date or TRU rule |
+| CLHR.DEFAULTS | step | 320 | apply_default | passed->CLHR.DESIGN;failed->CLHR.ISSUES | CLHR.REQUIRED_INCLUSION | stop | Apply only the documented Create defaults whose conditions hold, including Display Names for protected rows already included by design; other operations preserve their existing resolved state. |
+
+## Standard Defaults
+
+| Field | Default Value | Applies When | Override User Value? | Resolver |
+|---|---|---|---|---|
+| taxYearStartMonth | 01 | Create initialization; the user has not supplied a month. Validate the final month/day pair before completion. | No | |
+| taxYearStartDay | 01 | Create initialization; the user has not supplied a day. Validate the final month/day pair before completion; a changed month never makes an invalid retained day acceptable. | No | |
+| currencyName and currencyCode | The selected legislation's resolved default currency. No fixed country/currency mapping. | Create initialization; no user currency override is present and resolve_legislation_default_currency returned one valid default. A successful empty result supplies no default and leaves explicit currency selection required; a failed or ambiguous lookup supplies no value. | No | resolve_legislation_default_currency |
+| payrollRelationshipRuleCode and payrollRelationshipRule | Default code I and its user-facing Meaning resolved from the current option catalog. | Create initialization; no user override is present. The literal code I does not provide an invented or hardcoded Meaning; resolve both canonical values before completion. | No | resolve_payroll_relationship_rule |
+| deductionCard and deductionCardCode | No default. | Create; the user must explicitly supply or select a valid choice. Do not synthesize a value from sample choices. | No | |
+| Payroll Relationship Type Mapping | Initialize the collection from all rows returned by find_default_relationship_mappings. There is no fixed row count or hardcoded row content. | New Create initialization only. Do not reinitialize after the user changes rows or deliberately leaves the collection empty. Each retained default row still requires its systemPersonTypeCode enrichment through the documented dependency resolver; initialization alone is not completion. | No | find_default_relationship_mappings |
+| Element Classifications initial selection | Initially include rows whose returned Checked is Y. | New Create initialization using the complete resolved catalog. Apply subsequent user selections/removals under design enforcement; do not restore a deliberately removed optional row. | No | find_element_classification_options |
+| elementClassificationDisplayName | elementBaseClassificationName | Create; a row becomes included and has no user-customized Display Name. Display Name is empty while the row is unselected in Create input presentation. Do not use a returned empty catalog DisplayName as the selected-row default. | No | |
+| Payment Types initial selection | Initially include rows whose returned Checked is Y. | New Create initialization using the complete resolved catalog. Apply subsequent user selections/removals under design enforcement; do not restore a deliberately removed optional row. | No | find_payment_type_options |
+| paymentDisplayName | paymentTypeBaseName | Create; a row becomes included and has no user-customized Display Name. The option catalog does not return a Display Name. Display Name is empty while the row is unselected in Create input presentation. | No | |
+| Component Groups initial selection | Initially include rows whose returned Checked is Y. | New Create initialization using the complete resolved catalog. Apply subsequent user selections/removals under design enforcement; do not restore a deliberately removed optional row. | No | find_component_group_options |
+| componentGroupDisplayName | componentGroupBaseName | Create; a row becomes included and has no user-customized Display Name. Display Name is empty while the row is unselected in Create input presentation. | No | |
+| Balance Dimensions initial selection | Include rows whose returned Checked is Y while retaining the protected-suffix rows already included by CLHR.REQUIRED_INCLUSION. The protected-suffix policy is owned by design enforcement. | New Create initialization using the complete resolved catalog. Checked is not the immutability test; initialization must preserve protected rows even when Checked is N, and their Display Name is initialized by the following rule. | No | find_balance_dimension_options |
+| balanceDimensionDisplayName | balanceDimensionBaseName | Create; a row becomes included, including by the protected-suffix design rule, and has no user-customized Display Name. Display Name remains customizable for protected dimensions and is empty while a row is unselected in Create input presentation. | No | |
+| Existing validated user values and custom Display Names | No replacement default. | An explicit valid value or accepted collection edit already exists. Preserve it while the same legislation remains selected; the owning design rules govern a confirmed legislation change and reinitialization. | No | |
+| Installed values in Read-Only and Edit | No Create default applies. | Read-Only or Edit; initialize from installed currentState, retain unchanged values and apply only validated supported proposals. | No | |

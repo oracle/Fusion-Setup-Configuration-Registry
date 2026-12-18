@@ -2,7 +2,7 @@
 
 ## Evidence and version boundary
 
-Reviewed on 2026-10-01 against [WFM-82962](https://jira.oraclecorp.com/jira/browse/WFM-82962)
+Reviewed on 2026-10-01 against the leave-agreement acceptance requirements
 and the supplied Redwood Leave Agreements page. Inspection covered both Add
 patterns, Details, Rules and Reasons, Entitlements, the target-plan drawer,
 the certification drawer, and current Agreement Edit and entitlement Edit. Unsaved drafts were discarded.
@@ -30,11 +30,10 @@ does not accept a caller-selected date.
    Agreement Conversion screenshot shows the Status choices Active, Closed,
    Inactive, and Pending, with Pending selected in the unsaved form. Offer all
    four current choices and resolve the selected meaning through the live
-   status lookup; Pending is the create candidate only when the requester omits
+   status lookup; Active is the FSCR create default only when the requester omits
    Status. Management Type showed read-only User-defined. Offer Legislative Grouping Code and
    Description, then any requested Legislative or Descriptive Information.
-   Resolve defaults in the selected environment and disclose them. Active is
-   an explicit business choice, not the observed create default.
+   Resolve defaults in the selected environment and disclose them. The observed UI selection is historical evidence; the FSCR Active default is an explicit preparation policy and must resolve through the live lookup.
 4. Gather applicable Rules and Reasons: Validation Formula, Denial Reason,
    Withdrawal Reason, Partner Rule, Event Type for Agreement, and Eligibility
    Rule. Formula reveals Eligibility Formula and Enable eligibility override;
@@ -76,7 +75,7 @@ prerequisite/contract gap rather than silently treating it as maternity.
 ## View and review
 
 The inspected existing template exposed Edit and Delete Agreement. Its view
-organized the same four tabs. The reviewed internal REST attribute table maps
+organized the same four tabs. The reviewed REST attribute table maps
 the Description label to `AbsenceAgreementDescription`; its sample PATCH using
 `Description` is inconsistent and must not be copied. The declared full reader
 refreshes current metadata and follows opaque parent/child response links.
@@ -107,7 +106,7 @@ Absence Management functional owners and the Data Loader technical owner.
 
 - "Create a UK partner shared parental leave agreement called Partner leave,
   effective 2026-10-01." Confirm the Agreement pattern and collect the exact
-  Target Plan. Disclose Pending, offer applicable rules/reasons and optional
+  Target Plan. Disclose the lookup-validated Active default, offer applicable rules/reasons and optional
   certifications, and keep the record in draft until the immutable preview.
 - "Create a UK birth conversion using Maternity leave and Statutory maternity
   pay as source, and Shared parental pay as target." Resolve the named source

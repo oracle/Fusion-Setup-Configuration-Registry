@@ -70,6 +70,27 @@ def _repository_relative(path: Path, repository_root: Path) -> str:
     return path.relative_to(repository_root).as_posix()
 
 
+def _contained_guidance_path(path: Path, boundary: Path) -> Path | None:
+    """Resolve scoped guidance before reading; only absent entries may be skipped.
+
+    Authored repository guidance is trusted against concurrent edits while a
+    plan is captured. Existing unsafe or dangling links must fail closed.
+    """
+    try:
+        path.lstat()
+    except FileNotFoundError:
+        return None
+    except OSError as error:
+        raise TaskRuleContractError("Task guidance is unreadable.") from error
+    try:
+        resolved = path.resolve(strict=True)
+    except (OSError, RuntimeError) as error:
+        raise TaskRuleContractError("Task guidance link is invalid or unavailable.") from error
+    if not _inside(resolved, boundary):
+        raise TaskRuleContractError("Task guidance must remain inside its approved directory.")
+    return resolved
+
+
 def _read_json_object(path: Path, description: str) -> Dict[str, Any]:
     try:
         value = json.loads(path.read_text(encoding="utf-8"))
@@ -296,6 +317,7 @@ def resolve_task_rules(
     task_name: str,
     allow_readiness_override: bool = False,
     task_code: str | None = None,
+    scope: str | None = None,
 ) -> Dict[str, Any]:
     """Resolve one task and return its ordered, non-REST rule-resource plan."""
 
@@ -303,7 +325,28 @@ def resolve_task_rules(
     skill_directory, resolved_skill_path = _resolve_skill_location(root, skill_path)
     resolved_task_code = _required_task_code(task_code)
     resource_directory = skill_directory / "ora-resource"
+    localization = None
+    if scope is not None:
+        if (not isinstance(scope, str) or not scope or scope != scope.strip()
+                or any(character not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 _-" for character in scope)):
+            raise TaskRuleContractError("Scope must be one exact, safe country label.")
+        if resolved_skill_path.name != "SKILL.md":
+            raise TaskRuleContractError("Scoped validation requires existing nested task guidance.")
+        scope_directory = _contained_guidance_path(skill_directory / scope, skill_directory)
+        if scope_directory is None or not scope_directory.is_dir():
+            raise TaskRuleContractError("Selected scope guidance is missing.")
+        overlay = _contained_guidance_path(scope_directory / "SKILL.overlay.md", scope_directory)
+        base = _contained_guidance_path(resource_directory, skill_directory)
+        local = _contained_guidance_path(scope_directory / "ora-resource", scope_directory)
+        if overlay is None or not overlay.is_file() or base is None or not base.is_dir() or local is None or not local.is_dir():
+            raise TaskRuleContractError("Scoped validation requires base and selected-country guidance.")
+        localization = {"scope": scope, "base": base, "local": local, "overlay": overlay}
+        resource_directory = local
     registry_path = resource_directory / "ora_rule_registry.json"
+    if localization:
+        registry_path = _contained_guidance_path(registry_path, resource_directory)
+        if registry_path is None or not registry_path.is_file():
+            raise TaskRuleContractError("Selected scope has no authored rule registry.")
     if not resource_directory.is_dir():
         return _skipped_rule_plan(
             repository_root=root,
@@ -321,11 +364,28 @@ def resolve_task_rules(
             task_code=resolved_task_code,
         )
     registry = _read_json_object(registry_path, "ora_rule_registry.json")
+    if localization:
+        if (registry.get("schema_version") != "4.0" or registry.get("kind") != "scoped_task_registry"
+                or registry.get("scope") != scope or registry.get("representation") != "nested"):
+            raise TaskRuleContractError("Selected scope requires its authored scoped task registry.")
+        # Only the authored graph is read here. The LLM reads complete Markdown
+        # sources and verifies declared scope identity and rule composition.
+        registry = {"schema_version": "3.0", "representation": "nested", "tasks": registry.get("tasks")}
+        by_file = {}
+        for folder in (base, local):
+            for supplied in sorted(folder.glob("ora_*.md")):
+                path = _contained_guidance_path(supplied, folder)
+                if path is None or not path.is_file():
+                    raise TaskRuleContractError("Scoped resource must be a contained regular file.")
+                by_file.setdefault(path.name, {"file": path.name, "sourcePaths": []})["sourcePaths"].append(_repository_relative(path, root))
+        layers = list(by_file.values())
+        if not list(local.glob("ora_*.md")):
+            raise TaskRuleContractError("Selected scope has no localized resource files.")
     task = _validated_registry_task(
         registry,
         task_name,
         resolved_task_code,
-        allow_readiness_override=allow_readiness_override,
+        allow_readiness_override=False if localization else allow_readiness_override,
     )
     nodes = _validated_nodes(task)
 
@@ -371,8 +431,12 @@ def resolve_task_rules(
             raise TaskRuleContractError(
                 f"Registry source {filename!r} is not an ora-resource Markdown file."
             )
-        source_path = (resource_directory / filename).resolve(strict=True)
-        if not _inside(source_path, resource_directory.resolve(strict=True)):
+        source_paths = next((item["sourcePaths"] for item in layers if item["file"] == filename), []) if localization else []
+        if localization and not source_paths:
+            raise TaskRuleContractError(f"Scoped rule resource {filename} is missing.")
+        source_path = (root / source_paths[0]).resolve(strict=True) if localization else (resource_directory / filename).resolve(strict=True)
+        approved_directory = localization["base"] if localization and source_path.parent == localization["base"] else resource_directory
+        if not _inside(source_path, approved_directory.resolve(strict=True)):
             raise TaskRuleContractError(
                 f"Rule resource {filename} resolves outside ora-resource."
             )
@@ -381,6 +445,7 @@ def resolve_task_rules(
                 "sequence": min(node["sequence"] for node in file_nodes),
                 "file": filename,
                 "path": _repository_relative(source_path, root),
+                **({"sourcePaths": source_paths} if localization else {}),
                 "nodes": [
                     {
                         "id": node["id"],
@@ -402,6 +467,8 @@ def resolve_task_rules(
     resources.sort(key=lambda item: (item["sequence"], item["file"]))
     return {
         "schemaVersion": SCHEMA_VERSION,
+        **({"scope": localization["scope"], "scopeSkillPath": localization["overlay"].relative_to(root).as_posix(),
+            "resourceLayers": layers} if localization else {}),
         "taskCode": task["task_code"],
         "taskName": task["task_name"],
         "skillPath": _repository_relative(resolved_skill_path, root),
@@ -426,12 +493,15 @@ def resolve_task_rules_from_context(
     task_name: str,
     sequence: int,
     allow_readiness_override: bool = False,
+    scope: str | None = None,
 ) -> Dict[str, Any]:
-    """Resolve task rules only from the project-persisted task context."""
+    """Resolve task identity from context and scope from this execution only."""
     try:
         context = resolve_task_context(task_context_path, task_name, sequence)
     except TaskContextError as error:
         raise TaskRuleContractError(str(error)) from error
+    if scope is not None and (context["skill_path"] is None or Path(str(context["skill_path"])).name != "SKILL.md"):
+        raise TaskRuleContractError("Scoped context requires existing nested task guidance; validation cannot be skipped.")
     if context["skill_path"] is None:
         return {
             "schemaVersion": SCHEMA_VERSION,
@@ -452,8 +522,11 @@ def resolve_task_rules_from_context(
             task_name=str(context["task_name"]),
             allow_readiness_override=allow_readiness_override,
             task_code=str(context["task_code"]),
+            **({"scope": scope} if scope is not None else {}),
         )
     except TaskRuleContractError as error:
+        if scope is not None:
+            raise
         if str(error) == (
             "The supplied Task Context code and name do not match any task in the skill registry."
         ):
@@ -600,6 +673,7 @@ def build_task_preview(
     allow_readiness_override: bool = False,
     task_code: str | None = None,
     now: Callable[[], datetime] | None = None,
+    scope: str | None = None,
 ) -> Dict[str, Any]:
     """Build a preview only after all non-REST rules pass."""
 
@@ -609,6 +683,7 @@ def build_task_preview(
         task_name=task_name,
         allow_readiness_override=allow_readiness_override,
         task_code=task_code,
+        **({"scope": scope} if scope is not None else {}),
     )
     validated_results = _validate_rule_results(
         plan,
@@ -622,6 +697,7 @@ def build_task_preview(
         raise TaskRuleContractError("Preview time must include a timezone.")
     return {
         "schemaVersion": SCHEMA_VERSION,
+        **({"scope": plan["scope"]} if "scope" in plan else {}),
         "taskCode": plan["taskCode"],
         "taskName": plan["taskName"],
         "executionRoute": "data-loader",
@@ -655,6 +731,7 @@ def approve_task_preview(
         raise TaskRuleContractError("Approval time must include a timezone.")
     return {
         "schemaVersion": SCHEMA_VERSION,
+        **({"scope": verified["scope"]} if "scope" in verified else {}),
         "approved": True,
         "approvedAt": approved_at.astimezone(timezone.utc).isoformat().replace(
             "+00:00", "Z"
@@ -670,11 +747,15 @@ def approved_loader_payload(preview: Any, approval: Any) -> Dict[str, Any]:
     verified = verify_preview(preview)
     if not isinstance(approval, dict) or approval.get("approved") is not True:
         raise TaskRuleContractError("An explicit approval record is required.")
-    for field in ("taskCode", "executionRoute"):
+    fields = ("taskCode", "executionRoute")
+    if "scope" in verified:
+        fields += ("scope",)
+    for field in fields:
         if approval.get(field) != verified.get(field):
             raise TaskRuleContractError(f"Approval {field} does not match the preview.")
     return {
         "schemaVersion": SCHEMA_VERSION,
+        **({"scope": verified["scope"]} if "scope" in verified else {}),
         "approved": True,
         "taskCode": verified["taskCode"],
         "taskName": verified["taskName"],

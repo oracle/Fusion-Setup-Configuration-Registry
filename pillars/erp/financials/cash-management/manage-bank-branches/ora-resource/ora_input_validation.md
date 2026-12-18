@@ -41,7 +41,7 @@
 | Check | Required Behavior |
 |---|---|
 | Target member | Write exactly one requested row to `CE_BRANCH_INFORMATION.csv` |
-| Companion member | Preserve `BANK_BRANCH.csv` and do not write the requested row into it |
+| Companion member | Write the same create row to `BANK_BRANCH.csv` in its own column order. Keep it header-only for update. |
 | Structure | Preserve all members, metadata, exact headers, column order, encoding, and one field per header including trailing blanks |
 | Selector | Match only the requested original selector; unrelated duplicates do not block |
 | Candidate | Produce a deterministic requested-only package; do not submit it from this skill |

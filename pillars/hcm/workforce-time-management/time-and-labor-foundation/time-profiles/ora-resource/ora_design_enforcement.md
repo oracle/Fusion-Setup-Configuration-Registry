@@ -1,5 +1,25 @@
 # Time Profiles Design Enforcement
 
+## Mandatory Restrictions
+
+Source: user-directed enforcement of existing update, field-clearing and deletion restrictions, 5 November 2026.
+
+Apply these Design Rules at the skill's Mandatory Restriction Gate, before preparing a payload, DAT, CSV, ZIP, approval preview or provider handoff, and again on resume or changed intent. This is a pre-execution policy check, not a new execution route or permission. Keep existing release-first lookup order and stage-specific evidence requirements. Resolve conditional restrictions only through their already declared lookups; missing evidence blocks the affected preparation, not an otherwise permitted evidence read.
+
+Cite the exact underlying operation or field rule by file, heading and rule/field label; this general policy alone is not the source of a product prohibition. Use the Restriction Sources below and the selected task's declared provider contract. Preserve explicitly supported exceptions, user choices, usage-review approvals and valid field clears. Do not turn a permitted conditional action into a blanket prohibition.
+
+## Restriction Sources
+
+| Source | Restriction Authority |
+|---|---|
+| ../SKILL.md#csv-export-import-and-validation-workflow | Existing task operation scope, route and execution limits; catalog flags alone do not grant CRUD permission |
+| ora_design_enforcement.md#design-rules | Existing task-specific field and operation rules; identify the applicable original row |
+| ora_input_validation.md#required-groups | Existing required groups for the selected operation and field |
+| ora_input_validation.md#field-validation | Existing field validation for the selected operation and field |
+| ora_dependency_readiness.md#dependency-rules | Existing dependency rules for the selected operation and field |
+| ora_error_handling.md#refusal-rules | Existing refusal rules for the selected operation and field |
+| ora_error_handling.md#error-situations | Existing error situations for the selected operation and field |
+
 ## Purpose
 
 Defines mandatory Worker Time Profile design and lifecycle gates before a
@@ -10,6 +30,7 @@ construct payloads, or execute CRUD operations.
 
 | Sequence | Step | What Must Happen |
 |---|---|---|
+| 0 | Enforce mandatory restrictions | Apply the Mandatory Restrictions Design Rules at intake and before preparation; recheck when intent, target or evidence changes. Existing conditional evidence reads retain their declared stage and route. |
 | 1 | Confirm feature availability, operation, identity, and update impact | Before any profile search or configuration activity, verify that Enable Time Profile is effective as Enabled for the current user. When the effective value is unavailable, accept the same option's exact site-level value Y through the Time and Labor Common Manage Profile Options task. Require TIME_PROFILE scope; for existing-record operations search profiles with bounded contains or LIKE matching, select one candidate, and load fresh state through the documented item route. For update or correction, display effective-dated history and current group assignments before the Complete Summary; disclose but do not block on unavailable history. |
 | 2 | Interpret the business requirement and validate guided-process scope | When a Time Profile may be needed, derive the intended population, required Layout Set, required Time Card Period, and applicable optional processing configuration from the plain-language Time and Labor requirement. Treat Get Started selections as step visibility state, not persisted fields. |
 | 3 | Resolve references | Resolve required and selected optional values from their documented value-source services |
@@ -28,6 +49,11 @@ construct payloads, or execute CRUD operations.
 
 | Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
 |---|---|---|---|---|---|
+| An update, field clear or deletion is requested | Blocker | | The requested business effect violates an existing supported-operation, immutable-field, editability, nullability, child-removal or deletion restriction | Block the affected operation before preparation or execution; cite its exact source restriction and offer only documented supported alternatives | No |
+| A restricted change is accompanied by approval or a waiver | Blocker | | User approval, waive and proceed, risk acceptance, administrator authority, a Data Loader waiver, successful Business Object Validation or a readiness override is used to bypass an existing restriction | Reject the waiver; approval and readiness do not expand the task's operation or field permissions | No |
+| A different encoding or operation is proposed for a restricted effect | Blocker | | Null, #NULL, blank input, upsert, child omission or collection replacement, delete-and-recreate, or an alternate skill, API, browser, loader or import route would accomplish the prohibited change | Evaluate the actual effect on the existing record and its children; reject the workaround without converting the operation, resetting identity or history, or silently dropping requested changes | No |
+| Permission or conditional evidence is unresolved | Blocker | | The task or declared provider does not establish permission for the requested effect, or required current evidence cannot be verified | Report the specific capability or evidence gap; use only already declared evidence reads and resume affected preparation only after the existing checks pass | No |
+| A request combines supported and prohibited changes | Blocker | | Preparation omits a rejected change, substitutes a default or retained value, or presents partial work as the complete request | Retain and disclose every requested change and blocker; propose a supported revised scope and wait for the user's explicit choice before preparing it, then apply the existing validation and single provider approval workflow | No |
 | Every request | Blocking |  | Requested scope is not Worker Time Profile of type Time | Use the Time profile type, represented by ProductArea TIME_PROFILE | Input fix |
 | Create, duplicate, or ProfileName update | Blocking |  | ProfileName does not identify a workforce population, policy, or time-entry purpose; or it contains DEV, TEST, UAT, or PROD as a standalone token, regardless of capitalization | Use a meaningful business-purpose name and remove the environment token; do not reject ordinary business words that merely contain the same letters | Input fix |
 | A Time Profile may be needed | Blocking |  | The plain-language Time and Labor requirement has not been interpreted into intended population, required Layout Set, required Time Card Period, and applicable optional processing configuration | Derive the business requirements before dependency resolution; ask for clarification only for unresolved requirements and do not invent values | Input fix |
@@ -64,7 +90,7 @@ construct payloads, or execute CRUD operations.
 | A profileAssignments row is created | Blocking | review_time_profiles_dataloader_metadata | TimeProfileId is absent, nonnumeric, or does not match the new parent local ID for a new or duplicated parent or the verified TimeProfileId for an existing parent | Rebuild the profile-assignment child row with the applicable numeric parent TimeProfileId | Provider fix |
 | An existing calendarEventPayrollElements update or correction is prepared | Blocking | read_worker_time_profile | SetupProfileExtraInformationId, EffectiveStartDate, or EffectiveEndDate is absent from the DAT, or either effective-date field is not YYYY-MM-DD | Rebuild the DAT from the freshly read child values and metadata; serialize both effective-date fields as YYYY-MM-DD | Provider fix |
 | Duplicate | Blocking | read_worker_time_profile | Source identity, status, priority, setup identifiers, or effective dates are retained as identity for the new record | Remove source lifecycle identity and require a new name and start date | Input fix |
-| Delete Changes | Blocking | read_time_profile_history | The action is represented as whole-profile delete, lacks an eligible history row and returned child links, or bypasses the Data Loader provider | Pass the verified delete intent and effective context to core.data-loader for its supported delete mapping | Routing fix |
+| Delete Changes | Blocking | read_time_profile_history | The action is represented as whole-profile delete, lacks an eligible history row and returned child links, lacks one timeProfiles parent context row with verified TimeProfileId and RestAction PATCH, or bypasses the Data Loader provider | Pass the verified parent context, delete intent, and effective context to core.data-loader for its supported delete mapping; never emit parent DELETE | Routing fix |
 | Parent item DELETE is considered | Blocking |  | Service capability is treated as active UI behavior or its cascade rules are invented | Treat it as inactive for this skill until an approved source defines whole-profile deletion | No |
 | Assignment validation is invoked | Blocking |  | validateProfileAssignments is included in ADF batch | Invoke it independently because live describe reports batchEnabled=false | Routing fix |
 | Any item or child operation | Blocking | read_worker_time_profile | A composite path key is invented from finder metadata | Follow returned opaque links | Lookup fix |
@@ -162,4 +188,4 @@ not render an empty child section.
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| TP.DESIGN | decision | 23 | design_enforcement | passed->TP.DATALOADER_METADATA;not_required->TP.DATALOADER_METADATA;blocked->TP.ERROR | TP.DEFAULTS | stop | After validation, reference resolution, all selected-feature prerequisite checks, defaults, and Complete Summary generation complete |
+| TP.DESIGN | decision | 23 | design_enforcement | passed->TP.HISTORY_DELETE_ELIGIBILITY;not_required->TP.HISTORY_DELETE_ELIGIBILITY;blocked->TP.ERROR | TP.DEFAULTS | stop | After validation, reference resolution, all selected-feature prerequisite checks, defaults, and Complete Summary generation complete |

@@ -18,7 +18,7 @@ TASKS = {
     "profiles": ("Touchpoints Profile Options", "Touchpoints profile provider"),
     "checkins": ("Check-In Templates", "Performance Management: Check-In Templates"),
     "feedback": ("Request Feedback Template", "Performance Management: Requested Feedback Template"),
-    "surveys": ("Pulse Surveys", "User: UI configuration and assignment"),
+    "surveys": ("Pulse Surveys", "HCM Tool: Pulse Survey Foundation; user-confirmed rollout"),
     "nudges": ("Nudges", "User: UI configuration"),
 }
 DISPOSITIONS = {"unknown", "configure", "already_configured", "completed", "not_applicable"}

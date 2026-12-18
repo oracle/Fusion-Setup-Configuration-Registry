@@ -7,7 +7,7 @@ pillar: "HCM"
 offering: "Global Payroll"
 functional_area: "Calculation Cards and Calculation Values"
 functional_area_code: "ORA_CALCULATION_CARDS_AND_CALCULATION_VALUES"
-task_code: "SUPPLEMENTAL_PAYROLL_COMPONENTS"
+task_code: "ORA_PAY_MANAGE_COMPONENTS"
 task_name: "Payroll Components"
 parent_skill_id: "hcm.global-payroll.calculation-cards-and-calculation-values"
 available_flag: "Y"
@@ -76,7 +76,7 @@ applicability:
   countries:
     - "All"
   fusion_releases:
-    - "Current Oracle Fusion Cloud release"
+    - "11.13.27.01.0 or later"
 side_effects: []
 required_privileges: []
 ---
@@ -89,7 +89,7 @@ Provides task-specific setup planning, routing, export, import, and validation g
 
 ## Setup Task Skill Contract
 
-- task_code: `SUPPLEMENTAL_PAYROLL_COMPONENTS`
+- task_code: `ORA_PAY_MANAGE_COMPONENTS`
 - task_name: `Payroll Components`
 - parent_skill_id: `hcm.global-payroll.calculation-cards-and-calculation-values`
 - pillar: `HCM`
@@ -101,6 +101,23 @@ Provides task-specific setup planning, routing, export, import, and validation g
 - csv_export_import_supported_flag: `UNKNOWN`
 - source_catalog: `knowledge/setup-task-catalog/effective/setupTasksAll.json`
 
+## Minimum Release Availability
+
+This task requires the exact target environment's current release to be
+**11.13.27.01.0 or later**, inclusive. Before every task-specific operation,
+including calculation-card and reference reads, metadata requests, sample generation,
+export, validation, preparation, preview, or import, execute PCOMP.LOOKUP_RELEASE
+and PCOMP.CHECK_RELEASE from the compiled ora-resource graph. The lookup contract
+is owned by ora-resource/ora_reference_lookups.md; eligibility policy is owned
+by ora-resource/ora_design_enforcement.md.
+
+A lower release makes the task unavailable. Missing, invalid, or failed release
+verification blocks execution. Both paths stop at PCOMP.RELEASE_BLOCKED; no waiver,
+alternate route, or registry-readiness override may bypass eligibility.
+Informational help may explain availability without executing the task. This
+controls FSCR task availability and does not change Fusion server-side API
+permissions.
+
 ## Usage
 
 Use this skill when planning, sequencing, exporting, importing, or validating setup data for `Payroll Components` under `Calculation Cards and Calculation Values`.
@@ -108,13 +125,15 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 ## Setup Task Metadata
 
 - Task name: `Payroll Components`
-- Task code: `SUPPLEMENTAL_PAYROLL_COMPONENTS`
+- Task code: `ORA_PAY_MANAGE_COMPONENTS`
 - Available: `Y`
 - Export/import supported: `UNKNOWN`
 - CSV export/import supported: `UNKNOWN`
 - CSV export/import routing: `not supported`
 
 ## CSV Export, Import, and Validation Workflow
+
+First pass the Minimum Release Availability gate for the exact target environment.
 
 `CSVExportImportSupportedFlag` is `UNKNOWN`, so this task is not marked as CSV export/import supported in the effective setup-task catalog.
 

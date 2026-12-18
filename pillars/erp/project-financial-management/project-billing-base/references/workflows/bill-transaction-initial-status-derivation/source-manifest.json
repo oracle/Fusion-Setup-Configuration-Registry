@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "workflowName": "PrjPjbBillTxnInitialStsDrv",
+  "files": [
+    {
+      "path": "enablement.md",
+      "sha256": "3fc305f51e92afb64f1f3e0c5a6f799a6327d9085d2b4094d6776b80c3ac331f",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-enterprise-context.md",
+      "sha256": "30cce8cfdd75c7543dadd9040a9087c16adeeebf1a6eba536f8bfc75ff99b1ab",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "flexfields/dff.md",
+      "sha256": "3d2b7762a42c7485740c380c570cf13a593fbde1444b497aa975f826fdcd00d3",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "flexfields/kff.md",
+      "sha256": "7702be4428315036f7e7f2bc6268f8d7ba7b645f9379ed6c4f8f309c25c246bb",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/associations.md",
+      "sha256": "5fd0a5f64804d8fdb0c61dda237c4765f54d1cdb6df124a6fdac8e9ba63fd1df",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/attributes/src-bill-transaction.md",
+      "sha256": "e6eb1882a4ea61cd0e9339fbedb8892982aa757f36e8d0b0f5d8085da33d38df",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/objects.md",
+      "sha256": "f40b6680db96743573633a980af646f9863d0f03f33f958315cc606fd1141bfe",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "template-contract.md",
+      "sha256": "01cec3790268493ef1afcd187b8023b236313e20132756393bb8f51a101ab193",
+      "authority": "Navigation and inspection evidence only; not runtime certification"
+    },
+    {
+      "path": "seeded-templates/BillTransactionInitialStatusDerivationRulesTemplate.xlsm",
+      "sha256": "1d24b5ee011750d09899deaaa6080db415c63a5925350fe613adb76820d0da01",
+      "authority": "Bundled derivative with unresolved printer-driver data removed. Pre-cleanup workbook SHA-256 b98088f9a2c0377af30ed6088ff15ff447ccb1f13656cf7f2cead572f1c103bc. Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "test-cases/acceptance-cases.md",
+      "sha256": "e3960dca508c1ffb6bd3c2659c40dc508ae3bd5369362588281db4a2f46fa9e6",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "policy-interpretation.md",
+      "sha256": "f31e186128fba47b05e5313c09506d65cfc712186b2418230a22292bd9c3271b",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "workflow-exceptions.md",
+      "sha256": "34390064b4b90b616937d28547cc1d96ce13ce780aab3bccf00f80c18343faad",
+      "authority": "Navigation and inspection evidence only; not runtime certification"
+    }
+  ],
+  "pathBase": "workflow-directory"
+}

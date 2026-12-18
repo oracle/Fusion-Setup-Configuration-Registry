@@ -62,7 +62,8 @@ FIELDS = {
 }
 
 # IDs were observed in the target export and in the 16-case successful import.
-# Each requested ID must also be present in the supplied current-target export.
+# Additional formats must also be present in the current-target export.
+# Resource Class is built in and still requires the target format-map evidence.
 FORMATS = {
     "Resource Class": "323", "Named Person": "195", "Project Nonlabor Resource": "306",
     "Organization": "205", "Job": "166", "Expenditure Type": "80",
@@ -230,71 +231,52 @@ def read_export(path: Path, environment: str, digest: str, max_age_days: int) ->
     return {name: read_csv(members[name], name) for name in CSV_MEMBERS}, metadata, field("ProcessDate")
 
 
-def one(rows: list[dict[str, str]], where: str) -> dict[str, str]:
-    require(len(rows) == 1, f"{where} must match exactly one row; found {len(rows)}")
-    return rows[0]
+def resolve_translation_context(request: dict[str, Any], source: dict[str, list[dict[str, str]]],
+                                environment: str) -> tuple[list[str], str]:
+    versions = {(r["ORA_PJF_RBS_HEADER.Name"], r["VersionNumber"]) for r in source[VERSION]}
+    require(all((r["ORA_PJF_RBS_HEADER.Name"], r["ORA_PJF_RBS_VERSION.VersionNumber"]) in versions
+                for r in source[VERSION_TRANSLATION]),
+            "version translation has no matching version in the export")
+    observations = [
+        {(string(row["Language"], f"{member}.Language"),
+          string(row["SourceLang"], f"{member}.SourceLang")) for row in source[member]}
+        for member in (HEADER_TRANSLATION, VERSION_TRANSLATION)
+    ]
+    require(observations[0] == observations[1],
+            "header and version translation language metadata disagree")
+    languages = {language for language, _ in observations[0]}
+    source_languages = {source_lang for _, source_lang in observations[0]}
+    require(source_languages <= languages, "translation metadata is missing an observed source language")
+    if "translation_context" in request:
+        context = keys(request["translation_context"], {"languages", "source_language", "evidence"},
+                       {"languages", "source_language", "evidence"}, "translation_context")
+        evidence(context["evidence"], environment, "translation_context.evidence")
+        require(isinstance(context["languages"], list) and context["languages"],
+                "translation_context.languages must be a nonempty list")
+        supplied = [string(value, "translation_context.languages") for value in context["languages"]]
+        source_lang = string(context["source_language"], "translation_context.source_language")
+        require(len(supplied) == len(set(supplied)) and source_lang in supplied,
+                "translation_context must contain unique languages and include its source language")
+        require(not languages or languages == set(supplied),
+                "translation_context languages conflict with the target export")
+        return sorted(supplied), source_lang
+    require(len(source_languages) == 1,
+            "target export does not identify one source language; supply validated translation_context")
+    return sorted(languages), next(iter(source_languages))
 
 
-def select_minimal_template(source: dict[str, list[dict[str, str]]], name: str) -> tuple[dict[str, str], dict[str, str], dict[str, list[dict[str, str]]]]:
-    header = one([r for r in source[HEADER] if r["Name"] == name], "minimal template header")
-    version = one([r for r in source[VERSION] if r["ORA_PJF_RBS_HEADER.Name"] == name], "minimal template version")
-    require(header["RbsType"] == "PLANNING" and not header["EndDateActive"] and
-            version["VersionNumber"] == "1" and version["Name"] == name and
-            version["StartDateActive"] == header["StartDateActive"] and
-            version["StatusCode"] == "FROZEN" and
-            version["CurrentReportingFlag"] == "Y" and not version["SetCode"],
-            "template must be a tested new-planning-style version 1 without a Job Set")
-    expected_header = {"CentrallyControlFlag": "Y", "UseForAllocFlag": "N", "UseForCmtCtrlFlag": "N",
-                       "UseForIcBillingFlag": "N", "AutoAddResFlag": "N", "LaborDisabledFlag": "N",
-                       "EquipmentDisabledFlag": "N", "MaterialDisabledFlag": "N"}
-    require(all(header[k] == v for k, v in expected_header.items()), "template header flags differ from observed UI profile")
-    fmt = [r for r in source[FORMAT] if r["ORA_PJF_RBS_HEADER.Name"] == name]
-    require(len(fmt) == 1 and fmt[0]["ResFormatId"] == "323" and
-            fmt[0]["ORA_PJF_RBS_VERSION.VersionNumber"] == "1",
-            "template must contain only the Resource Class format")
-    elements = [r for r in source[ELEMENT] if r["RbsHeaderName"] == name]
-    require(len(elements) == 5 and {r["OutlineNumber"] for r in elements} == {"0", "1", "2", "3", "4"},
-            "template must have the root and exactly four default class elements")
-    by_outline = {r["OutlineNumber"]: r for r in elements}
-    root = by_outline["0"]
-    require((root["Alias"], root["RbsHeaderName"], root["VersionNumber"],
-             root["OrderNumber"], root["ResourceTypeId"], root["EnabledFlag"],
-             root["RuleFlag"], root["RbsLevel"], root["LeafNodeFlag"],
-             root["UserCreatedFlag"]) ==
-            (name, name, "1", "0", "-1", "Y", "N", "1", "N", "Y"),
-            "template root shape differs")
-    root_fields = {"OutlineNumber", "RbsHeaderName", "VersionNumber", "Alias", "OrderNumber",
-                   "ResourceTypeId", "EnabledFlag", "RuleFlag", "RbsLevel", "LeafNodeFlag",
-                   "UserCreatedFlag"}
-    class_fields = root_fields | {"ResourceClassId", "ResFormatId", "ResourceClassCode", "Name3"}
-    require({key for key, value in root.items() if value} <= root_fields,
-            "template root has unreviewed populated fields")
+def default_elements(name: str) -> list[dict[str, str]]:
+    common = dict.fromkeys(FIELDS[ELEMENT], "")
+    common.update(RbsHeaderName=name, VersionNumber="1", EnabledFlag="Y",
+                  RuleFlag="N", UserCreatedFlag="Y")
+    rows = [dict(common, OutlineNumber="0", OrderNumber="0", Alias=name,
+                 ResourceTypeId="-1", RbsLevel="1", LeafNodeFlag="N")]
     for outline, (alias, code, class_id, curve) in DEFAULT_CLASS_ROWS.items():
-        r = by_outline[outline]
-        require({key for key, value in r.items() if value} <= class_fields,
-                f"template Resource Class element {outline} has unreviewed populated fields")
-        require((r["Alias"], r["RbsHeaderName"], r["VersionNumber"], r["OrderNumber"],
-                 r["ResourceClassCode"], r["ResourceClassId"], r["Name3"],
-                 r["ResourceTypeId"], r["EnabledFlag"], r["RuleFlag"], r["ResFormatId"],
-                 r["RbsLevel"], r["LeafNodeFlag"], r["UserCreatedFlag"])
-                == (alias, name, "1", outline, code, class_id, curve,
-                    "13", "Y", "N", "323", "2", "Y", "Y"),
-                f"template Resource Class element {outline} differs from observed default")
-    trans: dict[str, list[dict[str, str]]] = {}
-    for member in (HEADER_TRANSLATION, VERSION_TRANSLATION):
-        rows = [r for r in source[member] if r["ORA_PJF_RBS_HEADER.Name"] == name]
-        require(rows and len({r["Language"] for r in rows}) == len(rows) and
-                all(r["Name"] == name and r["Language"] and
-                    r["SourceLang"] in {x["Language"] for x in rows} and
-                    (member != VERSION_TRANSLATION or
-                     r["ORA_PJF_RBS_VERSION.VersionNumber"] == "1")
-                    for r in rows),
-                f"{member} translation template is incomplete or inconsistent")
-        trans[member] = rows
-    require({r["Language"] for r in trans[HEADER_TRANSLATION]} ==
-            {r["Language"] for r in trans[VERSION_TRANSLATION]},
-            "header and version translation languages disagree")
-    return header, version, {**trans, ELEMENT: [by_outline[str(i)] for i in range(5)]}
+        rows.append(dict(common, OutlineNumber=outline, OrderNumber=outline, Alias=alias,
+                         ResourceTypeId="13", RbsLevel="2", LeafNodeFlag="Y",
+                         ResFormatId=FORMATS["Resource Class"], ResourceClassCode=code,
+                         ResourceClassId=class_id, Name3=curve))
+    return rows
 
 
 def resolved_job(value: Any, set_code: str, environment: str, where: str) -> dict[str, str]:
@@ -319,9 +301,9 @@ def format_path(label: str) -> list[str]:
 
 
 def validate_and_project(request: dict[str, Any], source: dict[str, list[dict[str, str]]],
-                         environment: str, template_name: str,
+                         environment: str,
                          format_map: dict[str, str]) -> tuple[dict[str, list[dict[str, str]]], list[dict[str, Any]]]:
-    template_header, template_version, template = select_minimal_template(source, template_name)
+    languages, source_language = resolve_translation_context(request, source, environment)
     structures = request["structures"]
     require(isinstance(structures, list) and structures, "structures must contain at least one create request")
     require(len(structures) <= 1000, "batch exceeds 1000 structures")
@@ -381,7 +363,7 @@ def validate_and_project(request: dict[str, Any], source: dict[str, list[dict[st
                 if part not in selected:
                     selected.append(part)
             resources.append(raw_resource)
-        require(all(FORMATS[label] in available_formats for label in selected),
+        require(all(FORMATS[label] in available_formats for label in selected if label != "Resource Class"),
                 f"{where}: current-target export does not evidence every requested format ID")
         require(all(format_map.get(label) == FORMATS[label] for label in selected),
                 f"{where}: same-target label-to-format-ID provenance is missing or conflicts")
@@ -394,36 +376,23 @@ def validate_and_project(request: dict[str, Any], source: dict[str, list[dict[st
                        "OrgEffectiveStartDate": pu_start, "OrgEffectiveEndDate": pu_end, "OrgName": pu_name,
                        "AutoAddResFlag": "N", "LaborDisabledFlag": "N", "EquipmentDisabledFlag": "N",
                        "MaterialDisabledFlag": "N"})
-        # Compare only the observed invariant values; no source unit identity is reused.
-        require(all(header[k] == template_header[k] for k in
-                    ("RbsType", "CentrallyControlFlag", "UseForAllocFlag", "UseForCmtCtrlFlag",
-                     "UseForIcBillingFlag", "AutoAddResFlag", "LaborDisabledFlag",
-                     "EquipmentDisabledFlag", "MaterialDisabledFlag")), "template header invariant mismatch")
         projected[HEADER].append(header)
         version = {key: "" for key in FIELDS[VERSION]}
         version.update({"ORA_PJF_RBS_HEADER.Name": name, "VersionNumber": "1",
                         "CurrentReportingFlag": "Y", "Description": description,
                         "Name": name, "StartDateActive": start, "StatusCode": "FROZEN", "SetCode": set_code})
-        require(version["StatusCode"] == template_version["StatusCode"], "template version invariant mismatch")
         projected[VERSION].append(version)
-        for member in (HEADER_TRANSLATION, VERSION_TRANSLATION):
-            for old in template[member]:
-                translated = dict(old)
-                translated["ORA_PJF_RBS_HEADER.Name"] = name
-                translated["Name"] = name
-                translated["Description"] = description
-                projected[member].append(translated)
+        for language in languages:
+            translated = {"ORA_PJF_RBS_HEADER.Name": name, "Description": description,
+                          "Language": language, "Name": name, "SourceLang": source_language}
+            projected[HEADER_TRANSLATION].append(translated)
+            projected[VERSION_TRANSLATION].append(
+                {**translated, "ORA_PJF_RBS_VERSION.VersionNumber": "1"})
         for label in selected:
             projected[FORMAT].append({"ORA_PJF_RBS_HEADER.Name": name,
                                       "ORA_PJF_RBS_VERSION.VersionNumber": "1",
                                       "ResFormatId": FORMATS[label]})
-        elements = []
-        for old in template[ELEMENT]:
-            row = dict(old)
-            row["RbsHeaderName"] = name
-            if row["OutlineNumber"] == "0":
-                row["Alias"] = name
-            elements.append(row)
+        elements = default_elements(name)
         next_outline = 5
         job_parents: set[str] = set()
         job_children: set[str] = set()
@@ -527,9 +496,10 @@ def validate_and_project(request: dict[str, Any], source: dict[str, list[dict[st
 
 def build(request: dict[str, Any], export_path: Path, max_age_days: int = 1) -> tuple[bytes, dict[str, Any]]:
     keys(request, {"target_environment", "source_export_sha256", "template_rbs_name",
-                   "format_map", "structures"},
-         {"target_environment", "source_export_sha256", "template_rbs_name",
-          "format_map", "structures"}, "request")
+                   "translation_context", "format_map", "structures"},
+         {"target_environment", "source_export_sha256", "format_map", "structures"}, "request")
+    if "template_rbs_name" in request:
+        string(request["template_rbs_name"], "template_rbs_name")
     environment = string(request["target_environment"], "target_environment")
     digest = string(request["source_export_sha256"], "source_export_sha256")
     require(len(digest) == 64 and all(c in "0123456789abcdef" for c in digest),
@@ -544,9 +514,7 @@ def build(request: dict[str, Any], export_path: Path, max_age_days: int = 1) -> 
     require(all(label in FORMATS for label in map_input["values"]),
             "format_map includes an unobserved format label")
     source, metadata, process_date = read_export(export_path, environment, digest, max_age_days)
-    rows, structures = validate_and_project(request, source, environment,
-                                            string(request["template_rbs_name"], "template_rbs_name"),
-                                            map_input["values"])
+    rows, structures = validate_and_project(request, source, environment, map_input["values"])
     output = io.BytesIO()
     with ZipFile(output, "w", compression=ZIP_DEFLATED, compresslevel=9) as archive:
         for member in MEMBERS:

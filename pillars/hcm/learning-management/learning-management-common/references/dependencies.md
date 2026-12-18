@@ -13,19 +13,6 @@ The [effective hierarchy](../../../../../knowledge/setup-task-catalog/effective/
 owns membership, while the [task catalog](../../../../../knowledge/setup-task-catalog/effective/setupTasksAll.json)
 owns task identity and support flags. This is not a fresh taxonomy-site or pod read.
 
-## Authoring reference only
-
-[Global Human Resources Common](../../../global-human-resources/global-human-resources-common/SKILL.md)
-is a structural example, not a Learning dependency. Its functional-area
-manifest, task index, task-level guidance, shared/core service routing and
-workspace output declarations provide the authoring pattern. Use Learning's
-own catalog identities, supported operations and business rules in that pattern.
-Do not route Learning implementation work to GHR or require GHR setup based on
-this reference.
-
-Learning retains its ten task files and shared `ora-resource` rules. Structural
-reuse does not copy GHR's task membership or alter Learning's execution contracts.
-
 ## Shared implementation dependencies
 
 | Dependency | Use only when needed | Required result |
@@ -36,7 +23,7 @@ reuse does not copy GHR's task membership or alter Learning's execution contract
 | [Apps Common](../../../../../core/fusion-api/apps-common/SKILL.md) | Profiles, lookups, value sets or DFFs | Select exactly the owning nested provider below. A known nested provider may be invoked directly under the same contract. |
 | [Data Loader](../../../../../core/data-loader/SKILL.md) | The selected provider explicitly routes an import or registered-object load | Validated immutable artifact, task checks and its own single approval lifecycle. Do not choose this route merely from a catalog flag. |
 | [Role Access Check](../../../../../core/diagnostics/role-access-check/SKILL.md) and [Security Role Guidance](../../../../../shared/best-practices/security-role-guidance/SKILL.md) | Verifying operation access or designing security | Operation-specific evidence; a listed dependency or successful GET does not prove write privilege. |
-| Project state, artifact registry and artifact version services declared in the manifest | Durable implementation work | Sanitized, versioned inventory/proposal/results, a run record and token-usage record in the selected project. Developer regeneration does not create a tenant project. |
+| Project state, artifact registry and artifact version services declared in the manifest | Durable implementation work | Sanitized, versioned inventory/proposal/results, a run record and token-usage record in the selected project. |
 
 These are workflow dependencies, not a requirement to run every provider for
 every request. Select only the applicable operation and read its full contract.
@@ -80,9 +67,13 @@ enabling every Learning profile option or changing a value on every request.
 [Learning Catalog](../../learning-catalog/SKILL.md#execution-contract) already
 declares this provider and task-specific readiness checks. Keep its CAP child
 contract unchanged; Catalog-level dependencies are not blanket CAP prerequisites.
-Learning Assignment, Recommendations and External Providers currently have
-catalog scope but no dedicated consuming skills in this package. Retain their
-profile-option dependency in the [setup inventory](setup-inventory.md), with
+Learning Assignment now has two [authored consuming task skills](../../learning-assignment/SKILL.md)
+with operation-specific contracts. It is Partially available for the qualified
+administrator create matrix in the [delivery contract](delivery-coverage.md):
+required/voluntary, Once/Continuous, course/path/self-paced with released audience shapes. Native Learning Records and other
+unqualified operations retain their blockers.
+Recommendations and External Providers retain advisory catalog entry points.
+Retain each area's profile-option dependency in the [setup inventory](setup-inventory.md), with
 the consuming area, known requirement or unresolved option mapping, evidence,
 owner and next action. Common may assess supported profile settings through
 its existing workflow; a satisfied setting does not establish the missing

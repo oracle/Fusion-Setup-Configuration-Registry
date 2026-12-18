@@ -2,14 +2,17 @@
 
 Use this read-only workflow for an explicit inquiry about a lookup code's creator.
 It reuses [Core Apps Common Lookups](../../../../../../core/fusion-api/apps-common/lookups/SKILL.md)
-and its REST client. It requires no mutation approval and never authorizes a code
-update; code updates are unsupported by this Payables skill.
+and its REST client. The receipt's `CreatedBy` and `isSeedData` answer the creator
+inquiry. An existing code update requires the exact code and reference set in
+the current task export, a known exported `LastUpdatedBy` other than
+`SEED_DATA_FROM_APPLICATION`, and the applicable UI checks in the
+[FSM workflow](fsm-code-create.md).
 
 ## Retrieve through Core
 
-1. Resolve the selected environment and exact parent using the task's
-   [identity workflow](generic-lookups.md#identity-discovery). Keep owning
-   ApplicationId separate from ViewApplicationId; do not assume view 200.
+1. Resolve the selected environment and exact Payables lookup type in view
+   application ID `200` using the [exact parent lookup](generic-lookups.md#exact-parent-resolution).
+   Verify Payables ownership separately from the view application ID.
 2. Follow that parent's actual returned lookupCodes collection link. Check the
    link against the selected trusted environment before sending credentials.
    Use its relative path, never construct opaque parent or child identifiers.
@@ -56,25 +59,31 @@ Save the resolved parent's exact identity in a protected temporary JSON file:
 {"LookupType":"SYNTHETIC_AP_TYPE","ViewApplicationId":200}
 ```
 
-The example is synthetic, not a view default. Then extract the code audit data:
+The example uses a synthetic lookup type. Then extract the code audit data:
 
 ```bash
 python3 pillars/erp/financials/payables/manage-payables-lookups/scripts/lookup_code_audit.py \
   --lookup-type SYNTHETIC_AP_TYPE --view-application-id 200 --lookup-code TEST_CODE \
   --parent-context '<protected-temporary-parent-key.json>' \
   --response-page '<protected-temporary-code-page-0.json>' \
-  --output '<new-protected-code-audit.json>'
+  --project-id '<project-id>' \
+  --output 'project/<project-id>/artifacts/<new-protected-code-audit.json>'
 ```
 
-Repeat response-page for every actual page. The helper makes no HTTP calls.
-RESOLVED returns targetKey, exact CreatedBy and isSeedData. Here isSeedData means
-only equality to SEED_DATA_FROM_APPLICATION, not a universal classification of
-all Oracle-seeded rows. It preserves case and whitespace; a missing,
-null, blank, malformed or overlength creator is unresolved, not false.
-The helper rejects wrong parent bindings, duplicate matches and incomplete paging.
-CODE_NOT_VISIBLE means no exact code was exposed, not verified absence.
-Exit 0 means saved evidence resolved; exit 1 means unresolved or persistence failed.
-Outputs are exclusively created; existing files are not overwritten.
+Save receipts in the selected project's `artifacts/` folder. Choose a new
+filename in an existing directory. Repeat `--response-page` for every actual
+page. The helper runs offline and creates only new output files.
+
+- **Resolved (exit 0).** `RESOLVED` returns `targetKey`, the exact `CreatedBy`
+  with case and whitespace preserved, and `isSeedData`. The flag reports
+  whether `CreatedBy` exactly matches `SEED_DATA_FROM_APPLICATION`.
+- **Code outside visible results (exit 1).** `CODE_NOT_VISIBLE` means the saved
+  responses exposed no exact code. Its existence and creator remain unresolved.
+- **Invalid or incomplete evidence (exit 1).** Missing, null, blank, malformed
+  or overlength `CreatedBy`, a wrong parent binding, duplicate matches, or
+  incomplete paging leaves the creator unresolved.
+- **Receipt write failure (exit 1).** Report the persistence error and use a new
+  writable path in the selected project's `artifacts/` directory.
 
 Keep raw responses and creator-bearing receipts protected and untracked; do not
 copy personal audit values into reusable examples or public diagnostics. The

@@ -70,10 +70,12 @@ Defines task-specific failure classification, disclosure, reconciliation, and re
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
+| POSH.BEST_PRACTICE_DECISION_REQUIRED | terminal | 12 | terminal | none | POSH.BEST_PRACTICE_DECISION | stop | One or more applicable recommendation decisions are missing; return the evidence cards and safe resume context without treating the advisory as a failure or authorizing a mutation |
+| POSH.BEST_PRACTICE_RESTART_REQUIRED | terminal | 13 | terminal | none | POSH.BEST_PRACTICE_DECISION | continue | A recommendation changed the working request; return the exact changed business values and a new request fingerprint, then rerun this same task from its start node so all validation, dependency, lookup, defaulting, and design checks execute again before preview |
 | POSH.POSITION_ROUTE | decision | 3 | execution_gate | position_only->POSH.DONE_POSITION;hierarchy_required->POSH.ANCESTOR;blocked->POSH.ERROR | POSH.DEFAULTS | stop | Delegate a Position create or edit without a parent relationship add or change to Manage Positions; otherwise continue hierarchy processing |
-| POSH.ROUTE | decision | 10 | execution_gate | read_complete->POSH.DONE_READ;loader_ready->POSH.DONE_LOADER;blocked->POSH.ERROR | POSH.DESIGN | stop | Select read completion or the declared Core Data Loader stage and enforce preview, approval, and verification boundaries |
-| POSH.ERROR | step | 11 | error_handler | stopped->POSH.BLOCKED | none | stop | A prior node returns invalid, missing, ambiguous, blocked, failed, partial, timed-out, uncertain, stale, or unverified |
-| POSH.DONE_READ | terminal | 12 | terminal | none | POSH.ROUTE | continue | A complete validated hierarchy was rendered from the selected ancestor |
-| POSH.DONE_LOADER | terminal | 13 | terminal | none | POSH.ROUTE | continue | The exact mutation plan is ready for its declared Core Data Loader stage or completed with fresh verification |
-| POSH.BLOCKED | terminal | 14 | terminal | none | none | stop | The request cannot safely continue without corrected input, access, metadata, source, approval, or reconciliation |
-| POSH.DONE_POSITION | terminal | 15 | terminal | none | POSH.POSITION_ROUTE | continue | Manage Positions owns the create or edit with no parent relationship change |
+| POSH.ROUTE | decision | 14 | execution_gate | read_complete->POSH.DONE_READ;loader_ready->POSH.DONE_LOADER;blocked->POSH.ERROR | POSH.DESIGN | stop | Select read completion or the declared Core Data Loader stage and enforce preview, approval, and verification boundaries |
+| POSH.ERROR | step | 15 | error_handler | stopped->POSH.BLOCKED | none | stop | A prior node returns invalid, missing, ambiguous, blocked, failed, partial, timed-out, uncertain, stale, or unverified |
+| POSH.DONE_READ | terminal | 16 | terminal | none | POSH.ROUTE | continue | A complete validated hierarchy was rendered from the selected ancestor |
+| POSH.DONE_LOADER | terminal | 17 | terminal | none | POSH.ROUTE | continue | The exact mutation plan is ready for its declared Core Data Loader stage or completed with fresh verification |
+| POSH.BLOCKED | terminal | 18 | terminal | none | none | stop | The request cannot safely continue without corrected input, access, metadata, source, approval, or reconciliation |
+| POSH.DONE_POSITION | terminal | 19 | terminal | none | POSH.POSITION_ROUTE | continue | Manage Positions owns the create or edit with no parent relationship change |

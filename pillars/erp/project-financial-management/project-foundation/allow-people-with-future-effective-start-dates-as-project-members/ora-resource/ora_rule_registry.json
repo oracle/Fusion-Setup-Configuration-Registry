@@ -1,0 +1,403 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJF_ALLOW_FUTUREDATED_PEOPLE_PROJECT_MEMBERS_PROFILE_OPT",
+      "task_name": "Allow People with Future Effective Start Dates as Project Members",
+      "start_node": "PJFFUTURE.VALIDATE_INPUT",
+      "nodes": [
+        {
+          "id": "PJFFUTURE.VALIDATE_INPUT",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJFFUTURE.READ_PROFILE",
+            "invalid": "PJFFUTURE.HANDLE_ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate the fixed scope, project and direct profile operation",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFFUTURE.READ_PROFILE",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJFFUTURE.READ_LEVELS",
+            "failure": "PJFFUTURE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "PJFFUTURE.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Execute resolve_future_member_profile",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 32
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFFUTURE.READ_LEVELS",
+          "node_type": "step",
+          "sequence": 3,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJFFUTURE.READ_SITE_COLLECTION",
+            "failure": "PJFFUTURE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "PJFFUTURE.READ_PROFILE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Execute resolve_future_member_levels",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 33
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFFUTURE.READ_SITE_COLLECTION",
+          "node_type": "step",
+          "sequence": 4,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJFFUTURE.READ_SITE_ITEM",
+            "failure": "PJFFUTURE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "PJFFUTURE.READ_LEVELS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Execute resolve_future_member_site_collection",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFFUTURE.READ_SITE_ITEM",
+          "node_type": "step",
+          "sequence": 5,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJFFUTURE.CHECK_DEPENDENCIES",
+            "not_required": "PJFFUTURE.CHECK_DEPENDENCIES",
+            "failure": "PJFFUTURE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "PJFFUTURE.READ_SITE_COLLECTION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Execute resolve_future_member_site_item when the Site collection contains one row",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFFUTURE.CHECK_DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 6,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PJFFUTURE.NORMALIZE_VALUE",
+            "blocked": "PJFFUTURE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "PJFFUTURE.READ_SITE_ITEM"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Check the completed authoritative reads and require a usable Site baseline",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 31
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFFUTURE.NORMALIZE_VALUE",
+          "node_type": "step",
+          "sequence": 7,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "PJFFUTURE.ENFORCE_DESIGN",
+            "blocked": "PJFFUTURE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "PJFFUTURE.CHECK_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Carry the fixed scope and normalize only the expressly supplied value",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 19
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFFUTURE.ENFORCE_DESIGN",
+          "node_type": "step",
+          "sequence": 8,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "PJFFUTURE.CLASSIFY_REQUEST",
+            "blocked": "PJFFUTURE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "PJFFUTURE.NORMALIZE_VALUE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Enforce fixed profile, target, scope and permitted task intent before classification",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 28
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFFUTURE.CLASSIFY_REQUEST",
+          "node_type": "decision",
+          "sequence": 9,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "view": "PJFFUTURE.VIEW_READY",
+            "noop": "PJFFUTURE.NOOP_READY",
+            "update": "PJFFUTURE.READ_PATCH_CAPABILITY",
+            "blocked": "PJFFUTURE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "PJFFUTURE.ENFORCE_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Classify the validated intent against the verified Site baseline",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 37
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFFUTURE.READ_PATCH_CAPABILITY",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJFFUTURE.PREVIEW_GATE",
+            "failure": "PJFFUTURE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "PJFFUTURE.CLASSIFY_REQUEST"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Execute resolve_future_member_patch_capability only for a changed set with an existing Site row",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFFUTURE.PREVIEW_GATE",
+          "node_type": "step",
+          "sequence": 11,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PJFFUTURE.UPDATE_READY",
+            "blocked": "PJFFUTURE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "PJFFUTURE.READ_PATCH_CAPABILITY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require a validated existing-row delta and no unresolved dispatch before handing off to preview and approval",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 18
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFFUTURE.VIEW_READY",
+          "node_type": "terminal",
+          "sequence": 12,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJFFUTURE.CLASSIFY_REQUEST"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the configured Site value or verified absence",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 19
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFFUTURE.NOOP_READY",
+          "node_type": "terminal",
+          "sequence": 13,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJFFUTURE.CLASSIFY_REQUEST"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return verified no-op for the requested value already stored",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 20
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFFUTURE.UPDATE_READY",
+          "node_type": "terminal",
+          "sequence": 14,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJFFUTURE.PREVIEW_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the delta for exact preview and approval. No write has occurred.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 21
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFFUTURE.HANDLE_ERROR",
+          "node_type": "step",
+          "sequence": 15,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "handled": "PJFFUTURE.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Classify the issue and stop before dispatch",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 22
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJFFUTURE.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 16,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJFFUTURE.HANDLE_ERROR"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the issue category, observed stage and safe next action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 23
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

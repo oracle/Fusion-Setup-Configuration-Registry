@@ -20,11 +20,11 @@
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Before preparing an instructor proposal",
+          "applies_when": "Meeting-template batch: a VILT add request with a nested selected template, or an update context selecting a saved Active association for a template-only part; current bound choice and Active template expectation. VILT child add/update: exact instructor, explicit provider/account choices, username/status and existing association selection for update. Root create: person input and rows. Root update: stable existing target and explicit keep/replace intent; block person changes, unsupported fields and clears",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 36
+            "line": 46
           },
           "readiness": {
             "status": "ready",
@@ -48,11 +48,11 @@
             "IN.VALIDATE_INPUT"
           ],
           "on_failure": "stop",
-          "applies_when": "Resolve person, duplicate instructor, optional supplier, Set, and flexfields before proposal",
+          "applies_when": "Meeting-template child: bind exact instructor/person/account/username and current validation choices, reject duplicate template IDs. VILT child add/update: verify exact instructor/person, read configured enabled provider and dependent Active account, refresh explicit choices and current associations; existing parent is not a creation duplicate. Root create: resolve person, duplicates, supplier and configuration. Root update: select an Active instructor, verify retained person, changed Active supplier and Status LOV; preserve Set/DFF",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 49
+            "line": 59
           },
           "readiness": {
             "status": "ready",
@@ -76,11 +76,11 @@
             "IN.RESOLVE_REFERENCES"
           ],
           "on_failure": "stop",
-          "applies_when": "After applicable reference lookups complete",
+          "applies_when": "Meeting-template batch: fresh full request-bound foundations, verified instructor and selected provider/account, current nested REST create fields; an existing association is required only for template-only mode. VILT child add/update: verified existing parent, full current foundations, enabled provider and Active account, qualified child schema and reference contract. Root create: existing reference requirements. Root update: exact identity, fresh access and retained-person visibility, current configuration, changed references and PATCH schema",
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 32
+            "line": 50
           },
           "readiness": {
             "status": "ready",
@@ -102,11 +102,11 @@
             "IN.CHECK_DEPENDENCIES"
           ],
           "on_failure": "stop",
-          "applies_when": "Before displaying the versioned proposal",
+          "applies_when": "Meeting-template batch: one approved create part containing a new VILT account and nested selected template, or one template-only part on the exact existing account; no unrelated root/DFF writes and independent preservation readback. VILT child add/update: duplicate association check, exact captured child-only values, no parent or unrelated-child writes, preservation baseline and separate Core approval. Root create: creation rules. Root update: exact one-row PATCH, no person reassignment, immutable approval and preserved-field/DFF readback",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 33
+            "line": 44
           },
           "readiness": {
             "status": "ready",
@@ -129,11 +129,11 @@
             "IN.ENFORCE_DESIGN"
           ],
           "on_failure": "stop",
-          "applies_when": "Confirm exact proposal and final artifact binding before shared preview; this node does not record or replace the later shared upload approval",
+          "applies_when": "Confirm the exact proposal and route before preview; only the later live Core load approval or exact native batch approval authorizes dispatch",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 44
+            "line": 56
           },
           "readiness": {
             "status": "ready",
@@ -155,7 +155,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 45
+            "line": 57
           },
           "readiness": {
             "status": "ready",
@@ -171,11 +171,11 @@
           "transitions": {},
           "prerequisites": [],
           "on_failure": "continue",
-          "applies_when": "Input, dependency, lookup, design, or approval blocks creation",
+          "applies_when": "Input, dependency, lookup, design, or approval blocks the requested create or update",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 46
+            "line": 58
           },
           "readiness": {
             "status": "ready",
@@ -195,7 +195,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 47
+            "line": 59
           },
           "readiness": {
             "status": "ready",

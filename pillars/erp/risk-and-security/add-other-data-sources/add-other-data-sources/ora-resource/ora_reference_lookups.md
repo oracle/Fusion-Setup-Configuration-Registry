@@ -11,6 +11,7 @@
 | Resolver | Runs When | Source Values | Request Path or URL | Requested Fields | Match Rule | Values to Fill | If No Match or Many Matches |
 |---|---|---|---|---|---|---|---|
 | verify_oci_seeded_source | Resolved source type is OCI and BOSS OAuth readiness is confirmed | Centrally resolved sourceTypeName; OCI for this prerequisite | GET /api/boss/data/objects/ora/riskMgmtRisk/dataIntegration/v1/connectorDefinitions?$filter=creationStatus='COMPLETED' and connectorStatus='ACTIVE' and sourceTypeName='<source_type_name>'&$includeTotalItems=true&$limit=1&$fields=id | items containing id | Only sourceTypeName is dynamic; other parameters remain fixed; encode query values through the approved Core client | Matching id; predefined-source readiness | At least one returned record confirms setup; empty items stops downstream work; failed or malformed responses block readiness |
+| verify_registered_connector | User requests post-setup status, or an uncertain registration needs reconciliation | Retained digits-only connector ID and centrally resolved sourceTypeName | GET /api/boss/data/objects/ora/riskMgmtRisk/dataIntegration/v1/connectorDefinitions?$filter=id='<connector_id>' and sourceTypeName='<source_type_name>'&$includeTotalItems=true&$limit=2&$fields=id,name,sourceTypeName,creationStatus,connectorStatus | id, name, sourceTypeName, creationStatus, connectorStatus | Exactly one record matches the retained ID, approved name and source type; require hasMore=false | Exact connector statuses and readiness evidence | Missing/mismatched identity, incomplete collection or multiple records blocks verification; an empty result remains unresolved; no broadening or registration retry |
 
 ## Lookup Execution Rules
 
@@ -22,6 +23,8 @@
 | The filtered GET returns an empty items array | No ready match was found. Stop and request setup in the Data Integration UI; do not infer that pending connectors are absent. |
 | The request fails, items is missing or malformed, or a record lacks an id | Block readiness. Neither hasMore nor a total count alone establishes setup. |
 | Recovering a newly registered connector | The predefined-source existence check cannot verify the exact registration or authorize recreation; follow the separate registration recovery contract in SKILL.md. |
+| A registration ID was retained | Use the exact ID and source-type verification read, including unfinished records. Require COMPLETED and ACTIVE before a completion handoff; unrelated source records do not need retrieval. |
+| A registration ID was never returned | Use the source-only recovery read in SKILL.md and exact local name matching. Require a complete collection; never use this route as a fallback after a failed exact-ID lookup. |
 
 ## Task Nodes
 

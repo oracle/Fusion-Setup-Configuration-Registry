@@ -4,6 +4,7 @@
 
 - Developer-supplied exported Word document: HCM Config Task UI screenshots and REST calls for BPM based flows.
 - Developer-supplied task-configuration JSON sample for writeTaskConfiguration.
+- Read-only before-and-after task configuration evidence for aggregation, assignee expiration, escalation, and outcome comments. The complete task response is not retained here.
 - [How You Define Approvals for Human Capital Management](https://docs.oracle.com/en/cloud/saas/human-resources/faucf/how-you-define-approvals-for-human-capital-management.html#Managing-Approval-Transactions)
 
 ## Required Groups
@@ -11,7 +12,7 @@
 | Requirement Group | Accepted Fields | If Missing | How to Resolve | Applies When | Resolver |
 |---|---|---|---|---|---|
 | Approval process selection | Exact approval_process name | Return APPROVAL_PROCESS_REQUIRED. | Provide the exact process name used by the approval-options finder. | Every read, preview, or write request |  |
-| Requested configuration scope | Explicit requested changes for notifications, reminders, aggregation, participant actions, or another documented task setting | Return CONFIGURATION_SCOPE_REQUIRED. | State the settings and intended outcomes to configure. | Every preview or write request |  |
+| Requested configuration scope | Explicit requested changes for notifications, reminders, aggregation, participant actions, task priority, or another documented task setting | Return CONFIGURATION_SCOPE_REQUIRED. | State the settings and intended outcomes to configure. | Every preview or write request |  |
 | Complete task configuration | Json containing the complete approved task configuration serialized as a string | Return TASK_CONFIGURATION_JSON_REQUIRED. | Read the current task configuration, retain every unchanged setting, and apply only the approved changes. The internal HCM Config Task export defines the required serialized-object shape; its sample values are not target defaults. | writeTaskConfiguration preview or write requested |  |
 | Commit indicator | commitNeededFlag set to true or false | Default to true only when the requester has not supplied a value. | Supply true or false. | writeTaskConfiguration preview or write requested |  |
 
@@ -38,9 +39,10 @@ additional fields that must remain in the complete serialized configuration.
 | Field Family | Sample-Derived Fields | Validation Guidance | Applies When |
 |---|---|---|---|
 | Participant and outcome controls | allowInitiatorEditParticipants, allowParticipantsEditFutureParticipants, ApprovalPre-conditionsForMandateCommentsBeforeUpdatingOutcomes, allowAllParticipantsRouteTask | Retain the exact current field names and values unless the approved scope explicitly changes them. | Field exists in the current taskLevelConfigMap |
-| Schedule, escalation, reminder, and renewal | dueDateDuration, escalationLevels, expirationDurationAtTask, expirationDurationType, isDueDateEnabled, isReminderEnabled, reminderDuration, reminderRecurrenceTimes, reminderRelativeDate, isExpirationEscalate, isExpirationMoveForward, isExpirationRenewal, renewalTimes | Validate durations as ISO-8601 strings and preserve null versus non-null state and related scheduling flags as returned. | Field exists in the current taskLevelConfigMap |
+| Schedule, escalation, reminder, and renewal | dueDateDuration, escalationLevels, expirationDurationAtTask, expirationDurationAtAssignee, expirationDurationType, isDueDateEnabled, isReminderEnabled, reminderDuration, reminderRecurrenceTimes, reminderRelativeDate, isExpirationEscalate, isExpirationMoveForward, isExpirationRenewal, renewalTimes | Validate durations as ISO-8601 strings and preserve null versus non-null state and related scheduling flags as returned. | Field exists in the current taskLevelConfigMap |
 | Assignment and notification controls | isAssignToUsersManager, isAutoClaimEnabled, isExcludeSaturdayAndSunday, isGroupNotificationConfig, isHideEndUserURL, isMakeNotificationActionable, isNotificationSecured, isOneNotificationPerUserPerAction, isSendTaskAttachmentWithEmail, senderNameSource | Treat each value and type as process-specific. A request to enable one setting, such as auto claim, must not replace neighboring controls with the sample values. | Field exists in the current taskLevelConfigMap |
 | Approval behavior and payload exclusions | isEscalateOrRenewOnlyAtLastAssignee, isSkipUserAsApproverDisabled, isTaskAggregate, UserNamesInPayloadAttributesToSkipForApproval | Preserve the exact current literals and blank-string values unless included in the approved scope. | Field exists in the current taskLevelConfigMap |
+| General-tab task priority | priority | The source read-action example has taskLevelConfigMap.priority as the JSON string 3. Treat 3 as an example, not a default or a universal allowed value. Preserve the target value unless an explicit task-priority change is requested. | Field exists in the current taskLevelConfigMap |
 
 ## Reference-Validated Deadline and Aggregation Literals
 
@@ -62,6 +64,24 @@ The target may have null `dueDateDuration`, `expirationDurationType`,
 enabled; the reference validates their explicit null-to-string transition.
 Preserve every other returned field unchanged.
 
+## Task Configuration Serialization Patterns
+
+These values illustrate how the named settings were serialized in a
+read-only task configuration reference. Apply a row only when its behavior is
+requested and a fresh read confirms the target exposes the named field with
+the expected JSON type. Preserve all unrelated values, including nulls,
+notificationActions, renewal controls, participant edits, auto claim, and
+notification security. If the target uses a different field shape or type,
+stop and resolve that difference before preparing a write.
+
+| Requested behavior | Field | Conditional serialized value | Related fields to review |
+|---|---|---|---|
+| Once per stage aggregation | isTaskAggregate | STAGE as a JSON string | Preserve other aggregation and notification settings. |
+| Expiration at assignee level | expirationDurationAtAssignee | Requested ISO-8601 duration as a JSON string; for two days, P2DT0H0M0S | Review expirationDurationType and expirationDurationAtTask; do not assume they are null. |
+| Escalation on expiration | isExpirationEscalate | true as a JSON string | Preserve isExpirationRenewal unless separately requested. |
+| Requested number of escalation levels | escalationLevels | Requested positive level count as a JSON string; for two levels, 2 | Review the current level value and other escalation controls. |
+| Require comments for both approve and reject | ApprovalPre-conditionsForMandateCommentsBeforeUpdatingOutcomes | "APPROVE:PROVIDE_COMMENTS , REJECT:PROVIDE_COMMENTS " as one JSON string | Preserve the observed separator and trailing space; review notification-action behavior separately. |
+
 ## Field Validation
 
 | Check | What Happens | Applies When | Resolver |
@@ -72,6 +92,12 @@ Preserve every other returned field unchanged.
 | Json retains all root members and all returned accessList, notificationActions, and taskLevelConfigMap members outside the approved diff | Continue to the mutation design gate. Reject a configuration built from the supplied sample alone or a request that omits unchanged target values. | writeTaskConfiguration preview or write requested |  |
 | Each changed notificationActions item retains its required current shape and JSON types | Continue to the mutation design gate. Reject a change that normalizes a current string literal `null`, drops an item property, or changes an unapproved item. | notificationActions change requested |  |
 | Each changed taskLevelConfigMap value retains its current JSON type; duration values remain ISO-8601 durations | Continue to the mutation design gate. Reject type coercion, an invalid duration, or an unapproved neighboring setting change. | task-level setting change requested |  |
+| Once per stage uses the documented aggregation literal | Set isTaskAggregate to the JSON string STAGE only when Once per stage was selected and the target field uses that shape; preserve every other task setting. | Once per stage aggregation is requested |  |
+| Assignee-level expiration uses the assignee duration field | Set expirationDurationAtAssignee to the requested ISO-8601 duration as a JSON string after a fresh target read confirms that field and type. For two days use P2DT0H0M0S. Review expirationDurationType and expirationDurationAtTask; do not replace an existing task-level expiration without separate review. | Expiration at assignee level is requested |  |
+| Escalation level count follows the requested value | Set isExpirationEscalate to the JSON string true and escalationLevels to the requested positive count as a JSON string when the target uses those field types. For two levels use 2; preserve isExpirationRenewal unless separately requested. | Escalation after expiration with a specified level count is requested |  |
+| Required approve and reject comments use one combined field | Set ApprovalPre-conditionsForMandateCommentsBeforeUpdatingOutcomes as one JSON string containing APPROVE:PROVIDE_COMMENTS , REJECT:PROVIDE_COMMENTS and the documented trailing space, after confirming the target field shape. Do not change only one outcome when both were requested. | Comments are required for both approve and reject |  |
+| Task priority report uses the target process value | Report taskLevelConfigMap.priority only when it is present in the freshly parsed readTaskConfiguration result for the exact processId; retain its returned type and identify it as BPM General-tab task priority. If absent, return unavailable from this action, not the example value or approval-rule priority. | Task priority is requested for reporting |  |
+| Task priority update has a target-supported value and field | Require an explicit desired priority that is selectable for the target process and a fresh read containing taskLevelConfigMap.priority. Preserve the current field type; if the target returns a JSON string, serialize the selected value as a JSON string. Change only this member of the complete configuration and do not assume a range or default from the sample. | Task priority update is requested |  |
 | commitNeededFlag is true or false | Continue to the mutation design gate. | writeTaskConfiguration preview or write requested |  |
 
 ## Task Nodes

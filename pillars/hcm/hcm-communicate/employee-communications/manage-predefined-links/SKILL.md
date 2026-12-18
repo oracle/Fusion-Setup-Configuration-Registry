@@ -144,6 +144,13 @@ Use this task metadata when invoking those skills:
 
 
 
+## Prepare setup data for approval
+
+Follow the [setup data session contract](../references/communicate-setup-data-session.md).
+Supported task operations: `link-activate` or `link-rename`.
+The offering-local adapter preserves unchanged Core and this task's business rules.
+Do not use legacy offline artifact builders for live candidate preparation.
+
 ## Inputs
 
 - `implementation_objective`

@@ -104,8 +104,6 @@ No automatic import retry is allowed.
 
 ## Source Basis
 
-- [GROW-8154 FDD v3, AC1–AC7](https://confluence.oraclecorp.com/confluence/pages/viewpage.action?pageId=21882990113)
-- [GROW-8154](https://jira.oraclecorp.com/jira/browse/GROW-8154)
 - Source-verification evidence for the Item Catalog migration root graph and
   provider keys; current source facts require fresh target evidence for
   runtime use.

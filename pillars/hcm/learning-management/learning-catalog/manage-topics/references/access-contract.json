@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "resource": "learningCommunities",
+  "operations": [
+    "read",
+    "create",
+    "update",
+    "category_relationship",
+    "catalog_relationship",
+    "membership",
+    "contribution",
+    "moderation",
+    "skills",
+    "media"
+  ],
+  "scope": "creator",
+  "scope_source": "../../references/community-create-contract.md",
+  "delivered_roles": [
+    {
+      "role": "ORA_WLF_LEARNING_SPECIALIST_JOB",
+      "privilege": "ORA_WLF_MANAGE_CATALOG_LEARNING_COMMUNITY",
+      "operations": [
+        "read",
+        "create",
+        "update"
+      ],
+      "source": "../../references/catalog-access-source-evidence.md#delivered-mappings"
+    },
+    {
+      "role": "ORA_HRC_HUMAN_CAPITAL_MANAGEMENT_INTEGRATION_SPECIALIST_JOB",
+      "privilege": "ORA_WLF_REST_SERVICE_ACCESS_LEARNING_COMMUNITIES",
+      "operations": [
+        "read",
+        "create",
+        "update"
+      ],
+      "source": "../../references/catalog-access-source-evidence.md#delivered-mappings"
+    },
+    {
+      "role": "ORA_WLF_LEARNING_CATALOG_ALL_ITEMS_MANAGEMENT_DUTY",
+      "privilege": "ORA_WLF_MANAGE_ALL_CATALOG_LEARNING_COMMUNITIES",
+      "operations": [
+        "read",
+        "create",
+        "update"
+      ],
+      "source": "../../references/catalog-access-source-evidence.md#delivered-mappings"
+    },
+    {
+      "role": "ORA_WLF_LEARNING_SPECIALIST_JOB",
+      "privilege": "ORA_WLF_MANAGE_CATALOG_LEARNING_COMMUNITY",
+      "operations": [
+        "catalog_relationship"
+      ],
+      "association_operations": [
+        "add",
+        "remove",
+        "feature"
+      ],
+      "source": "../../references/association-access-source-evidence.md"
+    }
+  ],
+  "all_items_privileges": [
+    "ORA_WLF_MANAGE_ALL_CATALOG_LEARNING_COMMUNITIES"
+  ],
+  "default_cap_privileges": [],
+  "note": "Operation recognition is not execution support. Existing route, capability and child gates remain mandatory. Unmapped operations require exact effective-access audit evidence; no cross-resource privilege inference."
+}

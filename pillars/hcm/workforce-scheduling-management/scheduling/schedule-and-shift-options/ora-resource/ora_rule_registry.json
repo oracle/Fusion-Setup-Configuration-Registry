@@ -15,7 +15,8 @@
           "execution_route": "local",
           "transitions": {
             "valid": "SSO.DEPENDENCIES",
-            "invalid": "SSO.ERROR"
+            "load_success": "SSO.READBACK",
+            "invalid": "SSO.FETCH_LOAD_DIAGNOSTICS"
           },
           "prerequisites": [],
           "on_failure": "stop",
@@ -23,7 +24,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 36
+            "line": 60
           },
           "readiness": {
             "status": "ready",
@@ -38,7 +39,7 @@
           "execution_route": "local",
           "transitions": {
             "ready": "SSO.LOOKUP.CURRENT",
-            "blocked": "SSO.ERROR"
+            "blocked": "SSO.FETCH_LOAD_DIAGNOSTICS"
           },
           "prerequisites": [
             "SSO.VALIDATE"
@@ -63,8 +64,8 @@
           "execution_route": "fusion-rest",
           "transitions": {
             "resolved": "SSO.LOOKUP.CONTENT_TYPE",
-            "no_match": "SSO.ERROR",
-            "many_matches": "SSO.ERROR"
+            "no_match": "SSO.FETCH_LOAD_DIAGNOSTICS",
+            "many_matches": "SSO.FETCH_LOAD_DIAGNOSTICS"
           },
           "prerequisites": [
             "SSO.DEPENDENCIES"
@@ -74,7 +75,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 28
+            "line": 41
           },
           "readiness": {
             "status": "ready",
@@ -90,8 +91,8 @@
           "transitions": {
             "resolved": "SSO.LOOKUP.COMMON",
             "not_applicable": "SSO.LOOKUP.COMMON",
-            "no_match": "SSO.ERROR",
-            "many_matches": "SSO.ERROR"
+            "no_match": "SSO.FETCH_LOAD_DIAGNOSTICS",
+            "many_matches": "SSO.FETCH_LOAD_DIAGNOSTICS"
           },
           "prerequisites": [
             "SSO.LOOKUP.CURRENT"
@@ -101,7 +102,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 29
+            "line": 42
           },
           "readiness": {
             "status": "ready",
@@ -117,9 +118,9 @@
           "transitions": {
             "resolved": "SSO.DEFAULTS",
             "not_applicable": "SSO.DEFAULTS",
-            "provider_gap": "SSO.ERROR",
-            "no_match": "SSO.ERROR",
-            "many_matches": "SSO.ERROR"
+            "provider_gap": "SSO.FETCH_LOAD_DIAGNOSTICS",
+            "no_match": "SSO.FETCH_LOAD_DIAGNOSTICS",
+            "many_matches": "SSO.FETCH_LOAD_DIAGNOSTICS"
           },
           "prerequisites": [
             "SSO.LOOKUP.CONTENT_TYPE"
@@ -129,7 +130,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 30
+            "line": 43
           },
           "readiness": {
             "status": "ready",
@@ -144,17 +145,18 @@
           "execution_route": "local",
           "transitions": {
             "applied": "SSO.DESIGN",
-            "not_applicable": "SSO.DESIGN"
+            "not_applicable": "SSO.DESIGN",
+            "blocked": "SSO.FETCH_LOAD_DIAGNOSTICS"
           },
           "prerequisites": [
             "SSO.LOOKUP.COMMON"
           ],
           "on_failure": "stop",
-          "applies_when": "A UI-normalized value is supplied",
+          "applies_when": "An update contains a validated eligible default candidate or a UI-normalized value; never successful-load verification",
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 15
+            "line": 45
           },
           "readiness": {
             "status": "ready",
@@ -169,17 +171,17 @@
           "execution_route": "local",
           "transitions": {
             "pass": "SSO.COMPLETE_SUMMARY",
-            "blocked": "SSO.ERROR"
+            "blocked": "SSO.FETCH_LOAD_DIAGNOSTICS"
           },
           "prerequisites": [
             "SSO.DEFAULTS"
           ],
           "on_failure": "stop",
-          "applies_when": "Any update request",
+          "applies_when": "Any update request; enforce Mandatory Restrictions, including Execution Approval Is Not a Restriction Waiver, and block failed, skipped, unevaluated, or overridden product update/deletion checks",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 62
+            "line": 87
           },
           "readiness": {
             "status": "ready",
@@ -194,7 +196,7 @@
           "execution_route": "local",
           "transitions": {
             "generated": "SSO.EXECUTION_GATE",
-            "blocked": "SSO.ERROR"
+            "blocked": "SSO.FETCH_LOAD_DIAGNOSTICS"
           },
           "prerequisites": [
             "SSO.DESIGN"
@@ -204,7 +206,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 63
+            "line": 88
           },
           "readiness": {
             "status": "ready",
@@ -219,37 +221,17 @@
           "execution_route": "local",
           "transitions": {
             "handed_off": "SSO.DONE",
-            "blocked": "SSO.ERROR"
+            "blocked": "SSO.FETCH_LOAD_DIAGNOSTICS"
           },
           "prerequisites": [
             "SSO.COMPLETE_SUMMARY"
           ],
           "on_failure": "stop",
-          "applies_when": "Hand off the completed summary to the unchanged provider-owned approval process; do not collect, decide, or execute approval in this task",
+          "applies_when": "Hand off the completed summary to the unchanged provider-owned approval process; do not collect, decide, or execute approval in this task; require Mandatory Restrictions (including Execution Approval Is Not a Restriction Waiver) in ora_design_enforcement.md to pass on the requested operation and provider-captured records, never overridden",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 46
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "SSO.ERROR",
-          "node_type": "terminal",
-          "sequence": 10,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [],
-          "on_failure": "stop",
-          "applies_when": "Any failed, blocked, unresolved, invalid, or summary-sanitization outcome",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 47
+            "line": 65
           },
           "readiness": {
             "status": "ready",
@@ -271,7 +253,125 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 48
+            "line": 67
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SSO.READBACK",
+          "node_type": "step",
+          "sequence": 12,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "SSO.VERIFY_SAVED",
+            "no_match": "SSO.FETCH_LOAD_DIAGNOSTICS",
+            "many_matches": "SSO.FETCH_LOAD_DIAGNOSTICS",
+            "read_failed": "SSO.FETCH_LOAD_DIAGNOSTICS"
+          },
+          "prerequisites": [
+            "SSO.VALIDATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Confirmed successful-load verification only",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SSO.VERIFY_SAVED",
+          "node_type": "step",
+          "sequence": 13,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "verified": "SSO.VERIFIED",
+            "blocked": "SSO.FETCH_LOAD_DIAGNOSTICS"
+          },
+          "prerequisites": [
+            "SSO.READBACK"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Compare every approved setting with fresh saved values and return the summary only when all match",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 89
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SSO.VERIFIED",
+          "node_type": "terminal",
+          "sequence": 14,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "SSO.VERIFY_SAVED"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every approved setting matched fresh saved configuration and the verified summary was returned; no mutation performed by verification",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 68
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SSO.FETCH_LOAD_DIAGNOSTICS",
+          "node_type": "step",
+          "sequence": 16,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "complete": "SSO.ERROR",
+            "unavailable": "SSO.ERROR",
+            "not_applicable": "SSO.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "continue",
+          "applies_when": "Execute retrieve_failed_schedule_options_load_diagnostics for a failed Data Loader status before final disclosure; use not_applicable without external calls for non-load failures; retrieval gaps take unavailable and retain partial evidence",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 45
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SSO.ERROR",
+          "node_type": "terminal",
+          "sequence": 17,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Any failed, blocked, unresolved, invalid, or summary-sanitization outcome. For a failed load, disclose the matched error details and log links under Error Situations before returning.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 66
           },
           "readiness": {
             "status": "ready",

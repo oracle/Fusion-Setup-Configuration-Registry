@@ -5,6 +5,8 @@ The validator is local and read-only. It verifies that every subscriber-scoped
 section-property row has exactly one matching content-source relationship and
 that every subscriber-property translation has a matching base property row.
 Explicitly requested subscribers can also be required by exact business key.
+Subscriber assignments and synchronization are supported only for PERSON;
+model profile subscriber rows are rejected even when dependency closure matches.
 """
 
 from __future__ import annotations
@@ -19,6 +21,9 @@ import zipfile
 from collections import Counter
 from pathlib import Path
 from typing import Iterable, Mapping, Sequence
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import profile_input_limits as input_limits
 
 
 CONTENT_SOURCE_MEMBER = "ORA_HRT_PROFILE_TYPE_CONTENT_SOURCE.csv"
@@ -119,6 +124,15 @@ def _require_complete_key(
         )
 
 
+def _require_person_subscriber(profile_type: str, member: str, row_number: int | None = None) -> None:
+    location = f"{member} row {row_number}" if row_number is not None else member
+    if profile_type != "PERSON":
+        raise SubscriberClosureError(
+            f"{location} contains subscriber configuration for {profile_type or '<blank>'}. "
+            "Subscribers and subscriber synchronization apply only to PERSON; model profile subscriber rows are not supported."
+        )
+
+
 def parse_expected_subscriber(value: str) -> tuple[str, str, str, str]:
     """Parse PROFILE_TYPE_CODE,CONTEXT_NAME,SECTION_CONTEXT,SOURCE_CODE."""
 
@@ -145,7 +159,7 @@ def validate_archive(
     """Validate subscriber relationships and return a sanitized result."""
 
     try:
-        with zipfile.ZipFile(archive_path) as archive:
+        with input_limits.open_archive(archive_path, SubscriberClosureError) as archive:
             content_source_member = _archive_member(archive, CONTENT_SOURCE_MEMBER)
             relationship_rows = _read_optional_csv(
                 archive, CONTENT_SOURCE_MEMBER, RELATIONSHIP_FIELDS
@@ -162,6 +176,21 @@ def validate_archive(
         raise SubscriberClosureError(
             f"Unable to read FSM ZIP {archive_path}: {error}"
         ) from error
+
+    # Reject unsupported model rows independently of dependency completeness,
+    # including translations supplied without their relationship/base row.
+    for member, rows, code_field in (
+        (CONTENT_SOURCE_MEMBER, relationship_rows, RELATIONSHIP_FIELDS[0]),
+        (SUBSCRIBER_PROPERTY_MEMBER, property_rows, SUBSCRIBER_FIELDS[0]),
+        (SUBSCRIBER_PROPERTY_TRANSLATION_MEMBER, translation_rows, SUBSCRIBER_FIELDS[0]),
+    ):
+        for row_number, row in enumerate(rows, start=2):
+            _require_person_subscriber(row.get(code_field, ""), member, row_number)
+            for alias in ("HRT_PROFILE_TYPES_B.ProfileTypeCode", "ORA_HRT_PROFILE_TYPE_SECTIONS.ProfileTypeCode", "ProfileTypeCode"):
+                if row.get(alias):
+                    _require_person_subscriber(row[alias], member, row_number)
+    for expected in expected_subscribers:
+        _require_person_subscriber(expected[0], "Expected subscriber")
 
     if (
         property_rows or translation_rows or expected_subscribers

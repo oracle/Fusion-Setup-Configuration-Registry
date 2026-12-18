@@ -1,13 +1,17 @@
 #!/usr/bin/env node
-// Run from a temporary directory linked to the installed spreadsheet runtime.
+// Use the repository's offline Expenses workbook runtime.
 import fs from "node:fs/promises";
+import { constants } from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { FileBlob, SpreadsheetFile, Workbook } from "@oai/artifact-tool";
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { readWorkbookSheets, SpreadsheetFile, Workbook, workbookPython } from "../../scripts/workbook_runtime.mjs";
+import { renderHtmlPreviews } from "./html_preview.mjs";
 
 const [command, ...argv] = process.argv.slice(2);
 if (command === "--help" || !command) {
-  console.log("Usage: intake_workbook.mjs create|read|validate|review --input FILE --output FILE [--catalog intake-fields.json] [--migration-review FILE --migration-model FILE] [--render-prefix PATH] [--render-range A1:H8]");
+  console.log("Usage: intake_workbook.mjs create|read|validate|review --project-root DIR --input FILE --output FILE [--catalog FILE] [--migration-review FILE --migration-model FILE] [--render-prefix PATH] [--render-range A1:H8]");
   process.exit(0);
 }
 const args = {};
@@ -15,6 +19,19 @@ for (let i = 0; i < argv.length; i += 2) {
   if (!argv[i].startsWith("--") || !argv[i + 1]) throw new Error("Expected --option value pairs.");
   args[argv[i].slice(2)] = argv[i + 1];
 }
+if (!args["project-root"] || !args.input || !args.output)
+  throw new Error("--project-root, --input and --output are required.");
+const defaultCatalog = fileURLToPath(new URL("../references/intake-fields.json", import.meta.url));
+const inputs = [args.input, args["migration-review"], args["migration-model"]].filter(Boolean);
+if (args.catalog && args.catalog !== defaultCatalog) inputs.push(args.catalog);
+args.catalog ??= defaultCatalog;
+const outputsToCheck = [args.output];
+if (args["render-prefix"]) {
+  if (command !== "create" && command !== "review")
+    throw new Error("HTML previews are available for create and review.");
+  outputsToCheck.push(args["render-prefix"] + "-0.html");
+}
+await projectOperation("check", { inputs, outputs: outputsToCheck });
 let migrationReview;
 if(args['migration-review'] || args['migration-model']){
   if(!args['migration-review'] || !args['migration-model'] || command==='review')throw new Error('Migration intake requires both --migration-review and --migration-model.');
@@ -27,13 +44,41 @@ if(args['migration-review'] || args['migration-model']){
   if(command==='create' && !bytes.equals(await fs.readFile(args.input)))
     throw new Error('Create the migration workbook from the bound model.');
 }
-if (!args.input || !args.output) throw new Error("--input and --output are required.");
-try { await fs.access(args.output); throw new Error("Refusing to overwrite " + args.output); }
-catch (error) { if (error.code !== "ENOENT") throw error; }
-await fs.mkdir(path.dirname(args.output), {recursive: true});
+async function projectOperation(mode, payload) {
+  const helper = fileURLToPath(new URL("./project_paths.py", import.meta.url));
+  await new Promise((resolve, reject) => {
+    const child = spawn(workbookPython(), ["-I", helper, mode, "--project-root", args["project-root"]], {
+      stdio: ["pipe", "ignore", "inherit"], timeout: 30000,
+    });
+    child.on("error", reject);
+    child.on("close", (code, signal) => {
+      if (code === 0) resolve();
+      else reject(new Error(`Workbook project ${mode} failed (${signal ?? code}).`));
+    });
+    child.stdin.on("error", reject);
+    child.stdin.end(JSON.stringify(payload));
+  });
+}
+function publishLocal(files) {
+  return projectOperation("publish", {files: files.map(([destination, bytes]) => ({
+    path: destination, data: Buffer.from(bytes).toString("base64"),
+  }))});
+}
+async function readReviewMember(directory, member) {
+  if (typeof member !== "string" || !member.endsWith(".csv")
+      || path.basename(member) !== member || member.includes("\\")) {
+    throw new Error("Unsafe review member name.");
+  }
+  const file = await fs.open(path.join(directory, member), constants.O_RDONLY | constants.O_NOFOLLOW);
+  try {
+    if (!(await file.stat()).isFile()) throw new Error("Review member must be a regular file.");
+    return await file.readFile();
+  } finally {
+    await file.close();
+  }
+}
 const norm = value => String(value ?? "").trim().replace(/[*†‡]+$/, "").trim().toLowerCase();
 const present = value => value !== null && value !== undefined && String(value).trim() !== "";
-const excelText = value => typeof value === "string" && value.startsWith("=") ? "'" + value : value;
 const textValue = value => typeof value === "string" && value.startsWith("'=") ? value.slice(1) : value;
 const blankBehaviorChoice = (field, value) => field.key.startsWith("field_behaviors.")
   && typeof value === "string" && value.trim().toLowerCase() === "blank";
@@ -43,16 +88,13 @@ const column = index => {
   while (n) { n--; result = String.fromCharCode(65 + n % 26) + result; n = Math.floor(n / 26); }
   return result;
 };
-function note(wb, sh, address, body) {
-  wb.notes.add({id: sh.name + ":" + address, target:{cell:{sheetName:sh.name, sheetId:sh.sheetId, address}},
-    authorId:"", createdAt:"", body:{plainText:body}});
-}
 function style(sh, row, count, section = false) {
   const r = sh.getRangeByIndexes(row, 0, 1, count);
   r.format = {fill: section ? "#256046" : "#DCEBDC", font:{name:"Arial",size:11,bold:true,color:section?"#FFFFFF":"#173D2A"},
     wrapText:true, verticalAlignment:"center", rowHeight:section?27:82};
 }
 function dateText(value) {
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}T00:00:00$/.test(value)) return value.slice(0, 10);
   if (typeof value === "number") {
     const d = new Date(Date.UTC(1899, 11, 30) + Math.round(value * 86400000));
     return Number.isFinite(d.getTime()) ? d.toISOString().slice(0, 10) : String(value);
@@ -116,7 +158,7 @@ function validateModel(catalog, result) {
       const sourceRow=Number(Object.values(locations)[0]?.match(/\d+$/)?.[0]) || index+catalog.first_data_row;
       const issue=(field,message)=>result.issues.push({sheet:section.sheet_name,row:sourceRow,cell:locations[field]??null,field,message});
       entries.push({section:section.key,record,issue});
-      for(const key of Object.keys(record)) if(!section.fields.some(f=>f.key===key)) issue(key,"Unsupported input field. Card and policy changes are outside this cash-only workflow.");
+      for(const key of Object.keys(record)) if(!section.fields.some(f=>f.key===key)) issue(key,"Unsupported input field.");
       for(const f of section.fields){
         const msg=checkValue(f,record[f.key]);
         if(msg)issue(f.key,msg);
@@ -139,13 +181,20 @@ function validateModel(catalog, result) {
     });
   }
   for(const section of catalog.sections){
-    const identities={templates:['business_unit','name'],types:['template_name','name'],itemizations:['business_unit','template_name','parent_type_name','child_type_name']};
+    const identities={
+      templates:['business_unit','name'],
+      types:['template_name','name'],
+      itemizations:['business_unit','template_name','parent_type_name','child_type_name'],
+      card_mappings:['business_unit','template_name','card_expense_type_code'],
+      project_mappings:['business_unit','template_name','type_name','project_unit'],
+      policy_assignments:['business_unit','template_name','type_name','policy_name','start_date'],
+    };
     const keys=identities[section.key];
     if(!keys)throw new Error('No identity contract for '+section.key);
     const seen=new Set();
     for(const e of entries.filter(e=>e.section===section.key)){
       if(keys.some(k=>!present(e.record[k])))continue;
-      const key=JSON.stringify(keys.map(k=>norm(e.record[k])));
+      const key=JSON.stringify(keys.map(k=>k==='card_expense_type_code'?String(e.record[k]).trim():norm(e.record[k])));
       if(seen.has(key))e.issue(keys.at(-1),'Duplicate record identity. Keep one intended operation per record.');
       seen.add(key);
     }
@@ -154,6 +203,35 @@ function validateModel(catalog, result) {
     const matches=entries.filter(t=>t.section==='templates' && norm(t.record.name)===norm(e.record.template_name));
     if(matches.length>1)e.issue('template_name','Ambiguous parent: Expense Types has no Business Unit. Separate same-named templates into different workbooks.');
     if(matches.length===0)result.pending_checks.push({sheet:'Expense Types',field:'template_name',reason:'Resolve the existing parent and its Business Unit uniquely from the fresh baseline before building.'});
+    if(norm(e.record.project_use)==='no'){
+      for(const field of ['expenditure_type_name','receipt_rules.project_receipt_required']){
+        if(present(e.record[field]))e.issue(field,'Leave blank when disabling Projects.');
+      }
+      result.pending_checks.push({sheet:'Expense Types',field:'project_use',
+        reason:'Verify the existing type has project receipts off and no project-unit exceptions before disabling Projects.'});
+    }else if([e.record.project_use,e.record.expenditure_type_name,e.record['receipt_rules.project_receipt_required']].some(present)){
+      result.pending_checks.push({sheet:'Expense Types',field:'expenditure_type_name',
+        reason:'Verify that Projects is enabled and that its effective default expenditure type is valid on the destination.'});
+    }
+    if(present(e.record.tax_classification_code) && e.record.tax_classification_code!=='Clear'){
+      result.pending_checks.push({sheet:'Expense Types',field:'tax_classification_code',
+        reason:'Verify the exact Expenses tax code for the selected business unit and effective date.'});
+    }
+    if(present(e.record.tax_product_category_code)){
+      const location=e.record['field_behaviors.expense_location'];
+      if(present(location) && location!=='Required')e.issue('tax_product_category_code','Tax Product Category requires Expense Location set to Required.');
+      result.pending_checks.push({sheet:'Expense Types',field:'tax_product_category_code',
+        reason:'Verify the existing type, the effective Required location setting, the exact fiscal classification and active Expenses tax options in the fresh exports.'});
+    }
+  }
+  for(const e of entries.filter(e=>e.section==='templates'
+      && (present(e.record.enable_card_mapping) || present(e.record.fallback_card_expense_type)))){
+    result.pending_checks.push({sheet:'Report Templates',field:'fallback_card_expense_type',
+      reason:'Verify the existing mapping flag and fallback. Activation requires the BU default. Disablement requires a nondefault template with a retained fallback and no mapping rows.'});
+  }
+  for(const e of entries.filter(e=>e.section==='templates' && e.record.default_template_intent==='Yes')){
+    result.pending_checks.push({sheet:'Report Templates',field:'default_template_intent',
+      reason:'Verify the current BU default and that the selected template already has corporate-card mapping enabled.'});
   }
   for(const e of entries.filter(e=>e.section==='itemizations')){
     const owner=e.record.parent_type_name;
@@ -180,6 +258,21 @@ function validateModel(catalog, result) {
     if(e.record.include==='No')e.issue('include','Include No requires a verified FSM deletion contract; row omission does not remove an existing relationship.');
     if(present(e.record.end_date))e.issue('end_date','The exported itemization mapping has no Effective End Date column; end-dating and Clear are not supported for this relationship.');
   }
+  for(const e of entries.filter(e=>e.section==='card_mappings')){
+    if(e.record.automatic_itemization==='No' && present(e.record.default_itemization_type_name)){
+      e.issue('default_itemization_type_name','Set a default expense type only when Automatic Itemization is Yes.');
+    }
+    result.pending_checks.push({sheet:'Corporate Card Mappings',field:'card_expense_type_code',
+      reason:'Verify the enabled lookup code, the existing card-enabled template, and its expense-type references.'});
+  }
+  for(const e of entries.filter(e=>e.section==='project_mappings')){
+    result.pending_checks.push({sheet:'Project Unit Exceptions',field:'project_unit',
+      reason:'Check the existing project-enabled expense type and confirm this unit/expenditure type pair in the same BU’s fresh export.'});
+  }
+  for(const e of entries.filter(e=>e.section==='policy_assignments')){
+    result.pending_checks.push({sheet:'Expense Policy Assignments',field:'policy_name',
+      reason:'Confirm the active policy, expense type category, assignment identity and dates in the fresh exports.'});
+  }
   result.status=result.issues.length?'needs_correction':entries.length?'local_shape_valid':'needs_input';
   if(!entries.length)result.issues.push({field:'workbook',message:'No populated records. Provide at least one row in the V3 workbook.'});
   return result;
@@ -198,31 +291,30 @@ if (command === "create") {
     const records=model.blocks.filter(b=>b.section===section.key).flatMap(b=>b.rows.map(r=>Object.values(r).some(present)?{...r}:{}));
     const width=section.fields.length, count=Math.max(catalog.entry_rows,records.length);
     sh.getRangeByIndexes(0,0,1,Math.min(6,width)).merge();
-    sh.getCell(0,0).values=[[section.title]];
+    sh.getRange("A1").values=[[section.title]];
     sh.getRangeByIndexes(0,0,1,width).format={fill:'#595959',font:{name:'Arial',size:11,bold:true,color:'#FFFFFF'},rowHeight:27};
     for(const [r,text,height] of [[1,section.description,86],[2,'* Required for every populated row. † Required if the fresh target export identifies a new record. ‡ Conditionally required. Existing-record blanks mean unchanged; Clear removes a nullable value. Blank rows are ignored.',42]]){
       // Keep the merged instruction block within six columns. Wider merged
       // cells can render as a blank overlay in Excel for these wide tables.
       sh.getRangeByIndexes(r,0,1,Math.min(6,width)).merge();
-      sh.getCell(r,0).values=[[text]];
+      sh.getRange("A"+(r+1)).values=[[text]];
       sh.getRangeByIndexes(r,0,1,width).format={wrapText:true,verticalAlignment:'center',rowHeight:height};
     }
     sh.getRangeByIndexes(3,0,1,width).values=[section.fields.map(f=>f.label+({always:'*',create:'†',conditional:'‡'}[f.requiredFor]??''))];
     for(let c=0;c<width;c++){
       const field=section.fields[c],range=sh.getRangeByIndexes(4,c,count,1);
-      note(wb,sh,column(c)+'4',field.note);
+      sh.addNote(column(c)+'4',field.note);
       range.setNumberFormat(field.kind==='date'?'yyyy-mm-dd':field.kind==='number'?'0.########':'@');
       if(field.options)range.dataValidation={rule:{type:'list',values:field.options},errorAlert:{style:'stop',title:'Choose a listed value',message:'Select a listed value or leave blank when applicable.'}};
       for(let r=0;r<records.length;r++){
         const record=records[r];
         if(Object.keys(record).some(k=>!section.fields.some(f=>f.key===k)))throw new Error('Unmapped display fields.');
         let v=normalizedInputValue(field,record[field.key]??null);
-        if(field.kind==='date' && typeof v==='string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !checkValue(field,v))v=new Date(v+'T00:00:00Z');
-        sh.getCell(r+4,c).values=[[excelText(v)]];
+        if(field.kind==='date' && typeof v==='string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !checkValue(field,v))v=Date.parse(v+'T00:00:00Z')/86400000+25569;
+        sh.getRangeByIndexes(r+4,c,1,1).values=[[v]];
       }
     }
-    sh.getRangeByIndexes(0,0,count+4,width).format.font.name='Arial';
-    sh.getRangeByIndexes(0,0,count+4,width).format.font.size=11;
+    sh.getRangeByIndexes(4,0,count,width).format.font={name:'Arial',size:11};
     sh.getRangeByIndexes(0,0,count+4,width).format.columnWidth=25;
     sh.getRangeByIndexes(0,0,count+4,1).format.columnWidth=34;
     sh.getRangeByIndexes(4,0,count,width).format.rowHeight=26;
@@ -240,21 +332,28 @@ if (command === "create") {
     result=JSON.parse(await fs.readFile(args.input,'utf8'));
   }else{
     if(path.extname(args.input).toLowerCase()!=='.xlsx')throw new Error('Provide the V3 .xlsx workbook, not a macro-enabled or other file format.');
-    wb=await SpreadsheetFile.importXlsx(await FileBlob.load(args.input));
-    const names=wb.worksheets.items.map(s=>s.name);
-    if(names.includes('Project Expenditure Mappings'))throw new Error('Project Expenditure Mappings is not part of the current workbook: Projects is disabled for this import flow.');
-    if(names.length!==catalog.sections.length || catalog.sections.some(s=>!names.includes(s.sheet_name)))throw new Error('Provide the current workbook with its required named sheets.');
+    const sheets=readWorkbookSheets(await fs.readFile(args.input));
+    const names=sheets.map(s=>s.name);
+    const sheetNames=section=>[section.sheet_name,...(section.aliases??[])];
+    if(names.includes('Project Expenditure Mappings'))throw new Error('Project Expenditure Mappings is a legacy sheet. Use the current Project Unit Exceptions sheet.');
+    if(names.some(name=>!catalog.sections.some(s=>sheetNames(s).includes(name)))
+      || catalog.sections.some(s=>!s.optionalSheet&&!sheetNames(s).some(name=>names.includes(name)))){
+      throw new Error('Provide the current workbook with its required named sheets.');
+    }
     result={schema_version:catalog.schema_version,blocks:[],source_issues:[]};
     for(const section of catalog.sections){
-      const sh=wb.worksheets.getItem(section.sheet_name),range=sh.getUsedRange();
-      const values=range.values,formulas=range.formulas;
+      const supplied=sheetNames(section).filter(name=>names.includes(name));
+      if(supplied.length>1)throw new Error('Use only one worksheet for '+section.title+'.');
+      if(!supplied.length)continue;
+      const sh=sheets.find(sheet=>sheet.name===supplied[0]);
+      const {values,formulas}=sh;
       const cells=values[catalog.header_row-1]??[];
       const headers=cells.map(v=>section.fields.find(f=>norm(f.label)===norm(v)));
       if((formulas[catalog.header_row-1]??[]).some(present))result.source_issues.push({sheet:sh.name,cell:'A4',message:'Formula headers are not accepted. Use the unchanged V3 header row.'});
       const known=headers.filter(Boolean).map(f=>f.key);
       if(new Set(known).size!==known.length)throw new Error('Duplicate field header in '+sh.name);
       for(let c=0;c<cells.length;c++)if(present(cells[c])&&!headers[c])result.source_issues.push({sheet:sh.name,cell:column(c)+'4',message:'Unsupported header: '+cells[c]});
-      for(const f of section.fields)if(!known.includes(f.key))result.source_issues.push({sheet:sh.name,cell:'A4',field:f.key,message:'Missing V3 field header.'});
+      for(const f of section.fields)if(!f.optionalHeader&&!known.includes(f.key))result.source_issues.push({sheet:sh.name,cell:'A4',field:f.key,message:'Missing V3 field header.'});
       const block={section:section.key,operation:'target-resolved',rows:[],source_cells:[]};
       result.blocks.push(block);
       for(let row=catalog.first_data_row-1;row<values.length;row++){
@@ -286,11 +385,13 @@ if (command === "create") {
       mapping_sha256:migrationReview.mapping_sha256,source_status:migrationReview.status,import_ready:false};
   }
   validateModel(catalog,result);
-  await fs.writeFile(args.output,JSON.stringify(result,null,2)+'\n',{flag:'wx'});
+  await publishLocal([[args.output, JSON.stringify(result, null, 2) + "\n"]]);
   console.log(JSON.stringify({status:result.status,blocks:result.blocks.length,issues:result.issues.length,pending_checks:result.pending_checks.length}));
   process.exit(0);
 } else if(command==="review"){
   const manifest=JSON.parse(await fs.readFile(args.input,"utf8"));
+  const reviewDirectory = path.dirname(await fs.realpath(args.input));
+  await projectOperation("check", { inputs: [manifest.candidate.zip], outputs: [] });
   const zipHash=crypto.createHash("sha256").update(await fs.readFile(manifest.candidate.zip)).digest("hex");
   if(zipHash!==manifest.candidate.sha256) throw new Error("Candidate changed after CSV review extraction.");
   wb=Workbook.create();
@@ -302,8 +403,7 @@ if (command === "create") {
   style(index,2,3);
   for(let i=0;i<manifest.csvs.length;i++){
     const entry=manifest.csvs[i];
-    if(path.basename(entry.member)!==entry.member) throw new Error("Unsafe review member name.");
-    const content=await fs.readFile(path.join(path.dirname(args.input),entry.member));
+    const content=await readReviewMember(reviewDirectory, entry.member);
     if(crypto.createHash("sha256").update(content).digest("hex")!==entry.sha256) throw new Error("Review CSV changed: "+entry.member);
     const name=String(i+1).padStart(2,"0")+" "+entry.member.replace(/\.csv$/i,"").slice(0,28);
     const sh=wb.worksheets.add(name);
@@ -316,18 +416,15 @@ if (command === "create") {
     if(rows.length!==entry.row_count+1 || rows.some(r=>r.length!==entry.columns.length) || JSON.stringify(rows[0])!==JSON.stringify(entry.columns))
       throw new Error("Review manifest grid mismatch: "+entry.member);
     const range=sh.getRangeByIndexes(0,0,rows.length,entry.columns.length);
-    range.setNumberFormat("@");range.values=rows.map(r=>r.map(excelText));
+    range.setNumberFormat("@");range.values=rows;
     range.format.font={name:"Arial",size:11};range.format.wrapText=true;
     for(let col=0;col<entry.columns.length;col++){
       const width=Math.max(18,Math.min(48,rows.reduce((max,r)=>Math.max(max,r[col].length),0)+2));
       sh.getRangeByIndexes(0,col,rows.length,1).format.columnWidth=width;
     }
-    range.format.autofitRows();
+    range.format.rowHeight=26;
     style(sh,0,entry.columns.length);
     sh.freezePanes.freezeRows(1);
-    const actual=range.values;
-    if(rows.some((r,ri)=>r.some((value,ci)=>actual[ri][ci]!==value && actual[ri][ci]!==excelText(value))))
-      throw new Error("Review values changed in workbook: "+entry.member);
     index.getRangeByIndexes(i+3,0,1,3).values=[[entry.member,entry.row_count,name]];
   }
   index.showGridLines=false;index.getRange("A1:C"+(manifest.csvs.length+3)).format.columnWidth=38;
@@ -336,12 +433,17 @@ if (command === "create") {
 
 wb.recalculate();
 const errors=await wb.inspect({kind:"match",searchTerm:"#REF!|#DIV/0!|#VALUE!|#NAME\\?|#NUM!|#SPILL!|#CALC!",options:{useRegex:true,maxResults:20}});
+const exported = await SpreadsheetFile.exportXlsx(wb);
+const outputs = [];
 if(args["render-prefix"]){
-  for(let i=0;i<wb.worksheets.items.length;i++){
-    const sh=wb.worksheets.getItemAt(i);
-    const preview=await wb.render({sheetName:sh.name,range:args["render-range"] ?? (command==="create"?"A1:G45":"A1:F8"),scale:1,format:"png"});
-    await fs.writeFile(args["render-prefix"]+"-"+i+".png",new Uint8Array(await preview.arrayBuffer()));
-  }
+  const range = args["render-range"] ?? (command === "create" ? "A1:G45" : "A1:F8");
+  const previews = renderHtmlPreviews(exported.data, wb, range, command);
+  outputs.push(...previews.map((html, i) => [args["render-prefix"] + "-" + i + ".html", html]));
 }
-await (await SpreadsheetFile.exportXlsx(wb)).save(args.output);
-console.log(JSON.stringify({status:"written",sheets:wb.worksheets.items.length,output:args.output,formula_scan:errors.ndjson}));
+outputs.push([args.output, exported.data]);
+for (const sidecar of exported.sidecars || []) {
+  if (sidecar.pathSuffix !== ".inspect.ndjson") throw new Error("Unsupported workbook sidecar.");
+  outputs.push([args.output + sidecar.pathSuffix, sidecar.data]);
+}
+await publishLocal(outputs);
+console.log(JSON.stringify({status:"written",sheets:wb.sheets.size,output:args.output,formula_scan:errors.ndjson}));

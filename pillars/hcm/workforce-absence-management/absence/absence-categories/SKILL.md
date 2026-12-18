@@ -1,7 +1,7 @@
 ---
 skill_id: "hcm.workforce-absence-management.absence.absence-categories"
 name: "Absence Categories Setup Task Guidance"
-description: "Provides task-specific setup guidance for Absence Categories under the Absence functional area."
+description: "Provides task-specific setup guidance for Absence Categories under the Absence functional area. Routes DFF definition configuration to the common Absence DFF task."
 layer: "pillar"
 pillar: "HCM"
 offering: "Workforce Absence Management"
@@ -19,24 +19,33 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "HCM workforce absence management pillar team"
-version: "1.0.0"
+version: "1.3.2"
 inputs:
+  - "fusion_environment_context"
   - "implementation_objective"
   - "project_context"
   - "setup_task_scope"
   - "setup_data_artifacts"
 outputs:
+  - "redwood_profile_readiness"
   - "setup_task_plan"
   - "setup_data_routing"
   - "validation_checkpoints"
   - "skill_run_record"
   - "token_usage_record"
 depends_on:
+  - "core.fusion-api.apps-common"
+  - "core.fusion-api.apps-common.profile-options"
+  - "hcm.workforce-absence-management.absence-management-common.manage-descriptive-flexfields"
   - "shared.setup-export.task-level-export"
   - "shared.validation.setup-data-validator"
   - "shared.validation.reference-data-validator"
   - "core.data-loader"
+  - "core.fusion-api.rest-api-client"
 uses_core:
+  - "core.fusion-api.rest-api-client"
+  - "core.fusion-api.apps-common"
+  - "core.fusion-api.apps-common.profile-options"
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
   - "core.project-mgmt.project-state-manager"
@@ -84,15 +93,87 @@ applicability:
     - "All"
   fusion_releases:
     - "Current Oracle Fusion Cloud release"
-side_effects: []
-required_privileges: []
+side_effects:
+  - "Reads the configured Redwood Site profile; separately approved enablement creates or updates only its Site value through the core Profile Options provider."
+  - "After exact approval, deletes only a selected category/type association's full effective-dated history through the declared association-ZAP REST adapter."
+required_privileges:
+  - "Authorized Absence Categories setup maintenance access for association deletion; verify the selected principal can maintain the selected category before approval."
+  - "Access to read the selected profile definition and configured Site value."
+  - "FND_APP_MANAGE_ALL_PROFILE_VALUES_PRIV only when separately approved Site enablement is required."
 ---
 
 # Absence Categories Setup Task Guidance
 
+## Create Status Default
+
+For a new parent record, default an omitted Status to **Active**. Resolve Active through this task's target-environment status lookup or metadata and use the returned code; stop if it cannot be resolved uniquely. Preserve any explicitly supplied status. Disclose the resolved default in the existing immutable Data Loader preview; no separate status confirmation is required. Apply this default only to creation, never to maintenance or child association statuses.
+
 ## Purpose
 
 Provides task-specific setup planning, routing, export, import, and validation guidance for `Absence Categories` under `Absence`.
+
+Before selecting an executor, apply the
+[Absence execution routing boundaries](../references/execution-routing.md). This task's business-object
+Data Loader route does not govern common-feature
+definition changes, profile values, or flexfield deployment; use the declared
+Apps Common provider handoff for those separately selected operations.
+
+## Product Guidance Consumption
+
+**Use when:** analyzing, planning, creating, maintaining or validating an absence
+category or its absence-type associations.
+
+Read **Absence Management Setup Document** in the
+[reference catalog](../../../../../knowledge/product-guidance/pillars/hcm/absence-management/reference.md#absence-management-setup-document)
+and apply the offering's [consumption contract](../../SKILL.md#product-guidance-consumption).
+Use [How Absence Components Work Together](https://docs.oracle.com/en/cloud/saas/human-resources/faiam/Chunk2054323628.html)
+to explain the requested reporting grouping and identify the relevant existing
+absence types. Resolve requested associations through this task's declared
+workflow; category setup does not create or change those types. For association
+removal, explain the requested resulting grouping and retain the existing
+operation-specific dated-removal or whole-association ZAP scope and approval.
+
+## Redwood Profile Prerequisite
+
+A complete configured Site read with exactly one `SITE` value of `Y` is
+sufficient for readiness; do not require `SiteLevelEnabled` or
+`SiteLevelUpdatable` for this read-only check. Profile writes retain the
+separate capability, privilege and approval gates.
+
+Before any live operation, invoke `core.fusion-api.apps-common` →
+`core.fusion-api.apps-common.profile-options` to read
+`ProfileOptionCode=ORA_ANC_CATEGORIES_VBCS_UI_ENABLED` at **Site** level.
+Follow the [Absence Redwood profile prerequisite](../../absence/references/redwood-profile-prerequisite.md)
+first, including for View/Search/History, sample metadata, export/import and
+any DFF handoff through this skill. Continue only after the configured
+`SITE` value is verified as `Y`; an effective or User/Product value is not
+Site evidence. A dependency declaration alone does not perform this check.
+
+If the supported Site value is not `Y` or is not configured, notify the user
+and obtain exact confirmation through the core provider before enabling it.
+Re-read Site `Y` before resuming. Failed or ambiguous reads stop the live
+workflow; profile approval does not approve later Absence data changes.
+Offline work retains an unverified prerequisite until live execution begins.
+
+## DFF Definition Configuration
+
+Complete the Redwood profile prerequisite above before this handoff.
+
+For a request to create or change a segment definition, context, value-set
+assignment, or deployment for `ANC_ABSENCE_CATEGORIES_DFF`, hand off to
+[Manage Descriptive Flexfields](../../absence-management-common/manage-descriptive-flexfields/SKILL.md).
+
+The handoff changes the setup-task context to `Workforce Absence Management`
+→ `Absence Management Common` → `FND_MANAGE_DESCRIPTIVE_FLEXFIELDS` and then
+uses `core.fusion-api.apps-common` →
+`core.fusion-api.apps-common.descriptive-flexfields`. Follow that skill's
+per-DFF identity checks, provider workflow, active Run Book and approval gates
+before execution. Do not submit definition changes using this object's REST
+Data Loader sample or select another offering's DFF skill.
+
+Reading or populating an already deployed DFF/DDF segment on a business record
+continues through this object's declared value workflow and current metadata.
+Clarify an ambiguous DFF request before selecting either operation.
 
 ## Setup Task Skill Contract
 
@@ -177,8 +258,8 @@ template before every date-effective source; do not infer DAT columns from REST
   not the parent's UPDATE or CORRECTION mode. Do not add an empty child row
   solely to carry a range value.
 - Require one exact selected effective-dated category identity for every non-create
-  operation. Route all mutations only through `core.data-loader` and its
-  immutable preview and approval lifecycle.
+  operation. Route mutations through `core.data-loader` and its immutable
+  preview and approval lifecycle, except the association-only ZAP route below.
 - Support correction and update of both `AbsenceCategoriesDDFFlex` and
   `AbsenceCategoriesFlex` using their registered `AbsenceCategoryId`. The BO
   registration uses that same surrogate and parent ID on
@@ -212,6 +293,33 @@ An association's registered parent ID is `AbsenceCategoryId`; its own generated
 ID is `AbsenceTypeCateId`. A blank diagnostic User Key is not evidence that
 the parent ID was omitted. Follow the association failure guidance in
 `ora_error_handling.md` before a newly approved retry.
+
+### Remove an association's full history (ZAP)
+
+For explicit full-history removal of an existing `absenceCategoryTypes`
+association, select the [association-ZAP REST workflow](references/association-delete-rest.md).
+This is a task-owned execution route using the existing core REST transport,
+not a Data Loader fallback. Select it before preparing an import or requesting
+approval. It deletes the association only; it does not delete the category or
+the underlying absence type and does not send a parent PATCH.
+
+Follow the `association_zap_normalized` branch to
+`AC.DONE_ASSOCIATION_ZAP_READY`, then the separate execution contract in that
+reference. Require complete history evidence, exact dated framework-9 keys,
+verified profile and maintenance access, an immutable request hash, and explicit
+approval of the exact environment and full-history effect immediately before
+execution. Retain `effectiveDate` on identity GETs; the DELETE has no query
+parameters. Submit once with `scripts/association_delete.py`; reconcile through
+complete history readback before reporting success. Never replay an uncertain
+delete or reinterpret ZAP as `DELETE_CHANGES`.
+
+The scalar-ID Data Loader association DELETE failed with Not Found in bug
+40183684; do not repeat that route or place composite REST keys in numeric DAT
+ID columns. Other operations retain their existing Data Loader workflow.
+`DELETE_CHANGES` is outside this adapter's scope. Dated GETs and queryless
+single-slice ZAP were verified against a 27A test environment using complete
+before/after history. Live multi-slice ZAP integration validation remains
+required QA evidence, not an asserted result.
 
 ### DDF and DFF maintenance
 
@@ -268,7 +376,7 @@ not infer `DELETE_CHANGES` or `ZAP` from the word “delete”; ZAP additionally
 requires explicit destructive intent. An end date must be an explicit supplied
 date (including an explicit request for “today”).
 
-After the identity and operation resolve, derive the matching `effectiveOf`,
+For operations other than the association-only ZAP route above, after the identity and operation resolve, derive the matching `effectiveOf`,
 prepare and validate the immutable Data Loader artifact, present the resolved
 target and operation in the preview, and require the normal Data Loader
 approval immediately before upload or initiation. The read-only lookup never
@@ -332,8 +440,8 @@ Build the normalized category source from confirmed attributes and current
 metadata, not from UI tabs or a hand-built REST mutation. Require Name, Status,
 and Effective Start Date. If the consultant asks to use the system date,
 present that date and obtain explicit confirmation before using it; otherwise
-do not default the date. Default Status to Pending only when current lookup
-metadata supports it and the consultant explicitly confirms that choice.
+do not default the date. Default an omitted Status to Active after current lookup metadata resolves it uniquely;
+preserve an explicit status and disclose the default in the immutable preview.
 
 For each requested association, resolve the available Absence Type in the
 selected legislation and effective-date context through the Absence Types
@@ -362,6 +470,14 @@ confirms the current immutable preview.
 
 ## Required Portable Source Preparation and Verification
 
+For an explicit request to nullify a non-required field, follow **Explicit
+Optional-Field Nullification** in the linked Portable Source Preparation:
+list only the user-requested fields in `clearFields`; the helper emits `#NULL`
+only for those fields. Never infer a clear from omission, a blank, JSON
+`null`, or optional-field metadata. Preserve required-field and UI restrictions.
+
+A single parent-only create with an explicitly empty native root attribute collection requires an explicitly resolved physical EffectiveStartDate matching the semantic create date and its registered header. Follow the shared template-backed create checks; never interpret absent mandatory metadata as evidence that this date is optional. Associations, flex children and maintenance still require current key metadata.
+
 For REST Data Loader source preparation, read
 [Portable Source Preparation](../references/portable-source-preparation.md)
 and use `pillars/hcm/workforce-absence-management/absence/scripts/prepare_absence_source.py`.
@@ -380,6 +496,7 @@ checks, immutable approval, submission, or post-load verification.
 
 ## Outputs
 
+- `redwood_profile_readiness`
 - `setup_task_plan`
 - `setup_data_routing`
 - `validation_checkpoints`

@@ -6,7 +6,7 @@ Source: Oracle Fusion Cloud Talent Management, Feedback Templates.
 
 | Situation | What Should Happen |
 |---|---|
-| Explicit CSV/FSM import/export or HDL/HSDL execution for Feedback Templates | Return UNSUPPORTED_EXECUTION_CHANNEL, explain supported REST inspection/create/update, and ask whether the user wants a separately requested REST plan. Do not silently convert the request or create import artifacts. Questionnaire provider routing is a separate object workflow. |
+| Explicit CSV/FSM migration or HSDL execution for Feedback Templates | Return UNSUPPORTED_EXECUTION_CHANNEL, explain read-only REST inspection and governed Data Loader writes. Do not silently convert the request or create import artifacts. Questionnaire provider routing is a separate object workflow. |
 | Missing conversational creation decisions | Return clarification_required with named missing business fields, follow-up questions and confirmed values. Ask these questions, merge explicit replies into the original input, and rerun offline planning; do not request tenant IDs or invent values. |
 | Ordinary update includes QuestionnaireId or TemplateType | Return ASSOCIATION_ACTION_REQUIRED and explain that association changes use associate with compatibility validation and a new exact preview. Do not add unchanged association fields to bypass this distinction. |
 | In-use template ordinary edit includes protected fields | Return LIFECYCLE_BLOCKED; explain that only name/description edits are allowed while in use. Offer a supported name/description edit or a separately reviewed unused-template configuration. Do not change lifecycle state to force the requested update. |
@@ -35,10 +35,10 @@ Source: Oracle Fusion Cloud Talent Management, Feedback Templates.
 | Requested Redwood, goals, notification, TDS, VBS, or security behavior is unverified | Stop the dependent recommendation, preview, or activation plan; record the missing target-tenant evidence and use the active workflow's authorized provider route. |
 | Performance Goal Feedback activation could affect another template | Stop before mutation; show the current active-template evidence and exact impact, then obtain fresh approval for the immutable preview. |
 | A template, profile, role, page, or notification behavior differs from the reference | Classify as transport or environment evidence mismatch; record the tenant/release evidence and follow current Oracle documentation and the task contract. |
-| Template FSM/CSV import/export, HDL/HSDL, or Data Loader is requested | Return `UNSUPPORTED_EXECUTION_CHANNEL`; do not execute or silently switch to a REST write. |
-| A task-declared REST create or update is requested | Use the REST contract only after its exact target, identity, questionnaire, manager-type, lifecycle, payload, and approval gates pass. |
-| A tenant-specific REST route lacks capability evidence or a fresh compatible collection GET | Apply all applicable alternatives in ora_reference_lookups.md; stop only the dependent preview/write if still unresolved. Ask for owner confirmation only when explicitly required by policy; no import/export fallback exists. |
-| A REST preview has no RFC 8785 JCS SHA-256 digest or the stored digest cannot be reproduced from the preserved canonical payload | Stop before approval or write; regenerate the preview with the declared canonicalization. Mark historical requests with unavailable canonical bytes as unverifiable rather than claiming a digest match. |
+| Template FSM/CSV migration or HSDL is requested | Return `UNSUPPORTED_EXECUTION_CHANNEL`; do not execute or silently switch to a REST write. |
+| A direct REST create or update is requested | Return `DIRECT_REST_MUTATION_UNSUPPORTED`; obtain a separately requested Core Data Loader plan. |
+| The standard REST resource lacks capability evidence or a fresh compatible collection GET | Apply all applicable alternatives in ora_reference_lookups.md; stop only the dependent preview/write if still unresolved. Ask for owner confirmation only when explicitly required by policy; no import/export fallback exists. |
+| A prior REST preview or approval is supplied | Reject direct execution; only Core Data Loader live-session approval authorizes a write. |
 | A REST delete or other undeclared REST operation is requested | Stop; Feedback Templates declares no REST delete or other operation contract. |
 
 ## Error Classifications
@@ -69,7 +69,7 @@ limitation without promising that excluding an optional component fixes import.
 | Design blocker | An in-use or inactive-template restriction applies. | Follow the documented template lifecycle restriction. |
 | Identity resolution | A template does not resolve exactly once. | Obtain a stable ID or exact name and repeat the provider-backed read. |
 | Dependency readiness | Questionnaire readiness or state is unknown. | Resolve and validate without performing questionnaire CRUD here. |
-| Contract gap | An undeclared REST operation or unsupported execution channel is requested. | Stop that operation and explain the declared REST-only template scope. |
+| Contract gap | An undeclared REST operation or unsupported execution channel is requested. | Stop that operation and explain the declared task transport scope. |
 | Authorization or privilege | The declared target GET returns 401/403, or the approved POST/PATCH returns 401/403. | Stop with auth/authz diagnostics. A denied write retains its attempt marker and is never retried automatically; do not infer write access from a role name or request an unavailable privilege receipt. |
 | Approval blocker | Activation, REST mutation, overwrite, or retry lacks current approval for its exact effect. | Stop until fresh explicit approval is available. |
 
@@ -85,7 +85,7 @@ limitation without promising that excluding an optional component fixes import.
 
 | Situation | What Must Not Happen |
 |---|---|
-| External catalog advertises CSV/export/import support | Record `catalog_mismatch`; this task remains REST-only. Stop any downstream handoff requiring FSM/Data Loader. |
+| External catalog advertises CSV/export/import support | Record `catalog_mismatch`; registered HDL capability requires separate current evidence. Stop unsupported FSM handoffs. |
 | REST operation is absent, disabled, or uses a different target path | Do not POST, PATCH, DELETE, retry, or substitute a captured tenant-specific path. |
 | Active template is in use | Do not propose changing its questionnaire. |
 | Template is in use | Do not propose deleting it or changing its questionnaire. |
@@ -97,4 +97,11 @@ limitation without promising that excluding an optional component fixes import.
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
 | RETURN_ISSUES | terminal | 30 | terminal | none | none | stop | Input validation or a documented design check fails, or applicable declared evidence alternatives are exhausted. Distinguish CUSTOMER_DECISION_REQUIRED, SKILL_LIMITATION and VALIDATION_FAILED. |
-| FEEDBACK_TEMPLATES.DONE | terminal | 40 | terminal | none | FEEDBACK_TEMPLATES.ENFORCE | stop | All applicable documented checks pass. |
+| FEEDBACK_TEMPLATES.DONE | terminal | 40 | terminal | none | FEEDBACK_TEMPLATES.LOADER_READY | stop | All applicable documented checks pass. |
+| FEEDBACK_TEMPLATES.LOADER_READY | decision | 25 | execution_gate | passed->FEEDBACK_TEMPLATES.DONE;blocked->RETURN_ISSUES | FEEDBACK_TEMPLATES.ENFORCE | stop | For HDL, require the fresh shared validation and captured-source validation in the current Core session in ora_loader_execution.md; all writes require the Core approval contract. |
+
+## HDL replacement
+
+Follow `ora_loader_execution.md` for loader failures; no direct REST replacement is permitted.
+No silent fallback; no replacement for an uncertain/partial dispatch until
+reconciled. Shared validation failures remain blocking on either route.

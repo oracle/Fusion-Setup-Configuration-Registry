@@ -36,6 +36,14 @@ destination properties, core OAuth, and `REST-Framework-Version: 9`:
 
 Before building, retain core-captured results as `--reference-evidence FILE`.
 The JSON object contains categories, business_units and, when needed, ledgers.
+For corporate-card mapping, add the batches defined in the
+[corporate-card contract](corporate-card-contract.md).
+For Projects controls and exception additions, collect all applicable names
+into the `expenditure_types` batch defined in the [Projects contract](project-type-contract.md).
+For explicit tax classification codes, add the `tax_classifications` captures
+defined in the [tax classification contract](tax-classification-contract.md).
+For a default-template switch, add the `expense_templates` captures defined
+in the [corporate-card contract](corporate-card-contract.md).
 Each batch has environment (exact normalized design environment),
 baseline_sha256, captured_at (offset-aware ISO time within 24 hours), path
 (the exact collection path above), http_status=200, complete=true and items.
@@ -52,7 +60,9 @@ No lookup grants import approval. A changed baseline requires new evidence.
 Itemization references are candidate-local relationship identities: validate
 against final type rows, including types created in the same candidate. This
 is not an external reference domain and must not be replaced with an unrelated
-LOV. Project mappings, tax, cards and policies retain their current scope gates.
+LOV. Card type codes require their own lookup. The
+[expense policy assignment contract](meals-policy-assignment-contract.md)
+defines the separate task export for active policy status.
 
 ## Reviewed evidence
 

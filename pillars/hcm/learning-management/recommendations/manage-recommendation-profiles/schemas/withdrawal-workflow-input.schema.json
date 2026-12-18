@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Local recommendation withdrawal workflow input",
+  "description": "Supplied evidence only. Schema validity never establishes current metadata, authorization or execution readiness.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "environment",
+    "requests",
+    "reasonCatalog",
+    "effectiveOn",
+    "fieldConstraints",
+    "protectedNumbers",
+    "noRepeatNumbers",
+    "policy"
+  ],
+  "properties": {
+    "environment": {
+      "type": "string",
+      "format": "uri"
+    },
+    "effectiveOn": {
+      "type": "string",
+      "format": "date"
+    },
+    "policy": {
+      "enum": [
+        "same_targets_new_read",
+        "unchanged_snapshot"
+      ]
+    },
+    "protectedNumbers": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "noRepeatNumbers": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "reasonCatalog": {
+      "type": "object",
+      "required": [
+        "environment",
+        "lookupType",
+        "observedAt",
+        "sourceReference",
+        "hasMore",
+        "count",
+        "items"
+      ],
+      "properties": {
+        "lookupType": {
+          "const": "ORA_WLF_RECOM_REC_RSN"
+        },
+        "hasMore": {
+          "const": false
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "fieldConstraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "environment",
+        "sourceReference",
+        "commentsRequired"
+      ],
+      "properties": {
+        "environment": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceReference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commentsRequired": {
+          "type": "boolean"
+        },
+        "commentsMaxLength": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "reasonCodeMaxLength": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "requests": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requestKey",
+          "intent",
+          "snapshot",
+          "context",
+          "commentsChoice"
+        ],
+        "properties": {
+          "requestKey": {
+            "type": "string",
+            "minLength": 1
+          },
+          "commentsChoice": {
+            "enum": [
+              "provide",
+              "leave_blank"
+            ]
+          },
+          "intent": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "environment",
+              "id",
+              "number",
+              "reasonCode"
+            ],
+            "properties": {
+              "environment": {
+                "type": "string",
+                "minLength": 1
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              },
+              "number": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reasonCode": {
+                "type": "string",
+                "minLength": 1
+              },
+              "comments": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "snapshot": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "environment",
+              "id",
+              "number",
+              "status",
+              "etag",
+              "canonical",
+              "observedAt"
+            ],
+            "properties": {
+              "environment": {
+                "type": "string",
+                "minLength": 1
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              },
+              "number": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "type": "string",
+                "minLength": 1
+              },
+              "etag": {
+                "type": "string",
+                "minLength": 1
+              },
+              "canonical": {
+                "type": "string",
+                "format": "uri"
+              },
+              "observedAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          },
+          "context": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "profileNumber",
+              "personReference",
+              "resourceReference"
+            ],
+            "properties": {
+              "profileNumber": {
+                "type": "string",
+                "minLength": 1
+              },
+              "personReference": {
+                "type": "string",
+                "minLength": 1
+              },
+              "resourceReference": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

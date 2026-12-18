@@ -5,6 +5,63 @@ other live operations whose owning workflow requires explicit approval. When a
 request is routed through `core.data-loader`, its approval contract remains
 authoritative.
 
+## Business review before Data Loader approval
+
+For Review Periods, Goal Plans, and Performance and Development Library Goals,
+show a concise business review during owning DESIGN, before Core source capture.
+Use the resolved prepared data to state:
+
+- the target environment and specific action: create, update, associate, or activate;
+- the affected business names and number of business records or associations;
+- the material values being set, such as dates, status, profile-to-plan or
+  goal-to-plan mapping, and the resolved assignee edit permission; and
+- the expected result of this load, distinguishing plan setup from employee assignment.
+
+Lead with the action, for example: "Prepared two eligibility profile associations
+on <environment>." Use a compact table for multiple targets or mappings. Count
+business records or associations explicitly; do not substitute file counts or
+HDL component-row counts. Derive names and values from the prepared data, not
+from filenames. Identify the current stage within its existing Goal Management task and state
+any remaining required business outcomes. Refresh the review if that data changes. This review is informational and must not ask for another approval.
+
+Explain the upcoming standard prompt in the business review:
+
+> In the following validation table, Passed and Errors: None mean the checks
+> succeeded. The load then awaits your approval before submission.
+
+Do not claim validation passed before its result is available, or describe a
+prepared, validated, or submitted load as successfully applied or verified.
+For an actual blocker, state the failed check and corrective next action.
+
+Core's approval Markdown remains verbatim and separate from this owning review.
+Do not prepend or append text inside the returned approval message, rename its
+heading or columns, replace its question, or add a renderer or second approval.
+Core continues to own capture, preview binding, contextual approval, expiry,
+submission, and reporting. The general approval preview below applies to
+operations whose approval is owned by Goal Management, not Core Data Loader.
+
+### Default summary at the approval handoff
+
+The earlier DESIGN review does not replace the summary at approval time.
+For every initial, follow-up or refreshed load preview, the Goal Management
+loader guard returns a separate `businessSummary`, built from its validated
+captured business rows, reference evidence and available verified current state.
+The host must display this summary immediately before Core's unchanged Markdown;
+the user need not request it or open DAT/XLS files. Never present only the file
+validation table. Keep the summary outside Core's approval message and ask only
+Core's existing approval question. This informational formatter does not replace
+Core's renderer or approve any operation.
+
+Show the action, environment, business targets/counts and proposed values;
+show current → proposed when a matching fresh current record is available.
+If a reference has no verified name, show its captured reference rather than
+inventing a name. Redact employee identifiers and omit credentials, source
+fingerprints and authentication material. Include only actual required next
+stages from the approved task plan; optional activation must remain optional,
+and explicit inactive intent must not promise activation. If those stages are
+not known, make no follow-up claim. A fresh preview needs a fresh summary.
+Do not persist Core approval messages or additional payload copies for display.
+
 ## Approval Preview
 
 Immediately before the live operation, show one current preview containing:
@@ -85,3 +142,20 @@ When several operations are pending, either:
 
 Never infer that approval for one operation authorizes a different mutation,
 an automatic retry, a fallback route, or a later Run Book status change.
+
+Direct REST mutations are disabled under [rest-execution.md](rest-execution.md).
+Existing REST preview approval helpers remain offline validation only and cannot
+approve execution. For supported writes, preserve the owner business checks and
+use Core Data Loader's exact artifact preview and approval contract. Old REST
+approvals and recovery decisions cannot authorize a new loader submission.
+
+## Final task completion review
+
+Apply [business-completion evidence](task-completion-evidence.md). After every
+required business outcome is verified, obtain one final task completion decision,
+or honor a previously approved conditional completion only after its conditions
+are verified. This is not a second approval for a Data Loader load. Record the
+business decision using existing project services. Invoke Core Run Book for any
+requested status change and follow its own approval contract. Never rewrite a
+Core dashboard's COM value or reopen a remote task merely to align its display
+with unfinished local verification.

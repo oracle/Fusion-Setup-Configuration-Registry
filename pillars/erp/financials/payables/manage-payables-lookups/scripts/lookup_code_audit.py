@@ -91,73 +91,92 @@ def check_lookup_code_audit(
         return result
 
     if not _exact_key(lookup_type):
-        return fail("INVALID_LOOKUP_TYPE", "An exact non-empty LookupType without surrounding whitespace is required.")
+        return fail("INVALID_LOOKUP_TYPE", "Enter the exact lookup type name without spaces before or after it.")
     if not CONTEXT._integer(view_application_id):
-        return fail("INVALID_VIEW_APPLICATION_ID", "An explicit integer ViewApplicationId is required.")
+        return fail("INVALID_VIEW_APPLICATION_ID", "Enter the numeric ID of the lookup view.")
     if not _exact_code(lookup_code):
-        return fail("INVALID_LOOKUP_CODE", "An exact nonblank LookupCode without control characters is required.")
+        return fail("INVALID_LOOKUP_CODE", "Enter the exact lookup code. It can't be blank or include hidden control characters.")
     if (not isinstance(parent_key, Mapping)
             or set(parent_key) != {"LookupType", "ViewApplicationId"}
             or parent_key.get("LookupType") != lookup_type
             or not CONTEXT._integer(parent_key.get("ViewApplicationId"))
             or parent_key["ViewApplicationId"] != view_application_id):
-        return fail("CURRENT_PARENT_MISMATCH", "Bind the saved child responses to the exact selected parent type and integer view.")
+        return fail("CURRENT_PARENT_MISMATCH", "The saved lookup-code results don't match the selected lookup type and view.")
     if (not isinstance(response_pages, Sequence)
             or isinstance(response_pages, (str, bytes, bytearray)) or not response_pages):
-        return fail("MISSING_RESPONSE_PAGES", "At least one ordered saved child collection response page is required.")
+        return fail("MISSING_RESPONSE_PAGES", (
+            "I don't have the lookup-code results needed to verify who created this code. Run the lookup "
+            "again."
+        ))
 
     expected_offset = 0
     closed = False
     exact_matches: list[Mapping[str, Any]] = []
     for page in response_pages:
         if closed:
-            return fail("PAGES_AFTER_CLOSURE", "A response page appears after hasMore closed the collection.")
+            return fail("PAGES_AFTER_CLOSURE", "The saved results include an extra page after the search ended. Run the lookup again.")
         if not isinstance(page, Mapping):
-            return fail("INVALID_RESPONSE_PAGE", "Each saved child response page must be a JSON object.", "fusion_api_error")
+            return fail("INVALID_RESPONSE_PAGE", "I couldn't read a page of the lookup-code results. Run the lookup again.", "fusion_api_error")
         result["evidence"]["page_count"] += 1
         items = page.get("items")
         if not isinstance(items, list):
-            return fail("INVALID_ITEMS", "Each child collection page must contain an items array.", "fusion_api_error")
+            return fail("INVALID_ITEMS", "A page of the lookup-code response is missing its list of codes. Run the lookup again.", "fusion_api_error")
         offset, count, limit, has_more = (
             page.get("offset"), page.get("count"), page.get("limit"), page.get("hasMore"))
         if not CONTEXT._integer(offset) or offset < 0 or offset != expected_offset:
-            return fail("INVALID_PAGE_OFFSET", "Page offsets must begin at zero and advance by the previous item count.", "fusion_api_error")
+            return fail("INVALID_PAGE_OFFSET", (
+                "The lookup result pages are missing or out of order. Run the lookup again and retrieve all "
+                "pages."
+            ), "fusion_api_error")
         if not CONTEXT._integer(count) or count < 0 or count != len(items):
-            return fail("INVALID_PAGE_COUNT", "Each page count must be a non-negative integer equal to its items length.", "fusion_api_error")
+            return fail("INVALID_PAGE_COUNT", (
+                "The number of results on a page doesn't match the count Fusion reported. Run the lookup "
+                "again."
+            ), "fusion_api_error")
         if not CONTEXT._integer(limit) or limit <= 0 or count > limit:
-            return fail("INVALID_PAGE_LIMIT", "Each page limit must be a positive integer at least as large as its count.", "fusion_api_error")
+            return fail("INVALID_PAGE_LIMIT", "Fusion returned an invalid page size for this lookup. Run the lookup again.", "fusion_api_error")
         if type(has_more) is not bool:
-            return fail("INVALID_HAS_MORE", "Each page hasMore must be an explicit JSON boolean.", "fusion_api_error")
+            return fail("INVALID_HAS_MORE", "Fusion didn't indicate whether there are more lookup results. Run the lookup again.", "fusion_api_error")
         if count == 0 and has_more:
-            return fail("NONADVANCING_PAGE", "A zero-count page cannot report hasMore=true.", "fusion_api_error")
+            return fail("NONADVANCING_PAGE", "Fusion returned an empty page but reported more results. Run the lookup again.", "fusion_api_error")
         result["evidence"]["item_count"] += count
         for item in items:
+            view = CONTEXT._response_application_id(item.get("ViewApplicationId")) if isinstance(item, Mapping) else None
             if (not isinstance(item, Mapping)
                     or not _exact_code(item.get("LookupCode"))
-                    or not CONTEXT._integer(item.get("ViewApplicationId"))):
-                return fail("INVALID_CHILD_IDENTITY", "Every child item must expose a non-empty string LookupCode and integer ViewApplicationId.", "fusion_api_error")
+                    or view is None):
+                return fail("INVALID_CHILD_IDENTITY", "A returned lookup code is missing a valid code or view ID. I couldn't verify the result.", "fusion_api_error")
             if TRANSLATION_FIELDS & set(item):
-                return fail("TRANSLATION_NOT_CODE_EVIDENCE", "A translation row cannot establish the lookup code creator.", "fusion_api_error")
+                return fail("TRANSLATION_NOT_CODE_EVIDENCE", "The result is a translation. It doesn't tell me who created the lookup code.", "fusion_api_error")
             if "LookupType" in item and item["LookupType"] != lookup_type:
-                return fail("RETURNED_PARENT_MISMATCH", "A returned child LookupType must match the selected parent exactly.", "fusion_api_error")
-            if item["ViewApplicationId"] != view_application_id:
-                return fail("RETURNED_PARENT_MISMATCH", "Every returned child ViewApplicationId must match the selected parent exactly.", "fusion_api_error")
-            if item["LookupCode"] == lookup_code and item["ViewApplicationId"] == view_application_id:
+                return fail("RETURNED_PARENT_MISMATCH", "A returned lookup code belongs to a different lookup type than the one you selected.", "fusion_api_error")
+            if view != view_application_id:
+                return fail("RETURNED_PARENT_MISMATCH", "A returned lookup code belongs to a different view than the one you selected.", "fusion_api_error")
+            if item["LookupCode"] == lookup_code:
                 exact_matches.append(item)
         expected_offset += count
         closed = not has_more
 
     result["evidence"]["exact_match_count"] = len(exact_matches)
     if not closed:
-        return fail("INCOMPLETE_PAGING", "The final saved page still reports hasMore=true; child collection paging is incomplete.")
+        return fail("INCOMPLETE_PAGING", (
+            "The search still has more lookup-code results. I couldn't confirm the code's creator from the "
+            "pages available."
+        ))
     result["evidence"]["paging_complete"] = True
     if not exact_matches:
-        return fail("CODE_NOT_VISIBLE", "The exact code is not visible in these saved child responses; this does not establish absence.")
+        return fail("CODE_NOT_VISIBLE", (
+            "I couldn't see this exact lookup code in the results available to your account. The code may "
+            "still exist."
+        ))
     if len(exact_matches) != 1:
-        return fail("AMBIGUOUS_EXACT_MATCH", "Repeated exact child identities cannot establish a unique code creator.", "fusion_api_error")
+        return fail("AMBIGUOUS_EXACT_MATCH", "I found more than one matching code. I couldn't verify who created it.", "fusion_api_error")
     creator = exact_matches[0].get("CreatedBy")
     if not is_valid_created_by(creator):
-        return fail("CODE_CREATED_BY_UNRESOLVED", "The exact code must expose a nonblank string CreatedBy of at most 64 characters without control characters.")
+        return fail("CODE_CREATED_BY_UNRESOLVED", (
+            "The lookup result doesn't show a valid CreatedBy value, so I couldn't verify who created the "
+            "code."
+        ))
 
     result["status"] = "RESOLVED"
     result["CreatedBy"] = creator
@@ -175,6 +194,7 @@ def build_parser() -> argparse.ArgumentParser:
                         help="JSON object containing exactly the selected LookupType and ViewApplicationId.")
     parser.add_argument("--response-page", required=True, action="append", type=Path,
                         help="Saved raw child collection GET JSON; repeat in page order.")
+    parser.add_argument("--project-id", help="Selected implementation project, required with --output")
     parser.add_argument("--output", type=Path,
                         help="Create a receipt exclusively; existing files are not overwritten.")
     return parser
@@ -195,19 +215,21 @@ def main(argv: Sequence[str] | None = None) -> int:
             "response_pages": [hashlib.sha256(value).hexdigest() for value in raw[1:]],
         }
     except OSError:
-        result["errors"] = [CONTEXT._error("INPUT_ARTIFACT_UNREADABLE", "Use readable parent-context and response-page files.", "artifact_persistence")]
+        result["errors"] = [CONTEXT._error("INPUT_ARTIFACT_UNREADABLE", "I couldn't open the saved lookup type or code results. Run the lookup again.", "artifact_persistence")]
     except (UnicodeError, ValueError, TypeError, RecursionError):
-        result["errors"] = [CONTEXT._error("INPUT_ARTIFACT_INVALID", "Supply unambiguous JSON parent context and child response pages.")]
+        result["errors"] = [CONTEXT._error("INPUT_ARTIFACT_INVALID", "The saved lookup type or code results have an invalid format. Run the lookup again.")]
     rendered = json.dumps(result, indent=2, sort_keys=True) + "\n"
     if args.output:
         try:
-            with args.output.open("x", encoding="utf-8") as output:
-                output.write(rendered)
-        except OSError:
+            CONTEXT.write_receipt(args.project_id, args.output, rendered)
+        except (OSError, ValueError):
             result["status"] = "UNRESOLVED"
             result.pop("CreatedBy", None)
             result.pop("isSeedData", None)
-            result["errors"].append(CONTEXT._error("OUTPUT_WRITE_FAILED", "Use a new writable evidence destination.", "artifact_persistence"))
+            result["errors"].append(CONTEXT._error("OUTPUT_WRITE_FAILED", (
+                "I couldn't save the validation result. Select the project and a new file name in its "
+                "artifacts folder."
+            ), "artifact_persistence"))
             print(json.dumps(result, indent=2, sort_keys=True))
             return 1
     else:

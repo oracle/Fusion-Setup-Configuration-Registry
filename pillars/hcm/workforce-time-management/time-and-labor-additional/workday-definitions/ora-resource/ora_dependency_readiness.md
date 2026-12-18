@@ -5,6 +5,10 @@
 - Developer-provided Workday Definition Skeleton.
 - Confluence pages 22040252607 and 22040252605.
 
+## Create Proposal Gate
+
+Apply Create Search Evidence and Naming Resolution in ora_reference_lookups.md. Before preparing the creation proposal, require complete search evidence, no suitable unresolved candidate, a checked conflict-free name, and an explicit creation decision covering the resolved proposal. Preserve and reuse valid same-workflow evidence and decisions. Missing evidence blocks; do not bypass this gate for a direct Create request. Confirmed reuse ends without creation.
+
 ## Required Dependency Order
 
 | Sequence | Dependency | What Must Happen |
@@ -37,5 +41,6 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| WDD.CHECK_CREATE_DEPENDENCIES | step | 22 | resolve_dependency | ready->WDD.ENFORCE_CREATE_DESIGN;needs_input->WDD.HANDLE_INPUT_ISSUE;unresolved->WDD.HANDLE_LOOKUP_ISSUE | WDD.APPLY_CREATE_DEFAULTS | stop | A valid create request has completed defaulting |
+| WDD.CHECK_CREATE_DEPENDENCIES | step | 25 | resolve_dependency | ready->WDD.ENFORCE_CREATE_DESIGN;needs_input->WDD.HANDLE_INPUT_ISSUE;unresolved->WDD.HANDLE_LOOKUP_ISSUE | WDD.CONFIRM_CREATE_INTENT | stop | A valid create request has complete search evidence, resolved naming, confirmed creation intent, and applicable defaults |
 | WDD.CHECK_CHANGE_DEPENDENCIES | step | 23 | resolve_dependency | ready->WDD.ENFORCE_CHANGE_DESIGN;needs_input->WDD.HANDLE_INPUT_ISSUE;unresolved->WDD.HANDLE_LOOKUP_ISSUE | WDD.APPLY_CHANGE_DEFAULTS | stop | A valid update request has completed defaulting |
+| WDD.CONFIRM_CREATE_INTENT | decision | 24 | resolve_dependency | confirmed->WDD.CHECK_CREATE_DEPENDENCIES;reuse_confirmed->WDD.RETURN_REUSED;blocked->WDD.HANDLE_LOOKUP_ISSUE | WDD.SEARCH_CREATE_DEFINITION | stop | Resolve suitability and naming, then reuse a valid prior decision or obtain explicit creation or reuse confirmation |

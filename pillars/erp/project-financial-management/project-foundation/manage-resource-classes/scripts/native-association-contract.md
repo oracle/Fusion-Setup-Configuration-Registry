@@ -64,16 +64,23 @@ line 28 supplies the organization date predicate. These are indexed FPH source
 findings, not deployed-branch or live parity proof. Project-specific full source
 assessment and actual reference qualification remain in the project evidence.
 
-The package contains the complete existing selected parent unchanged, all current
-selected-class children unchanged and exactly one resolved child. An existing class/unit
-pair blocks; there is no implicit upsert or no-op for an association. Original
+The package contains the selected parent, its current exported children unchanged,
+and one resolved child. An exported parent is preserved exactly. For a class
+omitted by a complete, unfiltered data export, pass the same-target `--spread`
+export so the helper can carry the exact Name for seeded `PRORATED_EVEN` on the
+seed parent. A blank Name would clear the curve in FSM. If no qualified date or
+current native unit occurrence is available in this seed-only case, verify that
+the organization, information and classification intervals overlap and let Fusion
+resolve the current unit. Existing unit/type/set checks still apply. A known
+existing class/unit pair blocks. Original
 ASM metadata is preserved. During the installed Loader's pre-preview Task Hook,
 parse its exact final native artifact with `native_fsm.unpack` and apply
 `native_fsm.check_proposal` against the independent expected members. The legacy
 `captured_members(event)` adapter remains optional for callers with that shape;
 26.10 validation does not require a capture event or a retained process.
-The separate helper's `compare_readback` requires the complete original baseline
-plus exactly one child and preserves every other class/child. Terminal import
+The separate helper's `compare_readback` requires the original exported baseline
+plus exactly one child and the selected parent, including when that parent was
+omitted before load. Terminal import
 evidence and qualified independent readback remain mandatory.
 
 Run `python3 -B scripts/native_association.py --help` for its prepare/validate/

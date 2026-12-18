@@ -1,0 +1,206 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJB_MANAGE_BILLING_CYCLES",
+      "task_name": "Manage Billing Cycles",
+      "start_node": "PJB.BC.INPUT",
+      "nodes": [
+        {
+          "id": "PJB.BC.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJB.BC.LOOKUPS",
+            "issues": "PJB.BC.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every request; apply only relevant operation and type conditions",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 13
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.BC.LOOKUPS",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJB.BC.DEPENDENCIES",
+            "issues": "PJB.BC.ERROR"
+          },
+          "prerequisites": [
+            "PJB.BC.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve applicable current state and choices; template-only review needs no setup-data read",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 12
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.BC.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "PJB.BC.DEFAULTS",
+            "issues": "PJB.BC.ERROR"
+          },
+          "prerequisites": [
+            "PJB.BC.LOOKUPS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply task-local readiness; do not orchestrate unrelated setup tasks",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.BC.DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "PJB.BC.DESIGN",
+            "issues": "PJB.BC.ERROR"
+          },
+          "prerequisites": [
+            "PJB.BC.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply documented create system-date default and preserve explicit/update intent",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.BC.DESIGN",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJB.BC.HANDOFF",
+            "issues": "PJB.BC.ERROR"
+          },
+          "prerequisites": [
+            "PJB.BC.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Before import only: verify applicable preconditions, prior qualification or approved controlled-test scope, and the readback plan; never require or assert this run's future saved-state results",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.BC.HANDOFF",
+          "node_type": "terminal",
+          "sequence": 60,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJB.BC.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return validated preparation or qualified workflow handoff; never claim saved business state",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.BC.ERROR",
+          "node_type": "step",
+          "sequence": 70,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "PJB.BC.STOP"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Any missing input, scope, reference, qualification, contract or workflow failure",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 8
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.BC.STOP",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJB.BC.ERROR"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return blocked, unsupported, failed or missing state with one safe next action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 9
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

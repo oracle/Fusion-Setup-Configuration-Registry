@@ -1,9 +1,21 @@
 # Absence Types Error Handling
 
+## Execution scope
+
+This resource describes Absence business-object data. Apply the
+[execution routing boundaries](../../references/execution-routing.md) before selecting an executor.
+Data Loader instructions here do not route profile-option, lookup/value-set
+definition, or flexfield-definition/deployment changes through an Absence
+business object; enter the selected Apps Common provider for those operations.
+Setting values in already-deployed business-record DFF/DDF segments remains
+part of the owning Absence object workflow.
+
 ## Error Situations
 
 | Situation | What Should Happen |
 |---|---|
+| The Redwood Site profile prerequisite returns not_enabled | Notify the requester of the exact profile, target environment and observed Site value or verified missing Site record. Keep this Absence task stopped. Follow ../../../absence/references/redwood-profile-prerequisite.md to verify Site enabled/updatable capability and manage-profile-values privilege before offering a separate exact Site=Y approval through core.fusion-api.apps-common.profile-options. A decline leaves the task blocked; after an approved provider write, reread the configured Site value and rerun the prerequisite. No profile mutation occurs in this lookup graph, and business-data approval does not approve a profile change |
+| The Redwood Site profile prerequisite returns unresolved or lookup_failed | Stop with the owning input/catalog, authorization, transport or Fusion API classification and one corrective action. A missing definition, unsupported Site, ambiguous or malformed response, incomplete read or read failure does not authorize enablement. Do not substitute an effective, Product or User value, invent a definition, bypass the prerequisite or retry an uncertain profile write |
 | Required input is missing or invalid | Identify the exact field and stop before Data Loader preparation |
 | Pattern intent is ambiguous | Keep the existing ask-for-pattern flow from resolve_absence_pattern: show Generic pattern, Illness or injury, and Childbirth or placement (maternity), and ask the user to choose one; do not apply a default |
 | A name/description-based pattern suggestion is pending or rejected | Keep the pattern unresolved; wait for explicit confirmation or ask for an alternative selection. Do not interpret silence as confirmation or proceed to pattern-dependent defaults, DAT preparation, or preview. Pattern selection is not the final immutable Data Loader approval. |
@@ -18,7 +30,7 @@
 | A non-create identity is absent or ambiguous | Stop before DAT preparation and request one exact current absence-type identity |
 | A requested plan association has no verified plan handoff, has an inactive or ineffective plan, is incompatible with the type legislation or LDG, has no supplied association date or resolved type EffectiveStartDate, has missing template-required values, or has a missing Priority | Classify as input validation, dependency failure, or template contract failure and stop before type DAT preparation; route exact plan resolution and verification through Absence Plans and exact type GET search. Do not block solely because of the absence type status. |
 | Fusion rejects a plan association because the plan or Priority duplicates an existing association | Preserve the redacted Fusion error detail and classify it as a Fusion API or Data Loader process failure. Do not preflight-query the type's plans child or replace the Fusion result with a client-side duplicate check. |
-| A plans-child association status is missing, C or P, unavailable from the filtered LOV, ambiguous, or conflicts between supplied code and meaning | Classify as input validation or catalog mismatch and stop before type DAT preparation. Resolve it only through `resolve_type_plan_association_status`; do not use the parent plan or absence type status. |
+| A plans-child association status is missing, C or P, unavailable from the fully paged eligible LOV, ambiguous, or conflicts between supplied code and meaning | Classify as input validation or catalog mismatch and stop before type DAT preparation. Resolve it only through `resolve_type_plan_association_status` using the lookup without a server-side q filter and excluding C and P locally; an empty, failed or incompletely paged lookup remains a blocker. Do not hardcode Active or use the parent plan or absence type status. |
 | The `plans` child contains a generated association ID, unverified plan value, association status not returned by its LOV, unverified statutory display value, missing required value, or invented date-effective control | Rebuild from the current registered plans child header using only verified handoff values, association status returned by its LOV, and requested Priority; do not invent association IDs, display values, or date controls |
 | The registered template does not support the requested operation for a selected section | Stop before archive preparation; do not use REST describe or invent a DAT column |
 | A date-effective source has a missing or incorrect derived `effectiveOf` value | Classify as source-shape validation. Do not preview or upload. Rebuild the exact member with `RangeStartDate=<YYYY-MM-DD>` for create, `RangeMode=UPDATE;RangeStartDate=<YYYY-MM-DD>` for update, `RangeMode=CORRECTION;RangeStartDate=<YYYY-MM-DD>` for correction, `RangeMode=END_DATE;RangeEndDate=<YYYY-MM-DD>` for end date, `RangeMode=DELETE_CHANGES;RangeStartDate=<YYYY-MM-DD>` for Delete Changes, or `RangeMode=ZAP` for a whole-type deletion. Revalidate the changed archive and obtain new approval before submission. |
@@ -30,6 +42,8 @@
 | Fusion returns another 400-series contract or business-rule response | Except for the eligible single-persona action's 401/403/404/405 fallback handled above, preserve the redacted Fusion error detail, classify the failed stage, and stop |
 | An exact-name absenceTypes request used `and`, `AND`, or an unquoted shell semicolon between Name and LegislationCode | Discard that result as invalid lookup evidence. Reissue only the read with the canonical semicolon-delimited q expression, passing the complete URL/path as one quoted CLI argument. The separator may be encoded as `%3B`, but the complete argument must still be protected from shell metacharacters. Do not mutate, replay, or conclude that the type is absent from the invalid request. |
 | A Data Loader process times out, fails, or rejects DELETE_CHANGES, ZAP, or END_DATE because of dependencies | Preserve the process or request identifier, official status, and detailed log through core.data-loader; do not resubmit automatically. For dependency rejection, explain the exact application diagnostic without inventing dependencies. Reconcile the target, retained slices, and child state before any next archive. Do not automatically retry, delete dependencies, switch deletion scope, or fall back to UI/direct REST. A changed operation or retry after resolving the dependency requires a new immutable Data Loader preview and explicit approval. |
+| A plans POST is imported but held with no logical parent and empty live Plans readback | Preserve the official status and zero-loaded/failed counts, including any absent diagnostics. This is not functional success. Inspect ParentLogicalLineId and retained source relationships. After proving no association committed, prepare a separate identity-only type CORRECTION carrier and verified parent-ID plans POST using the verified carrier shape; show a fresh immutable core.data-loader approval. Never automatically replay either the failed archive or completed business correction. |
+| A parent-only load succeeds while a requested plan association remains pending | Preserve the verified parent correction and its request ID. Classify the overall request as incomplete, continue preparation of the retained association through the compound-request completion gate, and obtain its own core.data-loader approval. Do not replay the parent or claim that Succeeded counts prove an association absent from the submitted DAT. If the association cannot proceed, report the precise blocker and preserve both action outcomes. |
 | A terminal result summary contains only a generic `{MESSAGE}` placeholder | Retrieve and persist the complete detailed object error log before classification. The summary is not row-level evidence and cannot prove success, failure, or all-or-nothing behavior. Do not start the next archive or replay any subset while the detailed log is absent. |
 | A mutation reaches terminal `Failed` with zero failed-line errors and one or more data-set object errors whose detailed Messages serialize resulting objects | Preserve the official loader outcome as `Failed`; every serialized object is evidence, not proof of success. Require the detailed object log. Map every intended mutation row and identity-only carrier to an exact readback outcome, and map every returned diagnostic to an intended row or owning top-level object; do not require one diagnostic per DAT row. For a create, treat a serialized root ID only as a candidate read pointer: validate that it and every hierarchy ID are positive decimals no greater than `9007199254740991`, require each to pass `String(Number(id)) === id`, and query `q=AbsenceTypeId=<exact returned ID>` at the intended effective date for exactly one matching item. Then run `reconcile_absence_type_create_result`, including independently paged complete regions/usages/rules and the correctly quoted semicolon-delimited exact-name query with bounded read-only index-lag checks. For every update, correction, end-date, Delete Changes, ZAP, or child mutation, run `reconcile_absence_type_non_create_result` against the exact archive/hash and pre-submit baseline using both exact-ID and canonical business-key reads at the operation date, a post-submit D-1 predecessor read for UPDATE, complete independent child pagination, operation-specific slices, only-requested semantic deltas, and per-row plus batch classification. If every intended row is proved and no partial, extra, unrelated, or ambiguous state exists, report **functional success with a Data Loader reporting false positive**, preserve the official `Failed` status, set `noRetry=true`, and do not replay. If create name discovery remains pending, report **committed by exact ID; name-index reconciliation pending** instead. Any unsafe ID, missing detailed log, absent/extra row, incomplete nested pagination, wrong date or slice, conflicting identity, or mismatch is a real, partial, or ambiguous failure; block the next archive and do not replay automatically. Never infer all-or-nothing success from one serialized row in a multi-row batch. |
 | A create reports `Too many objects match the primary key` or a date-effective overlap such as `27127` on child IDs | Run exact-ID-first create reconciliation when the result Message supplies an ID, then perform the bounded exact-name reads. A real failed create/key collision requires both no exact-ID object and no exact-name object after the bounded reconciliation; one immediate zero-result name query is not sufficient. Exactly one target with the complete requested hierarchy is a false-positive candidate only after UI-equivalent exact-ID validation and collection-discovery reconciliation succeed. An exact-ID-complete object whose name discovery remains pending is committed/inconclusive, not a safe retry candidate. A parent with missing or wrong hierarchy is partial success, not a false positive. Multiple exact targets or different IDs between the two read paths is ambiguous. Inspect the immutable DAT for copied pattern IDs, returned Fusion IDs, duplicate LOCAL tokens, unsafe IDs, or bad PARENT linkage. A corrected attempt is permitted only after reconciliation proves no committed or partial target; it must omit the parent `AbsenceTypeId`, use a new immutable archive with revalidated metadata-declared native business keys, and receive fresh approval. Never reuse pattern IDs as target child IDs. |
@@ -66,6 +80,20 @@ operation name.
 
 ## Disclosure Rules
 
+For a MAP create rejected at `LOV_ChildEventTypeCode` (bug 40213726), inspect
+the exact submitted DAT and the available ProcessLog through the routed
+`core.data-loader` diagnostic step. The MAP Event Type belongs in
+`MapEventTypeCode`; `ChildEventTypeCode` has a separate LOV binding. Do not
+rename the event field, duplicate the event into both fields, or claim that a
+source-only check establishes successful creation. If the refreshed registered
+loader header omits `MapEventTypeCode`, classify the issue as a catalog/contract
+mismatch and stop for metadata reconciliation. If loading has already failed,
+preserve that failed result and the request identifier; require a new corrected
+immutable preview and the normal Data Loader approval before any new submit.
+Report creation only after a successful routed load and the required exact
+saved-type/hierarchy verification. Identity-only maintenance does not acquire
+a new create-time requirement to resupply the MAP event or stored pattern.
+
 | Gate | What Must Be Shown |
 |---|---|
 | Validation failure | Field, supplied value when safe, violated rule, and one corrective action |
@@ -101,7 +129,27 @@ operation name.
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
 | AT.READINESS_GATE | decision | 90 | execution_gate | ready->AT.WAIT_FOR_FINAL_COMPLETION;blocked->AT.HANDLE_ISSUE | AT.ENFORCE_DESIGN | stop | Before submitting the current approved archive through core.data-loader |
-| AT.WAIT_FOR_FINAL_COMPLETION | decision | 100 | execution_gate | verified->AT.DONE_VALIDATED;failed->AT.HANDLE_ISSUE;timeout->AT.HANDLE_ISSUE;mismatch->AT.HANDLE_ISSUE | AT.READINESS_GATE | stop | After core.data-loader submission, gate completion on terminal status and exact target readback before reporting success |
+| AT.WAIT_FOR_FINAL_COMPLETION | decision | 100 | execution_gate | verified->AT.DONE_VALIDATED;failed->AT.HANDLE_ISSUE;timeout->AT.HANDLE_ISSUE;mismatch->AT.HANDLE_ISSUE | AT.READINESS_GATE | stop | After core.data-loader submission, reconcile the current archive, then apply the compound-request completion gate in ora_design_enforcement.md to every retained requested action. Prepare pending stages through fresh core.data-loader approval; only full-request verification may take the verified transition. Report completed and pending or blocked actions separately on status checks |
 | AT.HANDLE_ISSUE | step | 110 | error_handler | handled->AT.RETURN_ISSUES | none | stop | Any input, dependency, lookup, metadata, design, approval, transport, Fusion, process, or persistence error |
 | AT.RETURN_ISSUES | terminal | 120 | terminal | none | AT.HANDLE_ISSUE | stop | A blocking issue was classified and disclosed |
-| AT.DONE_VALIDATED | terminal | 130 | terminal | none | AT.WAIT_FOR_FINAL_COMPLETION | stop | Absence Types operation completed with verified target read-back |
+| AT.DONE_VALIDATED | terminal | 130 | terminal | none | AT.WAIT_FOR_FINAL_COMPLETION | stop | Every action in the retained Absence Types request completed with verified target readback, including each requested plan association |
+
+## Fast Formula Owner Recovery
+
+Follow the [dependency and resume contract](../../references/fast-formula-dependency.md).
+Keep the full absence request and each exact attachment while handing control
+to the existing Payroll owner skill. FORMULA_HANDOFF_REQUIRED offers owner work
+only when it has not been requested. FORMULA_CREATE_AND_RESUME returns the
+confirmed owner-work dispatch and resume context to orchestration; continue
+input collection, preparation, separately approved save and compilation, owner
+verification and fresh consumer invocation without another handoff question.
+Neither terminal performs a formula mutation itself. The original compound
+request authorizes continuation, not any live mutation. Do not claim completion
+from a source file or accepted job, or recreate/recompile a successful formula
+when consumer attachment validation fails. Record partial completion and the
+specific owner or consumer blocker.
+
+| Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
+|---|---|---|---|---|---|---|---|
+| AT.FORMULA_HANDOFF_REQUIRED | terminal | 140 | terminal | none | AT.CHECK_FORMULA_DEPENDENCY | stop | A selected formula is missing or not compiled-valid and owner work has not been requested; return the recovery offer and durable resume context. |
+| AT.FORMULA_CREATE_AND_RESUME | terminal | 141 | terminal | none | AT.CHECK_FORMULA_DEPENDENCY | continue | Explicit owner work was requested for a missing formula after a successful complete lookup, or for a persisted formula requiring compilation; return confirmed owner dispatch, missing-input collection and automatic fresh-consumer resume context under the shared create-save-compile-attach contract. No direct formula write or inherited mutation approval. |

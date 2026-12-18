@@ -1,5 +1,7 @@
 # Goal Plan Reference Lookups
 
+For default create/update, use the owning skill's `../../goal-management-common/mutation-routing.md` contract. Native DAT filenames, components and enrichment rules in this resource apply only to native HDL. FSCR uses its exact registered schema with the same business checks. Resolve capability evidence through the declared Core Data Loader metadata and owner REST read routes before selecting a provider.
+
 ## Administrator evidence and route gaps
 
 `resolve_active_primary_admin` is a pure validator, not a caller-discovery API.
@@ -69,7 +71,7 @@ for validation; dependency maintenance is an independent owner-routed task.
 | eligibility_profile_lookup | Regular-plan eligibility is requested | Exact profile business name, or semantic population criteria plus authoritative verified profile-criteria matches | GET the current validated `eligibilityProfilesLOV` route with `onlyData=true`, fields `AsmtToUseCd,BnftCagrPrtnCd,Description,EligyPrflId,Name,ProfileType,StatCd`, and bounded `limit`/`offset`; repeat until `hasMore=false`. When only semantic criteria are supplied, use an available authoritative profile-criteria read capability after the LOV candidate read; the LOV name alone is not criteria evidence. | Profile identity, name, description, active status, participant profile type, Goal Management usage, pagination evidence, and verified criteria evidence when semantic matching is used | Retain only `StatCd=A`, `ProfileType=PRTP`, and `BnftCagrPrtnCd=GOAL`. For a supplied name, require exactly one exact case-insensitive `Name` match across all pages. For semantic criteria, require exactly one candidate whose stored criteria were authoritatively verified to match; never resolve from fuzzy or lexical name similarity. | Internal EligibilityProfileId plus business name, status, usage, and match evidence | One match: resolve internally and continue without requesting an ID. Multiple matches: list business-facing candidate name, description, status, and usage and request selection; do not select the first row. Zero matches: report missing, then route creation/maintenance to `BEN_MANAGE_ELIGIBILITY_PROFILES` only if requested. Criteria unavailable: list relevant active Goal candidates for confirmation instead of claiming no profile exists. |
 | performance_document_type_lookup | Performance integration is requested | Exact document-type key and plan dates | GET `{hcmRuntimeRoot}/talentPerformanceDocumentTypes?limit={pageLimit}` | DocumentTypeId, DocumentTypeName, DateFrom, DateTo, Status, StatusMeaning, InUseFlag, pagination | Page current results; select exactly one Active type with DateFrom no later than plan start and DateTo no earlier than plan end | Runtime-only DocumentTypeId and coverage result | Block or omit integration by user decision |
 | goal_plan_document_association_lookup | Document association add, removal, or verification is requested | Exact GoalPlanId | GET `{hcmRuntimeRoot}/goalPlans/{GoalPlanId}/child/associatedPerfDocumentTypes` or the fresh returned child link | DocumentTypeId, GoalPlanDocumentTypeId, GoalPlanId, Name, pagination, returned child links | Page current rows; add checks DocumentTypeId uniqueness and remove selects exactly one returned GoalPlanDocumentTypeId | Fresh association rows and child identities for the approved batch | Return an empty association set for a read; block ambiguous removal or unavailable collection |
-| worker_assignment_lookup | Population or assignment is requested | Person key, assignment key, effective date | `workersLov` / `getall_workersLov` or current worker and assignment read routes | PersonId, AssignmentId, status, primary indicator, effective dates; only current advertised hierarchy evidence if present | Included-worker create requires one active target AssignmentId. Normalize omitted CascadingLevel to `"0"`; validate a supplied value locally and use hierarchy evidence only for non-Self scope | Runtime-only worker context | Block ambiguity, unsupported explicit value, or non-Self scope lacking hierarchy evidence; never call a CascadingLevel LOV, persist real identifiers, or map ManagerAssignmentId |
+| worker_assignment_lookup | Population or assignment is requested | Person key, assignment key, effective date | `workersLov` / `getall_workersLov` or current worker and assignment read routes | PersonId, AssignmentId, status, primary indicator, effective dates | Included-worker create requires one active target AssignmentId. Normalize omitted CascadingLevel to `"0"`; validate every supplied scope locally; saving the selector does not enumerate reports | Runtime-only worker context | Block ambiguous worker/assignment or unsupported explicit scope; never call a CascadingLevel LOV, persist real identifiers, or map ManagerAssignmentId |
 | assign_goal_plans_job_lookup | Assignment handoff is requested | Current environment and exact active regular Goal Plan | Current Scheduler route validation plus authoritative Manage Goal Scheduled Process evidence | Job definition `JobDefinition://oracle/apps/ess/hcm/goals/core/ScheduleProcessJobDef`, application `EarHcmEss`, product `HRG`, mode `ASSIGN_GOAL_PLANS`, single Goal Plan name, plan dates, MassRequestId, effective date, and verified positional parameters | Submit one Goal Plan per request. Process type is `Assign goal plans`; process name equals the fresh Goal Plan name; effective date is resolved at preview (supplied or defaulted to today) and pinned through approval; the numeric option flag is the verified Assign Goal Plans option argument and is not purge days | Complete ESS request payload and preview fingerprint | Block submission if the active plan read, MassRequestId, dates, effective date, or positional contract is unavailable |
 | goal_plan_batch_profile_option_lookup | Assignment throughput is being assessed | Current environment | Canonical provider for `HRG_MANAGE_WORKER_GOAL_SETTING_PROFILE_OPTIONS` when available | HRG_GP_MAX_THREADS, HRG_GP_MINCOUNT_EACHTHREAD, HRG_GP_MINCOUNT_LASTTHREAD | Exact current values; read-only in this skill | Current values and derived explanation | Return TAXONOMY_REFRESH_REQUIRED/provider blocker; never create a common task here |
 | goal_plan_assignee_search | Assignee search, delete assessment, assignee removal, or post-ESS assignment reconciliation | Resolved GoalPlanId and exact GoalPlanName; optional manager PersonId; optional Department/OrganizationId; display/search fields; offset; limit | Resolve current Goal Plan Assignees metadata first. Prefer its advertised read-only finder: GET `{hcmRuntimeRoot}/goalPlanAssignees?finder=findByAdvanceSearch;GoalPlanId={GoalPlanId}` with bounded `limit`/`offset`; otherwise use the advertised POST `{hcmRuntimeRoot}/goalPlanAssignees/action/findByAdvancedSearchQuery`. If either server route fails before returning a result and current metadata marks GoalPlanName queryable, use GET `{hcmRuntimeRoot}/goalPlanAssignees?q=GoalPlanName='{exactGoalPlanName}'` with bounded pagination. | Returned GoalPlanAssignmentId, GoalPlanName, and minimal count/pagination evidence; retain PersonId, PersonNumber, display, manager, organization, and assignment values in runtime memory only | The finder must advertise GoalPlanId as required. For reconciliation, page to `hasMore=false`, require every returned GoalPlanName to match the fresh selected plan, and bind that result to the verified configured population selector; never infer legal entity from labels or persist individual identities. For the action fallback, send empty query and GoalPlanId in terms. The exact-name fallback is valid only after an exact duplicate-free Goal Plan identity read and only when every returned row repeats that exact name. | Sanitized actual count, pagination state, fresh-read state, plan/scope-match evidence, and no persisted person identities | Return empty READ when no assignees match; stop only on unresolved Goal Plan, ambiguous requested manager/organization criteria, missing GoalPlanId finder contract, incomplete pagination, or a non-exact GoalPlanName fallback row |
@@ -413,7 +415,7 @@ Content-Type: application/vnd.oracle.adf.batch+json
         "Weighting": 100,
         "CategoryCode": "<resolved-category-code>",
         "Comments": "<p>comments html</p>",
-        "AllowKeyAttrUpdateFlag": true,
+        "AllowKeyAttrUpdateFlag": false,
         "AllowDelGoalCode": "<resolved-delete-access-code>",
         "perfGoalMeasurements": [],
         "perfGoalAttachments": []
@@ -516,7 +518,10 @@ JSON or call `/ess/rest/scheduler/v1/requests` directly.
 The dependent skill submits and tracks the exact `request_payload`, returning a
 sanitized request ID and status. Use the Goal Management adapter
 `scripts/goal_plan_ess_handoff.py` with approved payload, environment, and a stable
-project-local run directory. It owns the attempt record and checkpoint; Core
+project-local run directory. Before claiming an attempt, the adapter checks
+the fresh assignment evidence and the separate approval digest and verifies the
+exact ordered payload, including omitted values and explicit nulls. It owns the
+attempt record and checkpoint. Core
 receives only supported arguments: `--submit-only --retries 0 --output` for
 submission, then request-ID-only bounded polling with a distinct
 execution-result output. Treat a still-running local command session or empty
@@ -591,8 +596,8 @@ Values in a raw sample are examples, never durable contract constants.
 `CascadingLevel` is supplied directly as a local string in an include-worker
 payload (the capture demonstrates `"2"`); it has no captured LOV endpoint.
 Default omitted values to `"0"`, validate the local value set in
-`ora_defaulting_rules.md`, and use worker hierarchy data only when a current
-advertised worker read exposes it.
+`ora_defaulting_rules.md`, without retrieving report workers. Worker hierarchy reads are optional information,
+not a selector-save prerequisite; ESS resolves the configured population.
 | Create Goal Plan | POST | `/goalPlans` | Body contains only metadata-supported Goal Plan fields. A captured `ReviewPeriodId` is resolved from the selected current period. |
 | Read Goal Plan/Mass Request | GET | `/goalPlans/{GoalPlanId}` | `GoalPlanId` comes from the selected/fresh Goal Plan; use `fields` and child expansion only as needed. |
 | Include/exclude worker or associate eligibility profile | POST | `/goalPlans/{GoalPlanId}/child/{childCollection}` | `{childCollection}` is the advertised/fresh returned child link: `perfGoalIncludedWorkers`, `perfGoalExcludedWorkers`, or `perfGoalEligibilityProfiles`. Worker and profile IDs are runtime-resolved. For `perfGoalEligibilityProfiles`, the payload maps resolved `EligibilityProfileId`, derived `RequiredFlag`, and skill-derived `TalentObjectType="GOAL"` based on tenant-validated runtime evidence. Do not apply this value to other products' eligibility-profile associations without their own verified contract. ADF batch captures retain relative `parts[].path` only. |
@@ -682,3 +687,21 @@ blocked and do not manufacture a payload.
 | Search/delete assignees | POST ADF action | `/goalPlanAssignees/action/findByAdvancedSearchQuery` or `/goalPlanAssignees/action/batchDelete` | Use fresh returned assignee IDs and the current advertised request schema; preview/approve deletion separately and re-read selected rows. |
 | Validate dependencies | GET | `/reviewPeriodsLOV`, `/eligibilityProfilesLOV`, `/talentPerformanceDocumentTypes`, and worker routes | Resolve exact current IDs and active/date-compatible dependencies before a related mutation. |
 | Verify a Goal Plan or child write | GET | `/goalPlans/{GoalPlanId}` plus affected fresh child link | Confirm only the approved delta changed; for batch goal writes, re-read the matching returned goal row. |
+
+## Mutation execution boundary
+
+The endpoint tables describe domain payload and verification contracts only.
+Supported writes require `core.data-loader` under
+[the Goal Management execution boundary](../../../goal-management-common/rest-execution.md).
+`goal_management_rest_executor.py:execute` rejects direct writes, including old
+approvals. Preserve existing object checks and fresh verification in the loader
+handoff; block unsupported operations. Read-only POST searches and provider-owned
+HDL/FSM/ESS/Common handoffs retain their existing routes.
+
+## Shared reference execution requirement
+
+Apply [Review Period and Goal Plan reference resolution](../../../goal-management-common/goal-object-reference-resolution.md)
+at the LOOKUPS node for every selected transport. Use the shared adapter to
+resolve supplied meanings and IDs, bind the final captured rows, and repeat
+reference reads during approval refresh. This also applies to supported child
+operations; retain all existing owner business rules and identity checks.

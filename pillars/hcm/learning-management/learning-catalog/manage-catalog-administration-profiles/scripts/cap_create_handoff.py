@@ -5,6 +5,12 @@ already have been established by a reviewer using the declared read contracts;
 this module checks its completeness, provenance and binding, not its truth.
 """
 from __future__ import annotations
+
+import sys as _learning_sys
+from pathlib import Path as _LearningPath
+_learning_sys.path.insert(0, str(_LearningPath(__file__).resolve().parents[3] / 'learning-management-common/scripts'))
+import learning_security
+
 import cap_visibility
 
 import argparse
@@ -12,6 +18,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import cap_platform as platform_support
 from pathlib import Path
 import subprocess
 import sys
@@ -73,11 +80,17 @@ def _shared_module(name, relative):
 
 
 def shared_loader():
-    return _shared_module("cap_preparation_shared_loader", "core/data-loader/scripts/upload_and_initiate.py")
+    common = REPO / 'pillars/hcm/learning-management/learning-management-common/scripts'
+    if str(common) not in sys.path:
+        sys.path.insert(0, str(common))
+    import learning_core
+    return learning_core.loader_module()
 
 
 def shared_hook():
-    return _shared_module("cap_preparation_shared_hook", "core/data-loader/task-hook/scripts/task_hook.py")
+    sys.path.insert(0, str(REPO / 'pillars/hcm/learning-management/learning-management-common/scripts'))
+    import learning_core
+    return learning_core.task_hook_module()
 
 
 def source_fingerprint():
@@ -128,7 +141,7 @@ def _project_context(project_root, evidence, loader, *, run_config_path=None):
     binding_path = (root / "artifacts/core/runbook/current/active-runbook-binding.json").resolve()
     _require(_inside(binding_path, root), "Run Book binding must belong to the selected project")
     binding = _json(binding_path)
-    config = loader.read_config(REPO / "core/auth/fusionEnv.properties")
+    config = learning_security.checked_config(loader.read_config(REPO / "core/auth/fusionEnv.properties"))
     selected_run_config = run_config_path or REPO / "core/data-loader/config/env.properties"
     if run_config_path is not None:
         _require(Path(run_config_path) == project_run_config(root), "Unexpected project run configuration")
@@ -161,6 +174,9 @@ def _project_context(project_root, evidence, loader, *, run_config_path=None):
 def _verify_evidence_refs(evidence, project_root):
     """Evidence status alone is insufficient: retain target-bound source bytes."""
     sources = {}
+    if 'rowEvidence' in evidence:
+        return {row_id: _verify_evidence_refs(row, project_root)
+                for row_id, row in zip(evidence['rowIds'], evidence['rowEvidence'])}
     for name, check in evidence["checks"].items():
         ref = check.get("evidenceRef", {})
         _require(isinstance(ref, dict) and isinstance(ref.get("path"), str),
@@ -214,7 +230,7 @@ def _run_preflight(source, envelope, timeout, *, run_config_path=None):
 
 def _save_new(path, value):
     encoded = (json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + "\n").encode()
-    with Path(path).open("xb") as stream:
+    with os.fdopen(platform_support.open_file(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, private=True), "wb") as stream:
         os.chmod(path, 0o600)
         stream.write(encoded)
     _require(Path(path).read_bytes() == encoded, "Preparation artifact readback failed")
@@ -227,6 +243,7 @@ def prepare_create(*, source_path, evidence_path, task_context_path, project_roo
     Inputs are local paths. The only external route is shared loader preflight,
     which performs authentication and GET metadata; never a CAP-specific client.
     """
+    raise ValueError('File-based load handoff is retired. Use catalog_import.py with an existing native source and cap_create_session.evaluate in the same interactive session. Saved previews cannot authorize execution.')
     source, evidence_path, context = map(lambda p: Path(p).resolve(strict=True),
                                         (source_path, evidence_path, task_context_path))
     project = Path(project_root).resolve(strict=True)
@@ -292,17 +309,34 @@ def prepare_create(*, source_path, evidence_path, task_context_path, project_roo
     privilege_notice = ("Write grants are not independently verified. Shared authenticated "
                         "read-only preflight completed; Fusion enforces UCM upload and loader "
                         "authorization during the exact approved load. Stop on rejection; no permission probe.")
-    assessed_privileges = evidence["checks"]["privileges"]["status"] == "assessed"
+    assessed_privileges = any(row["checks"]["privileges"]["status"] == "assessed"
+                             for row in evidence.get('rowEvidence', [evidence]))
+    contract_only = any(row["checks"][key]["status"] == "contract-supported"
+                        for row in evidence.get('rowEvidence', [evidence])
+                        for key in ("identity", "defaultsAndDates"))
     for resource in plan["taskValidation"]["ruleResources"]:
         covered = [node["id"] for node in resource["nodes"] if node["id"] in executed]
         issues = ([{"severity": "info", "message": "Evaluated create nodes: " + ", ".join(covered)}]
                   if covered else [])
         if assessed_privileges and "CAP-CREATE-EVIDENCE" in covered:
             issues.append({"severity": "warning", "message": privilege_notice})
+        if contract_only and "CAP-CREATE-EVIDENCE" in covered:
+            issues.append({"severity": "warning", "message":
+                "Create omission behavior is contract-supported, not live-verified. "
+                "Read back the generated number and Active status after creation; "
+                "verify CAP processing and contributor membership separately."})
         results.append({"source": resource["file"], "status": "passed" if covered else "not_applicable",
                         "issues": issues, "changes": []})
+    contributor_notices = [cap_visibility.contributor_free_warning(row["intendedFields"]["visibility"])
+                           for row in evidence.get('rowEvidence', [evidence])]
     final_data = {**prepared["binding"], "validationPurpose": "create_preparation_only",
-                  "visibilityReview": cap_visibility.review(evidence["intendedFields"]["visibility"]),
+                  "contributorNotices": contributor_notices,
+                  "contributorFollowUp": "after_verified_creation",
+                  "environmentIdentity": validation.cap_environment.identity(
+                      evidence['environment']['name'], evidence['environment']['host']),
+                  "visibilityReview": ([cap_visibility.review(row['intendedFields']['visibility'])
+                                        for row in evidence['rowEvidence']] if 'rowEvidence' in evidence else
+                                       cap_visibility.review(evidence["intendedFields"]["visibility"])),
                   "writeEligible": False, "createEvidence": evidence, "evidenceReferences": references,
                   "taskContextSha256": context_digest, "taskCode": cap_workflow.CODE,
                   "taskName": cap_workflow.TASK, "sequence": sequence,
@@ -338,8 +372,10 @@ def prepare_create(*, source_path, evidence_path, task_context_path, project_roo
             "operation": "create", "archiveSha256": preflight["archiveSha256"],
             "archivePath": str(artifact), "previewPath": str(preview_path),
             "sharedPreflightPath": str(envelope), "previewSha256": retained["previewSha256"],
-            "warnings": [privilege_notice] if assessed_privileges else [],
-            "rowCount": 1, "side_effects": ["local preparation artifacts", "shared read-only metadata checks"]}
+            "warnings": list(dict.fromkeys(contributor_notices)) + ([privilege_notice] if assessed_privileges else []),
+            "rowCount": len(evidence.get('rowEvidence', [evidence])),
+            "mode": evidence.get('mode', 'single-root'),
+            "side_effects": ["local preparation artifacts", "shared read-only metadata checks"]}
 
 
 def main(argv=None):

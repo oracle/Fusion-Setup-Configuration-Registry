@@ -1,7 +1,7 @@
 ---
 skill_id: "erp.project-financial-management.project-foundation.manage-expenditure-types"
 name: "Manage Expenditure Types Setup Task Guidance"
-description: "Prepares new expenditure types with class, set and optional tax children for approved native FSM creation; validates supported target references and native mappings."
+description: "Prepares expenditure type creates and supported updates for approved native FSM import; validates target identities, native mappings and readback."
 layer: "pillar"
 pillar: "ERP"
 offering: "Project Financial Management"
@@ -87,6 +87,7 @@ applicability:
   fusion_releases:
     - "26.10 maintenance"
 side_effects:
+  - "Delegates approved status updates for verified routed variation rows to the Run Book skill."
   - "Writes versioned project preparation and validation artifacts."
   - "An independently approved core.data-loader FSM submission can create one or more expenditure types and their requested class, set and optional tax children."
 required_privileges:
@@ -98,7 +99,19 @@ required_privileges:
 
 ## Purpose
 
-Prepare native FSM creates for one or more new expenditure types, each with one or more expenditure classes, one or more reference-data-set assignments and optional business-unit/tax-code rows. Fusion validates tax pair eligibility during import. The current scope holds existing-row changes, rename, end-date/reactivate, physical deletion, no-class creation, supplied translations and DFF values. A held branch is not a claim that Oracle lacks that capability. Multi-parent and tax behavior remains subject to actual target validation and independent readback.
+Prepare native FSM creates for one or more new expenditure types, each with one or more expenditure classes, one or more reference-data-set assignments and optional business-unit/tax-code rows. For an explicit update to one existing type, accept parent Description, From Date, To Date and Proceeds of Sale, class From Date and To Date, and tax classification code for an existing business unit. Fusion validates tax pair eligibility during import. Hold set-code replacement, rename, physical deletion, no-class creation, supplied translations and DFF values. An FSM import uses the set as part of assignment identity and leaves existing assignments in place when their rows are omitted.
+
+## Run Book completion for routed variations
+
+Check the current request and task handoff for the originating variation before preparing the execution preview. A direct parent request follows the regular parent workflow and preview. A variation row already in a Run Book is eligible only if the current request and handoff include its catalog task code.
+
+- `PJF_MANAGE_PROCEEDS_OF_SALE_INDICATOR_ON_EXPENDITURE_TYPES`
+
+1. Keep the parent and each requested variation in the plan. Before presenting the parent execution for approval, use the selected Fusion profile and Run Book to resolve their assigned rows by catalog task code. Record the Run Book ID, the parent and variation `ParentWorkerJourneyId` and `WorkerJourneyTaskId` values, and the exact requested change for each variation in the project execution context. If a row is missing or ambiguous, report its unresolved tracking and leave it pending.
+2. Add the exact variation row and proposed **Completed at 100% after successful readback** update to the same preview as the parent execution. Present the setup and Run Book updates for approval together. An explicit end-to-end auto-approval for the current request covers the exact conditional Run Book updates disclosed in this preview. An approval scoped to import covers that import alone.
+3. After the approved parent execution reaches terminal success, independently verify the saved setup for each requested variation through this skill's supported readback. Resume this step from the saved execution context when verification happens in a later turn. Reread the recorded parent and variation rows in the same Run Book.
+4. When the parent is Completed and the exact approved variation is verified and still Not Started, call the [existing Run Book task update](../../../../../core/runbook/SKILL.md#update-the-current-task) with that variation's allocation and task IDs and the payload `{"status":"completed","taskPercentage":100}`. Skip a row already Completed. Leave rows with missing evidence, unexpected status, or a missing approval pending and explain the reason. For an uncertain write, read the row and follow the Run Book recovery procedure before any further action.
+5. Refresh the live Run Book after reconciliation and show its actual statuses. Keep the preview, readback, update result and final Run Book read with the execution evidence.
 
 ## Setup Task Skill Contract
 
@@ -135,7 +148,7 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 
 `CSVExportImportSupportedFlag` is `Y` for this task, so route task setup data work through the relevant skills:
 
-1. Apply Runtime Rule Execution below to the shipped task registry and follow only the reached task nodes. Markdown remains the behavioral authority; missing or inconsistent guidance blocks execution.
+1. Apply Runtime Rule Execution below to the shipped task registry and follow only the reached task nodes. Markdown remains the behavioral authority; missing or inconsistent guidance blocks execution. Use the steps below for `create`; for `update`, follow the existing-type workflow.
 2. The invoking Run Book obtains current native template and setup baseline evidence through `shared.setup-export.task-level-export`. Validate exact target/task, completion, package checksums, all five CSV members, headers, child keys and unchanged ASM metadata. A template does not prove absence of an existing name.
 3. Resolve current references through `core.fusion-api.rest-api-client` and the named owning validators. Use the header-level `expenditureTypesLOV` for visible identity. The class-specific `expenditureTypes` resource can return several rows for one type and omit types outside its class/set visibility; it cannot prove global name absence.
 4. Normalize documented defaults and native UOM mapping, enforce the approved scope, validate the package with `shared.validation.setup-data-validator` and `shared.validation.reference-data-validator`, and return a handoff. The task-local draft preparation helper described below performs local assembly only; it is not an execution route or a substitute for the owning validators and Data Loader.
@@ -143,6 +156,13 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 5. Preview the exact target, create action, every parent/class/set/tax row, normalized values, unchanged-state expectations and immutable ZIP digest. Disclose that tax pair eligibility is deferred to Fusion business validation. Use the existing `core.data-loader` approval workflow once for that exact action. Local design approval does not approve a Fusion import.
 6. Submit the approved artifact once through `core.data-loader` in FSM mode. Preserve returned data-set/migration/request IDs and status/log evidence. On timeout, lost response, partial result or error, reconcile the same operation and current state before proposing a new artifact; never auto-retry or change routes.
 7. Require terminal success and fresh independent readback of every new parent, its requested classes, sets and tax rows, all supplied values/defaults and preservation of unrelated setup. LOV responses do not expose all flags or assignments; use the owning native task export for remaining fields. A prepared handoff, accepted request or successful local check is not a passed create test.
+
+### Update an existing type
+
+1. Use the same native template and current-data export workflow for the exact target and task. Require complete current evidence covering the selected expenditure type and its children. The exact type name and the class codes or business unit names select existing rows. The tax request must also identify the old code. Apply only explicit field changes and validate the resulting parent and class dates when dates change.
+2. After `ETYPE.UPDATE_NATIVE` passes, use the task-local [native update helper](references/native-input-preparation.md#update-an-existing-type) during `ETYPE.UPDATE_DESIGN`. Retain the parent key, full exported parent values and existing set rows as context. Include only changed class and tax rows. If the desired state already matches, follow `ETYPE.UPDATE_NOOP`. Hold any requested set replacement before package assembly.
+3. Validate the exact package with the existing shared validators and installed Loader Task Hook. Preview the target, update action, selected identities, before/after values and immutable package with the owning `core.data-loader` approval workflow. Submit once in FSM mode after approval. Apply the same error, status and uncertain-outcome handling as for creates.
+4. After terminal success, obtain a new data export for the same target, task and coverage through `shared.setup-export.task-level-export`. Compare requested values and preserved records against the original export with the update helper's `--readback` mode. Retain any discrepancy and reconcile before another attempt.
 
 Use this task metadata when invoking those skills:
 
@@ -179,7 +199,7 @@ The native package contains `PJF_PROJECT_EXPENDITURE_TYPE.csv`, `PJF_EXPENDITURE
 
 ### Draft local preparation helper
 
-`scripts/prepare_native_input.py` assembles one parent, one class and one set; `scripts/prepare_batch_native_input.py` assembles multiple parents and their class, set and tax rows. Both use normalized handoffs and current original template/baseline ZIPs; see [native-input-preparation.md](references/native-input-preparation.md). Run only after actual `ETYPE.NATIVE`, `ETYPE.IDENTITY`, `ETYPE.REFERENCES`, `ETYPE.DEFAULTS` and `ETYPE.DEPENDENCIES` have passed for every parent and the business checks within `ETYPE.DESIGN` have passed. Then perform the native package checks within `ETYPE.DESIGN`; do not record its pass outcome until both phases pass. This includes completed export status and coverage, current reference receipts and target-bound identity. A JSON flag or a matching file hash does not prove any of those facts. The helpers do not verify reference eligibility, export terminal status, coverage or receipt authenticity and cannot authorize Data Loader. They convert ISO business dates to `YYYY/MM/DD` only after verifying the target baseline format. Rate Required configures expenditure-item costing. It does not require a cost-rate schedule, rate reference-data set or project/job/organization context to create the type. Preserve Y for a compatible UOM; do not ask a rate-schedule follow-up question. Legacy optional rate evidence is checked only when explicitly supplied. Tax pair eligibility is deferred to Fusion business validation, not asserted by the helper. Do not claim a successful execution or parity from local preparation.
+`scripts/prepare_native_input.py` assembles one parent, one class and one set; `scripts/prepare_batch_native_input.py` assembles multiple parents and their class, set and tax rows. Both use normalized handoffs and current original template/baseline ZIPs; see [native-input-preparation.md](references/native-input-preparation.md). Run only after actual `ETYPE.NATIVE`, `ETYPE.IDENTITY`, `ETYPE.REFERENCES`, `ETYPE.DEFAULTS` and `ETYPE.DEPENDENCIES` have passed for every parent and the business checks within `ETYPE.DESIGN` have passed. Then perform the native package checks within `ETYPE.DESIGN`; do not record its pass outcome until both phases pass. This includes completed export status and coverage, current reference receipts and target-bound identity. A JSON flag or a matching file hash does not prove any of those facts. The helpers do not verify reference eligibility, export terminal status, coverage or receipt authenticity and cannot authorize Data Loader. They write supplied dates in the fixed native `YYYY/MM/DD` format, including for a successful, authoritative header-only baseline. Rate Required configures expenditure-item costing. It does not require a cost-rate schedule, rate reference-data set or project/job/organization context to create the type. Preserve Y for a compatible UOM; do not ask a rate-schedule follow-up question. Legacy optional rate evidence is checked only when explicitly supplied. Tax pair eligibility is deferred to Fusion business validation, not asserted by the helper. Do not claim a successful execution or parity from local preparation.
 
 For the straightforward sandbox test, ask to create one uniquely named labor-hours type with an explicit start date, existing Labor category/revenue code, one Straight Time class and one existing set. Omitted flags become N; the class start inherits the supplied parent date. Resolve the actual sandbox values again during test preflight. Status remains not-run until submission and matching independent readback complete.
 

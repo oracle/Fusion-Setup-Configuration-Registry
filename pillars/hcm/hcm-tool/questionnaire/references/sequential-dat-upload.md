@@ -79,22 +79,21 @@ Preserve this order when the corresponding candidate artifact exists:
 1. `Question.dat`
 2. `QuestionTranslation.dat`
 3. `QuestionnaireTemplate.dat`
-4. `QuestionnaireTemplateTranslation.dat`
-5. `Questionnaire.dat`
-6. `QuestionnaireTranslation.dat`
+4. `Questionnaire.dat`
+5. `QuestionnaireTranslation.dat`
 
 Bind every entry to its owning setup task:
 
 | DAT | Task code |
 |---|---|
 | `Question.dat`, `QuestionTranslation.dat` | `HRT_MANAGE_QUESTIONS` |
-| `QuestionnaireTemplate.dat`, `QuestionnaireTemplateTranslation.dat` | `HRT_MANAGE_QUESTIONNAIRE_TEMPLATES` |
+| `QuestionnaireTemplate.dat` | `HRT_MANAGE_QUESTIONNAIRE_TEMPLATES` |
 | `Questionnaire.dat`, `QuestionnaireTranslation.dat` | `HRT_MANAGE_QUESTIONNAIRES` |
 
 The current executable generation contract marks
-`QuestionnaireTemplateTranslation.dat` unsupported. Its position is reserved,
-but it must not enter the queue until the generation contract supports it and
-the exact template-version readback is bound.
+`QuestionnaireTemplateTranslation.dat` unsupported. It has no current queue
+position and must not be generated, packaged, or submitted, regardless of target
+registration or parent-language evidence.
 
 Every translation follows successful verification of its parent. A template
 requires exact active readback of every referenced Question Library version in

@@ -136,6 +136,31 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 - Require the task-local immutable preview and approval gates before any delegated mutation, then perform the required fresh verification read and persist sanitized run evidence.
 - Use task-level CSV export or FSM CSV import only when explicitly requested; neither is the default CRUD route.
 
+## Preflight, Failure Handling, and Redaction
+
+Before delegating an operation, apply the task-local input, lookup, and design
+rules and Common Lookups preflight for target environment, privileges, resource
+identity, supported fields, and body. Stay within `ORA_IRC_INTERACTION_TYPE` and
+`Common`; do not broaden discovery. Check create uniqueness including inactive
+entries, and resolve fresh exact current state for updates or deletion.
+
+Preserve the complete comparison and minimal payload contracts. Require one
+immutable-preview approval immediately before a create or update. For deletion,
+retain preview approval and the second fresh confirmation naming LookupCode and
+Meaning. Explicit CSV requests retain their declared validation and Core approval
+workflow; the registry alone does not authorize execution.
+
+Follow `ora-resource/ora_error_handling.md` and the delegated Core failure
+classification and recovery rules. Permit only its documented single cached-token
+refresh; stop on unresolved authentication, ambiguous identity, uncertain outcome,
+or verification mismatch. Never retry a mutation automatically. Retain the
+operation-specific fresh verification read and sanitized project diagnostics;
+do not claim durable completion when required evidence cannot be persisted.
+
+Redact credentials, tokens, headers, and sensitive lookup values from diagnostics
+and project records. Persist only sanitized evidence, artifact references, run
+metadata, and token usage under the declared project workspace policy.
+
 ## Task-Local Resource Read Order
 
 1. `ora-resource/ora_input_validation.md`

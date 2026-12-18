@@ -1,6 +1,16 @@
 # Absence Plans Input Validation
 
-Source guidance: [Absence Plan Setup - REST API Details](https://confluence.oraclecorp.com/confluence/display/FUSIONANC/Absence+Plan+Setup+-+REST+API+Details), [Absence Plans Minimal + LOVs](https://confluence.oraclecorp.com/confluence/pages/viewpage.action?pageId=21792518140), and the developer-provided sanitized Fusion UI HAR captured on 2026-09-01.
+## Execution scope
+
+This resource describes Absence business-object data. Apply the
+[execution routing boundaries](../../references/execution-routing.md) before selecting an executor.
+Data Loader instructions here do not route profile-option, lookup/value-set
+definition, or flexfield-definition/deployment changes through an Absence
+business object; enter the selected Apps Common provider for those operations.
+Setting values in already-deployed business-record DFF/DDF segments remains
+part of the owning Absence object workflow.
+
+Validation uses task-local plan mappings and sanitized UI request/response evidence captured on 2026-09-01. Captures establish observed behavior only; refresh the target contract before use.
 
 ## Evidence Boundary
 
@@ -9,6 +19,8 @@ The REST details page supplies the current resource contract. The minimal-plan p
 The registered `absencePlans` Data Loader object currently contains exactly eight sections: parent `absencePlans`; direct children `absencePlanDDFs`, `absencePlanDFFs`, `accrualBands`, `eligibilityProfiles`, `entitlementBands`, and `events`; and nested child `entitlementBandDetails` under `entitlementBands`. Refresh the registered template before every preparation and stop if that inventory changes. A REST child action is read/metadata evidence only; mutation remains routed through `core.data-loader`.
 
 ## Required Groups
+
+For every parent Create, retain `requestedStatus` as the lookup-resolved code of the original requested Status, or the lookup-resolved Active default when omitted. This internal preparation input is not a new question for the requester. It must be nonblank and agree with the parent source Status; do not derive it from a temporary staging value.
 
 | Requirement Group | Accepted Fields | If Missing | How to Resolve | Applies When | Resolver |
 |---|---|---|---|---|---|
@@ -28,6 +40,7 @@ The registered `absencePlans` Data Loader object currently contains exactly eigh
 | Rate Definition | Exact requester-supplied Rate Definition name; one of the four supported target rate fields; corresponding Rate Rule resolved to Rate definition; legislation, LDG, and operation date | Stop on zero or multiple matches, missing scope/date, a controller other than Rate definition, or malformed returned name/ID keys | Resolve the exact name through payrollGenericLOV and write ResultValue2 only to the corresponding AbsencePlanUseRateId, PayoutRateId, CashoutRateId, or LiabilityRateId field. Resolve each supplied field independently. | A Rate Definition name is supplied | resolve_absence_plan_rate_definition_name |
 | Payroll Element mapping | Exact requester-supplied Element name; resolved LDG; operation date | Stop on zero or multiple current mapping matches or malformed returned keys | Resolve through the AbsenceMappingsVO payrollGenericLOV contract and write returned MappingId to PayrollMappingId. | Element is supplied | resolve_absence_plan_payroll_mapping_name |
 | Event condition | On create, exact requester-supplied Event name and Event Action name; on maintenance, only supplied or controller-dependent event/action values or operation-required identity controllers | Stop when an applicable eventConditionsLOV lookup is unavailable, has zero or multiple active matches, or an applicable action lookup is unresolved | Resolve an operation-relevant Event name from the selectable rows returned by target `hcmRestApi` eventConditionsLOV to ObjConditionId for events.EventId, without locally excluding a returned cross-product row; independently resolve an operation-relevant action Meaning to LookupCode for events.ProcessTypeCode. For a correction of only Event Action, do not require an unchanged Event name. Do not demand either business value for an identity-only end date, delete changes, or ZAP unless the current contract requires it to resolve the target. | An events child is created, an event/action value is supplied or controller-dependent during update/correction, or the current operation requires it for identity | resolve_absence_plan_event_condition_name |
+| Accrual create rounding | RoundingRule | Apply No rounding only when omitted; reject a blank value | Resolve No rounding through the named common lookup, preserve an explicit rule, and verify the rule is present in the captured parent and final generated DAT. No rounding needs no precision. | New Accrual (`A`) parent create only | resolve_absence_plan_common_lookup_name |
 | Plan name | AbsencePlanName | Stop and request a nonblank plan name | Supply a name no longer than 240 characters | Every create request |  |
 | Plan type | Explicit AbsencePlanTypeCode, exact user-selected Plan Type Name from the Plan-Type Intent Matrix, or explicit user confirmation of one proposal from resolve_absence_plan_type_intent | Stop before profile selection and DAT preparation | Retain an explicit code or map one exact user-selected matrix Plan Type Name to its listed code. Otherwise classify the user-provided policy description against the Plan-Type Intent Matrix. For one proposal, ask The description maps to [Plan Type]. Should I create a [Plan Type] plan? Do not set ResolvedAbsencePlanTypeCode until the user confirms. For a possible Qualification or No Entitlement decision without entitlement-policy direction, ask the two-way clarification before resolving either type. When no policy description is supplied, or no, multiple, or conflicting proposals result, ask the user to select a plan type. Never use a plan name, captured value, or current describe default. | Every create request or a source-backed conditional default | resolve_absence_plan_type_intent |
 | Entitlement-policy direction for Qualification or No Entitlement | A statement that the plan determines entitlement or qualification, a statement that it only tracks time with no entitlement or qualification assessment and no accrual balance, or an exact response to the two-way clarification | Stop before profile selection and DAT preparation | When unpaid tracking could mean Qualification or No Entitlement and no direction is supplied, ask: No entitlement policy was provided. Is this a Qualification plan or a No Entitlement plan? Do not resolve either type until the user chooses one. | A create or captured-profile request potentially resolves to Qualification or No Entitlement | resolve_absence_plan_type_intent |
@@ -53,6 +66,32 @@ The registered `absencePlans` Data Loader object currently contains exactly eigh
 | Flexfield scope | DDF or DFF context and segment values | Stop before preparation | Resolve the current target-environment context and permit only returned segments | DDF or DFF data is supplied | resolve_absence_plan_flex_context |
 
 A child-only absencePlans archive retains the literal root marker `METADATA|absencePlans|RestAction` and has no parent MERGE row.
+
+## Compensatory Fixed-Control Input Contract (Bug 40220992)
+
+For Compensatory parent creates, the normalized source must contain
+AbsencePlanUOM H and ProcessingLevelCode A. True omission follows the fixed
+create defaults in ora_defaulting_rules.md; explicit blanks, nulls, unsupported
+values and invalid supplied policy defaults fail. Preserve valid explicit
+values. Type-specific prohibitions are owned by ora_design_enforcement.md
+and educational messages by ora_error_handling.md.
+
+AP.VALIDATE_INPUT first classifies the supplied controls and marks the
+existing type for resolution; it must not require completed live lookup
+evidence before AP.RESOLVE_PLAN_IDENTITY runs. At resolved-input preparation,
+for a non-create absencePlans parent that supplies either control, require
+resolvedPlanTypeCode from the verified exact plan identity, even if the
+payload also includes AbsencePlanTypeCode. Reject a mismatch between that
+context and a supplied type. The offline model binds context to row index
+and AbsencePlanId; keep it out of DAT. Missing or mismatched context blocks
+control-changing maintenance. Do not require this context for unrelated or
+identity-only rows.
+
+Inspect the exact final DAT/XLSX/ZIP parent rows through Task Hook and the
+shared final-row contract. A supplied ruleResults claim is not evidence.
+Reject conflicting controls before preview/upload, including coordinated
+model/source edits; require each applicable create default and its separate
+changes entry. No new live execution route is introduced.
 
 ## Dependency-Aware Validation
 
@@ -127,6 +166,6 @@ After this task reaches its validated terminal node, core.data-loader in REST mo
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| AP.VALIDATE_INPUT | step | 10 | validate_input | valid->AP.RESOLVE_DEPENDENCIES;invalid->AP.HANDLE_ISSUE | none | stop | Every Absence Plans validation or Data Loader preparation request |
+| AP.VALIDATE_INPUT | step | 10 | validate_input | valid->AP.RESOLVE_DEPENDENCIES;invalid->AP.HANDLE_ISSUE | AP.CHECK_REDWOOD_PROFILE | stop | Every Absence Plans validation or Data Loader preparation request; classify Compensatory fixed-control input and mark maintenance type for resolution at AP.RESOLVE_PLAN_IDENTITY before preparation |
 | AP.NORMALIZE_EFFECTIVE_OF | step | 50 | evaluate_result | create_normalized->AP.REFRESH_DATALOADER_TEMPLATE;non_create_normalized->AP.REFRESH_DATALOADER_TEMPLATE;invalid->AP.HANDLE_ISSUE | AP.RESOLVE_REFERENCES | stop | Every date-effective Absence Plans Data Loader preparation request |
-| AP.VERIFY_APPLIED_DEFAULTS | step | 100 | evaluate_result | verified->AP.READINESS_GATE;missing_or_mismatch->AP.HANDLE_ISSUE | AP.ENFORCE_DESIGN | stop | Inspect the exact final DAT, verify every applicable default was carried into its parent METADATA and MERGE row, and require the durable AC10 policy-to-configuration artifact before preview |
+| AP.VERIFY_APPLIED_DEFAULTS | step | 100 | evaluate_result | verified->AP.READINESS_GATE;missing_or_mismatch->AP.HANDLE_ISSUE | AP.ENFORCE_DESIGN | stop | Inspect the exact final DAT, verify every applicable default was carried into its parent METADATA and MERGE row, require Compensatory H/A fixed controls and bound maintenance type context, and require the durable AC10 policy-to-configuration artifact before preview |

@@ -19,7 +19,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "import"
 execution_mode: "hybrid"
 owner_team: "ERP financials pillar team"
-version: "1.4.2"
+version: "1.4.5"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -241,6 +241,45 @@ Do not stop the create path because a ledger link or secured collection is empty
 `scripts/build_das_package.py --source-export` takes the current branch-selected DAS package (template-only for implicit-only creation; populated for explicit comparison), a resolved JSON plan and a project output path. It discards original data rows, preserves headers/metadata, validates parent/child shape and writes only the requested delta. It performs no live operation or approval.
 
 Read the normalized plan example below. Use `--dry-run` before writing. Never import a populated source unchanged or edit an approval-bound loader artifact. `--template` is an alias for the selected source package, not authorization for another export.
+
+Package publication supports native Windows and POSIX hosts (including macOS).
+POSIX pins directories with no-follow descriptors and creates mode-0600 files.
+It verifies the created file's identity before reporting success. On a write or
+identity-check failure it preserves any partial or complete file and returns
+failure; it never unlinks an output pathname that another process could have
+replaced. Inspect and identify the failed run's owned artifacts during controlled
+recovery before removing them; preserve unrelated replacement files. A failed
+publication is never ready for Data Loader capture or submission.
+Windows opens and pins the initialized project and output directories with
+non-reparse handles, without requesting directory-list access to unrelated
+ancestors such as the user-profile directory. It verifies the final handle
+paths before creation, before writing content and after writing. Junctions,
+symbolic links, reserved/device/stream paths and overwrite races are rejected;
+failed Windows writes are removed through the owned file handle.
+
+Select an appropriately restricted project artifacts/exports parent that
+already permits the preparation and intended Data Loader execution identities.
+New Windows output directories and ZIPs inherit that approved parent's access;
+the helper does not install a creator-only DACL, change existing ACLs or grant
+additional readers. Do not place a Windows cross-context handoff beneath a
+Python `TemporaryDirectory`/`mkdtemp` folder with creator-only permissions.
+On POSIX, keep preparation and loader execution under the same authorized
+user so the existing directory-0700/file-0600 policy remains usable.
+
+Hand the exact returned output path to Core's normal capture/preflight. Its
+readability check must succeed in the loader's process context before preview
+and approval. A local read failure blocks handoff: correct the approved output
+parent or run preparation in the intended loader context, then start fresh
+validation. Never broaden ACLs, copy or alter an approval-bound package, or
+change Core to work around permissions. The pillar helper's successful write
+does not itself prove a different execution identity can read the result.
+No additional Python package is required. UNC/device namespace outputs remain
+unsupported. Offline tests include inherited Windows reader access, a separate
+reader process, path swaps, exclusive creation and failure cleanup. macOS uses
+the descriptor-based POSIX publisher; run the same test command on a Mac when
+available. The portable cleanup-race regression also runs on Windows with real
+fixture files and a POSIX directory-descriptor syscall shim. That shim checks
+the production function's operation ordering and is not native POSIX evidence.
 
 ### Normalized package plan
 

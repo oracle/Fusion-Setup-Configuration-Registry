@@ -8,6 +8,10 @@ fallback whenever current Goal Plans metadata advertises it.
 
 from __future__ import annotations
 
+from datetime import date
+import hashlib
+import hmac
+import json
 import re
 from typing import Any, Iterable, Mapping
 from urllib.parse import urlparse
@@ -15,6 +19,102 @@ from urllib.parse import urlparse
 
 class RuntimeContractGap(RuntimeError):
     """Raised when the skill, not the consultant, lacks an executable route."""
+
+
+def _assignment_snapshot(
+    environment: str,
+    target_origin: str,
+    assignment_evidence: Mapping[str, Any],
+    request_payload: Mapping[str, Any],
+    execution_options: Mapping[str, Any],
+) -> bytes:
+    parsed = urlparse(target_origin)
+    if (
+        not environment.strip() or parsed.scheme != "https" or not parsed.hostname
+        or parsed.username is not None or parsed.password is not None
+        or parsed.path not in ("", "/") or parsed.query or parsed.fragment
+    ):
+        raise RuntimeContractGap("GOAL_PLAN_ESS_CONTRACT_GAP: a configured HTTPS target is required")
+    required = ("goal_plan_id", "goal_plan_name", "mass_request_id", "effective_date", "population_selector")
+    if assignment_evidence.get("process_type") != "Assign goal plans" or any(
+        not assignment_evidence.get(field) for field in required
+    ):
+        raise RuntimeContractGap("GOAL_PLAN_ESS_CONTRACT_GAP: complete assignment evidence is required")
+    try:
+        effective_date = assignment_evidence["effective_date"]
+        if date.fromisoformat(effective_date).isoformat() != effective_date:
+            raise ValueError
+        port = parsed.port
+    except (TypeError, ValueError) as exc:
+        raise RuntimeContractGap("GOAL_PLAN_ESS_CONTRACT_GAP: invalid effective date or target port") from exc
+    parameters = request_payload.get("requestParameters")
+    if not request_payload.get("jobDefinitionId") or not request_payload.get("application") or not parameters:
+        raise RuntimeContractGap("GOAL_PLAN_ESS_CONTRACT_GAP: a complete verified ESS payload is required")
+    if execution_options.get("retries", 0) != 0 or request_payload.get("retries", 0) != 0:
+        raise RuntimeContractGap("GOAL_PLAN_ESS_CONTRACT_GAP: ESS assignment cannot be retried automatically")
+    plan = assignment_evidence.get("plan")
+    if not isinstance(plan, Mapping) or any(
+        plan.get(key) != assignment_evidence[field]
+        for key, field in (("GoalPlanId", "goal_plan_id"), ("GoalPlanName", "goal_plan_name"), ("MassRequestId", "mass_request_id"))
+    ):
+        raise RuntimeContractGap("GOAL_PLAN_ESS_CONTRACT_GAP: assignment and current plan must match")
+    from goal_plan_payload import build_assign_goal_plan_ess_payload
+
+    expected_payload = build_assign_goal_plan_ess_payload(
+        plan, effective_date=effective_date, environment=environment,
+        impact_evidence=assignment_evidence.get("impact_evidence"),
+    )
+    expected_payload["retries"] = 0
+    if json.dumps(request_payload, sort_keys=True) != json.dumps(expected_payload, sort_keys=True):
+        raise RuntimeContractGap("GOAL_PLAN_ESS_CONTRACT_GAP: request differs from the exact Assign Goal Plans contract")
+    origin = f"https://{parsed.hostname}" if ":" not in parsed.hostname else f"https://[{parsed.hostname}]"
+    if port not in (None, 443):
+        origin += f":{port}"
+    return json.dumps(
+        {
+            "operation": "assign_goal_plans",
+            "environment": environment,
+            "target_origin": origin,
+            "assignment_evidence": dict(assignment_evidence),
+            "request_payload": dict(request_payload),
+            "execution_options": dict(execution_options),
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+        allow_nan=False,
+    ).encode("utf-8")
+
+
+def preview_assignment_digest(
+    *,
+    environment: str,
+    target_origin: str,
+    assignment_evidence: Mapping[str, Any],
+    request_payload: Mapping[str, Any],
+    execution_options: Mapping[str, Any],
+) -> str:
+    """Bind the complete verified preview for the independent ESS approval step."""
+    return hashlib.sha256(
+        _assignment_snapshot(environment, target_origin, assignment_evidence, request_payload, execution_options)
+    ).hexdigest()
+
+
+def verify_assignment_handoff(
+    *,
+    environment: str,
+    target_origin: str,
+    assignment_evidence: Mapping[str, Any],
+    request_payload: Mapping[str, Any],
+    execution_options: Mapping[str, Any],
+    approved_digest: str,
+) -> dict[str, Any]:
+    """Return the checked snapshot, using the digest from the separate approval record."""
+    if not isinstance(approved_digest, str) or not re.fullmatch(r"[0-9a-f]{64}", approved_digest):
+        raise RuntimeContractGap("GOAL_PLAN_ESS_APPROVAL_GAP: separate assignment approval is required")
+    snapshot = _assignment_snapshot(environment, target_origin, assignment_evidence, request_payload, execution_options)
+    if not hmac.compare_digest(hashlib.sha256(snapshot).hexdigest(), approved_digest):
+        raise RuntimeContractGap("GOAL_PLAN_ESS_APPROVAL_MISMATCH: assignment changed after approval")
+    return json.loads(snapshot)
 
 
 TEMPLATE_GOAL_PLAN_FIELDS = (

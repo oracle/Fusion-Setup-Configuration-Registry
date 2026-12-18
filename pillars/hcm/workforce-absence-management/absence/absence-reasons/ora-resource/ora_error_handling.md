@@ -1,9 +1,21 @@
 # Absence Reasons Error Handling
 
+## Execution scope
+
+This resource describes Absence business-object data. Apply the
+[execution routing boundaries](../../references/execution-routing.md) before selecting an executor.
+Data Loader instructions here do not route profile-option, lookup/value-set
+definition, or flexfield-definition/deployment changes through an Absence
+business object; enter the selected Apps Common provider for those operations.
+Setting values in already-deployed business-record DFF/DDF segments remains
+part of the owning Absence object workflow.
+
 ## Error Situations
 
 | Situation | What Should Happen |
 |---|---|
+| The Redwood Site profile prerequisite returns not_enabled | Notify the requester of the exact profile, target environment and observed Site value or verified missing Site record. Keep this Absence task stopped. Follow ../../../absence/references/redwood-profile-prerequisite.md to verify Site enabled/updatable capability and manage-profile-values privilege before offering a separate exact Site=Y approval through core.fusion-api.apps-common.profile-options. A decline leaves the task blocked; after an approved provider write, reread the configured Site value and rerun the prerequisite. No profile mutation occurs in this lookup graph, and business-data approval does not approve a profile change |
+| The Redwood Site profile prerequisite returns unresolved or lookup_failed | Stop with the owning input/catalog, authorization, transport or Fusion API classification and one corrective action. A missing definition, unsupported Site, ambiguous or malformed response, incomplete read or read failure does not authorize enablement. Do not substitute an effective, Product or User value, invent a definition, bypass the prerequisite or retry an uncertain profile write |
 | Required mutation input is missing or invalid | Apply documented create defaults for omitted Status and LegislationCode; identify any remaining required or invalid field and stop before Data Loader preparation. Do not require mutation fields or apply the create US default for AC1 reads |
 | AC1 search returns zero or multiple rows | Return the candidate results, including an empty result when appropriate; neither outcome authorizes creation nor constitutes an identity lookup failure |
 | AC1 search URL, body, response envelope, or pagination is invalid | Classify the contract or environment failure and stop the affected read. Retain already verified pages as partial, disclose the failed stage and next action, and do not claim a complete count or switch execution routes |

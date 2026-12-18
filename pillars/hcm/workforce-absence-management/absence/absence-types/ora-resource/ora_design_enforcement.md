@@ -1,5 +1,15 @@
 # Absence Types Design Enforcement
 
+## Execution scope
+
+This resource describes Absence business-object data. Apply the
+[execution routing boundaries](../../references/execution-routing.md) before selecting an executor.
+Data Loader instructions here do not route profile-option, lookup/value-set
+definition, or flexfield-definition/deployment changes through an Absence
+business object; enter the selected Apps Common provider for those operations.
+Setting values in already-deployed business-record DFF/DDF segments remains
+part of the owning Absence object workflow.
+
 ## Enforcement Order
 
 | Sequence | Step | What Must Happen |
@@ -17,6 +27,16 @@
 | 10 | Hand off and verify | Submit only through core.data-loader after immutable preview and approval; monitor its terminal result and read back the exact target before reporting success |
 
 ## Design Rules
+
+Existing-type certification association creation requires one identity-only
+type CORRECTION carrier at the association date and a child POST bound to its
+exact returned `AbsenceTypeId`. Reject a metadata-only parent, name-key child
+binding, conflicting parent ID, mismatched carrier date or parent business
+changes. A new type retains native parent user keys. Unlink targets only the
+returned child association ID and must preserve the certification definition;
+never reinterpret unlink as whole-certification deletion. Current metadata,
+task validation, exact immutable approval and post-load reconciliation remain
+mandatory; source validation does not establish live acceptance.
 
 | Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
 |---|---|---|---|---|---|
@@ -37,10 +57,10 @@
 | Any HR assignment-update control is supplied | Blocker | resolve_hr_assignment_update_controls | ActionReasonId is supplied without ActionId, ActionId lacks AssignmentStatusTypeId, or any supplied value does not resolve on EffectiveStartDate | Resolve action and assignment status first, then resolve the optional action reason within that action | Yes |
 | Every create request | Blocker | resolve_legislative_data_group | Legislative Data Group is missing after every page is resolved, ambiguous, or does not belong to the resolved legislation | Supply one LDG ID or exact name within the selected legislation | Yes |
 | A plan association is requested | Blocker | resolve_associated_absence_plan | The Absence Plans task has not returned one exact current active/effective plan, the plan is incompatible with the type legislation or LDG, the association date is neither supplied nor derived from the resolved type EffectiveStartDate, a required current plans child field is not verified, or Priority is absent. The type status alone is not a blocking condition. | Complete the Absence Plans lookup-or-create workflow and retain its verified reference; use the supplied association date or resolved type start date, then provide a priority before preparing the type. Fusion validates duplicate plan and priority conflicts during the routed Data Loader operation. | Yes |
-| A plans child is created or updated | Blocker | resolve_type_plan_association_status | The requested association status is missing, C or P, unresolved, ambiguous, inconsistent between code and meaning, or copied from the parent plan or absence type | Resolve the requested association status through the filtered ANC_SETUP_OBJ_STATUS LOV and map only its returned code and meaning to the plans child | Yes |
-| A plans child row is prepared | Blocker | resolve_type_plan_association_status | The row uses a user-supplied or stale plan ID, generated AbsenceTypePlanId, association status not returned by the filtered LOV, unverified statutory display field, invented date-effective control, or unsupported template field | Use only the verified Absence Plans reference, the status returned by resolve_type_plan_association_status, the current plans child headers, and the requested priority. Preserve a duplicate plan or priority result returned by Fusion. | Yes |
+| A plans child is created or updated | Blocker | resolve_type_plan_association_status | The requested association status is missing, C or P, unresolved, ambiguous, inconsistent between code and meaning, or copied from the parent plan or absence type | Resolve the requested association status through the fully paged ANC_SETUP_OBJ_STATUS LOV with C and P excluded locally and map only its returned code and meaning to the plans child | Yes |
+| A plans child row is prepared | Blocker | resolve_type_plan_association_status | The row uses a user-supplied or stale plan ID, generated AbsenceTypePlanId, association status not returned by the eligible lookup rows, unverified statutory display field, invented date-effective control, or unsupported template field | Use only the verified Absence Plans reference, the status returned by resolve_type_plan_association_status, the current plans child headers, and the requested priority. Preserve a duplicate plan or priority result returned by Fusion. | Yes |
 | A reason association is requested | Blocker |  | The Absence Reasons task has not returned one exact current reason or a successfully loaded created reason | Complete the Absence Reasons search-or-create workflow and retain its verified reference before preparing the type | Yes |
-| A reasons child row is prepared | Blocker |  | The row uses a user-supplied or stale AbsenceReasonId, or invents parent/link identifiers | Use only the verified Absence Reasons reference and validate the current absenceTypes reasons child headers before archive preparation | Yes |
+| A reasons child row is prepared | Blocker |  | The row uses a user-supplied or stale AbsenceReasonId, invents parent/link identifiers, or an existing-type reason POST lacks its identity-only parent carrier | Use only the verified Absence Reasons reference and current registered child contract. For an existing-type reason create, require one identity-only type CORRECTION carrier at the association date and the same verified AbsenceTypeId on the reasons POST; omit parent business changes and child business-key alternatives. New-type reason children retain native parent user keys. Require fresh approval and dated readback before claiming live acceptance | Yes |
 | A common-lookup-backed field is supplied or defaulted | Blocker |  | The value was not resolved through /fscmRestApi/resources/11.13.18.05/commonLookupsLOV using its documented lookup type | Use the strict common lookup endpoint and retain LookupCode | Yes |
 | A Display Feature value is supplied in business language | Blocker | resolve_display_feature_usage_value | The field label is not uniquely identified, the value has zero or multiple plausible matches, the stored code is absent from that exact persona lookup, or a global substitution such as `enabled -> ENABLE` was used | Resolve the row within the selected pattern/UI section, use each requested persona's returned lookup type, and ask the user to choose from returned Meanings whenever no unique match exists | Yes |
 | A lookup-backed Rules value is supplied in business language | Blocker | resolve_absence_usage_rule_value | The rule field has no exact lookup type, the value has zero or multiple plausible matches, a reference-date value ignores the owning usage's `RuleReferenceDateLookupType`, or the code came from another rule lookup | Use the exact UI rule-field lookup and retain only its returned code; ask the user to choose from returned Meanings when no unique match exists | Yes |
@@ -103,6 +123,47 @@ the same pattern template.
 | resolve_hr_assignment_update_controls | Any HR assignment-update control is supplied | Resolved action, suspended assignment status, and optional action reason | ora_reference_lookups.md |
 | refresh_absence_types_describe | DFF data is supplied or captured metadata may be stale | Current attributes, children, contexts, segments, and links | ora_reference_lookups.md |
 | refresh_absence_types_dataloader_template | Every date-effective DAT preparation | Current UCM template sections and operation support | ora_reference_lookups.md |
+
+## Compound-request completion gate
+
+Before preparing any load, persist the full requested scope in the selected
+project's Absence Types `current/` artifact: each parent change and requested
+association, exact type identity, operation/date, plan reference, priority,
+association status, and a separate outcome for each action. Keep unresolved
+inputs explicit. Track actions as pending, awaiting approval, submitted,
+verified, or blocked, with the owning request ID and readback evidence.
+The scope comes from the full user request, not just the rows selected for the
+first archive. Preserve it on status checks and across subsequent loads.
+
+When correcting a type and adding a plan in separate loads, prepare the
+parent-only correction first. After its terminal result, reconcile that
+correction and refresh the exact type at the association date. Then continue
+the pending plan association through the existing plan handoff, status lookup,
+current template checks and core.data-loader approval workflow. Use a
+key-only `absenceTypes` CORRECTION carrier with its verified AbsenceTypeId
+and association date, plus a `plans` POST child bound through that same
+AbsenceTypeId. The carrier contains only AbsenceTypeId, RestAction and the
+derived effectiveOf control; it must omit Status and every business change.
+Retain the child's requested date, verified plan, priority and association
+status. Do not repeat the completed business correction, confuse attaching a
+new plan with PATCHing an existing association, or assume atomicity.
+A metadata-only type root left an existing-type plans POST held with no
+logical parent (ParentLogicalLineId=0), zero loaded objects and no error text.
+A separately approved key-only carrier plus parent-ID plans POST committed
+the requested association in live readback and populated its logical parent.
+The loader still reported inconsistent object counts with no error detail;
+retain the official result and reconcile all intended values plus unchanged
+type/hierarchy before claiming functional success. Never replay a committed
+association. Source validation alone is insufficient. A successful first load is permission
+to prepare the pending stage, not approval to submit it.
+
+The completion gate applies to the full retained request. Mark each action
+verified only after its own operation-specific readback. If an action remains
+pending, automatically prepare its next supported stage and present the next
+immutable approval through core.data-loader. If blocked, report the completed
+action and the specific remaining blocker; never present a job's Succeeded
+counts as completion of the whole request. No approval, failure, timeout or
+missing evidence permits automatic replay of a submitted action.
 
 ## Task Nodes
 

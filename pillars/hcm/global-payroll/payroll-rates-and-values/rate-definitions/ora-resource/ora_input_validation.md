@@ -40,4 +40,4 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| RATE_DEFINITION.VALIDATE_INPUT | decision | 10 | validate_input | valid->RATE_DEFINITION.ASSESS_MERGE_IDENTITY;invalid->RATE_DEFINITION.HANDLE_INPUT_ERROR | none | stop | Validate RateDefinitionV2 and RateContributorV2 HDL inputs without inferring missing metadata or codes. |
+| RATE_DEFINITION.VALIDATE_INPUT | decision | 10 | validate_input | valid->RATE_DEFINITION.ASSESS_MERGE_IDENTITY;invalid->RATE_DEFINITION.HANDLE_INPUT_ERROR | RATE_DEFINITION.CHECK_RELEASE | stop | Validate RateDefinitionV2 and RateContributorV2 HDL inputs without inferring missing metadata or codes. |

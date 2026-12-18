@@ -1,0 +1,328 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_HRM_TALENT_POOL_SECURITY_PROFILE",
+      "task_name": "Talent Pool Security Profile",
+      "start_node": "TPPSP.CHECK_READINESS",
+      "nodes": [
+        {
+          "id": "TPPSP.CHECK_READINESS",
+          "node_type": "decision",
+          "sequence": 1,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "TPPSP.VALIDATE_INPUTS",
+            "blocked": "RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Before validating profile creation, an existing-profile update, or role assignment",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 29
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TPPSP.VALIDATE_INPUTS",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid_update_profile": "TPPSP.RESOLVE_UPDATE_TARGET",
+            "valid_new_profile": "TPPSP.RESOLVE_SCOPE_VALUES",
+            "valid_delivered_profile": "TPPSP.ENFORCE_DELIVERED_DESIGN",
+            "invalid": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "TPPSP.CHECK_READINESS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "A new profile is requested, an existing profile update is requested, or a predefined profile is selected for role assignment; evaluate only TPPSP.VALIDATE_INPUTS rows",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 80
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TPPSP.RESOLVE_SCOPE_VALUES",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved_or_not_required": "TPPSP.APPLY_CSV_RELATIONSHIP_DEFAULTS",
+            "unresolved": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "TPPSP.VALIDATE_INPUTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "A new profile is requested; resolve its name and selected scope values",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 43
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TPPSP.RESOLVE_UPDATE_TARGET",
+          "node_type": "decision",
+          "sequence": 21,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "TPPSP.ENFORCE_UPDATE_DESIGN",
+            "unresolved": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "TPPSP.VALIDATE_INPUTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "An existing-profile update is requested; resolve the exact target, complete current relationships and added scope values using resolve_update_profile, resolve_update_relationships and the applicable LOV resolvers",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TPPSP.APPLY_CSV_RELATIONSHIP_DEFAULTS",
+          "node_type": "decision",
+          "sequence": 25,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "defaults_applied": "TPPSP.VALIDATE_PREPARED_CSV",
+            "defaults_blocked": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "TPPSP.RESOLVE_SCOPE_VALUES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Creating a new Talent Pool Security Profile through FSM CSV import; emit each scope child defaults only when its corresponding SecureBy flag is Y",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 55
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TPPSP.VALIDATE_PREPARED_CSV",
+          "node_type": "decision",
+          "sequence": 27,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "prepared_valid": "TPPSP.ENFORCE_DESIGN",
+            "prepared_invalid": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "TPPSP.APPLY_CSV_RELATIONSHIP_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "A new profile is prepared through FSM CSV import after lookups and defaults; evaluate only TPPSP.VALIDATE_PREPARED_CSV rows",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 81
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TPPSP.ENFORCE_DESIGN",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "compliant": "TPPSP.READY",
+            "blocked": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "TPPSP.VALIDATE_PREPARED_CSV"
+          ],
+          "on_failure": "stop",
+          "applies_when": "A new profile is requested, after reference resolution, FSM CSV defaulting and completed-CSV validation",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 38
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TPPSP.ENFORCE_DELIVERED_DESIGN",
+          "node_type": "decision",
+          "sequence": 35,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "compliant": "TPPSP.READY_DELIVERED",
+            "blocked": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "TPPSP.VALIDATE_INPUTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "A delivered profile is selected; apply delivered access-model checks and role-association checks only when reporting effective role access",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TPPSP.ENFORCE_UPDATE_DESIGN",
+          "node_type": "decision",
+          "sequence": 36,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "compliant": "TPPSP.READY_UPDATE",
+            "blocked": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "TPPSP.RESOLVE_UPDATE_TARGET"
+          ],
+          "on_failure": "stop",
+          "applies_when": "An existing-profile update is requested; evaluate Existing Profile Update Gates before returning preparation readiness",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TPPSP.READY",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TPPSP.ENFORCE_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "All documented validation, dependency, lookup, and design gates pass",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 89
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TPPSP.READY_DELIVERED",
+          "node_type": "terminal",
+          "sequence": 85,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TPPSP.ENFORCE_DELIVERED_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Delivered-profile selection passes its applicable design gates; this does not create a profile or prove an unverified role association",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 90
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TPPSP.READY_UPDATE",
+          "node_type": "terminal",
+          "sequence": 86,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TPPSP.ENFORCE_UPDATE_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Existing-profile update gates pass; return preparation validation only, not import success",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 92
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "A validation, dependency, lookup, authorization, or design gate fails",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 91
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

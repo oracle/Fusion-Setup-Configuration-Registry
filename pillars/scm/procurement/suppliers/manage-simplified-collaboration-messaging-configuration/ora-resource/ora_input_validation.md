@@ -1,5 +1,17 @@
 # Input Validation
 
+## Active Workflow and Historical Reference
+
+Use the task's [Supported Execution Route](../SKILL.md#supported-execution-route)
+and [FSM-Only Route Enforcement](ora_input_validation.md#fsm-only-route-enforcement)
+for current setup work. Retained REST-write and operator-setup descriptions are
+grouped in [Historical Setup Reference](#historical-setup-reference) below;
+they are not selectable preparation, approval, dispatch, retry or browser-save
+instructions. Missing native FSM coverage remains a specific blocker.
+Declared read-only lookups and historical-result verification retain their
+existing scopes. The separately selected Customer Acceptance workflow retains
+its own execution and approval contract.
+
 ## Source
 
 - Oracle readiness: Streamline the Import and Export of Messaging Setup Data, 26C, https://docs.oracle.com/en/cloud/saas/readiness/scm/26c/sccv26c/26C-sccv-wn-f46531.htm
@@ -286,43 +298,6 @@ import owns actual row matching. A failed lookup, missing schema field,
 invalid import row or comparison difference stops the run with diagnostics.
 
 
-## Declared Run Book REST Inputs
-
-Retained historical contract. FSM-Only Route Enforcement blocks this setup
-operation at the first task node. It cannot select a new REST mutation or
-contribute to greenfield FSM creation acceptance.
-
-| Check | What Happens | Applies When | Resolver |
-|---|---|---|---|
-| Route identity | Require operation runbook_rest_operation and exactly one operation ID from this task's Run Book REST Operations table. The route must be selected before preparation. Do not reinterpret a failed FSM operation or accept an arbitrary endpoint/method | Declared REST processing | |
-| Business input states | Preserve supplied values, unspecified fields and explicit clears separately. Collect only applicable business identity/settings; resolve runtime keys through the declared reads, never ask the customer for technical IDs | Declared REST intake | |
-| Separate artifacts | A REST operation requires no FSM ZIP, DocOperationId or Data Loader preview. Require its own immutable private payload and the original exact-action approval evidence. Do not use a REST object name as an unverified registered loader BO | REST preparation | |
-| Sensitive inputs | No credentials, file content or protected payload enters the project or tracked files. Credential-bearing requests need a qualified secure binding for this exact operation. Missing binding is an execution prerequisite, not permission to invent credentials or substitute Fusion OAuth | REST preparation | |
-| Requested clears | Allow null only for an explicitly requested field that the selected published PATCH schema and current metadata mark writable and nullable. Preserve effective required fields and dependent identifier/type rules; never infer clear from a blank spreadsheet cell | Explicit PATCH clear | |
-
-
-| Check | What Happens | Applies When | Resolver |
-|---|---|---|---|
-| REST verification binding | Require the exact approved operation, private payload fingerprint, target/task/Run Book binding, actual accepted or uncertain dispatch result and before-snapshot. Do not reinterpret a rejected write as completed. Verification reads never authorize a replay or require a new import | runbook_rest_verify | |
-
-
-## Assisted Configuration Inputs
-
-Retained historical contract. FSM-Only Route Enforcement blocks assisted
-setup at the first task node. These screen and input facts do not authorize
-a browser save or replace a missing native FSM contract.
-
-| Check | What Happens | Applies When | Resolver |
-|---|---|---|---|
-| Scope and source | Require a declared configure_partner_properties, configure_document_messaging, configure_account_ship_to, configure_processing_parameters or configure_delivery_type_limit operation, exact task/project/offering, active Run Book and configured environment. Current documented screen/model/privileges must be confirmed by the operator; missing context returns the precise screen confirmation | Assisted configuration intake | |
-| Partner scope | Require supplier and its site/BU, or customer and explicit account-wide/specific-account scope; retain selected provider and all supplied optional property values. Confirm current exact scope, duplicates and provider-dependent identifier rules in the screen. Do not invent technical IDs or silently create instead of updating | configure_partner_properties | |
-| Document scope | Require exact document/direction and explicit enable/properties/assignment intent. Retain the selected current connection and assignment kind/partner scope. No inbound outbound-connection assignment and no silent default assignment across partners | configure_document_messaging | |
-| Account and ship-to scope | Require B2B account number, existing supplier/site/Procurement BU and each requested existing ship-to location. Preserve account creation versus assignment/update intent and current uniqueness/ownership evidence. Flatten repeated nonsecret location expectations to individually named scalar fields in private review; never hide a missing assignment in a total count | configure_account_ship_to | |
-| Parameter scope | Require exact current parameter field labels and explicit desired values, with current type/unit/range and before-state evidence. Missing field-level contract blocks only that setting. A numeric zero or explicit false is a value; omitted settings remain unchanged | configure_processing_parameters | |
-| Delivery-type size scope | Require one existing delivery type, size and its current unit/range. Preserve the existing type identity; this operation updates the limit, not type registration | configure_delivery_type_limit | |
-| Review and action | Review the retained immutable intent with selected skill/operation, exact private scope fingerprint and every requested nonsecret field/identity expectation. No raw secrets. Obtain exact-action approval before operator Save/Submit; record actual outcome and UTC action/observation times | Before assisted save | |
-| Verification | Compare historical evidence using the immutable preview, current binding, actual approval and fresh reopened_fusion_ui observations. Map verified_configuration to verified, reused_configuration to unchanged, state_confirmed_action_uncertain to state_only and confirmation_required to confirmation_required; failures return blocked. No write/retry occurs | assisted_configuration_verify | |
-
 ## Task Nodes
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
@@ -364,15 +339,6 @@ customer configuration. A different deployed profile needs requalification.
 | Operation evidence | An unchanged populated completed-export package may follow the declared migration route after target/feature/catalog/approval checks. A new or changed row additionally needs its own qualified business-input, key, relationship and preparation contract; never borrow provider or partner-property defaults for another object | Every object above | |
 | Result granularity | Keep schema validation, business-rule validation, submitted/imported rows, saved-state comparison and delivery evidence separate per requested object. Header inspection does not establish live object CRUD coverage | Every customer result | |
 
-## Public Account and Location Input Contract
-
-| Check | What Happens | Applies When | Resolver |
-|---|---|---|---|
-| Account business fields | Require AccountNumber and existing supplier/site/Procurement BU scope; preserve supplier number leading zeros. Each requested ship-to assignment supplies a business location code. Maximum lengths and nested writable fields come from current operation metadata. Do not allocate derived IDs or silently omit an assignment | create_account_with_ship_to | |
-| Location business fields | Require location code and existing customer/site business scope; validate B2BLocationCode, CustomerNumber and PartySiteNumber against current POST field types/lengths. Derived IDs, addresses and bill/ship flags are not editable customer inputs for this create profile | create_location_code | |
-| Readiness | Missing business choice is a selection step; unavailable reference/schema/operation contract is a skill or environment blocker, not permission to ask for invented IDs. Both routes retain immutable private review, approval and verification | Declared public account/location operations | |
-
-
 ## Model and Migration Scope Validation
 
 Public source: [Oracle 26D model distinction](https://docs.oracle.com/en/cloud/saas/readiness/scm/26d/proc26d/26D-procurement-wn-f50500.htm)
@@ -387,48 +353,6 @@ independent insert contracts for every CSV backing object.
 | Backing-object applicability | Preserve every member of a valid current exact-task template. Do not remove a member or declare it inapplicable merely because its name looks legacy or because the operator sees Redwood. Current feature and operation contracts determine applicable row intent; empty members alone establish neither a defect nor a need to fabricate rows | Every task CSV package | |
 | Representation boundary | REST field names, UI labels and CSV headers are separate contracts. Map only explicitly qualified names for the selected operation; do not substitute SiteName for VendorSiteCode, B2BLocationCode for LocationCode or an observed UI identity for an import key by name similarity | Business-input preparation and final package validation | |
 | Cross-task references | Complete schema validation does not resolve a referenced provider, connection, account, supplier/site or customer/site. Require the selected operation's current target reference and dependency evidence before preparing a dependent row. An unresolved reference is not permission to copy a source primary key or create a new supplier | Business-input creation and migration qualification | |
-
-## Existing Account Parent and Ship-To Reference Qualification
-
-Sources: [26D supplier references](https://docs.oracle.com/en/cloud/saas/procurement/26d/fapra/op-supplierslov-get.html),
-[public B2B ship-to choices](https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/26c/fasrp/op-b2bshiptolocationslov-get.html),
-and the public account-create contract linked above. The current 26D SCM book
-index links the SCM REST guide to 26C; use that published contract with current
-deployment checks rather than inventing a 26D API URL.
-
-| Check | What Happens | Applies When | Resolver |
-|---|---|---|---|
-| Existing parents | Require the exact supplier and its site/Procurement BU through the existing owned supplier/site lookup rules. A partner-property export is a candidate reference, not proof of current master-data existence. Account creation requires no provider choice or supplier creation | create_account_with_ship_to | verify_cmksc_runbook_rest_preflight |
-| Eligible ship-to | Each explicitly requested ship-to code must resolve uniquely in the current CMK B2B ship-to locations LOV and the intended set scope through the declared preflight. Use that business-specific eligibility contract; an HCM location list or inferred active flag is not a substitute. Do not copy source environment IDs or map a set display name into a writable set code | create_account_with_ship_to | verify_cmksc_runbook_rest_preflight |
-| Delegated test selection | Only when the customer delegates test-data choices, record the test-selection criteria and chosen existing reference privately, then revalidate that exact business code. A bounded CMK B2B location browse page supplies choices, not uniqueness or an automatic production default | Isolated non-production acceptance fixture | |
-| Preserve full request | Every requested assignment must be represented by the qualified nested POST schema and verified after creation. Do not omit assignments, create an account alone to claim the combined case passed, or treat a location LOV record as proof of account ownership | Account and ship-to setup and verification | |
-
-## Public Processing and Delivery-Size Inputs
-
-Product meaning/range source: [26D messaging setup, printed pages 5–6](https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/26d/facmm/configuring-and-managing-b2b-messaging.pdf).
-Public operations and current resource metadata qualify each REST field; the
-CSV representation is a separate contract.
-
-| Check | What Happens | Applies When | Resolver |
-|---|---|---|---|
-| Existing setting identity | Require one current parameter or delivery-type record selected by the owned REST preflight. No generated key, new type, module, arbitrary parameter-data row or hidden source ID is an input | update_processing_parameters and update_delivery_type_limit | verify_cmksc_runbook_rest_preflight |
-| Explicit field set | Require at least one explicitly supplied writable PATCH field and exact typed values; omit unspecified settings and generated/audit fields. Preserve a real zero or false as supplied, subject to that field's own allowed range. An unsupported field stops preparation with its name | Public settings PATCH | |
-| Integer shape | Integer settings reject boolean, fraction, scientific-notation text, non-decimal text and values outside current metadata type/precision. Do not truncate 1.5 into 1 or infer units from an integer | Public integer settings | |
-| Minimum in-process duration | Require a qualified current MinimumInprocessTime mapping to the documented Minimum In-Process Duration. Accept integer 60 through 120 minutes; do not map by an inconsistent neighboring field description or confuse it with history duration | Explicit MinimumInprocessTime set | |
-| Other processing settings | Each requested field needs current meaning/unit/range and, for string storage flags, qualified encoding and effective reprocessing dependencies. Unknown contract blocks only that setting; do not replace it with an inferred constant | update_processing_parameters | |
-| Delivery size | Require exact existing type and requested size/unit; payload contains only MaximumMessageSize after qualified current field/unit/range mapping. The product label is MB; do not guess the REST numeric conversion or accept a fraction for an integer field | update_delivery_type_limit | |
-| No-op evidence | An explicit request to preserve and reapply an existing setting uses its verified exact current value and is labelled same-value reapply. It cannot count as changed-value or restored-value coverage | Customer acceptance no-op case | |
-
-## Explicit Supplier-Level Public Property Scope
-
-The public supplier-property POST schema permits a supplier-level scope without
-a site/BU. This is a distinct explicitly requested business scope; it must never
-be inferred from a failed or missing site lookup.
-
-| Check | What Happens | Applies When | Resolver |
-|---|---|---|---|
-| Explicit parent scope | Accept explicit supplier-level create_supplier_property with one current supplier and existing qualified Service Provider. Omit SupplierSiteId and ProcurementBUId only when no site or BU was requested; a supplier-site request retains its existing exact site/BU requirements | Explicit supplier-level public property creation | verify_cmksc_runbook_rest_preflight |
-| Current role and identifier type | Resolve Supplier through current ORA_CMK_PARTNER_ROLE and the requested trading-partner identifier type through ORA_CMK_EXT_PTNR_ID_TYPE, preserving exact returned codes. A provider identity is not a supplier trading-partner identifier | Public supplier-property preparation | verify_cmksc_runbook_rest_preflight |
 
 ## Delivery-Type Size Unit Qualification
 
@@ -468,42 +392,6 @@ neighboring attachment-size field, whose public description is inconsistent.
 | Boolean preservation | An explicitly retained current UpdateOutBoundReprocessParamFlag=false is a real JSON boolean when current metadata declares that writable boolean and current saved value is false. Preserve it in the exact approved body and comparison. It is not the string false, a storage flag or ESSOutEnable code, and its presence does not prove scheduler behavior or reprocessing activation | Explicit same-value false control in this operation | |
 | Original null restoration | When the original qualified logging threshold is null, a separately requested restoration sends explicit JSON null only after current nullable metadata and exact before-state checks. The public guide distinguishes an empty logging threshold from numeric zero. Preserve all other readable parameters and retain each change/restoration as its own approved operation | Explicit restoration of original logging threshold | |
 | Configuration evidence only | Require fresh saved-field and untouched-field comparison after each dispatched PATCH. Retaining a false control is same-value coverage; zero changes the logging configuration. No message is sent to prove runtime logging suppression and no storage, inbound-size, attachment or retry-setting mapping is inferred | Result reporting | verify_cmksc_runbook_rest_state |
-
-
-## Current-Metadata Routing Create Inputs
-
-These rules extend the existing input and REST gate nodes only for the
-explicit create_document_routing operation; all other task branches remain.
-
-| Business Requirement | Accepted Information | If Missing | How to Resolve |
-|---|---|---|---|
-| Routing identity | Exact current outbound document, explicit Default or Supplier Site scope, existing connection and provider, explicit Enabled or Disabled status | Block before preview | Execute the owned current header, connection, status and master-reference preflight |
-| Exact writable envelope | HeaderId is an existing positive integer reference; Status is the exact current qualified code; Data is one base64 encoding of UTF-8 strict JSON containing only current header metadata fields | Block generated keys, unknown fields, invalid types or unsupported encoding | Intersect current detailed metadata with the qualified header schema; omit generated DetailId and readonly AdditionalConnectionCount |
-| Duplicate prevention | Complete current detail scope proves no existing default or supplier/site rule, including Disabled rows | Reuse an identical row or block conflicting scope | Never evade collision with another connection name, new ID or different status |
-| Per-rule approval and readback | Immutable private body/hash, exact environment/header/scope/status, current Run Book approval and complete saved-state comparison | Stop without dispatch or replay | Existing REST_PREFLIGHT, REST_GATE and REST_VERIFY own the normal lifecycle; record staged coverage honestly |
-
-
-## Explicit LOB Media-Type Compatibility Retest
-
-Retained historical diagnostic only. The REST dispatch described below is
-inactive for new setup under FSM-Only Route Enforcement; it must not be
-selected or replayed for a greenfield implementation.
-
-The existing REST input, preflight and immutable gate nodes may select one
-explicit compatibility retest after a confirmed rejection of a valid one-layer
-base64 attachment payload. This is not automatic retry or a claimed fix.
-Require current create metadata advertising application/vnd.oracle.adf.resourceitem+json,
-current complete intended-name/scope absence, unchanged qualified business and
-file intent, and an immutable envelope binding that exact Content-Type and
-REST-Framework-Version 9 as well as body SHA-256. The public
-[ADF LOB create contract](https://docs.oracle.com/middleware/12213/adf/develop/consuming-adf-restful-web-services.htm)
-requires base64 when creating inline LOB content. Keep that encoding; do not
-try raw XML/JSON, double encoding or a different protocol version.
-Under the normal explicit Run Book approval, dispatch this distinct request
-once through the shared client. Preserve the original application/json
-rejection and its confirmed absent result. If rejected, stop this retest
-profile and research the actual error; do not cycle media types or replay.
-A successful action still requires the existing complete saved-state checks.
 
 
 ## FSM-Only Route Enforcement
@@ -654,21 +542,21 @@ during greenfield setup without creating duplicates.
 
 | Check | What Happens | Applies When | Resolver |
 |---|---|---|---|
-| Operation, scope and stages | Select create_document_routing_fsm internally for a requested new default or supplier-site outbound document rule. Bind the actual business document/request fingerprint, configured target, exact task and active Run Book before reads. Accept business_intake/source_export or prepared_import only. This qualified creation profile stages Disabled top-level rules; an explicit Enabled request requires its separately qualified activation/delivery contract and cannot be silently disabled | Native routing intake | |
-| Customer business choices | Require selected outbound document, existing provider/connection and DEFAULT or SUPPLIER_SITE scope. Supplier scope requires exact existing supplier/site and current BU ownership. Use authorized delegated nonproduction fixture choices when supplied; never ask the customer for DetailId, HeaderId, ConnectionId or a task code. Preserve all supplied values and explicit blanks/field states | Native routing input | qualify_cmksc_fsm_routing_create |
-| Exact native row | Require precisely DetailId:long, Data:clob, ParentDetailId:long, Status:string, HeaderContextType:string, HeaderContext1:string, HeaderContext2:string, HeaderContext3:string in genuine template order. New DetailId and top-level ParentDetailId are empty cells. Resolve HeaderContextType and all three contexts from the exact current header, preserving empty Context3. Status is the qualified current Disabled code. Data is one plain UTF-8 strict JSON object in the CSV cell, serialized with ordinary CSV quoting; no base64, XML, file placeholder, invented key or modified metadata | Native routing source/preparation | |
-| Data mapping | DEFAULT uses current resolved ConnectionId, exact ConnectionName and ServiceProviderName. SUPPLIER_SITE additionally uses current SupplierId, SupplierName, SupplierNumber, SupplierSiteId and SupplierSiteName with same-parent ownership. The native importer accepts ProcurementBU as a preparation-only supplier-site business reference and resolves/removes it before persisted Data validation; require its exact current BU label and do not add it to DEFAULT. Retain every mandatory field from current header metadata; unsupported extra business fields block rather than disappear. Numeric identities are exact positive decimal values in their qualified current JSON types | Native routing preparation | qualify_cmksc_fsm_routing_create |
+| Operation, scope and stages | Select create_document_routing_fsm internally for a requested new DEFAULT, SUPPLIER_SITE, CUSTOMER or CUSTOMER_ACCOUNT outbound document rule. Bind the actual business document/request fingerprint, configured target, exact task and active Run Book before reads. Accept business_intake/source_export or prepared_import only. Ordinary top-level rules remain Disabled. The standalone Enabled invoice shape accepts only one explicitly Enabled CUSTOMER_ACCOUNT rule for PROCESS_INVOICE_OUT in Out direction, with explicit account-level intent, one existing current customer/account pair and the exact saved Active provider-owned outbound connection. Run this standalone after any requested association and upstream connection have been saved and verified. This exception does not admit Enabled CUSTOMER, DEFAULT, other documents or configuration composition. Route explicit Enabled supplier PO requests only through the bounded staged or combined profile if its full contract qualifies. Do not silently disable a requested Enabled rule | Native routing intake | |
+| Customer business choices | Require selected outbound document, existing saved provider/connection and explicit DEFAULT, SUPPLIER_SITE, CUSTOMER or CUSTOMER_ACCOUNT scope. Customer/account scope uses Customer Routing Context Profiles and Customer Routing Native Field Bindings after qualify_cmksc_customer_routing_scope; a new cross-task connection remains a saved-reference prerequisite. Apply Upstream Connection Reference Handoff: retain the requested name while pending, then refresh the saved reference after bound upstream native completion through the owning current reads without asking the customer for its ID. Supplier scope requires exact existing supplier/site and current BU ownership. Use authorized delegated nonproduction fixture choices when supplied; never ask the customer for DetailId, HeaderId, ConnectionId or a task code. Preserve all supplied values and explicit blanks/field states | Native routing input | qualify_cmksc_fsm_routing_create |
+| Exact native row | Require precisely DetailId:long, Data:clob, ParentDetailId:long, Status:string, HeaderContextType:string, HeaderContext1:string, HeaderContext2:string, HeaderContext3:string in genuine template order. New DetailId and top-level ParentDetailId are empty cells. Resolve HeaderContextType and all three contexts from the exact current header, preserving empty Context3. Status is the qualified current Disabled code for ordinary routing. Use the independently qualified Enabled code only for the standalone customer-account Invoice Outbound shape or the bounded staged and combined supplier PO profiles. Resolve Active connection status independently of the rule Status. Data is one plain UTF-8 strict JSON object in the CSV cell, serialized with ordinary CSV quoting; no base64, XML, file placeholder, invented key or modified metadata | Native routing source/preparation | |
+| Data mapping | DEFAULT uses current resolved ConnectionId, exact ConnectionName and ServiceProviderName. SUPPLIER_SITE additionally uses current SupplierId, SupplierName, SupplierNumber, SupplierSiteId and SupplierSiteName with same-parent ownership. The native importer accepts ProcurementBU as a preparation-only supplier-site business reference and resolves/removes it before persisted Data validation; require its exact current BU label and do not add it to DEFAULT. CUSTOMER and CUSTOMER_ACCOUNT use exactly Customer Routing Native Field Bindings, never ProcurementBU or supplier fields. Retain every mandatory field from current header metadata; unsupported extra business fields block rather than disappear. Numeric identities are exact positive decimal values in their qualified current JSON types | Native routing preparation | qualify_cmksc_fsm_routing_create |
 | Identity and collision | Empty DetailId requests importer-generated identity only after the compatible generated-key/native/header contract qualifies. Existing nonempty IDs cannot become create inputs. Check complete current native/public routing state for duplicate requested scope even when a previous rule is Disabled. Source-schema or property-import success alone does not establish a routing pass | Before preparation and final preview | qualify_cmksc_fsm_routing_create |
 | Coupled supplier effect | Include the selected site's current B2B communication method and possible Fusion-owned transition to CMK in the exact Core preview for a supplier-site PO insert. Disabled rule status does not suppress this import callback. A default rule has no supplier-site field or callback. No separate business REST or UI write, no credential/service-account change, no master creation or transactional PO is part of this skill | Supplier-site preparation and approval | |
-| Preparation and package | The active Run Book owns Prepare Document Routing CSV ZIP. Use the completed exact-task header-only template, append exactly one qualified eight-cell rule and leave seven unrelated CSVs headers only; do not reimport the populated baseline. Retain full-before/provider/template/request/reference hashes, exact row/field states and the coupled-effect comparison. Require safe ZIP, unchanged metadata/member/header/type profile and exact CSV/JSON round-trip including blank new IDs. Revalidate all current references and all-object checks before Core preflight/Task Hook/approval. Any byte or intent change invalidates the preview | prepared_import | |
-| Verification | verify_document_routing_fsm requires actual successful completed approved FSM result, exact original request/row/hash, complete full before/after exports and current identity joins. An accepted/failed/uncertain import, processed-row count or generated metadata default alone cannot pass. Preserve partial successes; default and supplier-site rules each need their own verified result | Post-import verification | verify_cmksc_fsm_routing_state |
+| Preparation and package | The active Run Book owns Prepare Document Routing CSV ZIP. Use the completed exact-task header-only template, append exactly one qualified eight-cell rule and leave seven unrelated CSVs headers only; do not reimport the populated baseline. Retain full-before/provider/template/request/reference hashes, exact row/field states and applicable coupled-effect evidence. For Enabled account invoice routing, show the exact customer/account, document, saved Active connection and new Enabled rule in the approval preview. Disclose that eligible future outbound invoices can use this route. Do not send a test invoice. Require safe ZIP, unchanged metadata/member/header/type profile and exact CSV/JSON round-trip including blank new IDs. Revalidate all current references and all-object checks before Core preflight/Task Hook/approval. Any byte or intent change invalidates the preview | prepared_import | |
+| Verification | verify_document_routing_fsm requires actual successful completed approved FSM result, exact original request/row/hash, complete full before/after exports and current identity joins. An accepted/failed/uncertain import, processed-row count or generated metadata default alone cannot pass. Preserve partial successes; each document and requested customer/account/default/supplier-site scope needs its own verified result | Post-import verification | verify_cmksc_fsm_routing_state |
 
 ## Task Nodes
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
 | CMKSC.FSM_ROUTING_INPUT | step | 180 | validate_input | valid->CMKSC.FSM_ROUTING_REFERENCES;invalid->CMKSC.FSM_ROUTING_ISSUES | CMKSC.ROUTING_REFERENCE | stop | Only create_document_routing_fsm applies Business Attachment Input Semantics, Current Request and Customer Result Inputs, Greenfield Initial Setup Inputs and Native FSM Document Routing Creation at its explicit stage. No new supplier/master creation |
-| CMKSC.FSM_ROUTING_PACKAGE | decision | 182 | validate_input | prepare_needed->CMKSC.FSM_ROUTING_PREPARE_NEEDED;loader_ready->CMKSC.FSM_ROUTING_LOAD_READY;invalid->CMKSC.FSM_ROUTING_ISSUES | CMKSC.FSM_ROUTING_REFERENCES | stop | Qualified business_intake/source_export returns prepare_needed. prepared_import requires exact eight cells, all Data fields, blank new IDs, immutable package/provenance/all-object validation and coupled-effect disclosure before loader_ready. No import approval or submission |
+| CMKSC.FSM_ROUTING_PACKAGE | decision | 182 | validate_input | prepare_needed->CMKSC.FSM_ROUTING_PREPARE_NEEDED;loader_ready->CMKSC.FSM_ROUTING_LOAD_READY;invalid->CMKSC.FSM_ROUTING_ISSUES | CMKSC.FSM_ROUTING_REFERENCES | stop | Qualified business_intake/source_export returns prepare_needed. prepared_import requires exact eight cells, all Data fields, blank new IDs, immutable package/provenance/all-object validation and applicable coupled-effect disclosure before loader_ready. Apply the Enabled account invoice preview rule when selected. No import approval or submission |
 | CMKSC.FSM_ROUTING_VERIFY_INPUT | step | 190 | validate_input | valid->CMKSC.FSM_ROUTING_VERIFY_STATE;invalid->CMKSC.FSM_ROUTING_VERIFY_ISSUES | CMKSC.ROUTING_REFERENCE | stop | Only verify_document_routing_fsm requires current request binding, exact approved row/ZIP/hash, successful completed FSM result and full before/after evidence. No new rule, input substitution or import |
 
 
@@ -702,6 +590,51 @@ not establish arbitrary new-parent relationships or atomic rollback.
 | CMKSC.COMBINED_PACKAGE | decision | 196 | validate_input | prepare_needed->CMKSC.COMBINED_PREPARE;loader_ready->CMKSC.COMBINED_LOAD_READY;blocked->CMKSC.COMBINED_ISSUES | CMKSC.COMBINED_REFERENCES | stop | For qualified intake/source_export return prepare_needed to the declared Run Book processing step. At prepared_import require all Combined Account and Physical Ship-To package, reference, source/schema, feature/dependency/design and immutable Core preflight checks before loader_ready. No approval or external write |
 | CMKSC.COMBINED_VERIFY | decision | 199 | evaluate_result | verified->CMKSC.COMBINED_VERIFIED;blocked->CMKSC.COMBINED_ISSUES | CMKSC.ROUTING_REFERENCE | stop | Only verify_account_ship_to_combined_fsm: apply Combined Account and Physical Ship-To verification inputs and exact all-cell/two-addition/all-eight-object preservation result rules; report actual job processing separately. No external operation |
 
+## Customer Document Assignment Semantics
+
+Oracle's [26D simplified setup guide, printed page 7](https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/26d/faclm/how-do-i-set-up-collaboration-messaging.pdf)
+documents customer-specific outbound connection assignment and excludes
+assigning connections to inbound documents. The [26D customer invoicing guide](https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/26d/facmm/set-up-customers-for-invoicing.html)
+separately describes customer-account service-provider/document associations.
+These establish business semantics, not interchangeable native models. Apply
+the current per-document Customer Routing Context Profiles and the owning
+qualify_cmksc_customer_routing_scope contract. A missing account header on one
+document does not establish a product-wide absence of account routing.
+
+| Check | What Happens | Applies When | Resolver |
+|---|---|---|---|
+| Preserve the logical assignment requirement | Retain a customer/account-specific document assignment as a separate logical requirement with its source, selected customer/account, document/direction, intended connection and requested assignment state. A PARTNER_PROP customer/account/provider/identifier row establishes messaging properties only; it cannot satisfy document assignment because its fifteen columns contain no document/connection assignment. Do not drop an unmapped logical requirement merely because it adds no currently supported CSV row | Customer/account document requirements, including mixed composition intake | assess_cmksc_customer_document_assignment |
+| Choose the business meaning before the native BO | Distinguish simplified customer-specific outbound connection selection from classic customer-account collaboration-document association. Apply Document Assignment Scope Authority to the original requirement and latest accepted per-document clarification. A selected account for invoicing, partner properties or existing-master preservation does not impose account-only acknowledgment routing. Preserve the exact customer/account/site granularity actually requested; customer-only routing cannot implement an account-specific request, even when another document supports account scope. Missing business scope requires document-specific clarification; missing model authority requires source qualification by the skill owner, not guessed context fields or another task code | Before reference or package selection | assess_cmksc_customer_document_assignment |
+| Direction and activation are separate | A simplified Assign Connections request is outbound only. Preserve an inbound connection as connection setup, not an inbound routing row. Classic association semantics are assessed separately and cannot be borrowed to invent inbound simplified routing. Connection Inactive, assignment Disabled and document enablement are different states; never infer one from another, copy guide Enabled defaults, activate or transmit to satisfy the request | Every requested document and association state | assess_cmksc_customer_document_assignment |
+| Qualify the exact document and scope | Use qualify_cmksc_customer_routing_scope for each simplified outbound assignment and Customer Routing Context Profiles plus Customer Routing Native Field Bindings for its authored native representation. Required evidence includes owning task/BO, current context discriminators, customer-versus-account identity semantics, status encoding, generated-key handling, collision grain and saved-state read-back. For resolved account scope only, a CUSTOMER_ACCOUNT header must exist for this exact document. Resolved customer scope requires CUSTOMER and its own fields; do not require an account header or put account context in that Data; never synthesize one, borrow it from invoices for acknowledgments, use PartnerKey3 as a document field or change global defaults. Preserve an explicit account-only requirement and return scope_not_available when the complete current model lacks it; other missing native evidence returns native_representation_required | Before declaring any assignment preparation-ready | qualify_cmksc_customer_routing_scope |
+| Keep missing business decisions distinct | Preserve missing external partner identifier/type, bill-to/ship-to site selections, location references and named business owner as business input findings. Resolving them does not close the native representation gap; the skill owner must not ask the business user for undocumented importer IDs. Existing master data remains unchanged | All-new messaging association and document setup | assess_cmksc_customer_document_assignment |
+
+## Staged Supplier PO Inputs
+
+This explicit profile keeps one complete requirement plan while allowing the
+Run Book to prepare and verify successive native imports. It is not selected
+as recovery from a failed composition or as permission to omit a blocked row.
+The developer-authorized Run Book stage plan is the local authority for intent,
+stage order and requirement coverage; Fusion facts remain live/native evidence.
+
+| Check | What Happens | Applies When | Resolver |
+|---|---|---|---|
+| Explicit staged selection | Accept qualify_configuration_staged_fsm or verify_configuration_stage_fsm only with reference_profile native_supplier_po_enabled_staged_fsm and an explicitly accepted full stage plan. Retain original source/request fingerprint, every requirementId/sourceRef, all create versus reference choices and field states, project/target/Run Book/task binding, plan hash and one stage identity. No automatic profile change after failure and no inference of consent from a generic task title | Staged intake and resume | |
+| Stage plan shape | Every intent appears exactly once as a change or a separately verified preserved/reference outcome. Order the requested account stage before physical_mapping and enabled_po_routing last. Include a preceding association stage only for an explicitly requested separate partner-property create; retain its exact provider/identifier/type choices. A request merely to link a supplier site to a provider through its assigned outbound connection must declare that interpretation and trace acceptance to the routing row, not invent a partner-property create. Supported changed stage kinds are association, account, physical_mapping and enabled_po_routing; one native row per changed stage under its existing component contract. Require no duplicate intents, scope or stage identities, and a complete prerequisite chain. Every stage carries pending and completed coverage; no stage is relabeled as the whole task | Full task plan and each stage | |
+| Requested Enabled shape | Only one supplier-site outbound PO rule, explicit Enabled, saved Active provider-owned outbound connection and its saved primary delivery qualify this profile. Admit File Export or, only for the explicitly requested staged Email variant, the exact saved Email method and recipient verified from the Active Email provider profile. The combined supplier PO profile has its own exact transport contract below. Other document, scope and transport profiles remain unchanged. Keep all eight native row fields and qualified strict Data JSON; new DetailId and ParentDetailId empty. No implicit document enablement, default rule, alternate connection, generated identity or payment write | Routing stage | |
+| Immutable stage artifact | Apply each selected component's field/source/package rules and All Object Package Validation to the genuine header-only task template. Include only the current stage's intended row; every unrelated CSV is header-only. Retain original full plan and verified predecessor refs in finalData alongside stageId, stageKind, stagePlanSha256 and archiveSha256. Require current template/full-before-export, safe project export paths, reproducible two-build bytes, actual preparation receipt and Core persisted preflight for those exact bytes. The per-stage archive is an explicit planned stage, not an omitted failed component | prepared_import | |
+| Saved-account evidence | physical_mapping inputs include the original account-stage approved intent/hash, successful terminal native result and complete matching verify_cmksc_fsm_account_state evidence. Requested account identity must already be saved and independently requalified. Do not select create_account_ship_to_combined_fsm or package-new account semantics for this profile | Mapping intake and prepared_import | |
+| Explicit default ship-to preservation evidence | Retain the original requirement and exact selected site. Bind the first approved stage preview to its before snapshot and preserve that evidence through every stage. Final verification requires the initial approval/result and a fresh after snapshot for the final routing result. The B2B location mapping is not an input to this comparison | First prepared_import through final verify_configuration_stage_fsm | |
+| Stage verification input | Require the exact stage's immutable approved ZIP/intent, actual successful terminal result, complete before/after native exports and original full plan/predecessor receipts. Preserve prior failures and their reconciliation state. An accepted request, job count or Run Book badge cannot replace any receipt. Verification never approves another stage | verify_configuration_stage_fsm | |
+
+## Task Nodes
+
+| Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
+|---|---|---|---|---|---|---|---|
+| CMKSC.STAGED_INPUT | decision | 600 | validate_input | valid->CMKSC.STAGED_REFERENCES;blocked->CMKSC.STAGED_ISSUES | CMKSC.ROUTING_REFERENCE | stop | Only qualify_configuration_staged_fsm: apply Staged Supplier PO Inputs and each typed stage component input contract. Require explicit complete stage-plan binding before any GET; no omitted requirement or automatic composition splitting |
+| CMKSC.STAGED_PACKAGE | decision | 603 | validate_input | prepare_needed->CMKSC.STAGED_PREPARE;loader_ready->CMKSC.STAGED_PAYMENT;blocked->CMKSC.STAGED_ISSUES | CMKSC.STAGED_DESIGN | stop | At business_intake/source_export return prepare_needed after current-stage reference/design qualification; at prepared_import require all Staged Supplier PO Inputs immutable stage artifact checks and Core preflight. Do not return loader_ready for missing/unverified prerequisites. Routing still requires its fresh payment gate after this node |
+| CMKSC.STAGED_VERIFY_INPUT | decision | 607 | validate_input | valid->CMKSC.STAGED_VERIFY_STATE;blocked->CMKSC.STAGED_ISSUES | CMKSC.ROUTING_REFERENCE | stop | Only verify_configuration_stage_fsm: require original complete plan, exact stage/approved-byte/result/source binding and successful terminal processing before native saved-state comparison; no stage advance from a process badge |
+
 ## Configuration Task Composition
 
 The default multi-record workflow derives one task package from accepted
@@ -713,8 +646,11 @@ standalone row counts on the complete archive.
 |---|---|---|---|
 | Request-derived scope | Accept business_intake, source_export or prepared_import and a nonempty row vector retaining requirement/source reference, stable intent identity, exact native BO, supported operation, natural key, explicit field states and references. Select only requested components across all eight task BOs. Partner properties, accounts, physical assignments, location codes and Disabled routing use their existing create contracts. Processing parameters, delivery-type limits and document properties use existing-row settings contracts; never insert settings rows. Do not require both supplier and customer properties or unrelated settings. Assign internal intent identities from source references and natural keys; do not ask the customer for technical IDs. Reject duplicate intent identities, duplicate or conflicting native keys, cross-task BOs, master creation and unqualified operations | Intake and final rows | |
 | Requirement coverage | Retain a nonempty requirements list with stable requirementId and sourceRef, plus one or more intentIds for every requirement. Each intent maps to exactly one requested native key/operation; multiple requirements may share one consistent intent. Require every requested field state represented and every intended row linked to at least one requirement. Preserve blocked and unchanged items in coverage; reject missing, duplicate or conflicting identities and uncovered or unrequested rows. Requirement labels are source references, not fixed scenario numbers | Intake and prepared_import | |
-| Per-row contracts | Evaluate each typed component under its existing field, reference, uniqueness and design contract; component cardinality is not a whole-package row limit. Apply account and physical-assignment rules independently or the existing combined relationship when both are requested. Retain all customer/site purposes and account relationships, supplier/site/BU grain, routing callback preview and Disabled state. Resolve document properties by current business label, never row position. Selected settings retain complete current rows and IDs and change only requested qualified cells; preserve unselected values and enforce effective dependencies and units | Intake and final rows | qualify_cmksc_task_composition |
+| Combined Enabled supplier PO profile | Select native_supplier_po_enabled_composition_fsm for one package with exactly one new B2B account (ORA_CMK_ACCOUNT_NUMBER), one physical assignment to that account (ORA_CMK_SHIP_TO_ASSIGN) and one Enabled outbound PO rule (ORA_CMK_DECISION_DETAIL) for the same supplier site and Procurement BU. When the original business intent also specifies one new supplier-site partner property (ORA_CMK_PARTNER_PROP), include it as the fourth create. Derive this shape from the requirements; no technical package instruction is required. Qualify the same saved provider for the property and the Active outbound PO connection with its exact saved primary File Export method or, when explicitly requested for routing, the exact saved primary Email method and recipient verified by the Active Email provider profile. Apply the Supplier CSV Mapping and existing supplier create contract to all fifteen property cells; match the site and Procurement BU to the other rows and preserve existing associations. Keep all eight decision-detail cells with blank new DetailId and ParentDetailId. Keep the four unrequested CSVs header-only for the four-row package. Reject extra or duplicate rows, wrong scopes, any property update, generated IDs supplied as input and payment writes. Preserve ordinary composition and explicitly selected staged plans for their own scopes | Intake and prepared_import | |
+| Combined Enabled customer invoice profile | Select native_customer_invoice_enabled_composition_fsm when the original requirements resolve to exactly two creates in the same customer-account configuration scope, with no explicitly selected alternative supported plan: one first-create customer-account messaging association (ORA_CMK_PARTNER_PROP) and one Enabled PROCESS_INVOICE_OUT CUSTOMER_ACCOUNT rule (ORA_CMK_DECISION_DETAIL). Select the profile automatically from those business requirements; no technical package instruction is required. Both rows must resolve to the same existing customer and account and same saved provider; the rule must use its exact saved Active outbound invoice connection. Use native_customer_account_first_create_fsm for the association component only. Reuse the Native FSM Document Routing Creation row rules for the invoice component with the bounded profile selection, preserving the exact eight cells and blank DetailId and ParentDetailId. The rule refers to the existing account and connection, not the association row. Reject other documents, customer-wide scope, extra rows, new masters, conflicting identities, and implicit status or field defaults. Leave all six unrequested CSVs header-only | Intake and prepared_import | qualify_cmksc_task_composition |
+| Per-row contracts | Evaluate each typed component under its existing field, reference, uniqueness and design contract; component cardinality is not a whole-package row limit. Apply account and physical-assignment rules independently or the existing combined relationship when both are requested. Retain all customer/site purposes and account relationships, supplier/site/BU grain, routing callback preview and explicit requested status. Only the bounded Combined Enabled supplier PO and Combined Enabled customer invoice profiles admit Enabled in composition. Resolve document properties by current business label, never row position. Selected settings retain complete current rows and IDs and change only requested qualified cells; preserve unselected values and enforce effective dependencies and units | Intake and final rows | qualify_cmksc_task_composition |
 | No-change settings | Retain already-matching settings as verified unchanged in the coverage vector and exclude those rows from the changed-row set. A mixed package includes only validated creates and changed complete settings rows. If every requested setting is unchanged, return unchanged without producing or submitting an entirely header-only archive. An existing create identity remains a create conflict, not an implicit no-op | source_export and prepared_import | |
+| Template selection | When a nonempty change needs preparation, look for completed template/spec exports in the active project export records before requesting any template job. Reuse the newest compatible candidate with proven completion, source process identity, exact configured target and task code, applicable release and feature/model, and unchanged source SHA-256. Apply Package path and archive safety and require the genuine header-only task shape with all eight CSVs, native metadata and headers compatible with the current task schema. An export filename alone or a populated archive is insufficient. If no candidate qualifies, hand off one exact-task template request through the shared export workflow and reapply the same checks when it completes. Retain the selected process identity, provenance and hash in preparation evidence. Revalidate the selected bytes during prepared_import; if validation fails, stop and return to source selection before any new preview. Apply the separate before/after data evidence contracts as written | Composition source planning, preparation and prepared_import | |
 | Package inventory | Only for a nonempty changed-row set, start from one genuine same-target exact-task header-only template. Derive additions and selected existing-row replacements per CSV from the approved vector, not fixed counts. Retain all eight members, metadata bytes/order/NodeSequence, headers, native types and encoding. Unrequested objects remain header-only; routing and document-property members may contain requested rows only after their own contracts qualify. Reopen and require exact intended-cell round-trip, no extra row/column, unchanged source hash and preservation of every unrelated member. Never import the full populated baseline | source_export and prepared_import | |
 | Package path and archive safety | Validate supplied preparation evidence for this exact task, target, request and immutable ZIP hash. Source export/template paths and the selected new output path must be canonical descendants of the active project exports directory; reject traversal, other projects, symlinked ancestors or files, nonregular files and existing output paths. Inspect ZIP members without extracting them; reject absolute or drive-qualified names, backslash paths, traversal, duplicate names, symlink members, encrypted entries and unexpected members. For prepared_import require an actual Run Book preparation receipt binding the source/final hashes, approved root, path checks, private mode-0600 output, exclusive creation without overwrite and successful reopen/CRC checks. A declared rule or synthetic fixture is not proof that a writer enforced these checks. Missing or failed evidence blocks the package and returns an artifact-persistence prerequisite to its owning preparation step; this validator does not create files or install a writer | Composition source evidence and prepared_import; no output or preparation receipt required for an all-unchanged request | |
 | Reproducible archive | For identical approved intent, template bytes, qualified references and preparation options, require identical ZIP bytes and SHA-256 across two offline builds before the first approval preview. Preserve native member order, source member attributes, metadata bytes and CSV header order; use stable requested-row order and identical encoding, quoting and line endings. Do not add build timestamps or random values. Reproducibility does not prove Fusion acceptance; any changed source or result restarts validation before approval. Never rebuild after approval | prepared_import | |
@@ -725,6 +661,176 @@ standalone row counts on the complete archive.
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| CMKSC.COMPOSITION_INPUT | decision | 400 | validate_input | valid->CMKSC.COMPOSITION_REFERENCES;blocked->CMKSC.COMPOSITION_ISSUES | CMKSC.ROUTING_REFERENCE | stop | Only qualify_configuration_task_composition_fsm: apply Configuration Task Composition request-derived scope, requirement coverage, supported per-row operations, stages and explicit field states. Do not require a fixed example row count; relationship policy belongs to COMPOSITION_DESIGN |
-| CMKSC.COMPOSITION_PACKAGE | decision | 403 | validate_input | prepare_needed->CMKSC.COMPOSITION_PREPARE;loader_ready->CMKSC.COMPOSITION_LOAD_READY;unchanged->CMKSC.COMPOSITION_UNCHANGED;blocked->CMKSC.COMPOSITION_ISSUES | CMKSC.COMPOSITION_DESIGN | stop | An all-unchanged settings request returns unchanged at any accepted stage without building a ZIP or Core preflight. Otherwise qualified intake/source_export returns prepare_needed. prepared_import requires Configuration Task Composition request-derived changed-row inventory, every component and design result, native metadata/member/header/type preservation, complete requirement coverage, exact round-trip, Reproducible archive and immutable Core preflight. Apply Package path and archive safety to the current stage before a package outcome. Do not auto-split, omit requested rows or write setup |
-| CMKSC.COMPOSITION_VERIFY | decision | 406 | evaluate_result | verified->CMKSC.COMPOSITION_VERIFIED;blocked->CMKSC.COMPOSITION_ISSUES | CMKSC.ROUTING_REFERENCE | stop | Only verify_configuration_task_composition_fsm: validate Configuration Task Composition verification evidence and apply Configuration Composition Results and Recovery in ora_error_handling.md to bound actual result and complete original-intent/full-snapshot evidence. Compare all eight datasets; no GET, export, preparation or replay |
+| CMKSC.COMPOSITION_INPUT | decision | 400 | validate_input | valid->CMKSC.COMPOSITION_REFERENCES;blocked->CMKSC.COMPOSITION_ISSUES | CMKSC.ROUTING_REFERENCE | stop | Only qualify_configuration_task_composition_fsm: apply Customer Document Assignment Semantics and the source requirements of Document Assignment Scope Authority when applicable, then Configuration Task Composition request-derived scope, requirement coverage, supported per-row operations, stages and explicit field states. Do not require a fixed example row count; relationship policy belongs to COMPOSITION_DESIGN Plan template selection only after the applicable early supplier payment check passes. Treat a missing compatible template as an export prerequisite, not an invalid business request. |
+| CMKSC.COMPOSITION_PACKAGE | decision | 403 | validate_input | prepare_needed->CMKSC.COMPOSITION_PREPARE;loader_ready->CMKSC.COMPOSITION_LOAD_READY;enabled_payment->CMKSC.COMPOSITION_ENABLED_PAYMENT;unchanged->CMKSC.COMPOSITION_UNCHANGED;blocked->CMKSC.COMPOSITION_ISSUES | CMKSC.COMPOSITION_DESIGN | stop | An all-unchanged settings request returns unchanged at any accepted stage without building a ZIP or Core preflight. Otherwise qualified intake/source_export returns prepare_needed. prepared_import requires Configuration Task Composition request-derived changed-row inventory, every component and design result, native metadata/member/header/type preservation, complete requirement coverage, exact round-trip, Reproducible archive and immutable Core preflight. Apply Package path and archive safety to the current stage before a package outcome. For the Combined Enabled supplier PO profile return enabled_payment after the immutable-package checks, with no direct loader_ready transition. The Combined Enabled customer invoice profile uses loader_ready after both current component checks and the exact two-row ZIP verification, without the supplier payment branch. Do not auto-split, omit requested rows or write setup Apply Template selection before preparation and revalidate the selected source during prepared_import. |
+| CMKSC.COMPOSITION_VERIFY | decision | 406 | evaluate_result | verified->CMKSC.COMPOSITION_VERIFIED;blocked->CMKSC.COMPOSITION_ISSUES | CMKSC.ROUTING_REFERENCE | stop | Only verify_configuration_task_composition_fsm: validate Configuration Task Composition verification evidence and apply Configuration Composition Results and Recovery in ora_error_handling.md to bound actual result and complete original-intent/full-snapshot evidence. Compare all eight datasets. The Combined Enabled supplier PO profile additionally requires bound final preview payment observations and fresh post-import site/rule/connection evidence from COMPOSITION_ENABLED_VERIFY_REFERENCES. For the selected four-row package also compare the exact fifteen-cell saved supplier property and all prior partner properties against the approved vector and complete snapshots. The Combined Enabled customer invoice profile requires fresh exact customer/account/provider/connection and saved Enabled rule evidence from that same reference node under its customer-specific branch. Failed or uncertain native processing can retain individual saved effects but cannot verify the full package. This comparison initiates no GET, export, preparation or replay |
+| CMKSC.COMPOSITION_ENABLED_VERIFY_INPUT | decision | 397 | validate_input | valid->CMKSC.COMPOSITION_ENABLED_VERIFY_REFERENCES;blocked->CMKSC.COMPOSITION_ISSUES | CMKSC.ROUTING_REFERENCE | stop | For verify_configuration_task_composition_fsm with native_supplier_po_enabled_composition_fsm or native_customer_invoice_enabled_composition_fsm, bind the original approved three- or four-intent supplier vector or two-intent customer vector, active Run Book, approved ZIP/hash, actual native outcome and complete compatible before/after exports before any post-import lookup. Require final preview payment evidence for the supplier PO profile only. With failed or uncertain evidence preserve native status and any available partial comparison without claiming success |
+
+## Historical Setup Reference
+
+The sections below retain earlier REST-write, operator-setup and diagnostic
+contracts for interpreting existing evidence. They do not authorize a new
+setup action, a new approval request, a compatibility retest or a fallback
+from FSM. References to preparation, dispatch, Save or a future attempt in
+these retained descriptions belong to the historical contract only.
+
+The existing rule graph continues to reject new REST and assisted setup at
+its entry gate. Historical verification may classify an already recorded
+result only through its declared verification branch; it cannot replay the
+action or count as native FSM acceptance. Field/reference evidence may support
+an active native FSM profile only where that profile explicitly qualifies it.
+Task Nodes remain in their existing owning files with unchanged identities,
+conditions, transitions and approval boundaries.
+
+## Declared Run Book REST Inputs
+
+Historical reference only; no new setup execution is authorized.
+
+Retained historical contract. FSM-Only Route Enforcement blocks this setup
+operation at the first task node. It cannot select a new REST mutation or
+contribute to greenfield FSM creation acceptance.
+
+| Check | What Happens | Applies When | Resolver |
+|---|---|---|---|
+| Route identity | Require operation runbook_rest_operation and exactly one operation ID from this task's Run Book REST Operations table. The route must be selected before preparation. Do not reinterpret a failed FSM operation or accept an arbitrary endpoint/method | Declared REST processing | |
+| Business input states | Preserve supplied values, unspecified fields and explicit clears separately. Collect only applicable business identity/settings; resolve runtime keys through the declared reads, never ask the customer for technical IDs | Declared REST intake | |
+| Separate artifacts | A REST operation requires no FSM ZIP, DocOperationId or Data Loader preview. Require its own immutable private payload and the original exact-action approval evidence. Do not use a REST object name as an unverified registered loader BO | REST preparation | |
+| Sensitive inputs | No credentials, file content or protected payload enters the project or tracked files. Credential-bearing requests need a qualified secure binding for this exact operation. Missing binding is an execution prerequisite, not permission to invent credentials or substitute Fusion OAuth | REST preparation | |
+| Requested clears | Allow null only for an explicitly requested field that the selected published PATCH schema and current metadata mark writable and nullable. Preserve effective required fields and dependent identifier/type rules; never infer clear from a blank spreadsheet cell | Explicit PATCH clear | |
+
+
+| Check | What Happens | Applies When | Resolver |
+|---|---|---|---|
+| REST verification binding | Require the exact approved operation, private payload fingerprint, target/task/Run Book binding, actual accepted or uncertain dispatch result and before-snapshot. Do not reinterpret a rejected write as completed. Verification reads never authorize a replay or require a new import | runbook_rest_verify | |
+
+## Assisted Configuration Inputs
+
+Historical reference only; no new setup execution is authorized.
+
+Retained historical contract. FSM-Only Route Enforcement blocks assisted
+setup at the first task node. These screen and input facts do not authorize
+a browser save or replace a missing native FSM contract.
+
+| Check | What Happens | Applies When | Resolver |
+|---|---|---|---|
+| Scope and source | Require a declared configure_partner_properties, configure_document_messaging, configure_account_ship_to, configure_processing_parameters or configure_delivery_type_limit operation, exact task/project/offering, active Run Book and configured environment. Current documented screen/model/privileges must be confirmed by the operator; missing context returns the precise screen confirmation | Assisted configuration intake | |
+| Partner scope | Require supplier and its site/BU, or customer and explicit account-wide/specific-account scope; retain selected provider and all supplied optional property values. Confirm current exact scope, duplicates and provider-dependent identifier rules in the screen. Do not invent technical IDs or silently create instead of updating | configure_partner_properties | |
+| Document scope | Require exact document/direction and explicit enable/properties/assignment intent. Retain the selected current connection and assignment kind/partner scope. No inbound outbound-connection assignment and no silent default assignment across partners | configure_document_messaging | |
+| Account and ship-to scope | Require B2B account number, existing supplier/site/Procurement BU and each requested existing ship-to location. Preserve account creation versus assignment/update intent and current uniqueness/ownership evidence. Flatten repeated nonsecret location expectations to individually named scalar fields in private review; never hide a missing assignment in a total count | configure_account_ship_to | |
+| Parameter scope | Require exact current parameter field labels and explicit desired values, with current type/unit/range and before-state evidence. Missing field-level contract blocks only that setting. A numeric zero or explicit false is a value; omitted settings remain unchanged | configure_processing_parameters | |
+| Delivery-type size scope | Require one existing delivery type, size and its current unit/range. Preserve the existing type identity; this operation updates the limit, not type registration | configure_delivery_type_limit | |
+| Review and action | Review the retained immutable intent with selected skill/operation, exact private scope fingerprint and every requested nonsecret field/identity expectation. No raw secrets. Obtain exact-action approval before operator Save/Submit; record actual outcome and UTC action/observation times | Before assisted save | |
+| Verification | Compare historical evidence using the immutable preview, current binding, actual approval and fresh reopened_fusion_ui observations. Map verified_configuration to verified, reused_configuration to unchanged, state_confirmed_action_uncertain to state_only and confirmation_required to confirmation_required; failures return blocked. No write/retry occurs | assisted_configuration_verify | |
+
+## Public Account and Location Input Contract
+
+Historical reference only; no new setup execution is authorized.
+
+| Check | What Happens | Applies When | Resolver |
+|---|---|---|---|
+| Account business fields | Require AccountNumber and existing supplier/site/Procurement BU scope; preserve supplier number leading zeros. Each requested ship-to assignment supplies a business location code. Maximum lengths and nested writable fields come from current operation metadata. Do not allocate derived IDs or silently omit an assignment | create_account_with_ship_to | |
+| Location business fields | Require location code and existing customer/site business scope; validate B2BLocationCode, CustomerNumber and PartySiteNumber against current POST field types/lengths. Derived IDs, addresses and bill/ship flags are not editable customer inputs for this create profile | create_location_code | |
+| Readiness | Missing business choice is a selection step; unavailable reference/schema/operation contract is a skill or environment blocker, not permission to ask for invented IDs. Both routes retain immutable private review, approval and verification | Declared public account/location operations | |
+
+## Existing Account Parent and Ship-To Reference Qualification
+
+Historical reference only; no new setup execution is authorized.
+
+Sources: [26D supplier references](https://docs.oracle.com/en/cloud/saas/procurement/26d/fapra/op-supplierslov-get.html),
+[public B2B ship-to choices](https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/26c/fasrp/op-b2bshiptolocationslov-get.html),
+and the public account-create contract linked above. The current 26D SCM book
+index links the SCM REST guide to 26C; use that published contract with current
+deployment checks rather than inventing a 26D API URL.
+
+| Check | What Happens | Applies When | Resolver |
+|---|---|---|---|
+| Existing parents | Require the exact supplier and its site/Procurement BU through the existing owned supplier/site lookup rules. A partner-property export is a candidate reference, not proof of current master-data existence. Account creation requires no provider choice or supplier creation | create_account_with_ship_to | verify_cmksc_runbook_rest_preflight |
+| Eligible ship-to | Each explicitly requested ship-to code must resolve uniquely in the current CMK B2B ship-to locations LOV and the intended set scope through the declared preflight. Use that business-specific eligibility contract; an HCM location list or inferred active flag is not a substitute. Do not copy source environment IDs or map a set display name into a writable set code | create_account_with_ship_to | verify_cmksc_runbook_rest_preflight |
+| Delegated test selection | Only when the customer delegates test-data choices, record the test-selection criteria and chosen existing reference privately, then revalidate that exact business code. A bounded CMK B2B location browse page supplies choices, not uniqueness or an automatic production default | Isolated non-production acceptance fixture | |
+| Preserve full request | Every requested assignment must be represented by the qualified nested POST schema and verified after creation. Do not omit assignments, create an account alone to claim the combined case passed, or treat a location LOV record as proof of account ownership | Account and ship-to setup and verification | |
+
+## Public Processing and Delivery-Size Inputs
+
+Historical reference only; no new setup execution is authorized.
+
+Product meaning/range source: [26D messaging setup, printed pages 5–6](https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/26d/facmm/configuring-and-managing-b2b-messaging.pdf).
+Public operations and current resource metadata qualify each REST field; the
+CSV representation is a separate contract.
+
+| Check | What Happens | Applies When | Resolver |
+|---|---|---|---|
+| Existing setting identity | Require one current parameter or delivery-type record selected by the owned REST preflight. No generated key, new type, module, arbitrary parameter-data row or hidden source ID is an input | update_processing_parameters and update_delivery_type_limit | verify_cmksc_runbook_rest_preflight |
+| Explicit field set | Require at least one explicitly supplied writable PATCH field and exact typed values; omit unspecified settings and generated/audit fields. Preserve a real zero or false as supplied, subject to that field's own allowed range. An unsupported field stops preparation with its name | Public settings PATCH | |
+| Integer shape | Integer settings reject boolean, fraction, scientific-notation text, non-decimal text and values outside current metadata type/precision. Do not truncate 1.5 into 1 or infer units from an integer | Public integer settings | |
+| Minimum in-process duration | Require a qualified current MinimumInprocessTime mapping to the documented Minimum In-Process Duration. Accept integer 60 through 120 minutes; do not map by an inconsistent neighboring field description or confuse it with history duration | Explicit MinimumInprocessTime set | |
+| Other processing settings | Each requested field needs current meaning/unit/range and, for string storage flags, qualified encoding and effective reprocessing dependencies. Unknown contract blocks only that setting; do not replace it with an inferred constant | update_processing_parameters | |
+| Delivery size | Require exact existing type and requested size/unit; payload contains only MaximumMessageSize after qualified current field/unit/range mapping. The product label is MB; do not guess the REST numeric conversion or accept a fraction for an integer field | update_delivery_type_limit | |
+| No-op evidence | An explicit request to preserve and reapply an existing setting uses its verified exact current value and is labelled same-value reapply. It cannot count as changed-value or restored-value coverage | Customer acceptance no-op case | |
+
+## Explicit Supplier-Level Public Property Scope
+
+Historical reference only; no new setup execution is authorized.
+
+The public supplier-property POST schema permits a supplier-level scope without
+a site/BU. This is a distinct explicitly requested business scope; it must never
+be inferred from a failed or missing site lookup.
+
+| Check | What Happens | Applies When | Resolver |
+|---|---|---|---|
+| Explicit parent scope | Accept explicit supplier-level create_supplier_property with one current supplier and existing qualified Service Provider. Omit SupplierSiteId and ProcurementBUId only when no site or BU was requested; a supplier-site request retains its existing exact site/BU requirements | Explicit supplier-level public property creation | verify_cmksc_runbook_rest_preflight |
+| Current role and identifier type | Resolve Supplier through current ORA_CMK_PARTNER_ROLE and the requested trading-partner identifier type through ORA_CMK_EXT_PTNR_ID_TYPE, preserving exact returned codes. A provider identity is not a supplier trading-partner identifier | Public supplier-property preparation | verify_cmksc_runbook_rest_preflight |
+
+## Current-Metadata Routing Create Inputs
+
+Historical reference only; no new setup execution is authorized.
+
+These rules extend the existing input and REST gate nodes only for the
+explicit create_document_routing operation; all other task branches remain.
+
+| Business Requirement | Accepted Information | If Missing | How to Resolve |
+|---|---|---|---|
+| Routing identity | Exact current outbound document, explicit Default or Supplier Site scope, existing connection and provider, explicit Enabled or Disabled status | Block before preview | Execute the owned current header, connection, status and master-reference preflight |
+| Exact writable envelope | HeaderId is an existing positive integer reference; Status is the exact current qualified code; Data is one base64 encoding of UTF-8 strict JSON containing only current header metadata fields | Block generated keys, unknown fields, invalid types or unsupported encoding | Intersect current detailed metadata with the qualified header schema; omit generated DetailId and readonly AdditionalConnectionCount |
+| Duplicate prevention | Complete current detail scope proves no existing default or supplier/site rule, including Disabled rows | Reuse an identical row or block conflicting scope | Never evade collision with another connection name, new ID or different status |
+| Per-rule approval and readback | Immutable private body/hash, exact environment/header/scope/status, current Run Book approval and complete saved-state comparison | Stop without dispatch or replay | Existing REST_PREFLIGHT, REST_GATE and REST_VERIFY own the normal lifecycle; record staged coverage honestly |
+
+## Explicit LOB Media-Type Compatibility Retest
+
+Historical reference only; no new setup execution is authorized.
+
+Retained historical diagnostic only. The REST dispatch described below is
+inactive for new setup under FSM-Only Route Enforcement; it must not be
+selected or replayed for a greenfield implementation.
+
+The existing REST input, preflight and immutable gate nodes may select one
+explicit compatibility retest after a confirmed rejection of a valid one-layer
+base64 attachment payload. This is not automatic retry or a claimed fix.
+Require current create metadata advertising application/vnd.oracle.adf.resourceitem+json,
+current complete intended-name/scope absence, unchanged qualified business and
+file intent, and an immutable envelope binding that exact Content-Type and
+REST-Framework-Version 9 as well as body SHA-256. The public
+[ADF LOB create contract](https://docs.oracle.com/middleware/12213/adf/develop/consuming-adf-restful-web-services.htm)
+requires base64 when creating inline LOB content. Keep that encoding; do not
+try raw XML/JSON, double encoding or a different protocol version.
+Under the normal explicit Run Book approval, dispatch this distinct request
+once through the shared client. Preserve the original application/json
+rejection and its confirmed absent result. If rejected, stop this retest
+profile and research the actual error; do not cycle media types or replay.
+A successful action still requires the existing complete saved-state checks.
+
+## First Customer Account Property Inputs
+
+| Check | What Happens | Applies When | Resolver |
+|---|---|---|---|
+| Explicit scope and selection | Select native_customer_account_first_create_fsm before reads for an explicit create of one customer/account messaging association with existing masters and existing Service Provider. Accept customer/account business numbers, provider name, explicit PartnerId and identifier type. Bind current request, configured target, exact task and active project/Run Book. No existing messaging association is an input. Default new first-time requests to this profile rather than the represented-account profile; preserve another explicitly selected qualified profile | qualify_first_customer_account_property_fsm or selected composition component | |
+| Bounded optional fields | Preserve field states and existing limits, current identifier and DVM design checks. This profile permits optional DvmGroup but requires customer BU omitted and no supplier-only fields or customer application-partner code. Supplied BU, site/location creation, customer-wide scope, update or clear remains outside this bounded profile; retain it as a separate unresolved requirement, never drop it or infer an empty value | Intake and final validation | |
+| Stage-specific artifacts | business_intake and source_export need independently qualified references and complete native baseline for collision checks; a missing baseline returns source_required, not missing customer. A completed header-only template is required only at actual preparation. prepared_import requires all existing source template, native schema, source/final hash, safe exports path, exclusive/private creation receipt, reproducible ZIP, exact fifteen-cell round-trip and Core preflight evidence. Other seven objects remain header-only for standalone create. In a composition keep every independently qualified requested row and its normal package contract | Current stage | |
+| Verification inputs | Require original immutable approved row/ZIP hash, actual successful terminal Core result, complete fresh before/after task exports and retained reference/intent fingerprints; no new create inputs or public reads. A submitted job or compiled registry is not verification | verify_first_customer_account_property_fsm or selected post_import_verify | |
+
+## Task Nodes
+
+| Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
+|---|---|---|---|---|---|---|---|
+| CMKSC.FIRST_PROPERTY_INPUT | decision | 500 | validate_input | valid->CMKSC.FIRST_PROPERTY_REFERENCES;blocked->CMKSC.FIRST_PROPERTY_ISSUES | CMKSC.ROUTING_REFERENCE | stop | Apply First Customer Account Property Inputs to the explicit first-create request and current stage; no prior property or native customer/account witness is required; no external call |
+| CMKSC.FIRST_PROPERTY_PACKAGE | decision | 503 | validate_input | prepare_needed->CMKSC.FIRST_PROPERTY_PREPARE;loader_ready->CMKSC.FIRST_PROPERTY_LOAD_READY;blocked->CMKSC.FIRST_PROPERTY_ISSUES | CMKSC.FIRST_PROPERTY_DESIGN | stop | Qualified intake/source_export returns prepare_needed, not import readiness. prepared_import applies stage-specific artifacts, exact native field bindings and the existing immutable Core/Task Hook package contract; missing template/receipt/preflight cannot return loader_ready |
+| CMKSC.FIRST_PROPERTY_VERIFY | decision | 507 | evaluate_result | verified->CMKSC.FIRST_PROPERTY_VERIFIED;blocked->CMKSC.FIRST_PROPERTY_ISSUES | CMKSC.ROUTING_REFERENCE | stop | Apply First Customer Account Property Inputs verification and verify_cmksc_partner_property_state native readback branch to actual approved intent/successful result/full snapshots. Compare all fifteen cells and all eight objects; no API, export or import |

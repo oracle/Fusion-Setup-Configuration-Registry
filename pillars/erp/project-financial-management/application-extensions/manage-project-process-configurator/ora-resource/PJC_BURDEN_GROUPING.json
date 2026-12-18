@@ -1,0 +1,26 @@
+{
+  "release": "26D",
+  "task_name": "Manage Project Process Configurator",
+  "task_code": "ORA_PJF_MANAGE_PROJECT_PROC_CONFIGURATOR",
+  "BusinessProcessCode": "PJC_BURDEN_GROUPING",
+  "scope": "Product seed reference; not a current environment export",
+  "business_process": {
+    "LookupCode": "PJC_BURDEN_GROUPING",
+    "Meaning": "Burden Cost Grouping",
+    "Description": "Process configurator for burden cost grouping.",
+    "EnabledFlag": "Y",
+    "StartDateActive": "1951-01-01",
+    "EndDateActive": null,
+    "sources": [
+      {
+        "BusinessProcessCode": "PJC_BURDEN_GROUPING",
+        "ProcCfgSourceCode": "EXPENDITURE_ITEM_ID",
+        "Name": "Transaction Number",
+        "Description": "Identifier of the project cost.",
+        "ProcCfgSourceType": "Expenditure Item",
+        "DataType": "NUMBER",
+        "filters": []
+      }
+    ]
+  }
+}

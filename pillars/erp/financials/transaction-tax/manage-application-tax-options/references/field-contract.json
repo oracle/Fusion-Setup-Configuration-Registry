@@ -1,0 +1,1980 @@
+{
+  "entity": "ZX_APPLICATION_TAX_OPTIONS",
+  "taskCode": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+  "portableKey": [
+    "Name",
+    "EnterpriseId",
+    "ApplicationShortName",
+    "EventClassCode",
+    "EntityCode",
+    "WhtTaxFlag"
+  ],
+  "nullableKeyFields": [
+    "EventClassCode",
+    "EntityCode",
+    "WhtTaxFlag"
+  ],
+  "fields": [
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "entity": "ZX_APPLICATION_TAX_OPTIONS",
+      "csv_file": "ZX_APPLICATION_TAX_OPTIONS.csv",
+      "node_path": "/ApplicationTaxOptionsVO/ApplicationTaxOptionsVORow",
+      "node_sequence": "1",
+      "attribute": "Name",
+      "position": 28,
+      "metadata_type": "string",
+      "supplied_by": "Resolved portable identity",
+      "required_applies_when": "Required exact target BU name, target EnterpriseId and application short name",
+      "default_rule": "No synthesized default; preserve explicit blank and existing values",
+      "lookup_reference": "resolve_business_unit",
+      "dependency": "Exact target BU/application and applicable event context",
+      "validation_error": "Reject exact field/type/length mismatch; preserve detailed FSM error and stop before retry",
+      "length_constraint": {
+        "maxLength": 240,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-ATO-EO",
+          "SRC-ATO-SERVICE-VO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-ATO-SERVICE-VO",
+          "SRC-ATO-EO",
+          "SRC-ATO-IMPORT"
+        ],
+        "boundary": "Import hook resolves portable key; no guessed IDs; nullable event/WHT context needs exact disambiguation"
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "USER-ATO-CREATE-ONLY"
+        ],
+        "boundary": "User-defined skill scope is create-only. Existing rows are skipped without modification; underlying service capabilities do not authorize updates through this skill."
+      },
+      "evidence_source": "SRC-ATO-SERVICE-VO, SRC-ATO-EO",
+      "confidence": "Source confirmed; live create/update not exercised",
+      "gap_status": "Confirmed",
+      "review_owner": "Product developer / owner"
+    },
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "entity": "ZX_APPLICATION_TAX_OPTIONS",
+      "csv_file": "ZX_APPLICATION_TAX_OPTIONS.csv",
+      "node_path": "/ApplicationTaxOptionsVO/ApplicationTaxOptionsVORow",
+      "node_sequence": "1",
+      "attribute": "DefOptionHier1Code",
+      "position": 1,
+      "metadata_type": "string",
+      "supplied_by": "Implementor business input",
+      "required_applies_when": "Optional unless applicable source-backed conditional validation requires it",
+      "default_rule": "No synthesized default; preserve explicit blank and existing values",
+      "lookup_reference": "resolve_hierarchy",
+      "dependency": "Application-specific hierarchy and classification/currency when supplied",
+      "validation_error": "Reject exact field/type/length mismatch; preserve detailed FSM error and stop before retry",
+      "length_constraint": {
+        "maxLength": 30,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-ATO-EO",
+          "SRC-ATO-SERVICE-VO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-ATO-SERVICE-VO",
+          "SRC-ATO-EO"
+        ],
+        "boundary": "Writable primary EO attribute through FSM service; applicable EO validations and current resolver evidence required. Explicit clearing not live-proven."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "USER-ATO-CREATE-ONLY"
+        ],
+        "boundary": "User-defined skill scope is create-only. Existing rows are skipped without modification; underlying service capabilities do not authorize updates through this skill."
+      },
+      "evidence_source": "SRC-ATO-SERVICE-VO, SRC-ATO-EO",
+      "confidence": "Source confirmed; live create/update not exercised",
+      "gap_status": "Partial - resolver behavior or domain requires exact evidence",
+      "review_owner": "Product developer / owner"
+    },
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "entity": "ZX_APPLICATION_TAX_OPTIONS",
+      "csv_file": "ZX_APPLICATION_TAX_OPTIONS.csv",
+      "node_path": "/ApplicationTaxOptionsVO/ApplicationTaxOptionsVORow",
+      "node_sequence": "1",
+      "attribute": "DefOptionHier2Code",
+      "position": 2,
+      "metadata_type": "string",
+      "supplied_by": "Implementor business input",
+      "required_applies_when": "Optional unless applicable source-backed conditional validation requires it",
+      "default_rule": "No synthesized default; preserve explicit blank and existing values",
+      "lookup_reference": "resolve_hierarchy",
+      "dependency": "Application-specific hierarchy and classification/currency when supplied",
+      "validation_error": "Reject exact field/type/length mismatch; preserve detailed FSM error and stop before retry",
+      "length_constraint": {
+        "maxLength": 30,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-ATO-EO",
+          "SRC-ATO-SERVICE-VO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-ATO-SERVICE-VO",
+          "SRC-ATO-EO"
+        ],
+        "boundary": "Writable primary EO attribute through FSM service; applicable EO validations and current resolver evidence required. Explicit clearing not live-proven."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "USER-ATO-CREATE-ONLY"
+        ],
+        "boundary": "User-defined skill scope is create-only. Existing rows are skipped without modification; underlying service capabilities do not authorize updates through this skill."
+      },
+      "evidence_source": "SRC-ATO-SERVICE-VO, SRC-ATO-EO",
+      "confidence": "Source confirmed; live create/update not exercised",
+      "gap_status": "Partial - resolver behavior or domain requires exact evidence",
+      "review_owner": "Product developer / owner"
+    },
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "entity": "ZX_APPLICATION_TAX_OPTIONS",
+      "csv_file": "ZX_APPLICATION_TAX_OPTIONS.csv",
+      "node_path": "/ApplicationTaxOptionsVO/ApplicationTaxOptionsVORow",
+      "node_sequence": "1",
+      "attribute": "DefOptionHier3Code",
+      "position": 3,
+      "metadata_type": "string",
+      "supplied_by": "Implementor business input",
+      "required_applies_when": "Optional unless applicable source-backed conditional validation requires it",
+      "default_rule": "No synthesized default; preserve explicit blank and existing values",
+      "lookup_reference": "resolve_hierarchy",
+      "dependency": "Application-specific hierarchy and classification/currency when supplied",
+      "validation_error": "Reject exact field/type/length mismatch; preserve detailed FSM error and stop before retry",
+      "length_constraint": {
+        "maxLength": 30,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-ATO-EO",
+          "SRC-ATO-SERVICE-VO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-ATO-SERVICE-VO",
+          "SRC-ATO-EO"
+        ],
+        "boundary": "Writable primary EO attribute through FSM service; applicable EO validations and current resolver evidence required. Explicit clearing not live-proven."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "USER-ATO-CREATE-ONLY"
+        ],
+        "boundary": "User-defined skill scope is create-only. Existing rows are skipped without modification; underlying service capabilities do not authorize updates through this skill."
+      },
+      "evidence_source": "SRC-ATO-SERVICE-VO, SRC-ATO-EO",
+      "confidence": "Source confirmed; live create/update not exercised",
+      "gap_status": "Partial - resolver behavior or domain requires exact evidence",
+      "review_owner": "Product developer / owner"
+    },
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "entity": "ZX_APPLICATION_TAX_OPTIONS",
+      "csv_file": "ZX_APPLICATION_TAX_OPTIONS.csv",
+      "node_path": "/ApplicationTaxOptionsVO/ApplicationTaxOptionsVORow",
+      "node_sequence": "1",
+      "attribute": "DefOptionHier4Code",
+      "position": 4,
+      "metadata_type": "string",
+      "supplied_by": "Implementor business input",
+      "required_applies_when": "Optional unless applicable source-backed conditional validation requires it",
+      "default_rule": "No synthesized default; preserve explicit blank and existing values",
+      "lookup_reference": "resolve_hierarchy",
+      "dependency": "Application-specific hierarchy and classification/currency when supplied",
+      "validation_error": "Reject exact field/type/length mismatch; preserve detailed FSM error and stop before retry",
+      "length_constraint": {
+        "maxLength": 30,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-ATO-EO",
+          "SRC-ATO-SERVICE-VO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-ATO-SERVICE-VO",
+          "SRC-ATO-EO"
+        ],
+        "boundary": "Writable primary EO attribute through FSM service; applicable EO validations and current resolver evidence required. Explicit clearing not live-proven."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "USER-ATO-CREATE-ONLY"
+        ],
+        "boundary": "User-defined skill scope is create-only. Existing rows are skipped without modification; underlying service capabilities do not authorize updates through this skill."
+      },
+      "evidence_source": "SRC-ATO-SERVICE-VO, SRC-ATO-EO",
+      "confidence": "Source confirmed; live create/update not exercised",
+      "gap_status": "Partial - resolver behavior or domain requires exact evidence",
+      "review_owner": "Product developer / owner"
+    },
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "entity": "ZX_APPLICATION_TAX_OPTIONS",
+      "csv_file": "ZX_APPLICATION_TAX_OPTIONS.csv",
+      "node_path": "/ApplicationTaxOptionsVO/ApplicationTaxOptionsVORow",
+      "node_sequence": "1",
+      "attribute": "DefOptionHier5Code",
+      "position": 5,
+      "metadata_type": "string",
+      "supplied_by": "Implementor business input",
+      "required_applies_when": "Optional unless applicable source-backed conditional validation requires it",
+      "default_rule": "No synthesized default; preserve explicit blank and existing values",
+      "lookup_reference": "resolve_hierarchy",
+      "dependency": "Application-specific hierarchy and classification/currency when supplied",
+      "validation_error": "Reject exact field/type/length mismatch; preserve detailed FSM error and stop before retry",
+      "length_constraint": {
+        "maxLength": 30,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-ATO-EO",
+          "SRC-ATO-SERVICE-VO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-ATO-SERVICE-VO",
+          "SRC-ATO-EO"
+        ],
+        "boundary": "Writable primary EO attribute through FSM service; applicable EO validations and current resolver evidence required. Explicit clearing not live-proven."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "USER-ATO-CREATE-ONLY"
+        ],
+        "boundary": "User-defined skill scope is create-only. Existing rows are skipped without modification; underlying service capabilities do not authorize updates through this skill."
+      },
+      "evidence_source": "SRC-ATO-SERVICE-VO, SRC-ATO-EO",
+      "confidence": "Source confirmed; live create/update not exercised",
+      "gap_status": "Partial - resolver behavior or domain requires exact evidence",
+      "review_owner": "Product developer / owner"
+    },
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "entity": "ZX_APPLICATION_TAX_OPTIONS",
+      "csv_file": "ZX_APPLICATION_TAX_OPTIONS.csv",
+      "node_path": "/ApplicationTaxOptionsVO/ApplicationTaxOptionsVORow",
+      "node_sequence": "1",
+      "attribute": "DefOptionHier6Code",
+      "position": 6,
+      "metadata_type": "string",
+      "supplied_by": "Implementor business input",
+      "required_applies_when": "Optional unless applicable source-backed conditional validation requires it",
+      "default_rule": "No synthesized default; preserve explicit blank and existing values",
+      "lookup_reference": "resolve_hierarchy",
+      "dependency": "Application-specific hierarchy and classification/currency when supplied",
+      "validation_error": "Reject exact field/type/length mismatch; preserve detailed FSM error and stop before retry",
+      "length_constraint": {
+        "maxLength": 30,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-ATO-EO",
+          "SRC-ATO-SERVICE-VO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-ATO-SERVICE-VO",
+          "SRC-ATO-EO"
+        ],
+        "boundary": "Writable primary EO attribute through FSM service; applicable EO validations and current resolver evidence required. Explicit clearing not live-proven."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "USER-ATO-CREATE-ONLY"
+        ],
+        "boundary": "User-defined skill scope is create-only. Existing rows are skipped without modification; underlying service capabilities do not authorize updates through this skill."
+      },
+      "evidence_source": "SRC-ATO-SERVICE-VO, SRC-ATO-EO",
+      "confidence": "Source confirmed; live create/update not exercised",
+      "gap_status": "Partial - resolver behavior or domain requires exact evidence",
+      "review_owner": "Product developer / owner"
+    },
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "entity": "ZX_APPLICATION_TAX_OPTIONS",
+      "csv_file": "ZX_APPLICATION_TAX_OPTIONS.csv",
+      "node_path": "/ApplicationTaxOptionsVO/ApplicationTaxOptionsVORow",
+      "node_sequence": "1",
+      "attribute": "TaxClassificationCode",
+      "position": 7,
+      "metadata_type": "string",
+      "supplied_by": "Implementor business input",
+      "required_applies_when": "TaxClassificationCode required when selected hierarchy uses FINANCIAL_OPTIONS or SYSTEM_OPTIONS",
+      "default_rule": "No synthesized default; preserve explicit blank and existing values",
+      "lookup_reference": "resolve_classification",
+      "dependency": "Application-specific hierarchy and classification/currency when supplied",
+      "validation_error": "Reject exact field/type/length mismatch; preserve detailed FSM error and stop before retry",
+      "length_constraint": {
+        "maxLength": 50,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-ATO-EO",
+          "SRC-ATO-SERVICE-VO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-ATO-SERVICE-VO",
+          "SRC-ATO-EO"
+        ],
+        "boundary": "Writable primary EO attribute through FSM service; applicable EO validations and current resolver evidence required. Explicit clearing not live-proven."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "USER-ATO-CREATE-ONLY"
+        ],
+        "boundary": "User-defined skill scope is create-only. Existing rows are skipped without modification; underlying service capabilities do not authorize updates through this skill."
+      },
+      "evidence_source": "SRC-ATO-SERVICE-VO, SRC-ATO-EO",
+      "confidence": "Source confirmed; live create/update not exercised",
+      "gap_status": "Partial - resolver behavior or domain requires exact evidence",
+      "review_owner": "Product developer / owner"
+    },
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "entity": "ZX_APPLICATION_TAX_OPTIONS",
+      "csv_file": "ZX_APPLICATION_TAX_OPTIONS.csv",
+      "node_path": "/ApplicationTaxOptionsVO/ApplicationTaxOptionsVORow",
+      "node_sequence": "1",
+      "attribute": "TaxMethodCode",
+      "position": 8,
+      "metadata_type": "string",
+      "supplied_by": "Implementor business input",
+      "required_applies_when": "Optional unless applicable source-backed conditional validation requires it",
+      "default_rule": "EO default EBTAX on creation; only omitted input",
+      "lookup_reference": "resolve_tax_method",
+      "dependency": "Application-specific hierarchy and classification/currency when supplied",
+      "validation_error": "Reject exact field/type/length mismatch; preserve detailed FSM error and stop before retry",
+      "length_constraint": {
+        "maxLength": 30,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-ATO-EO",
+          "SRC-ATO-SERVICE-VO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-ATO-SERVICE-VO",
+          "SRC-ATO-EO"
+        ],
+        "boundary": "Writable primary EO attribute through FSM service; applicable EO validations and current resolver evidence required. Explicit clearing not live-proven."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "USER-ATO-CREATE-ONLY"
+        ],
+        "boundary": "User-defined skill scope is create-only. Existing rows are skipped without modification; underlying service capabilities do not authorize updates through this skill."
+      },
+      "evidence_source": "SRC-ATO-SERVICE-VO, SRC-ATO-EO",
+      "confidence": "Source confirmed; live create/update not exercised",
+      "gap_status": "Partial - resolver behavior or domain requires exact evidence",
+      "review_owner": "Product developer / owner",
+      "value_contract": {
+        "constraintKind": "environment-enumeration",
+        "sourceKind": "lookup_type",
+        "allowedValues": [
+          {
+            "code": "EBTAX",
+            "label": "EBTAX",
+            "synonyms": []
+          }
+        ],
+        "normalization": "trim-case-insensitive-label-or-exact-code",
+        "sourceIds": [
+          "SRC-ATO-EO"
+        ],
+        "valuePopulation": "seeded",
+        "extensible": true,
+        "environmentVerificationRequired": true,
+        "publicPreflightPolicy": "not_applicable",
+        "authoritativeFallback": "none"
+      },
+      "create_default": {
+        "value": "EBTAX",
+        "sourceIds": [
+          "SRC-ATO-EO"
+        ]
+      }
+    },
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "entity": "ZX_APPLICATION_TAX_OPTIONS",
+      "csv_file": "ZX_APPLICATION_TAX_OPTIONS.csv",
+      "node_path": "/ApplicationTaxOptionsVO/ApplicationTaxOptionsVORow",
+      "node_sequence": "1",
+      "attribute": "InclusiveTaxUsedFlag",
+      "position": 9,
+      "metadata_type": "string",
+      "supplied_by": "Implementor business input",
+      "required_applies_when": "Optional unless applicable source-backed conditional validation requires it",
+      "default_rule": "No synthesized default; preserve explicit blank and existing values",
+      "lookup_reference": "resolve_choice_flags",
+      "dependency": "Application-specific hierarchy and classification/currency when supplied",
+      "validation_error": "Reject exact field/type/length mismatch; preserve detailed FSM error and stop before retry",
+      "length_constraint": {
+        "maxLength": 1,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-ATO-EO",
+          "SRC-ATO-SERVICE-VO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-ATO-SERVICE-VO",
+          "SRC-ATO-EO"
+        ],
+        "boundary": "Writable primary EO attribute through FSM service; applicable EO validations and current resolver evidence required. Explicit clearing not live-proven."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "USER-ATO-CREATE-ONLY"
+        ],
+        "boundary": "User-defined skill scope is create-only. Existing rows are skipped without modification; underlying service capabilities do not authorize updates through this skill."
+      },
+      "evidence_source": "SRC-ATO-SERVICE-VO, SRC-ATO-EO",
+      "confidence": "Source confirmed; live create/update not exercised",
+      "gap_status": "Confirmed",
+      "review_owner": "Product developer / owner",
+      "value_contract": {
+        "constraintKind": "fixed-enumeration",
+        "sourceKind": "lookup_type",
+        "allowedValues": [
+          {
+            "code": "Y",
+            "label": "Yes",
+            "synonyms": []
+          },
+          {
+            "code": "N",
+            "label": "No",
+            "synonyms": []
+          }
+        ],
+        "normalization": "trim-case-insensitive-label-or-exact-code",
+        "sourceIds": [
+          "SRC-ATO-EO"
+        ],
+        "valuePopulation": "fixed_enumeration",
+        "extensible": false,
+        "environmentVerificationRequired": false,
+        "publicPreflightPolicy": "not_applicable",
+        "authoritativeFallback": "fsm-import-validated"
+      }
+    },
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "entity": "ZX_APPLICATION_TAX_OPTIONS",
+      "csv_file": "ZX_APPLICATION_TAX_OPTIONS.csv",
+      "node_path": "/ApplicationTaxOptionsVO/ApplicationTaxOptionsVORow",
+      "node_sequence": "1",
+      "attribute": "TaxUseCustomerExemptFlag",
+      "position": 10,
+      "metadata_type": "string",
+      "supplied_by": "Implementor business input",
+      "required_applies_when": "Optional unless applicable source-backed conditional validation requires it",
+      "default_rule": "No synthesized default; preserve explicit blank and existing values",
+      "lookup_reference": "resolve_choice_flags",
+      "dependency": "Application-specific hierarchy and classification/currency when supplied",
+      "validation_error": "Reject exact field/type/length mismatch; preserve detailed FSM error and stop before retry",
+      "length_constraint": {
+        "maxLength": 1,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-ATO-EO",
+          "SRC-ATO-SERVICE-VO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-ATO-SERVICE-VO",
+          "SRC-ATO-EO"
+        ],
+        "boundary": "Writable primary EO attribute through FSM service; applicable EO validations and current resolver evidence required. Explicit clearing not live-proven."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "USER-ATO-CREATE-ONLY"
+        ],
+        "boundary": "User-defined skill scope is create-only. Existing rows are skipped without modification; underlying service capabilities do not authorize updates through this skill."
+      },
+      "evidence_source": "SRC-ATO-SERVICE-VO, SRC-ATO-EO",
+      "confidence": "Source confirmed; live create/update not exercised",
+      "gap_status": "Confirmed",
+      "review_owner": "Product developer / owner",
+      "value_contract": {
+        "constraintKind": "fixed-enumeration",
+        "sourceKind": "lookup_type",
+        "allowedValues": [
+          {
+            "code": "Y",
+            "label": "Yes",
+            "synonyms": []
+          },
+          {
+            "code": "N",
+            "label": "No",
+            "synonyms": []
+          }
+        ],
+        "normalization": "trim-case-insensitive-label-or-exact-code",
+        "sourceIds": [
+          "SRC-ATO-EO"
+        ],
+        "valuePopulation": "fixed_enumeration",
+        "extensible": false,
+        "environmentVerificationRequired": false,
+        "publicPreflightPolicy": "not_applicable",
+        "authoritativeFallback": "fsm-import-validated"
+      }
+    },
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "entity": "ZX_APPLICATION_TAX_OPTIONS",
+      "csv_file": "ZX_APPLICATION_TAX_OPTIONS.csv",
+      "node_path": "/ApplicationTaxOptionsVO/ApplicationTaxOptionsVORow",
+      "node_sequence": "1",
+      "attribute": "TaxUseProductExemptFlag",
+      "position": 11,
+      "metadata_type": "string",
+      "supplied_by": "Implementor business input",
+      "required_applies_when": "Optional unless applicable source-backed conditional validation requires it",
+      "default_rule": "No synthesized default; preserve explicit blank and existing values",
+      "lookup_reference": "resolve_choice_flags",
+      "dependency": "Application-specific hierarchy and classification/currency when supplied",
+      "validation_error": "Reject exact field/type/length mismatch; preserve detailed FSM error and stop before retry",
+      "length_constraint": {
+        "maxLength": 1,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-ATO-EO",
+          "SRC-ATO-SERVICE-VO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-ATO-SERVICE-VO",
+          "SRC-ATO-EO"
+        ],
+        "boundary": "Writable primary EO attribute through FSM service; applicable EO validations and current resolver evidence required. Explicit clearing not live-proven."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "USER-ATO-CREATE-ONLY"
+        ],
+        "boundary": "User-defined skill scope is create-only. Existing rows are skipped without modification; underlying service capabilities do not authorize updates through this skill."
+      },
+      "evidence_source": "SRC-ATO-SERVICE-VO, SRC-ATO-EO",
+      "confidence": "Source confirmed; live create/update not exercised",
+      "gap_status": "Confirmed",
+      "review_owner": "Product developer / owner",
+      "value_contract": {
+        "constraintKind": "fixed-enumeration",
+        "sourceKind": "lookup_type",
+        "allowedValues": [
+          {
+            "code": "Y",
+            "label": "Yes",
+            "synonyms": []
+          },
+          {
+            "code": "N",
+            "label": "No",
+            "synonyms": []
+          }
+        ],
+        "normalization": "trim-case-insensitive-label-or-exact-code",
+        "sourceIds": [
+          "SRC-ATO-EO"
+        ],
+        "valuePopulation": "fixed_enumeration",
+        "extensible": false,
+        "environmentVerificationRequired": false,
+        "publicPreflightPolicy": "not_applicable",
+        "authoritativeFallback": "fsm-import-validated"
+      }
+    },
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "entity": "ZX_APPLICATION_TAX_OPTIONS",
+      "csv_file": "ZX_APPLICATION_TAX_OPTIONS.csv",
+      "node_path": "/ApplicationTaxOptionsVO/ApplicationTaxOptionsVORow",
+      "node_sequence": "1",
+      "attribute": "TaxUseLocExcRateFlag",
+      "position": 12,
+      "metadata_type": "string",
+      "supplied_by": "Implementor business input",
+      "required_applies_when": "Optional unless applicable source-backed conditional validation requires it",
+      "default_rule": "No synthesized default; preserve explicit blank and existing values",
+      "lookup_reference": "resolve_choice_flags",
+      "dependency": "Application-specific hierarchy and classification/currency when supplied",
+      "validation_error": "Reject exact field/type/length mismatch; preserve detailed FSM error and stop before retry",
+      "length_constraint": {
+        "maxLength": 1,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-ATO-EO",
+          "SRC-ATO-SERVICE-VO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-ATO-SERVICE-VO",
+          "SRC-ATO-EO"
+        ],
+        "boundary": "Writable primary EO attribute through FSM service; applicable EO validations and current resolver evidence required. Explicit clearing not live-proven."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "USER-ATO-CREATE-ONLY"
+        ],
+        "boundary": "User-defined skill scope is create-only. Existing rows are skipped without modification; underlying service capabilities do not authorize updates through this skill."
+      },
+      "evidence_source": "SRC-ATO-SERVICE-VO, SRC-ATO-EO",
+      "confidence": "Source confirmed; live create/update not exercised",
+      "gap_status": "Confirmed",
+      "review_owner": "Product developer / owner",
+      "value_contract": {
+        "constraintKind": "fixed-enumeration",
+        "sourceKind": "lookup_type",
+        "allowedValues": [
+          {
+            "code": "Y",
+            "label": "Yes",
+            "synonyms": []
+          },
+          {
+            "code": "N",
+            "label": "No",
+            "synonyms": []
+          }
+        ],
+        "normalization": "trim-case-insensitive-label-or-exact-code",
+        "sourceIds": [
+          "SRC-ATO-EO"
+        ],
+        "valuePopulation": "fixed_enumeration",
+        "extensible": false,
+        "environmentVerificationRequired": false,
+        "publicPreflightPolicy": "not_applicable",
+        "authoritativeFallback": "fsm-import-validated"
+      }
+    },
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "entity": "ZX_APPLICATION_TAX_OPTIONS",
+      "csv_file": "ZX_APPLICATION_TAX_OPTIONS.csv",
+      "node_path": "/ApplicationTaxOptionsVO/ApplicationTaxOptionsVORow",
+      "node_sequence": "1",
+      "attribute": "TaxAllowCompoundFlag",
+      "position": 13,
+      "metadata_type": "string",
+      "supplied_by": "Implementor business input",
+      "required_applies_when": "Optional unless applicable source-backed conditional validation requires it",
+      "default_rule": "No synthesized default; preserve explicit blank and existing values",
+      "lookup_reference": "resolve_choice_flags",
+      "dependency": "Application-specific hierarchy and classification/currency when supplied",
+      "validation_error": "Reject exact field/type/length mismatch; preserve detailed FSM error and stop before retry",
+      "length_constraint": {
+        "maxLength": 1,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-ATO-EO",
+          "SRC-ATO-SERVICE-VO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-ATO-SERVICE-VO",
+          "SRC-ATO-EO"
+        ],
+        "boundary": "Writable primary EO attribute through FSM service; applicable EO validations and current resolver evidence required. Explicit clearing not live-proven."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "USER-ATO-CREATE-ONLY"
+        ],
+        "boundary": "User-defined skill scope is create-only. Existing rows are skipped without modification; underlying service capabilities do not authorize updates through this skill."
+      },
+      "evidence_source": "SRC-ATO-SERVICE-VO, SRC-ATO-EO",
+      "confidence": "Source confirmed; live create/update not exercised",
+      "gap_status": "Confirmed",
+      "review_owner": "Product developer / owner",
+      "value_contract": {
+        "constraintKind": "fixed-enumeration",
+        "sourceKind": "lookup_type",
+        "allowedValues": [
+          {
+            "code": "Y",
+            "label": "Yes",
+            "synonyms": []
+          },
+          {
+            "code": "N",
+            "label": "No",
+            "synonyms": []
+          }
+        ],
+        "normalization": "trim-case-insensitive-label-or-exact-code",
+        "sourceIds": [
+          "SRC-ATO-EO"
+        ],
+        "valuePopulation": "fixed_enumeration",
+        "extensible": false,
+        "environmentVerificationRequired": false,
+        "publicPreflightPolicy": "not_applicable",
+        "authoritativeFallback": "fsm-import-validated"
+      }
+    },
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "entity": "ZX_APPLICATION_TAX_OPTIONS",
+      "csv_file": "ZX_APPLICATION_TAX_OPTIONS.csv",
+      "node_path": "/ApplicationTaxOptionsVO/ApplicationTaxOptionsVORow",
+      "node_sequence": "1",
+      "attribute": "TaxRoundingRule",
+      "position": 14,
+      "metadata_type": "string",
+      "supplied_by": "Implementor business input",
+      "required_applies_when": "Optional unless applicable source-backed conditional validation requires it",
+      "default_rule": "No synthesized default; preserve explicit blank and existing values",
+      "lookup_reference": "resolve_rounding",
+      "dependency": "Application-specific hierarchy and classification/currency when supplied",
+      "validation_error": "Reject exact field/type/length mismatch; preserve detailed FSM error and stop before retry",
+      "length_constraint": {
+        "maxLength": 30,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-ATO-EO",
+          "SRC-ATO-SERVICE-VO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-ATO-SERVICE-VO",
+          "SRC-ATO-EO"
+        ],
+        "boundary": "Writable primary EO attribute through FSM service; applicable EO validations and current resolver evidence required. Explicit clearing not live-proven."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "USER-ATO-CREATE-ONLY"
+        ],
+        "boundary": "User-defined skill scope is create-only. Existing rows are skipped without modification; underlying service capabilities do not authorize updates through this skill."
+      },
+      "evidence_source": "SRC-ATO-SERVICE-VO, SRC-ATO-EO",
+      "confidence": "Source confirmed; live create/update not exercised",
+      "gap_status": "Confirmed",
+      "review_owner": "Product developer / owner"
+    },
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "entity": "ZX_APPLICATION_TAX_OPTIONS",
+      "csv_file": "ZX_APPLICATION_TAX_OPTIONS.csv",
+      "node_path": "/ApplicationTaxOptionsVO/ApplicationTaxOptionsVORow",
+      "node_sequence": "1",
+      "attribute": "TaxPrecision",
+      "position": 15,
+      "metadata_type": "int",
+      "supplied_by": "Implementor business input",
+      "required_applies_when": "Optional unless applicable source-backed conditional validation requires it",
+      "default_rule": "No synthesized default; preserve explicit blank and existing values",
+      "lookup_reference": "",
+      "dependency": "Application-specific hierarchy and classification/currency when supplied",
+      "validation_error": "Reject exact field/type/length mismatch; preserve detailed FSM error and stop before retry",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-ATO-SERVICE-VO",
+          "SRC-ATO-EO"
+        ],
+        "boundary": "Writable primary EO attribute through FSM service; applicable EO validations and current resolver evidence required. Explicit clearing not live-proven."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "USER-ATO-CREATE-ONLY"
+        ],
+        "boundary": "User-defined skill scope is create-only. Existing rows are skipped without modification; underlying service capabilities do not authorize updates through this skill."
+      },
+      "evidence_source": "SRC-ATO-SERVICE-VO, SRC-ATO-EO",
+      "confidence": "Source confirmed; live create/update not exercised",
+      "gap_status": "Confirmed",
+      "review_owner": "Product developer / owner"
+    },
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "entity": "ZX_APPLICATION_TAX_OPTIONS",
+      "csv_file": "ZX_APPLICATION_TAX_OPTIONS.csv",
+      "node_path": "/ApplicationTaxOptionsVO/ApplicationTaxOptionsVORow",
+      "node_sequence": "1",
+      "attribute": "TaxMinimumAccountableUnit",
+      "position": 16,
+      "metadata_type": "decimal",
+      "supplied_by": "Implementor business input",
+      "required_applies_when": "Optional unless applicable source-backed conditional validation requires it",
+      "default_rule": "No synthesized default; preserve explicit blank and existing values",
+      "lookup_reference": "",
+      "dependency": "Application-specific hierarchy and classification/currency when supplied",
+      "validation_error": "Reject exact field/type/length mismatch; preserve detailed FSM error and stop before retry",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-ATO-SERVICE-VO",
+          "SRC-ATO-EO"
+        ],
+        "boundary": "Writable primary EO attribute through FSM service; applicable EO validations and current resolver evidence required. Explicit clearing not live-proven."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "USER-ATO-CREATE-ONLY"
+        ],
+        "boundary": "User-defined skill scope is create-only. Existing rows are skipped without modification; underlying service capabilities do not authorize updates through this skill."
+      },
+      "evidence_source": "SRC-ATO-SERVICE-VO, SRC-ATO-EO",
+      "confidence": "Source confirmed; live create/update not exercised",
+      "gap_status": "Confirmed",
+      "review_owner": "Product developer / owner"
+    },
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "entity": "ZX_APPLICATION_TAX_OPTIONS",
+      "csv_file": "ZX_APPLICATION_TAX_OPTIONS.csv",
+      "node_path": "/ApplicationTaxOptionsVO/ApplicationTaxOptionsVORow",
+      "node_sequence": "1",
+      "attribute": "UseTaxClassificationFlag",
+      "position": 17,
+      "metadata_type": "string",
+      "supplied_by": "Implementor business input",
+      "required_applies_when": "Optional unless applicable source-backed conditional validation requires it",
+      "default_rule": "EO default Y on creation; only omitted input",
+      "lookup_reference": "resolve_choice_flags",
+      "dependency": "Application-specific hierarchy and classification/currency when supplied",
+      "validation_error": "Reject exact field/type/length mismatch; preserve detailed FSM error and stop before retry",
+      "length_constraint": {
+        "maxLength": 1,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-ATO-EO",
+          "SRC-ATO-SERVICE-VO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-ATO-SERVICE-VO",
+          "SRC-ATO-EO"
+        ],
+        "boundary": "Writable primary EO attribute through FSM service; applicable EO validations and current resolver evidence required. Explicit clearing not live-proven."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "USER-ATO-CREATE-ONLY"
+        ],
+        "boundary": "User-defined skill scope is create-only. Existing rows are skipped without modification; underlying service capabilities do not authorize updates through this skill."
+      },
+      "evidence_source": "SRC-ATO-SERVICE-VO, SRC-ATO-EO",
+      "confidence": "Source confirmed; live create/update not exercised",
+      "gap_status": "Confirmed",
+      "review_owner": "Product developer / owner",
+      "value_contract": {
+        "constraintKind": "fixed-enumeration",
+        "sourceKind": "lookup_type",
+        "allowedValues": [
+          {
+            "code": "Y",
+            "label": "Yes",
+            "synonyms": []
+          },
+          {
+            "code": "N",
+            "label": "No",
+            "synonyms": []
+          }
+        ],
+        "normalization": "trim-case-insensitive-label-or-exact-code",
+        "sourceIds": [
+          "SRC-ATO-EO"
+        ],
+        "valuePopulation": "fixed_enumeration",
+        "extensible": false,
+        "environmentVerificationRequired": false,
+        "publicPreflightPolicy": "not_applicable",
+        "authoritativeFallback": "fsm-import-validated"
+      },
+      "create_default": {
+        "value": "Y",
+        "sourceIds": [
+          "SRC-ATO-EO"
+        ]
+      }
+    },
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "entity": "ZX_APPLICATION_TAX_OPTIONS",
+      "csv_file": "ZX_APPLICATION_TAX_OPTIONS.csv",
+      "node_path": "/ApplicationTaxOptionsVO/ApplicationTaxOptionsVORow",
+      "node_sequence": "1",
+      "attribute": "AllowTaxRoundingOvrdFlag",
+      "position": 18,
+      "metadata_type": "string",
+      "supplied_by": "Implementor business input",
+      "required_applies_when": "Optional unless applicable source-backed conditional validation requires it",
+      "default_rule": "No synthesized default; preserve explicit blank and existing values",
+      "lookup_reference": "resolve_choice_flags",
+      "dependency": "Application-specific hierarchy and classification/currency when supplied",
+      "validation_error": "Reject exact field/type/length mismatch; preserve detailed FSM error and stop before retry",
+      "length_constraint": {
+        "maxLength": 1,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-ATO-EO",
+          "SRC-ATO-SERVICE-VO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-ATO-SERVICE-VO",
+          "SRC-ATO-EO"
+        ],
+        "boundary": "Writable primary EO attribute through FSM service; applicable EO validations and current resolver evidence required. Explicit clearing not live-proven."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "USER-ATO-CREATE-ONLY"
+        ],
+        "boundary": "User-defined skill scope is create-only. Existing rows are skipped without modification; underlying service capabilities do not authorize updates through this skill."
+      },
+      "evidence_source": "SRC-ATO-SERVICE-VO, SRC-ATO-EO",
+      "confidence": "Source confirmed; live create/update not exercised",
+      "gap_status": "Confirmed",
+      "review_owner": "Product developer / owner",
+      "value_contract": {
+        "constraintKind": "fixed-enumeration",
+        "sourceKind": "lookup_type",
+        "allowedValues": [
+          {
+            "code": "Y",
+            "label": "Yes",
+            "synonyms": []
+          },
+          {
+            "code": "N",
+            "label": "No",
+            "synonyms": []
+          }
+        ],
+        "normalization": "trim-case-insensitive-label-or-exact-code",
+        "sourceIds": [
+          "SRC-ATO-EO"
+        ],
+        "valuePopulation": "fixed_enumeration",
+        "extensible": false,
+        "environmentVerificationRequired": false,
+        "publicPreflightPolicy": "not_applicable",
+        "authoritativeFallback": "fsm-import-validated"
+      }
+    },
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "entity": "ZX_APPLICATION_TAX_OPTIONS",
+      "csv_file": "ZX_APPLICATION_TAX_OPTIONS.csv",
+      "node_path": "/ApplicationTaxOptionsVO/ApplicationTaxOptionsVORow",
+      "node_sequence": "1",
+      "attribute": "HomeCountryDefaultFlag",
+      "position": 19,
+      "metadata_type": "string",
+      "supplied_by": "Implementor business input",
+      "required_applies_when": "Optional unless applicable source-backed conditional validation requires it",
+      "default_rule": "No synthesized default; preserve explicit blank and existing values",
+      "lookup_reference": "resolve_choice_flags",
+      "dependency": "Application-specific hierarchy and classification/currency when supplied",
+      "validation_error": "Reject exact field/type/length mismatch; preserve detailed FSM error and stop before retry",
+      "length_constraint": {
+        "maxLength": 1,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-ATO-EO",
+          "SRC-ATO-SERVICE-VO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-ATO-SERVICE-VO",
+          "SRC-ATO-EO"
+        ],
+        "boundary": "Writable primary EO attribute through FSM service; applicable EO validations and current resolver evidence required. Explicit clearing not live-proven."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "USER-ATO-CREATE-ONLY"
+        ],
+        "boundary": "User-defined skill scope is create-only. Existing rows are skipped without modification; underlying service capabilities do not authorize updates through this skill."
+      },
+      "evidence_source": "SRC-ATO-SERVICE-VO, SRC-ATO-EO",
+      "confidence": "Source confirmed; live create/update not exercised",
+      "gap_status": "Confirmed",
+      "review_owner": "Product developer / owner",
+      "value_contract": {
+        "constraintKind": "fixed-enumeration",
+        "sourceKind": "lookup_type",
+        "allowedValues": [
+          {
+            "code": "Y",
+            "label": "Yes",
+            "synonyms": []
+          },
+          {
+            "code": "N",
+            "label": "No",
+            "synonyms": []
+          }
+        ],
+        "normalization": "trim-case-insensitive-label-or-exact-code",
+        "sourceIds": [
+          "SRC-ATO-EO"
+        ],
+        "valuePopulation": "fixed_enumeration",
+        "extensible": false,
+        "environmentVerificationRequired": false,
+        "publicPreflightPolicy": "not_applicable",
+        "authoritativeFallback": "fsm-import-validated"
+      }
+    },
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "entity": "ZX_APPLICATION_TAX_OPTIONS",
+      "csv_file": "ZX_APPLICATION_TAX_OPTIONS.csv",
+      "node_path": "/ApplicationTaxOptionsVO/ApplicationTaxOptionsVORow",
+      "node_sequence": "1",
+      "attribute": "RecordTypeCode",
+      "position": 20,
+      "metadata_type": "string",
+      "supplied_by": "Implementor business input",
+      "required_applies_when": "Optional unless applicable source-backed conditional validation requires it",
+      "default_rule": "EO default USER_DEFINED on creation; only omitted input",
+      "lookup_reference": "resolve_record_type",
+      "dependency": "Application-specific hierarchy and classification/currency when supplied",
+      "validation_error": "Reject exact field/type/length mismatch; preserve detailed FSM error and stop before retry",
+      "length_constraint": {
+        "maxLength": 30,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-ATO-EO",
+          "SRC-ATO-SERVICE-VO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-ATO-SERVICE-VO",
+          "SRC-ATO-EO"
+        ],
+        "boundary": "Writable primary EO attribute through FSM service; applicable EO validations and current resolver evidence required. Explicit clearing not live-proven."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "USER-ATO-CREATE-ONLY"
+        ],
+        "boundary": "User-defined skill scope is create-only. Existing rows are skipped without modification; underlying service capabilities do not authorize updates through this skill."
+      },
+      "evidence_source": "SRC-ATO-SERVICE-VO, SRC-ATO-EO",
+      "confidence": "Source confirmed; live create/update not exercised",
+      "gap_status": "Confirmed",
+      "review_owner": "Product developer / owner",
+      "value_contract": {
+        "constraintKind": "environment-enumeration",
+        "sourceKind": "lookup_type",
+        "allowedValues": [
+          {
+            "code": "USER_DEFINED",
+            "label": "User defined",
+            "synonyms": []
+          },
+          {
+            "code": "MIGRATED",
+            "label": "Migrated",
+            "synonyms": []
+          }
+        ],
+        "normalization": "trim-case-insensitive-label-or-exact-code",
+        "sourceIds": [
+          "SRC-ATO-EO"
+        ],
+        "valuePopulation": "seeded",
+        "extensible": true,
+        "environmentVerificationRequired": true,
+        "publicPreflightPolicy": "not_applicable",
+        "authoritativeFallback": "fsm-import-validated"
+      },
+      "create_default": {
+        "value": "USER_DEFINED",
+        "sourceIds": [
+          "SRC-ATO-EO"
+        ]
+      }
+    },
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "entity": "ZX_APPLICATION_TAX_OPTIONS",
+      "csv_file": "ZX_APPLICATION_TAX_OPTIONS.csv",
+      "node_path": "/ApplicationTaxOptionsVO/ApplicationTaxOptionsVORow",
+      "node_sequence": "1",
+      "attribute": "CreationDate",
+      "position": 21,
+      "metadata_type": "dateTime",
+      "supplied_by": "Framework managed audit",
+      "required_applies_when": "Framework history; not business input",
+      "default_rule": "No synthesized default; preserve explicit blank and existing values",
+      "lookup_reference": "",
+      "dependency": "Application-specific hierarchy and classification/currency when supplied",
+      "validation_error": "Reject exact field/type/length mismatch; preserve detailed FSM error and stop before retry",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-ATO-SERVICE-VO",
+          "SRC-ATO-EO"
+        ],
+        "boundary": "Framework-owned audit; serialize blank audit cells; server owns history; never accept user audit edits"
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "USER-ATO-CREATE-ONLY"
+        ],
+        "boundary": "User-defined skill scope is create-only. Existing rows are skipped without modification; underlying service capabilities do not authorize updates through this skill."
+      },
+      "evidence_source": "SRC-ATO-SERVICE-VO, SRC-ATO-EO",
+      "confidence": "Source confirmed; live create/update not exercised",
+      "gap_status": "Confirmed",
+      "review_owner": "Product developer / owner"
+    },
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "entity": "ZX_APPLICATION_TAX_OPTIONS",
+      "csv_file": "ZX_APPLICATION_TAX_OPTIONS.csv",
+      "node_path": "/ApplicationTaxOptionsVO/ApplicationTaxOptionsVORow",
+      "node_sequence": "1",
+      "attribute": "CreatedBy",
+      "position": 22,
+      "metadata_type": "string",
+      "supplied_by": "Framework managed audit",
+      "required_applies_when": "Framework history; not business input",
+      "default_rule": "No synthesized default; preserve explicit blank and existing values",
+      "lookup_reference": "",
+      "dependency": "Application-specific hierarchy and classification/currency when supplied",
+      "validation_error": "Reject exact field/type/length mismatch; preserve detailed FSM error and stop before retry",
+      "length_constraint": {
+        "maxLength": 64,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-ATO-EO",
+          "SRC-ATO-SERVICE-VO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-ATO-SERVICE-VO",
+          "SRC-ATO-EO"
+        ],
+        "boundary": "Framework-owned audit; serialize blank audit cells; server owns history; never accept user audit edits"
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "USER-ATO-CREATE-ONLY"
+        ],
+        "boundary": "User-defined skill scope is create-only. Existing rows are skipped without modification; underlying service capabilities do not authorize updates through this skill."
+      },
+      "evidence_source": "SRC-ATO-SERVICE-VO, SRC-ATO-EO",
+      "confidence": "Source confirmed; live create/update not exercised",
+      "gap_status": "Confirmed",
+      "review_owner": "Product developer / owner"
+    },
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "entity": "ZX_APPLICATION_TAX_OPTIONS",
+      "csv_file": "ZX_APPLICATION_TAX_OPTIONS.csv",
+      "node_path": "/ApplicationTaxOptionsVO/ApplicationTaxOptionsVORow",
+      "node_sequence": "1",
+      "attribute": "LastUpdateDate",
+      "position": 23,
+      "metadata_type": "dateTime",
+      "supplied_by": "Framework managed audit",
+      "required_applies_when": "Framework history; not business input",
+      "default_rule": "No synthesized default; preserve explicit blank and existing values",
+      "lookup_reference": "",
+      "dependency": "Application-specific hierarchy and classification/currency when supplied",
+      "validation_error": "Reject exact field/type/length mismatch; preserve detailed FSM error and stop before retry",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-ATO-SERVICE-VO",
+          "SRC-ATO-EO"
+        ],
+        "boundary": "Framework-owned audit; serialize blank audit cells; server owns history; never accept user audit edits"
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "USER-ATO-CREATE-ONLY"
+        ],
+        "boundary": "User-defined skill scope is create-only. Existing rows are skipped without modification; underlying service capabilities do not authorize updates through this skill."
+      },
+      "evidence_source": "SRC-ATO-SERVICE-VO, SRC-ATO-EO",
+      "confidence": "Source confirmed; live create/update not exercised",
+      "gap_status": "Confirmed",
+      "review_owner": "Product developer / owner"
+    },
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "entity": "ZX_APPLICATION_TAX_OPTIONS",
+      "csv_file": "ZX_APPLICATION_TAX_OPTIONS.csv",
+      "node_path": "/ApplicationTaxOptionsVO/ApplicationTaxOptionsVORow",
+      "node_sequence": "1",
+      "attribute": "LastUpdatedBy",
+      "position": 24,
+      "metadata_type": "string",
+      "supplied_by": "Framework managed audit",
+      "required_applies_when": "Framework history; not business input",
+      "default_rule": "No synthesized default; preserve explicit blank and existing values",
+      "lookup_reference": "",
+      "dependency": "Application-specific hierarchy and classification/currency when supplied",
+      "validation_error": "Reject exact field/type/length mismatch; preserve detailed FSM error and stop before retry",
+      "length_constraint": {
+        "maxLength": 64,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-ATO-EO",
+          "SRC-ATO-SERVICE-VO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-ATO-SERVICE-VO",
+          "SRC-ATO-EO"
+        ],
+        "boundary": "Framework-owned audit; serialize blank audit cells; server owns history; never accept user audit edits"
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "USER-ATO-CREATE-ONLY"
+        ],
+        "boundary": "User-defined skill scope is create-only. Existing rows are skipped without modification; underlying service capabilities do not authorize updates through this skill."
+      },
+      "evidence_source": "SRC-ATO-SERVICE-VO, SRC-ATO-EO",
+      "confidence": "Source confirmed; live create/update not exercised",
+      "gap_status": "Confirmed",
+      "review_owner": "Product developer / owner"
+    },
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "entity": "ZX_APPLICATION_TAX_OPTIONS",
+      "csv_file": "ZX_APPLICATION_TAX_OPTIONS.csv",
+      "node_path": "/ApplicationTaxOptionsVO/ApplicationTaxOptionsVORow",
+      "node_sequence": "1",
+      "attribute": "LastUpdateLogin",
+      "position": 25,
+      "metadata_type": "string",
+      "supplied_by": "Framework managed audit",
+      "required_applies_when": "Framework history; not business input",
+      "default_rule": "No synthesized default; preserve explicit blank and existing values",
+      "lookup_reference": "",
+      "dependency": "Application-specific hierarchy and classification/currency when supplied",
+      "validation_error": "Reject exact field/type/length mismatch; preserve detailed FSM error and stop before retry",
+      "length_constraint": {
+        "maxLength": 32,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-ATO-EO",
+          "SRC-ATO-SERVICE-VO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-ATO-SERVICE-VO",
+          "SRC-ATO-EO"
+        ],
+        "boundary": "Framework-owned audit; serialize blank audit cells; server owns history; never accept user audit edits"
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "USER-ATO-CREATE-ONLY"
+        ],
+        "boundary": "User-defined skill scope is create-only. Existing rows are skipped without modification; underlying service capabilities do not authorize updates through this skill."
+      },
+      "evidence_source": "SRC-ATO-SERVICE-VO, SRC-ATO-EO",
+      "confidence": "Source confirmed; live create/update not exercised",
+      "gap_status": "Confirmed",
+      "review_owner": "Product developer / owner"
+    },
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "entity": "ZX_APPLICATION_TAX_OPTIONS",
+      "csv_file": "ZX_APPLICATION_TAX_OPTIONS.csv",
+      "node_path": "/ApplicationTaxOptionsVO/ApplicationTaxOptionsVORow",
+      "node_sequence": "1",
+      "attribute": "DefOptionHier7Code",
+      "position": 26,
+      "metadata_type": "string",
+      "supplied_by": "Implementor business input",
+      "required_applies_when": "Optional unless applicable source-backed conditional validation requires it",
+      "default_rule": "No synthesized default; preserve explicit blank and existing values",
+      "lookup_reference": "resolve_hierarchy",
+      "dependency": "Application-specific hierarchy and classification/currency when supplied",
+      "validation_error": "Reject exact field/type/length mismatch; preserve detailed FSM error and stop before retry",
+      "length_constraint": {
+        "maxLength": 30,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-ATO-EO",
+          "SRC-ATO-SERVICE-VO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-ATO-SERVICE-VO",
+          "SRC-ATO-EO"
+        ],
+        "boundary": "Writable primary EO attribute through FSM service; applicable EO validations and current resolver evidence required. Explicit clearing not live-proven."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "USER-ATO-CREATE-ONLY"
+        ],
+        "boundary": "User-defined skill scope is create-only. Existing rows are skipped without modification; underlying service capabilities do not authorize updates through this skill."
+      },
+      "evidence_source": "SRC-ATO-SERVICE-VO, SRC-ATO-EO",
+      "confidence": "Source confirmed; live create/update not exercised",
+      "gap_status": "Partial - resolver behavior or domain requires exact evidence",
+      "review_owner": "Product developer / owner"
+    },
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "entity": "ZX_APPLICATION_TAX_OPTIONS",
+      "csv_file": "ZX_APPLICATION_TAX_OPTIONS.csv",
+      "node_path": "/ApplicationTaxOptionsVO/ApplicationTaxOptionsVORow",
+      "node_sequence": "1",
+      "attribute": "SalesTaxGeocode",
+      "position": 27,
+      "metadata_type": "string",
+      "supplied_by": "Implementor business input",
+      "required_applies_when": "Optional unless applicable source-backed conditional validation requires it",
+      "default_rule": "No synthesized default; preserve explicit blank and existing values",
+      "lookup_reference": "",
+      "dependency": "Application-specific hierarchy and classification/currency when supplied",
+      "validation_error": "Reject exact field/type/length mismatch; preserve detailed FSM error and stop before retry",
+      "length_constraint": {
+        "maxLength": 30,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-ATO-EO",
+          "SRC-ATO-SERVICE-VO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-ATO-SERVICE-VO",
+          "SRC-ATO-EO"
+        ],
+        "boundary": "Writable primary EO attribute through FSM service; applicable EO validations and current resolver evidence required. Explicit clearing not live-proven."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "USER-ATO-CREATE-ONLY"
+        ],
+        "boundary": "User-defined skill scope is create-only. Existing rows are skipped without modification; underlying service capabilities do not authorize updates through this skill."
+      },
+      "evidence_source": "SRC-ATO-SERVICE-VO, SRC-ATO-EO",
+      "confidence": "Source confirmed; live create/update not exercised",
+      "gap_status": "Confirmed",
+      "review_owner": "Product developer / owner"
+    },
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "entity": "ZX_APPLICATION_TAX_OPTIONS",
+      "csv_file": "ZX_APPLICATION_TAX_OPTIONS.csv",
+      "node_path": "/ApplicationTaxOptionsVO/ApplicationTaxOptionsVORow",
+      "node_sequence": "1",
+      "attribute": "ApplicationShortName",
+      "position": 29,
+      "metadata_type": "string",
+      "supplied_by": "Resolved portable identity",
+      "required_applies_when": "Required exact target BU name, target EnterpriseId and application short name",
+      "default_rule": "No synthesized default; preserve explicit blank and existing values",
+      "lookup_reference": "resolve_application",
+      "dependency": "Exact target BU/application and applicable event context",
+      "validation_error": "Reject exact field/type/length mismatch; preserve detailed FSM error and stop before retry",
+      "length_constraint": {
+        "maxLength": 50,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-ATO-EO",
+          "SRC-ATO-SERVICE-VO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-ATO-SERVICE-VO",
+          "SRC-ATO-EO",
+          "SRC-ATO-IMPORT"
+        ],
+        "boundary": "Import hook resolves portable key; no guessed IDs; nullable event/WHT context needs exact disambiguation"
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "USER-ATO-CREATE-ONLY"
+        ],
+        "boundary": "User-defined skill scope is create-only. Existing rows are skipped without modification; underlying service capabilities do not authorize updates through this skill."
+      },
+      "evidence_source": "SRC-ATO-SERVICE-VO, SRC-ATO-EO",
+      "confidence": "Source confirmed; live create/update not exercised",
+      "gap_status": "Confirmed",
+      "review_owner": "Product developer / owner"
+    },
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "entity": "ZX_APPLICATION_TAX_OPTIONS",
+      "csv_file": "ZX_APPLICATION_TAX_OPTIONS.csv",
+      "node_path": "/ApplicationTaxOptionsVO/ApplicationTaxOptionsVORow",
+      "node_sequence": "1",
+      "attribute": "EventClassCode",
+      "position": 30,
+      "metadata_type": "string",
+      "supplied_by": "Resolved portable identity",
+      "required_applies_when": "Nullable context is identity; preserve explicit blank only with exact current evidence",
+      "default_rule": "No synthesized default; preserve explicit blank and existing values",
+      "lookup_reference": "resolve_event_context",
+      "dependency": "Exact target BU/application and applicable event context",
+      "validation_error": "Reject exact field/type/length mismatch; preserve detailed FSM error and stop before retry",
+      "length_constraint": {
+        "maxLength": 30,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-ATO-EO",
+          "SRC-ATO-SERVICE-VO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-ATO-SERVICE-VO",
+          "SRC-ATO-EO",
+          "SRC-ATO-IMPORT"
+        ],
+        "boundary": "Import hook resolves portable key; no guessed IDs; nullable event/WHT context needs exact disambiguation"
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "USER-ATO-CREATE-ONLY"
+        ],
+        "boundary": "User-defined skill scope is create-only. Existing rows are skipped without modification; underlying service capabilities do not authorize updates through this skill."
+      },
+      "evidence_source": "SRC-ATO-SERVICE-VO, SRC-ATO-EO",
+      "confidence": "Source confirmed; live create/update not exercised",
+      "gap_status": "Partial - resolver behavior or domain requires exact evidence",
+      "review_owner": "Product developer / owner"
+    },
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "entity": "ZX_APPLICATION_TAX_OPTIONS",
+      "csv_file": "ZX_APPLICATION_TAX_OPTIONS.csv",
+      "node_path": "/ApplicationTaxOptionsVO/ApplicationTaxOptionsVORow",
+      "node_sequence": "1",
+      "attribute": "EntityCode",
+      "position": 31,
+      "metadata_type": "string",
+      "supplied_by": "Resolved portable identity",
+      "required_applies_when": "Nullable context is identity; preserve explicit blank only with exact current evidence",
+      "default_rule": "No synthesized default; preserve explicit blank and existing values",
+      "lookup_reference": "resolve_event_context",
+      "dependency": "Exact target BU/application and applicable event context",
+      "validation_error": "Reject exact field/type/length mismatch; preserve detailed FSM error and stop before retry",
+      "length_constraint": {
+        "maxLength": 30,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-ATO-EO",
+          "SRC-ATO-SERVICE-VO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-ATO-SERVICE-VO",
+          "SRC-ATO-EO",
+          "SRC-ATO-IMPORT"
+        ],
+        "boundary": "Import hook resolves portable key; no guessed IDs; nullable event/WHT context needs exact disambiguation"
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "USER-ATO-CREATE-ONLY"
+        ],
+        "boundary": "User-defined skill scope is create-only. Existing rows are skipped without modification; underlying service capabilities do not authorize updates through this skill."
+      },
+      "evidence_source": "SRC-ATO-SERVICE-VO, SRC-ATO-EO",
+      "confidence": "Source confirmed; live create/update not exercised",
+      "gap_status": "Partial - resolver behavior or domain requires exact evidence",
+      "review_owner": "Product developer / owner"
+    },
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "entity": "ZX_APPLICATION_TAX_OPTIONS",
+      "csv_file": "ZX_APPLICATION_TAX_OPTIONS.csv",
+      "node_path": "/ApplicationTaxOptionsVO/ApplicationTaxOptionsVORow",
+      "node_sequence": "1",
+      "attribute": "EnterpriseId",
+      "position": 32,
+      "metadata_type": "long",
+      "supplied_by": "Resolved portable identity",
+      "required_applies_when": "Required exact target BU name, target EnterpriseId and application short name",
+      "default_rule": "No synthesized default; preserve explicit blank and existing values",
+      "lookup_reference": "resolve_business_unit",
+      "dependency": "Exact target BU/application and applicable event context",
+      "validation_error": "Reject exact field/type/length mismatch; preserve detailed FSM error and stop before retry",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-ATO-SERVICE-VO",
+          "SRC-ATO-EO",
+          "SRC-ATO-IMPORT"
+        ],
+        "boundary": "Import hook resolves portable key; no guessed IDs; nullable event/WHT context needs exact disambiguation"
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "USER-ATO-CREATE-ONLY"
+        ],
+        "boundary": "User-defined skill scope is create-only. Existing rows are skipped without modification; underlying service capabilities do not authorize updates through this skill."
+      },
+      "evidence_source": "SRC-ATO-SERVICE-VO, SRC-ATO-EO",
+      "confidence": "Source confirmed; live create/update not exercised",
+      "gap_status": "Confirmed",
+      "review_owner": "Product developer / owner"
+    },
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "entity": "ZX_APPLICATION_TAX_OPTIONS",
+      "csv_file": "ZX_APPLICATION_TAX_OPTIONS.csv",
+      "node_path": "/ApplicationTaxOptionsVO/ApplicationTaxOptionsVORow",
+      "node_sequence": "1",
+      "attribute": "WhtTaxFlag",
+      "position": 33,
+      "metadata_type": "string",
+      "supplied_by": "Resolved portable identity",
+      "required_applies_when": "Nullable context is identity; preserve explicit blank only with exact current evidence",
+      "default_rule": "No synthesized default; preserve explicit blank and existing values",
+      "lookup_reference": "",
+      "dependency": "Exact target BU/application and applicable event context",
+      "validation_error": "Reject exact field/type/length mismatch; preserve detailed FSM error and stop before retry",
+      "length_constraint": {
+        "maxLength": 1,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-ATO-EO",
+          "SRC-ATO-SERVICE-VO"
+        ]
+      },
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-ATO-SERVICE-VO",
+          "SRC-ATO-EO",
+          "SRC-ATO-IMPORT"
+        ],
+        "boundary": "Import hook resolves portable key; no guessed IDs; nullable event/WHT context needs exact disambiguation"
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "USER-ATO-CREATE-ONLY"
+        ],
+        "boundary": "User-defined skill scope is create-only. Existing rows are skipped without modification; underlying service capabilities do not authorize updates through this skill."
+      },
+      "evidence_source": "SRC-ATO-SERVICE-VO, SRC-ATO-EO",
+      "confidence": "Source confirmed; live create/update not exercised",
+      "gap_status": "Confirmed",
+      "review_owner": "Product developer / owner",
+      "value_contract": {
+        "constraintKind": "fixed-enumeration",
+        "sourceKind": "fixed_enumeration",
+        "allowedValues": [
+          {
+            "code": "I",
+            "label": "Indirect tax",
+            "synonyms": []
+          },
+          {
+            "code": "W",
+            "label": "Withholding",
+            "synonyms": []
+          }
+        ],
+        "normalization": "trim-case-insensitive-label-or-exact-code",
+        "sourceIds": [
+          "SRC-ATO-EDM"
+        ],
+        "valuePopulation": "fixed_enumeration",
+        "extensible": false,
+        "environmentVerificationRequired": false,
+        "publicPreflightPolicy": "not_applicable",
+        "authoritativeFallback": "none"
+      }
+    },
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "entity": "ZX_APPLICATION_TAX_OPTIONS",
+      "csv_file": "ZX_APPLICATION_TAX_OPTIONS.csv",
+      "node_path": "/ApplicationTaxOptionsVO/ApplicationTaxOptionsVORow",
+      "node_sequence": "1",
+      "attribute": "TaxCurrencyCode",
+      "position": 34,
+      "metadata_type": "string",
+      "supplied_by": "Implementor business input",
+      "required_applies_when": "Optional unless applicable source-backed conditional validation requires it",
+      "default_rule": "No synthesized default; preserve explicit blank and existing values",
+      "lookup_reference": "resolve_currency",
+      "dependency": "Application-specific hierarchy and classification/currency when supplied",
+      "validation_error": "Reject exact field/type/length mismatch; preserve detailed FSM error and stop before retry",
+      "length_constraint": {
+        "maxLength": 15,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "SRC-ATO-EDM"
+        ]
+      },
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-ATO-SERVICE-VO",
+          "SRC-ATO-EO"
+        ],
+        "boundary": "Writable primary EO attribute through FSM service; applicable EO validations and current resolver evidence required. Explicit clearing not live-proven."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "USER-ATO-CREATE-ONLY"
+        ],
+        "boundary": "User-defined skill scope is create-only. Existing rows are skipped without modification; underlying service capabilities do not authorize updates through this skill."
+      },
+      "evidence_source": "SRC-ATO-SERVICE-VO, SRC-ATO-EO",
+      "confidence": "Source confirmed; live create/update not exercised",
+      "gap_status": "Partial - resolver behavior or domain requires exact evidence",
+      "review_owner": "Product developer / owner"
+    }
+  ],
+  "supportedOperations": [
+    "create"
+  ]
+}

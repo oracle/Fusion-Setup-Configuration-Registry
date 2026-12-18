@@ -96,8 +96,27 @@
       "workflow_approval_fingerprint",
       "cpq_verification"
     ],
-    "rule": "Exact v2 parent workflow and completed CPQ load plus business readbacks; provenance is not approval.",
-    "submission_limit": 1
+    "rule": "Exact v2 parent workflow and either successful CPQ load plus business readbacks, or complete version 1.0 preexisting_settings proof. Both are business provenance, never preparation or Core approval.",
+    "submission_limit": 1,
+    "preexisting_settings": {
+      "validator": "enable-fusion-asset-based-ordering/scripts/cpq_settings_readiness.py",
+      "evidence_version": "1.0",
+      "verification_mode": "preexisting_settings",
+      "requirements": [
+        "Exact parent/project/workflow/target/process identity",
+        "Standard ABO No and all three required commerce values",
+        "Verified Standard Process with numeric processType 0",
+        "Original explicit/default process selection",
+        "All four Fusion prerequisites true",
+        "Exact successful commerce/function/process GET evidence"
+      ],
+      "no_import": "No CPQ business_plan, cpq_loader, cpq_submission or cpq_preparation_proposal. Never invent a receipt or relabel an imported workflow.",
+      "recheck": "Parent repeats authoritative readiness reads before consuming preparation permission. Semantic scope excludes GET correlations and verification time.",
+      "applies_to": [
+        "prepare_publish_load",
+        "prepare_initialization_load"
+      ]
+    }
   },
   "operations": {
     "prepare_publish_load": {
@@ -186,6 +205,17 @@
     "submission": "submit-data-load reserves intent and returns submit_approved_persisted_load; Core approves/verifies the archive and returns its taskValidationEnvelope unchanged, then submits the saved bytes through approved-preflight-envelope exactly once. complete-data-load accepts only a matching correlated Core receipt.",
     "status": "An explicit user request returns a bound data_load_status handoff for the saved Request ID. The companion accepts only its matching structured Core result before any publish-job lookup.",
     "timeout": "Core Task Hook preview expires after 30 minutes; preparation permission is a distinct two-hour one-use proposal.",
-    "persistence": "Existing Core immutable archive, preflight and Task Hook envelopes; no credentials or tokens."
+    "persistence": "Existing Core immutable archive, preflight and Task Hook envelopes; no credentials or tokens.",
+    "content_validation": {
+      "owner": "ABO-local abo_load_validation.py; no Core implementation imports",
+      "scope": "ABO companion only; standalone unchanged",
+      "expected": "Strict request, fixed Partial/Initial Full business contract and consumed parent preparation; never saved source_row",
+      "gates": [
+        "before approval-ready preview",
+        "before submission reservation",
+        "pending resume/orphan recovery"
+      ],
+      "failure": "Stop without approval or submission handoff; no skip/override; submitted or uncertain loads retain reconciliation-only recovery"
+    }
   }
 }

@@ -21,7 +21,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "orchestration"
 execution_mode: "hybrid"
 owner_team: "HCM hcm communicate pillar team"
-version: "0.5.15"
+version: "0.5.19"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -39,6 +39,9 @@ inputs:
   - "team_type"
   - "team_creator_membership_intent"
   - "team_creator_member_evidence"
+  - "team_members"
+  - "team_member_roles"
+  - "resolved_parent_team_id"
 outputs:
   - "setup_task_plan"
   - "setup_data_routing"
@@ -109,6 +112,7 @@ applicability:
   fusion_releases:
     - "Current Oracle Fusion Cloud release"
 side_effects:
+  - "After the retained core preview and later approval, the child session uploads and initiates one child-only Data Loader request. It creates no parent record and does not activate the team."
   - "After an exact preview and fresh explicit approval, may activate one exact Draft Communication Team only through the confirmed REST Data Loader communicateUICommTeams_updateTeamDetails action."
 required_privileges:
   - "Authenticated access to Manage Communication Teams and the selected task import route"
@@ -162,6 +166,46 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 
 Use the governed Data Loader lifecycle route below only when the user explicitly requests `Activate` or `Inactivate`. Use it only when the current registration exposes the exact `communicateUICommTeams_updateTeamDetails` action with usable `POST` metadata. Merely reading, planning, validating, exporting, importing, or authoring the skill does not authorize a Fusion change.
 
+## Child association session route
+
+Use only `scripts/build_child_association_archive.py` for live REST child-association loading.
+Use one current REST XLSX containing an empty root worksheet and populated direct child worksheets.
+Resolve the persisted parent TeamId, creator, workers, roles, and every selected association through the declared task rules first.
+Use current metadata for mandatory fields; no additional release-label gate applies to this adapter.
+The adapter preserves supplied values. It does not resolve identities, choose associations, or apply business defaults.
+It supports the nine documented child worksheets, including child selections without TeamMembers when the task rules permit them.
+
+Start one retained process from the repository root:
+
+```bash
+python3 -B pillars/hcm/hcm-communicate/employee-communications/manage-communication-teams/scripts/build_child_association_archive.py \
+  "<prepared-child-workbook.xlsx>" --interactive-session \
+  --team-id "<verified-persisted-TeamId>" \
+  --task-context "<selected-project-task-context.json>" \
+  --task-name "Manage Communication Teams" --sequence <positive-task-context-sequence>
+```
+
+Optional `--properties` and `--run-config` select the normal core configuration files.
+No waiver, saved approval, native archive, mapping override, or immediate-submit option is supported.
+The adapter invokes unchanged core source validation and Run Book binding once.
+It recovers the root header from captured XLSX bytes and checks the retained registered UCM template.
+Current metadata must register each selected child directly beneath `communicateUICommTeams`.
+Every populated child row must carry the exact selected TeamId and `RestAction=POST`.
+Parent data rows, mixed TeamIds, unknown children, and incompatible schemas stop before preview.
+
+Before any Task Hook event, the adapter binds restored root METADATA and unchanged child tuples in a fresh core session.
+The bootstrap validation session never receives approval. Its references are released after the new session is constructed.
+Use the unchanged [core session protocol](../../../../../core/data-loader/references/session-protocol.md) for rule evaluation, preview, approval, cancellation, and expiry.
+Show returned approval Markdown verbatim and require a later contextual affirmative for that same retained session.
+Generate DAT and ZIP only after approval, entirely in memory, through the unchanged core serializer and submission client.
+Never persist generated payloads, hashes, previews, approval JSON, or validation reports for this route.
+Never reread source files, configuration, or live metadata after approval.
+A lost session requires fresh validation and approval. Do not replay approval or retry uncertain writes.
+
+The memory-session contract also governs REST parent and lifecycle loads and the FSM candidate adapter.
+Business defaults, identity rules, route selection, and requested readback retain their existing boundaries.
+Local tests verify adapter behavior; they do not establish successful live Fusion child loading or association readback.
+
 ## Capabilities
 
 - Create a Communication Team or Express Communication Team.
@@ -171,7 +215,7 @@ Use the governed Data Loader lifecycle route below only when the user explicitly
 - For a release before `27A`, create only the top-level team through the current FSM task-CSV archive; do not prepare REST setup-data samples or child associations.
 - When the REST capability is unavailable, create only the top-level team through the current FSM task-CSV archive. Child associations are out of scope for that route.
 - When the REST capability is confirmed, create the parent team through a first REST Data Loader archive, obtain its generated `TeamId` and recorded creator from fresh readback, then add the recorded creator and any requested child associations through a second REST Data Loader archive. Resolve the creator to exactly one active worker and primary assignment; do not substitute the current OAuth user or a similarly named worker.
-- For a child-only REST archive, use `scripts/build_child_association_archive.py` after standard Data Loader validation. It prepends the exact root `communicateUICommTeams` metadata header from the current generated workbook while retaining no parent data row. Use it only for a validated child-only archive; do not hand-edit a DAT file or add a parent update row.
+- For REST child associations, use the [child association session](#child-association-session-route). It retains the current root metadata header with zero parent records. Do not hand-edit DAT or add a parent update row.
 - When the REST capability is confirmed, after the parent succeeds, automatically continue through read-only Team ID and creator resolution, and prepare a Team Members child row for the recorded creator in addition to requested child rows. Pause only when the exact child load is ready for its required approval. If the creator cannot be resolved exactly once, stop the child load rather than omitting or guessing the membership.
 - When the REST capability is confirmed, add requested Campaign Purposes, Eligibility Profiles, HCM Lists, Microsoft Teams bots, Sender Profiles, Slack apps, Team Members, and Templates through their matching child worksheets. Add Contact Preferences only after the exact effective `ORA_IRC_COMMUNICATE_CONTACT_PREFERENCE` profile value resolves to `Y` through `profileValues`; resolve each channel through Manage Communicate Lookups from `ORA_HCO_CHANNEL_TYPE`, then resolve its channel-specific contact type through `EMAIL_TYPE` or `PHONE_TYPE` before preparing the child row. This check does not apply to lifecycle activation.
 - When the REST capability is confirmed, when requested, list up to five current candidate values from the HCM List, Eligibility Profile, and Sender Profile LOVs; preserve service response order, state when fewer than five values exist, and require a fresh exact lookup before selection.
@@ -218,6 +262,35 @@ Translate internal values into these labels:
 | ORA_INACTIVE | Inactive |
 
 For invalid names, explain the correction plainly: “Enter a team name,” “Remove spaces at the beginning or end,” “Remove line breaks or the `|` character,” “That team name already exists,” or “That name is longer than this environment allows.” Do not show a stack trace or metadata rule to an end user.
+
+## Team Member Role and Administrator Policy
+
+These mappings are user-defined skill policy, not verified automatic Fusion defaults.
+Use the exact fields `TeamMembers.MemberTypeCode` and `TeamMembers.IsTeamMemberAdministrator` when the current template supports them.
+Resolve the creator from persisted `CreatedBy` and `CreatedByDisplayName`, then one exact active worker and primary assignment.
+Never substitute the OAuth login identity or classify the creator by input order.
+
+| Classification | MemberTypeCode | Administrator when mandatory | Administrator when optional |
+|---|---|---|---|
+| Team creator | ORA_TEAM_MEMBER | Y | Blank |
+| Team manager | ORA_TEAM_MANAGER | N | Blank |
+| Any other Team Member | ORA_TEAM_MEMBER | N | Blank |
+
+Here, mandatory means `MemberTypeCode` is required for the selected operation by current exact Fusion metadata.
+Use core metadata checks: `MandatoryStatus=Yes` or `MandatoryStatusCode=ORA_Y` means mandatory.
+For new records, `MandatoryStatus=For new records` or `MandatoryStatusCode=ORA_W` also means required.
+Follow core case and whitespace normalization; do not infer mandatory status from a release label or DAT header.
+When `MemberTypeCode` is optional, leave `IsTeamMemberAdministrator` blank, including for the creator.
+An optional member-type field still uses the role mapping when its current template and operation support it.
+Require compatible live attributes and current template headers before preparing either field.
+Stop if required fields are missing, mandatory status is unverifiable, or metadata contradicts this policy.
+If the administrator field is independently mandatory while this policy requires blank, report the metadata conflict and stop.
+Require correction for supplied values that conflict with the role mapping or conditional administrator flag.
+Do not silently replace a supplied value, clear a nonblank optional administrator flag, or infer an unsupported role.
+Resolve each member's exact worker and primary assignment before classifying it.
+Treat an omitted noncreator role as an ordinary Team Member; an unsupported explicit role requires correction.
+Clarify creator-versus-manager classification or conflicting duplicate references before preparing one row per resolved identity.
+This policy does not change the selected import route, validation, approval, or live submission requirements.
 
 ## Child Association Examples
 
@@ -293,9 +366,9 @@ The compiled `ora_rule_registry.json` is a planning artifact. It does not overri
 6. Read the current status from the exported row. For Activate, require `ORA_DRAFT` and prepare only the `activate` action for that exact `TeamId`. For Inactivate, require `ORA_ACTIVE` and prepare only the `inactivate` action for that exact `TeamId`.
 7. Present an exact preview containing environment, task, team name, current status, requested action, expected status, and post-action verification method.
 8. Prepare an immutable REST lifecycle archive with the current generated header order, `RestAction=POST`, the requested `action=activate` or `action=inactivate`, and a one-object `attributes` JSON array containing the exact `TeamId`. Set the top-level `TeamId` to that same value when exposed. Keep optional header fields blank unless required by current metadata, reject placeholders, and include no create or child fields. Do not prepare an FSM lifecycle archive.
-9. Obtain fresh explicit approval bound to that exact archive immediately before the Data Loader submission. Prior approval for creation, another import, another environment, another team, or another action does not apply.
+9. Display Core's retained-session preview unchanged and obtain a later contextual approval for that exact pending preview. Prior approval for creation, another import, another environment, another team, or another action does not apply.
 10. Submit the approved archive once. If the result is uncertain, do not submit it again.
-11. Export again and verify the exact expected status for the exact team. Report success only after verification; otherwise return the visible diagnostic and stop.
+11. Return accepted initiation immediately. On a later requested status or verification workflow, export again and verify the exact expected status. Do not claim the lifecycle change is verified before that readback.
 
 ### Lifecycle Preflight and Redaction
 
@@ -329,6 +402,13 @@ Use this task metadata when invoking those skills:
 
 
 
+
+## Prepare setup data for approval
+
+Follow the [setup data session contract](../references/communicate-setup-data-session.md).
+Supported task operations: `team-create` for the selected FSM fallback only.
+The offering-local adapter preserves unchanged Core and this task's business rules.
+Do not use legacy offline artifact builders for live candidate preparation.
 
 ## Inputs
 

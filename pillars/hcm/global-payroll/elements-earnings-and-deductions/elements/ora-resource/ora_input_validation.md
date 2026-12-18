@@ -37,5 +37,5 @@ Validate the input contract for a Payroll Element Details HDL create. Source: de
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| ELE.VALIDATE_INPUT | decision | 1 | validate_input | valid->ELE.APPLY_DEFAULTS;missing->ELE.HANDLE_ERROR;invalid->ELE.HANDLE_ERROR | none | stop | Validate create request identity, LDG, primary classification, category and effective date. |
-| ELE.VALIDATE_RESPONSES | decision | 6 | validate_input | confirmed->ELE.CHECK_DESIGN;missing->ELE.HANDLE_ERROR;invalid->ELE.HANDLE_ERROR | ELE.FIND_QUESTIONNAIRE | stop | Show all selected questions and require one confirmed response for each; preserve those values for the loader. |
+| ELE.VALIDATE_INPUT | decision | 3 | validate_input | valid->ELE.APPLY_DEFAULTS;missing->ELE.HANDLE_ERROR;invalid->ELE.HANDLE_ERROR | ELE.CHECK_RELEASE | stop | Validate create request identity, LDG, primary classification, category and effective date. |
+| ELE.VALIDATE_RESPONSES | decision | 8 | validate_input | confirmed->ELE.CHECK_DESIGN;missing->ELE.HANDLE_ERROR;invalid->ELE.HANDLE_ERROR | ELE.FIND_QUESTIONNAIRE | stop | Show all selected questions and require one confirmed response for each; preserve those values for the loader. |

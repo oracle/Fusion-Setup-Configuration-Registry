@@ -84,6 +84,12 @@ required_setup_tasks:
   - "GL_MANAGE_CHART_OF_ACCOUNTS_VALUE_SET_VALUES"
   - "GL_MANAGE_ACCOUNT_COMBINATIONS"
   - "GL_MANAGE_CONVERSION_RATE_TYPES"
+  - "GL_MANAGE_ACCOUNT_HIERARCHIES"
+  - "GL_MANAGE_CROSS-VALIDATION_RULES"
+  - "GL_MANAGE_TRANSACTION_CALENDARS"
+  - "GL_MANAGE_DAILY_RATES"
+  - "FND_MANAGE_CURRENCIES"
+  - "ORA_MANAGE_FINANCIALS_BUSINESS_OBJECTS_ARCHIVE"
 applicability:
   industries:
     - "All"
@@ -135,6 +141,8 @@ value set is resolved.
 1. [Manage Accounting Calendars](manage-accounting-calendars/SKILL.md) (`GL_MANAGE_ACCOUNTING_CALENDARS`) — ledger-calendar design.
 2. [Manage Chart of Accounts Value Set Values](manage-chart-of-accounts-value-set-values/SKILL.md) (`GL_MANAGE_CHART_OF_ACCOUNTS_VALUE_SET_VALUES`) — explicit segment-value creation or update through the approved FBDI Data Loader route. Do not route a COA-creation request here merely because the structure references value sets.
 3. [Manage Chart of Accounts Mappings](manage-chart-of-accounts-mappings/SKILL.md) (`GL_MANAGE_CHART_OF_ACCOUNTS_MAPPING`) — mapping between approved distinct source and target charts, such as a balance-level secondary ledger or cross-ledger transfer.
+4. [Manage Chart of Accounts Configurations](manage-chart-of-accounts-configurations/SKILL.md) (`ORA_MANAGE_COA_CONFIG`) — create a segment value security policy, assign an existing policy to a user, or create and assign a policy through FSM CSV import.
+5. [Manage Archive and Purge Policies](manage-archive-and-purge-policies/SKILL.md) (`ORA_MANAGE_FINANCIALS_BUSINESS_OBJECTS_ARCHIVE`) — explicit Accounting Data retention policy setup or review.
 
 ## Accounting Calendar Guidance
 
@@ -150,6 +158,18 @@ Use the Manage Accounting Calendars task skill to design, validate, export, or i
 6. [Manage Chart of Accounts Value Set Values](manage-chart-of-accounts-value-set-values/SKILL.md) (`GL_MANAGE_CHART_OF_ACCOUNTS_VALUE_SET_VALUES`)
 7. [Manage Account Combinations](manage-account-combinations/SKILL.md) (`GL_MANAGE_ACCOUNT_COMBINATIONS`)
 8. [Manage Conversion Rate Types](manage-conversion-rate-types/SKILL.md) (`GL_MANAGE_CONVERSION_RATE_TYPES`)
+9. [Manage Account Hierarchies](manage-account-hierarchies/SKILL.md) (`GL_MANAGE_ACCOUNT_HIERARCHIES`)
+10. [Manage Cross-Validation Rules](manage-cross-validation-rules/SKILL.md) (`GL_MANAGE_CROSS-VALIDATION_RULES`)
+11. [Manage Transaction Calendars](manage-transaction-calendars/SKILL.md) (`GL_MANAGE_TRANSACTION_CALENDARS`)
+12. [Manage Daily Rates](manage-daily-rates/SKILL.md) (`GL_MANAGE_DAILY_RATES`)
+13. [Manage Currencies](manage-currencies/SKILL.md) (`FND_MANAGE_CURRENCIES`)
+14. [Manage Archive and Purge Policies](manage-archive-and-purge-policies/SKILL.md) (`ORA_MANAGE_FINANCIALS_BUSINESS_OBJECTS_ARCHIVE`)
+
+Manage Transaction Calendars is conditional on a requested transaction-calendar
+requirement, such as business-day controls or payment-date adjustment. It needs
+an existing accounting calendar and is not a prerequisite for the chart of
+accounts baseline. Use its task skill for supported operations and qualification
+boundaries.
 
 ## Inputs
 

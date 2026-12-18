@@ -19,7 +19,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "hybrid"
 owner_team: "ERP project financial management pillar team"
-version: "0.6.3"
+version: "0.6.6"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -98,7 +98,7 @@ applicability:
   countries:
     - "All"
   fusion_releases:
-    - "Current Oracle Fusion Cloud release"
+    - "26.10 maintenance"
 side_effects:
   - "Local preparation writes an original native create ZIP and mapping evidence under the selected project; it performs no network requests or imports."
   - "Read-only lookup discovery through the selected Apps Common capability."
@@ -243,17 +243,14 @@ Run the six resources in validation, dependency, lookup, defaulting, design,
 and error/gate order. The registry is an assisted LLM execution contract, not
 a standalone business-rule evaluator. APPS_COMMON_READY and FSM_READY mean
 ready to build the owning capability's preview, **not approved or executed**.
-For FSM, start Core Data Loader's `--interactive-session` with the selected
-archive and exact task context. Follow `core/data-loader/references/session-protocol.md`:
-submit ordered rule results using `rules`, request `preview`, then obtain the
-single Data Loader approval before sending `approve` with that session's
-current `previewId`. Keep the same live process and connection throughout.
-The session binds the captured bytes, target, task, Run Book and rule results;
-it uploads and initiates once. The file-based preview, approval and archive
-verification commands are retired and must not be used. Do not require an
-approval to build its preview or add another task-level approval. Approval
-exists only in that live session; never persist or replay an approval envelope.
-Changed inputs require cancellation, fresh validation, preview and approval.
+For FSM, hand the validated native archive and exact project/environment/task
+context to the installed `core/data-loader/SKILL.md`. That skill owns its
+supported Task Hook validation, preview, approval, immutable upload artifact,
+submission and status workflow. Evaluate its returned task rules using their
+owning sources. This 26.10 task must not prescribe a newer release's CLI or
+session protocol, or declare the installed executor's approval artifacts retired.
+Do not require approval to prepare the preview or add a second task approval.
+Changed inputs require fresh validation, preview and approval through the owner.
 
 ### Apps Common Code Contract
 
@@ -294,7 +291,7 @@ new preview and approval.
 
 ### FSM Package Contract
 
-Before preview and again immediately before the owning session's approval,
+Before preview and again immediately before the owning workflow's approval,
 obtain a new full setup-data export through `shared.setup-export.task-level-export`.
 Compare it with the preparation baseline using the task-owned offline CLI:
 
@@ -306,7 +303,7 @@ python3 pillars/erp/project-financial-management/burdening/manage-burden-cost-ba
 
 Require `snapshot_matches` for every parent and child cell, including rows not
 named in the business request. Requested-row GETs alone cannot satisfy this gate.
-If any row is added, removed or changed, cancel the pending session before upload;
+If any row is added, removed or changed, invalidate the pending proposal before upload;
 reacquire the independent baseline and reconstruct a new original candidate from
 the complete business requests. Never repair captured bytes or silently restore
 stale retained values. Persist both export identities, target/task context,
@@ -386,7 +383,7 @@ After the dry run succeeds, use the same inputs without `--dry-run` and with
 `--output-dir project/<project-id>/artifacts/<new-run-id>-base-type-create`.
 The new directory contains `candidate.zip` and `mapping.json`; existing output
 directories are rejected. These are original task input artifacts prepared
-before Data Loader starts, never copies of a session's captured material.
+before Data Loader starts; the installed Loader owns its upload artifact and approval evidence.
 Record source business inputs and updates, presence, field/default authority,
 native values, baseline/candidate hashes and unchanged/modified row counts. Link
 the separately obtained parent/code lookup evidence, matched identities/absence
@@ -395,7 +392,7 @@ The helper reports `prepared_local_only`: it does not perform those live
 lookups or establish readiness, approval, import success or parity.
 
 Re-enter normal import validation with the prepared immutable candidate and
-complete evidence, then the existing interactive Data Loader preview/approval.
+complete evidence, then the installed Data Loader preview/approval workflow.
 Never edit a supplied ZIP or a previewed/captured archive to add defaults.
 Changes require a new original candidate and full revalidation. Other updates,
 disable and end-date retain their existing explicit delta, current-state and

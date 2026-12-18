@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "taskCode": "ORA_MANAGE_PAYABLES_WORKFLOW_RULES",
+  "taskName": "Manage Payables Workflow Rules",
+  "seededRole": {
+    "name": "Financial Application Administrator",
+    "code": "ORA_FUN_FINANCIAL_APPLICATION_ADMINISTRATOR_JOB"
+  },
+  "configurationPrivileges": [
+    {
+      "name": "Manage Financial Applications Workflow Rules",
+      "code": "FUN_MANAGE_FINANCIAL_APPLICATIONS_WORKFLOW_RULES_PRIV"
+    }
+  ],
+  "provenance": {
+    "matrix": "User-supplied workflow / job role / configuration privilege matrix, 2026-11-19",
+    "catalog": "knowledge/setup-task-catalog/effective/setupTasksAll.json",
+    "documentationRelease": "26D"
+  }
+}

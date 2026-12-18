@@ -25,7 +25,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 81
+            "line": 79
           },
           "readiness": {
             "status": "ready",
@@ -51,7 +51,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 71
+            "line": 70
           },
           "readiness": {
             "status": "ready",
@@ -78,7 +78,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 72
+            "line": 71
           },
           "readiness": {
             "status": "ready",
@@ -105,7 +105,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 73
+            "line": 72
           },
           "readiness": {
             "status": "ready",
@@ -163,7 +163,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 74
+            "line": 73
           },
           "readiness": {
             "status": "ready",
@@ -189,7 +189,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 72
+            "line": 70
           },
           "readiness": {
             "status": "ready",

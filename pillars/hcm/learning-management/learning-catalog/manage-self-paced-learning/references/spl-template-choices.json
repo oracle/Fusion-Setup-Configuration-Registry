@@ -1,0 +1,480 @@
+{
+  "version": 1,
+  "source": {
+    "kind": "fusion_lookup_snapshot",
+    "observed_at": "2026-10-23T16:42:07.137966+00:00",
+    "complete": true,
+    "description": "Recorded lookup choices for editable suggestions only. Revalidate every selected value against the configured target; this snapshot is not load authorization."
+  },
+  "choices": {
+    "Format": [
+      "Article",
+      "Assessment",
+      "Audio Book",
+      "Blended Learning",
+      "Book",
+      "Document",
+      "Learning Event",
+      "Learning Journey",
+      "Observation Checklist",
+      "Online Course",
+      "Podcast",
+      "Presentation",
+      "Role-play",
+      "SS Video",
+      "Task",
+      "Video"
+    ],
+    "Languages": [
+      "Arabic",
+      "Chinese",
+      "Chinese (China)",
+      "Chinese (Taiwan)",
+      "Croatian",
+      "Czech",
+      "Danish",
+      "Dutch",
+      "English",
+      "Finnish",
+      "French",
+      "French (Canada)",
+      "French (France)",
+      "German",
+      "Greek",
+      "Hebrew",
+      "Hungarian",
+      "Icelandic",
+      "Italian",
+      "Japanese",
+      "Korean",
+      "Lithuanian",
+      "Norwegian",
+      "Polish",
+      "Portuguese",
+      "Portuguese (Brazil)",
+      "Portuguese (Portugal)",
+      "Romanian",
+      "Russian",
+      "Sign Languages",
+      "Slovak",
+      "Spanish",
+      "Spanish (Mexico)",
+      "Spanish (Spain)",
+      "Swedish",
+      "Thai",
+      "Turkish"
+    ],
+    "Publisher": [
+      "Learning Department",
+      "Provider",
+      "Self Service"
+    ],
+    "Business driver": [
+      "Compliance",
+      "Personal Development",
+      "Professional Development"
+    ],
+    "Learning level": [
+      "Advanced",
+      "Beginner",
+      "Moderate"
+    ],
+    "Notification pattern": [
+      "Default"
+    ]
+  },
+  "fields": {
+    "Format": {
+      "lookup_type": "ORA_WLF_ELEARNING_TYPE",
+      "route": {
+        "path": "/hcmRestApi/resources/11.13.18.05/learningLookupsLOV",
+        "finder": "findByLookupTypeAndContext;lookupType=ORA_WLF_ELEARNING_TYPE,context=(learningItemCategory=='ORA_SELF_PACED')",
+        "eligibility": "/fscmRestApi/resources/11.13.18.05/commonLookups/ORA_WLF_ELEARNING_TYPE/child/lookupCodes"
+      },
+      "eligibility": "Category/field-eligible, enabled and effective on observation date",
+      "values": [
+        {
+          "code": "ORA_ARTICLE",
+          "label": "Article",
+          "choice": "Article"
+        },
+        {
+          "code": "ORA_ASSESSMENT",
+          "label": "Assessment",
+          "choice": "Assessment"
+        },
+        {
+          "code": "ORA_AUDIO_BOOK",
+          "label": "Audio Book",
+          "choice": "Audio Book"
+        },
+        {
+          "code": "ORA_BLENDED_LEARNING",
+          "label": "Blended Learning",
+          "choice": "Blended Learning"
+        },
+        {
+          "code": "ORA_BOOK",
+          "label": "Book",
+          "choice": "Book"
+        },
+        {
+          "code": "ORA_DOCUMENT",
+          "label": "Document",
+          "choice": "Document"
+        },
+        {
+          "code": "ORA_LEARNING_EVENT",
+          "label": "Learning Event",
+          "choice": "Learning Event"
+        },
+        {
+          "code": "ORA_SS_TUTORIAL",
+          "label": "Learning Journey",
+          "choice": "Learning Journey"
+        },
+        {
+          "code": "ORA_OBSERVATION_CHECKLIST",
+          "label": "Observation Checklist",
+          "choice": "Observation Checklist"
+        },
+        {
+          "code": "ORA_ONLINE_COURSE",
+          "label": "Online Course",
+          "choice": "Online Course"
+        },
+        {
+          "code": "ORA_PODCAST",
+          "label": "Podcast",
+          "choice": "Podcast"
+        },
+        {
+          "code": "ORA_PRESENTATION",
+          "label": "Presentation",
+          "choice": "Presentation"
+        },
+        {
+          "code": "ORA_ROLE_PLAY",
+          "label": "Role-play",
+          "choice": "Role-play"
+        },
+        {
+          "code": "ORA_SS_VIDEO",
+          "label": "SS Video",
+          "choice": "SS Video"
+        },
+        {
+          "code": "ORA_TASK",
+          "label": "Task",
+          "choice": "Task"
+        },
+        {
+          "code": "ORA_VIDEO",
+          "label": "Video",
+          "choice": "Video"
+        }
+      ]
+    },
+    "Languages": {
+      "lookup_type": "EnabledLanguageFinder",
+      "route": {
+        "path": "/fscmRestApi/resources/11.13.18.05/naturalLanguagesLOV",
+        "finder": "EnabledLanguageFinder"
+      },
+      "eligibility": "Enabled content languages",
+      "values": [
+        {
+          "code": "ar",
+          "label": "Arabic",
+          "choice": "Arabic"
+        },
+        {
+          "code": "zh",
+          "label": "Chinese",
+          "choice": "Chinese"
+        },
+        {
+          "code": "zh-CN",
+          "label": "Chinese (China)",
+          "choice": "Chinese (China)"
+        },
+        {
+          "code": "zh-TW",
+          "label": "Chinese (Taiwan)",
+          "choice": "Chinese (Taiwan)"
+        },
+        {
+          "code": "hr",
+          "label": "Croatian",
+          "choice": "Croatian"
+        },
+        {
+          "code": "cs",
+          "label": "Czech",
+          "choice": "Czech"
+        },
+        {
+          "code": "da",
+          "label": "Danish",
+          "choice": "Danish"
+        },
+        {
+          "code": "nl",
+          "label": "Dutch",
+          "choice": "Dutch"
+        },
+        {
+          "code": "en",
+          "label": "English",
+          "choice": "English"
+        },
+        {
+          "code": "fi",
+          "label": "Finnish",
+          "choice": "Finnish"
+        },
+        {
+          "code": "fr",
+          "label": "French",
+          "choice": "French"
+        },
+        {
+          "code": "fr-CA",
+          "label": "French (Canada)",
+          "choice": "French (Canada)"
+        },
+        {
+          "code": "fr-FR",
+          "label": "French (France)",
+          "choice": "French (France)"
+        },
+        {
+          "code": "de",
+          "label": "German",
+          "choice": "German"
+        },
+        {
+          "code": "el",
+          "label": "Greek",
+          "choice": "Greek"
+        },
+        {
+          "code": "he",
+          "label": "Hebrew",
+          "choice": "Hebrew"
+        },
+        {
+          "code": "hu",
+          "label": "Hungarian",
+          "choice": "Hungarian"
+        },
+        {
+          "code": "is",
+          "label": "Icelandic",
+          "choice": "Icelandic"
+        },
+        {
+          "code": "it",
+          "label": "Italian",
+          "choice": "Italian"
+        },
+        {
+          "code": "ja",
+          "label": "Japanese",
+          "choice": "Japanese"
+        },
+        {
+          "code": "ko",
+          "label": "Korean",
+          "choice": "Korean"
+        },
+        {
+          "code": "lt",
+          "label": "Lithuanian",
+          "choice": "Lithuanian"
+        },
+        {
+          "code": "no",
+          "label": "Norwegian",
+          "choice": "Norwegian"
+        },
+        {
+          "code": "pl",
+          "label": "Polish",
+          "choice": "Polish"
+        },
+        {
+          "code": "pt",
+          "label": "Portuguese",
+          "choice": "Portuguese"
+        },
+        {
+          "code": "pt-BR",
+          "label": "Portuguese (Brazil)",
+          "choice": "Portuguese (Brazil)"
+        },
+        {
+          "code": "pt-PT",
+          "label": "Portuguese (Portugal)",
+          "choice": "Portuguese (Portugal)"
+        },
+        {
+          "code": "ro",
+          "label": "Romanian",
+          "choice": "Romanian"
+        },
+        {
+          "code": "ru",
+          "label": "Russian",
+          "choice": "Russian"
+        },
+        {
+          "code": "sgn",
+          "label": "Sign Languages",
+          "choice": "Sign Languages"
+        },
+        {
+          "code": "sk",
+          "label": "Slovak",
+          "choice": "Slovak"
+        },
+        {
+          "code": "es",
+          "label": "Spanish",
+          "choice": "Spanish"
+        },
+        {
+          "code": "es-MX",
+          "label": "Spanish (Mexico)",
+          "choice": "Spanish (Mexico)"
+        },
+        {
+          "code": "es-ES",
+          "label": "Spanish (Spain)",
+          "choice": "Spanish (Spain)"
+        },
+        {
+          "code": "sv",
+          "label": "Swedish",
+          "choice": "Swedish"
+        },
+        {
+          "code": "th",
+          "label": "Thai",
+          "choice": "Thai"
+        },
+        {
+          "code": "tr",
+          "label": "Turkish",
+          "choice": "Turkish"
+        }
+      ]
+    },
+    "Publisher": {
+      "lookup_type": "ORA_WLF_PUBLISHER",
+      "route": {
+        "field": "learningItemPublisher",
+        "path": "/fscmRestApi/resources/11.13.18.05/commonLookupsLOV",
+        "query": {
+          "finder": "LookupTypeFinder;LookupType=ORA_WLF_PUBLISHER"
+        },
+        "eligibility": "/fscmRestApi/resources/11.13.18.05/commonLookups/ORA_WLF_PUBLISHER/child/lookupCodes"
+      },
+      "eligibility": "Category/field-eligible, enabled and effective on observation date",
+      "values": [
+        {
+          "code": "ORA_LEARNING_DEPT",
+          "label": "Learning Department",
+          "choice": "Learning Department"
+        },
+        {
+          "code": "ORA_PROVIDER",
+          "label": "Provider",
+          "choice": "Provider"
+        },
+        {
+          "code": "ORA_SELF_SERVICE",
+          "label": "Self Service",
+          "choice": "Self Service"
+        }
+      ]
+    },
+    "Business driver": {
+      "lookup_type": "ORA_WLF_BUSINESS_DRIVER",
+      "route": {
+        "field": "learningItemBusinessDriver",
+        "path": "/fscmRestApi/resources/11.13.18.05/commonLookupsLOV",
+        "query": {
+          "finder": "LookupTypeFinder;LookupType=ORA_WLF_BUSINESS_DRIVER"
+        },
+        "eligibility": "/fscmRestApi/resources/11.13.18.05/commonLookups/ORA_WLF_BUSINESS_DRIVER/child/lookupCodes"
+      },
+      "eligibility": "Category/field-eligible, enabled and effective on observation date",
+      "values": [
+        {
+          "code": "ORA_COMPLIANCE",
+          "label": "Compliance",
+          "choice": "Compliance"
+        },
+        {
+          "code": "ORA_SELF_DEVELOPEMENT",
+          "label": "Personal Development",
+          "choice": "Personal Development"
+        },
+        {
+          "code": "ORA_PROFESSIONAL_DEVELOPEMENT",
+          "label": "Professional Development",
+          "choice": "Professional Development"
+        }
+      ]
+    },
+    "Learning level": {
+      "lookup_type": "ORA_WLF_LEARNING_LEVEL",
+      "route": {
+        "field": "learningItemLearningLevel",
+        "path": "/fscmRestApi/resources/11.13.18.05/commonLookupsLOV",
+        "query": {
+          "finder": "LookupTypeFinder;LookupType=ORA_WLF_LEARNING_LEVEL"
+        },
+        "eligibility": "/fscmRestApi/resources/11.13.18.05/commonLookups/ORA_WLF_LEARNING_LEVEL/child/lookupCodes"
+      },
+      "eligibility": "Category/field-eligible, enabled and effective on observation date",
+      "values": [
+        {
+          "code": "ORA_ADVANCED",
+          "label": "Advanced",
+          "choice": "Advanced"
+        },
+        {
+          "code": "ORA_BEGINNER",
+          "label": "Beginner",
+          "choice": "Beginner"
+        },
+        {
+          "code": "ORA_MODERATE",
+          "label": "Moderate",
+          "choice": "Moderate"
+        }
+      ]
+    },
+    "Notification pattern": {
+      "lookup_type": "ORA_WLF_NOTIF_PATTERN",
+      "route": {
+        "field": "learningItemNotificationPattern",
+        "path": "/fscmRestApi/resources/11.13.18.05/commonLookupsLOV",
+        "query": {
+          "finder": "LookupTypeFinder;LookupType=ORA_WLF_NOTIF_PATTERN"
+        },
+        "eligibility": "/fscmRestApi/resources/11.13.18.05/commonLookups/ORA_WLF_NOTIF_PATTERN/child/lookupCodes"
+      },
+      "eligibility": "Category/field-eligible, enabled and effective on observation date",
+      "values": [
+        {
+          "code": "ORA_DEFAULT",
+          "label": "Default",
+          "choice": "Default"
+        }
+      ]
+    }
+  }
+}

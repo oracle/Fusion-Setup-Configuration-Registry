@@ -1,5 +1,9 @@
 # Performance Library Goal Reference Lookups
 
+Provider scope: the [Library Goal identity contract](../../../goal-management-common/library-goal-identity.md) governs all identity rules below. Default-expression flags are REST omission eligibility only; they do not prove equality or apply to native HDL. Native HDL preserves supplied IDs and uses the persisted native identity-finalization stages for omitted IDs; verified read-back equality is required before activation or completion.
+
+For default create/update, use the owning skill's `../../goal-management-common/mutation-routing.md` contract. Native DAT filenames, components and enrichment rules in this resource apply only to native HDL. FSCR uses its exact registered schema with the same business checks. Resolve capability evidence through the declared Core Data Loader metadata and owner REST read routes before selecting a provider.
+
 Apply [Goal Management Dependent Setup Routing](../../../goal-management-common/dependent-setup-routing.md)
 to every shared or cross-product reference. This task may read dependencies
 for validation; dependency maintenance is an independent owner-routed task.
@@ -19,7 +23,7 @@ for validation; dependency maintenance is an independent owner-routed task.
 | library_goal_lookup_values | A category, subtype, level, task, or goal type code is supplied or required | Submitted `PerfCategoryCode`, `GoalSubTypeCode`, `LevelCode`, PriorityCode, TaskTypeCode, UomCode, or goal variant | GET `/fscmRestApi/resources/latest/commonLookups/{LookupType}?expand=lookupCodes` through Apps Common | LookupType, returned LookupCode, Meaning, EnabledFlag, StartDateActive, EndDateActive | Retain only enabled codes effective today. Resolve exact code or one normalized exact meaning. Use `HRG_PERF_GOAL_CATEGORY`, `HRG_SUB_TYPE_CODE`, `HRG_GOAL_MEASUREMENT_LEVEL`, `HRG_PRIORITY`, `HRG_GOAL_TASK_TYPE`, `HRG_GOAL_QUANTITATIVE_UOM`, or `HRG_GOAL_TYPE` as applicable | Validated codes/meanings and lookup provenance | Block a supplied/required code on zero or many effective matches; never submit display meanings or captured values |
 | library_goal_usage_lookup | Delete is requested | Library Goal identity | Current exposed consumer reads | Reference identity and status | Count every page | Usage count and safe reference summary | Block delete when unavailable or nonzero |
 | library_goal_translation_lookup | Translation list/read/update is selected | `LibraryGoalId`; returned goal-translation key; or returned task-translation key | Resolve the trusted current runtime root from `describe.openapi` for `libGoalTranslations` and `libGoalTaskTranslations`. List goal translations with `GET /libGoalTranslations?finder=findByGoalId;ContentItemId={LibraryGoalId}`; use `/libGoalTranslations/{returnedTranslationKey}` or `/libGoalTaskTranslations/{returnedTaskTranslationKey}` for an item | BusinessGroupId, ContentItemId, Language, `Name`, `Description`, `SuccessCriteria`, `TaskName`, `Comments`, and concurrency | Use only an exact returned identity. Never synthesize a key from language display text or assume task-key ordering | Current translation state, writable fields, and concurrency requirement | Block write when the current runtime root, item identity, or advertised operation is unavailable |
-| library_goal_hdl_translation_context | `ContentItemTranslation.dat` is supplied with explicit HDL intent | Configured environment and supplied translation rows | Through `core.data-loader`, obtain current Content Item Translation template metadata; through declared read providers obtain base language, enabled languages, and exact existing parent evidence | Mandatory translation attributes, supported parent keys, base language, enabled language codes, and parent existence | Match each translation to a package GOAL source key or one exact existing target parent. Allow one non-base enabled language per parent. | Internal runtime context for enrichment, manifest generation, and validation | Block orphan, ambiguous, duplicate, disabled-language, or base-language rows; never ask the consultant for audit evidence |
+| library_goal_hdl_translation_context | `ContentItemTranslation.dat` is supplied with HDL selected by the routing policy | Configured environment and supplied translation rows | Through `core.data-loader`, obtain current Content Item Translation template metadata; through declared read providers obtain base language, enabled languages, and exact existing parent evidence | Mandatory translation attributes, supported parent keys, base language, enabled language codes, and parent existence | Match each translation to a package GOAL source key or one exact existing target parent. Allow one non-base enabled language per parent. | Internal runtime context for enrichment, manifest generation, and validation | Block orphan, ambiguous, duplicate, disabled-language, or base-language rows; never ask the consultant for audit evidence |
 | decimal_weight_policy_lookup | Fractional Library Goal weighting is supplied or policy is requested | Connected environment | `core.fusion-api.apps-common` using `HRG_ALLOW_DECIMALS_IN_WEIGHTS` as `ProfileOptionName` | Effective `HRG_ALLOW_DECIMALS_IN_WEIGHTS` value and provider provenance | One effective value only | `allow_decimal_weight` boolean and policy provenance | Return `PROVIDER_SKILL_UNAVAILABLE` when the declared common provider is unavailable; never call a profile endpoint or maintain the profile value here |
 
 ## Foundation Profile-Option Delegation
@@ -523,3 +527,34 @@ only headers explicitly required by the current contract. A returned
 `changeIndicator` or ETag must not be transformed into `If-Match`. Re-read the
 parent after submission and compare its persisted string `Weighting` with the
 approved value.
+
+## Mutation execution boundary
+
+The endpoint tables describe domain payload and verification contracts only.
+Supported writes require `core.data-loader` under
+[the Goal Management execution boundary](../../../goal-management-common/rest-execution.md).
+`goal_management_rest_executor.py:execute` rejects direct writes, including old
+approvals. Preserve existing object checks and fresh verification in the loader
+handoff; block unsupported operations. Read-only POST searches and provider-owned
+HDL/FSM/ESS/Common handoffs retain their existing routes.
+
+## Local Lookups
+
+| Resolver | Runs When | Source Values | Match Rule | Values to Fill | If No Match or Many Matches |
+|---|---|---|---|---|---|
+| resolve_controlled_next_task | Before any Run Book task mutation, including loader validation | Approved parent plan and fingerprint, resolved task queue and current task statuses supplied by the Goal Management execution control | Use goal-management-common/scripts/plan_guided_next_actions.py::resolve_controlled_next_task; require allowed control for this exact task, skill path and sequence as the earliest incomplete applicable task | Approved plan fingerprint, exact task identity, sequence, execution-control fingerprint | Block and return to the existing parent next-task resolver; never invent or skip task state |
+
+## Shared Business Unit lookup execution
+
+For `library_goal_availability_lookup` with Business Unit scope, execute
+[Library Goal scope resolution](../../../goal-management-common/library-goal-scope-resolution.md).
+This is the declared Core REST read workflow for `hcmBusinessUnitsLOV`, shared
+by Performance and Development. Use its exact-match helper and evidence handoff;
+Business Unit maintenance remains with the owning setup provider.
+
+## Shared reference execution requirement
+
+Apply [Library Goal lookup and reference resolution](../../../goal-management-common/library-goal-reference-resolution.md)
+for both supplied meanings and codes/IDs before every native HDL, FSCR HDL or
+REST preview. The LOOKUPS node must use the shared resolver and the approval
+refresh must perform new reads; saved run evidence cannot satisfy this step.

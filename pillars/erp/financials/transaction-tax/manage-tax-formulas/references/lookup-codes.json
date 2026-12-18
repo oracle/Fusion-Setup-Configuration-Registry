@@ -1,0 +1,162 @@
+{
+  "verified_on": "2026-11-25",
+  "source": "Live standardLookups lookupCodes GET; no pagination remaining",
+  "refresh_policy": "Refresh through the selected standard Fusion REST client before import; this snapshot is evidence, not a permanent allowlist.",
+  "lookups": {
+    "ZX_FORMULA_TYPES": [
+      {
+        "LookupCode": "TAXABLE_BASIS",
+        "Meaning": "Taxable basis",
+        "EnabledFlag": "Y",
+        "StartDateActive": "1956-01-01",
+        "EndDateActive": null
+      },
+      {
+        "LookupCode": "TAX_CALCULATION",
+        "Meaning": "Tax calculation",
+        "EnabledFlag": "Y",
+        "StartDateActive": "1956-01-01",
+        "EndDateActive": null
+      }
+    ],
+    "ZX_TAXABLE_BASIS_TYPES": [
+      {
+        "LookupCode": "ASSESSABLE_VALUE",
+        "Meaning": "Assessable value",
+        "EnabledFlag": "Y",
+        "StartDateActive": "1956-01-01",
+        "EndDateActive": null
+      },
+      {
+        "LookupCode": "LINE_AMOUNT",
+        "Meaning": "Line amount",
+        "EnabledFlag": "Y",
+        "StartDateActive": "1956-01-01",
+        "EndDateActive": null
+      },
+      {
+        "LookupCode": "LINE_AMOUNT_WITH_ADJUSTMENT",
+        "Meaning": "Line amount with special rate factor and base adjustment",
+        "EnabledFlag": "Y",
+        "StartDateActive": "1956-01-01",
+        "EndDateActive": null
+      },
+      {
+        "LookupCode": "PRIOR_TAX",
+        "Meaning": "Prior tax",
+        "EnabledFlag": "Y",
+        "StartDateActive": "1956-01-01",
+        "EndDateActive": null
+      },
+      {
+        "LookupCode": "QUANTITY",
+        "Meaning": "Quantity",
+        "EnabledFlag": "Y",
+        "StartDateActive": "1956-01-01",
+        "EndDateActive": null
+      }
+    ],
+    "ZX_COMPOUNDING_TYPES": [
+      {
+        "LookupCode": "ADD",
+        "Meaning": "Add",
+        "EnabledFlag": "Y",
+        "StartDateActive": "1956-01-01",
+        "EndDateActive": null
+      },
+      {
+        "LookupCode": "ADJUST_NEGATIVE_SPECIAL_RATE",
+        "Meaning": "Adjust with negative special rate factor",
+        "EnabledFlag": "Y",
+        "StartDateActive": "1956-01-01",
+        "EndDateActive": null
+      },
+      {
+        "LookupCode": "ADJUST_POSITIVE_SPECIAL_RATE",
+        "Meaning": "Adjust with positive special rate factor",
+        "EnabledFlag": "Y",
+        "StartDateActive": "1956-01-01",
+        "EndDateActive": null
+      },
+      {
+        "LookupCode": "ADJ_ADDITIONAL_RATE_FACTOR",
+        "Meaning": "Apply additional rate with special rate factor",
+        "EnabledFlag": "Y",
+        "StartDateActive": "1956-01-01",
+        "EndDateActive": null
+      },
+      {
+        "LookupCode": "SUBSTRACT",
+        "Meaning": "Subtract",
+        "EnabledFlag": "Y",
+        "StartDateActive": "1956-01-01",
+        "EndDateActive": null
+      }
+    ],
+    "ZX_RECORD_TYPE": [
+      {
+        "LookupCode": "E-Business Tax_CREATED",
+        "Meaning": "Tax system created",
+        "EnabledFlag": "Y",
+        "StartDateActive": "1956-01-01",
+        "EndDateActive": null
+      },
+      {
+        "LookupCode": "ETAX_CREATED",
+        "Meaning": "System created",
+        "EnabledFlag": "Y",
+        "StartDateActive": "1956-01-01",
+        "EndDateActive": null
+      },
+      {
+        "LookupCode": "FUSION_RI_UPLOAD",
+        "Meaning": "Setup data spreadsheets uploaded",
+        "EnabledFlag": "Y",
+        "StartDateActive": "1956-01-01",
+        "EndDateActive": null
+      },
+      {
+        "LookupCode": "FUSION_WHT_MIGRATED",
+        "Meaning": "Withholding setup and transaction details migrated",
+        "EnabledFlag": "Y",
+        "StartDateActive": "1956-01-01",
+        "EndDateActive": null
+      },
+      {
+        "LookupCode": "MIGRATED",
+        "Meaning": "Migrated",
+        "EnabledFlag": "Y",
+        "StartDateActive": "1956-01-01",
+        "EndDateActive": null
+      },
+      {
+        "LookupCode": "MIGRATED_EXTENSIBLE",
+        "Meaning": "Migrated modification",
+        "EnabledFlag": "Y",
+        "StartDateActive": "1956-01-01",
+        "EndDateActive": null
+      },
+      {
+        "LookupCode": "SEEDED",
+        "Meaning": "Seeded",
+        "EnabledFlag": "Y",
+        "StartDateActive": "1956-01-01",
+        "EndDateActive": null
+      },
+      {
+        "LookupCode": "USER_DEFINED",
+        "Meaning": "User-defined",
+        "EnabledFlag": "Y",
+        "StartDateActive": "1956-01-01",
+        "EndDateActive": null
+      },
+      {
+        "LookupCode": "USER_DEFINED_EXTENSIBLE",
+        "Meaning": "User-defined expandable",
+        "EnabledFlag": "Y",
+        "StartDateActive": "1956-01-01",
+        "EndDateActive": null
+      }
+    ]
+  }
+}

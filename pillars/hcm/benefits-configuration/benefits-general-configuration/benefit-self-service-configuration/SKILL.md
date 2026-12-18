@@ -19,7 +19,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "HCM benefits configuration pillar team"
-version: "0.1.0"
+version: "0.1.1"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -95,6 +95,16 @@ required_privileges:
 
 # Benefit Self-Service Configuration Setup Task Guidance
 
+## Shared Benefits Knowledge
+
+For requirements, design or validation guidance, read the applicable checks in
+[Benefits base practices](../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/benefits-base-practices.md) and use the
+[Benefits reference index](../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/reference.md) for Oracle sources.
+Select practices relevant to this task; record findings with their IDs and
+supporting evidence in the task's existing output when applicable. Shared
+knowledge is advisory: retain this skill's implemented scope, validation,
+execution route and approval gates. Placeholder capabilities remain unsupported.
+
 ## Purpose
 
 Provides task-specific setup planning, routing, export, import, and validation guidance for `Benefit Self-Service Configuration` under `Benefits General Configuration`.
@@ -169,6 +179,20 @@ Perform every check before an artifact becomes immutable or a Fusion-changing ac
 4. Confirm prerequisite benefits configuration is ready through the selected workflow. An HTTP 403 from the conditional LOV check does not fail field validation; retain `unverified_forbidden` and continue independent checks. Require authoritative verification before live load if reference setup could not be verified.
 5. Build a versioned immutable DAT/archive, capture its checksum, and preflight it through `core.data-loader`. A source, target, object, operation, or artifact change requires a new preflight.
 
+## Delete Intent Gate
+
+Before preparing a delete artifact or previewing a supplied one, require explicit
+destructive intent for the exact target record, selected environment, and deletion
+scope. A clear user request covering those facts satisfies this intent gate;
+otherwise stop and ask the user to confirm the missing target or destructive
+scope. Do not infer intent from a supplied DAT, action code, or resolved identity.
+
+Retain the intent evidence with the task validation record and recheck it when
+the target, environment, or deletion scope changes. This gate adds no deletion
+capability beyond current metadata and does not authorize execution. Preserve
+`core.data-loader`'s approval for the exact immutable artifact immediately before
+submission; do not add a duplicate execution-approval prompt.
+
 ## HDL Operations and Approval Gates
 
 | Requested operation | HDL route | Control point |
@@ -216,6 +240,14 @@ Do not route CSV export work to `shared.setup-export.task-level-export` or CSV i
 - `load_diagnostic`
 - `skill_run_record`
 - `token_usage_record`
+
+## Loader Boolean Values
+
+For an included attribute declared by current loader metadata as Boolean or Flag,
+write true or Yes as `Y` and false or No as `N`; preserve `Y` or `N`; do not add an
+omitted attribute or change REST read values. Apply this rule within the task's
+declared Data Loader route, retaining task-specific input restrictions and
+required defaults.
 
 ## Implementation Notes
 

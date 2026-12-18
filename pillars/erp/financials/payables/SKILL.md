@@ -98,6 +98,10 @@ required_setup_tasks:
   - "AP_MANAGE_PAYABLES_PROFILE_OPTIONS"
   - "ORA_AP_MANAGE_PAYMENT_PROCESS_REQUEST_TEMPLATE"
   - "AP_MANAGE_PAYABLES_DESCRIPTIVE_FLEXFIELDS"
+  - "AP_MANAGE_PAYABLES_DOCUMENT_SEQUENCES"
+  - "AP_MANAGE_TAX_REGIONS"
+  - "ORA_MANAGE_PAYABLES_WORKFLOW_RULES"
+  - "ORA_MANAGE_PAYABLES_QUEUE_DEFINITIONS"
 applicability:
   industries:
     - "All"
@@ -145,6 +149,10 @@ setup planning, baseline exports, import order, and validation checks.
 15. [Manage Payables Profile Options](manage-payables-profile-options/SKILL.md) (`AP_MANAGE_PAYABLES_PROFILE_OPTIONS`)
 16. [Create Payment Process Request Templates](create-payment-process-request-templates/SKILL.md) (`ORA_AP_MANAGE_PAYMENT_PROCESS_REQUEST_TEMPLATE`)
 17. [Manage Payables Descriptive Flexfields](manage-payables-descriptive-flexfields/SKILL.md) (`AP_MANAGE_PAYABLES_DESCRIPTIVE_FLEXFIELDS`)
+18. [Manage Payables Document Sequences](manage-payables-document-sequences/SKILL.md) (`AP_MANAGE_PAYABLES_DOCUMENT_SEQUENCES`)
+19. [Manage Tax Regions](manage-tax-regions/SKILL.md) (`AP_MANAGE_TAX_REGIONS`)
+20. [Manage Payables Workflow Rules](manage-payables-workflow-rules/SKILL.md) (`ORA_MANAGE_PAYABLES_WORKFLOW_RULES`)
+21. [Manage User-Defined Rules for Payables](manage-user-defined-rules-for-payables/SKILL.md) (`ORA_MANAGE_PAYABLES_QUEUE_DEFINITIONS`)
 
 ## Common EBS Migration Rules
 

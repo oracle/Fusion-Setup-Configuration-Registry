@@ -108,6 +108,18 @@ Use this functional-area skill after HCM Tool scope is confirmed and the project
 
 1. [Configure Rules](configure-rules/SKILL.md) (`CUSTOM_CONFIGURE_RULES`)
 
+## Right-Hand Attribute Operands
+
+When a rule's right-hand operand is an attribute reference rather than a String literal or number, follow the same attribute-operand pattern as the left-hand side. Use the nested [Configure Rules guidance](configure-rules/SKILL.md#right-hand-attribute-operands) for operand classification, identifiers, type, expression text, and validation. Do not encode an attribute reference as quoted literal text. Preserve the existing condition-grouping, preview, approval, and verification gates.
+
+## Complex Conditions with Attributes and Constants
+
+Use [Configure Rules](configure-rules/SKILL.md#complex-condition-construction) to create or update conditions combining task payload attributes, String or numeric constants, and nested AND/OR groups. The generic contract is a condition tree with explicit group nodes, expression leaves, parent references, and links; changing expression text or leaf connectives alone is insufficient. Apply it to the exact target process and ruleset rather than copying PeopleProcessRule identifiers or business values. Verify operands and operator compatibility, preserve requested grouping and unrelated rule configuration, and retain complete-rule-file preview, approval, and read-back gates.
+
+## Date Comparison Conditions
+
+Apply [Configure Rules date guidance](configure-rules/SKILL.md#date-comparison-conditions) to every approval process supported by this workflow that exposes compatible task date attributes and the registered rule-file action. Resolve the process, ruleset, rule, attribute mapping, operator, and date from the current request and target metadata; none is fixed to a particular process or worked example. Use the generic direct-date write template `<resolved date attribute label> <supported date operator> <YYYY-MM-DD>`, typed Calendar metadata, and semantic read-back verification. Always normalize supported constant-first date comparisons to attribute-first form, swapping operands and reversing relational operators; equality and inequality retain their operator. Preserve grouping and disclose the equivalent normalized condition before a write. Do not replay nested Duration.compare/XMLDate functions on the affected writer. A new target does not require a prior successful date write for that exact process when its mappings/types and the shared action contract are confirmed. Preserve full-payload preview and approval gates.
+
 ## Inputs
 
 - `implementation_objective`

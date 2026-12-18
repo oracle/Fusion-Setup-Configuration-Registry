@@ -596,6 +596,8 @@ def validate_output_path(path_value: str, overwrite: bool) -> Path:
     path = Path(path_value).expanduser()
     if ".." in path.parts:
         raise ResolverError("Output must not contain parent-directory traversal.")
+    if PROJECTS_ROOT.is_symlink():
+        raise ResolverError("Project workspace root must not be a symbolic link.")
     path = path.absolute()
     projects_root = PROJECTS_ROOT.resolve()
     try:

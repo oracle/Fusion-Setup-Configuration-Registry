@@ -16,6 +16,13 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 
 # Content Subscribers
 
+## Task Sequence Planning
+
+Use the parent skill's [Local Task Sequence Fallback](references/local-task-sequence-fallback.md)
+before treating shared sequence discovery as a prerequisite. For this
+catalog-validated task, an empty or failed `tasksByFeature` lookup is a
+recorded planning diagnostic; continue with the declared local fallback.
+
 ## Setup Task Metadata
 
 - Task name: `Content Subscribers`
@@ -31,7 +38,11 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 
 `CSVExportImportSupportedFlag` is `Y` for this task, so route task setup data work through the relevant skills:
 
-1. Export task setup data with `shared.setup-export.task-level-export`.
+1. Export only when requested or required for template/payload construction,
+   through `shared.setup-export.task-level-export`. Do not export for duplicate
+   detection; apply [FSM existing-record policy](references/fsm-existing-record-policy.md)
+   before import and for detailed results. Existing records may continue with
+   normal immutable approval; removal is optional.
 2. Validate exported or prepared task setup data with `shared.validation.setup-data-validator`.
 3. Import setup task data with `core.data-loader`.
 

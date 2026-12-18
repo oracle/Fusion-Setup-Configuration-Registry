@@ -135,3 +135,33 @@ Include:
 Do not duplicate FSM CSV import REST mechanics in this skill. Keep offering code
 lookup here, and call `shared.setup-import.fsm-csv-import` for process creation,
 polling, process-log download, diagnostics, and artifact packaging.
+
+## Local safety and result contract
+
+Before submission, validate the original populated ZIP's archive integrity,
+metadata completion, exact entity scope and safe file path; templates and
+warning, error, or incomplete export packages are blocked. Confirm CSV task
+support is `Y`, prepare a writable output directory, and persist a dispatch
+record before POST. Save the returned process binding immediately.
+
+Only a recognized successful result returns exit 0. Missing or unknown result
+status returns 3 even when the process-completed flag is true; terminal errors
+return 4. Do not replay a POST after an authentication failure. Resume reads
+pin the original environment/origin, scope, and ZIP hash using the output
+directory's `process-<ProcessId>-binding.json`; missing or changed bindings
+block recovery. Polling deadlines are retained across a read-only authentication
+refresh. Existing output bytes are preserved on conflicts. Apply the shared
+[FSM prerequisites](../../setup-export/fsm-csv-export/references/prerequisites.md)
+for local preflight, evidence, and legacy-process reconciliation.
+
+For migration submissions, pass `--expected-sha256 <reviewed-zip-sha256>` to
+the entity wrapper so a file changed between review and submission is rejected
+before POST. Direct imports may also use this checksum pin.
+
+## Redaction
+
+Redact diagnostic summaries and logs before saving or sharing them. Never print
+or persist credentials, access/refresh tokens, token-cache contents, private keys,
+Authorization headers or full base64 ZIP payloads. Keep customer row values out
+of diagnostics; retain authorized setup packages only in the selected project's
+untracked export/artifact destinations.

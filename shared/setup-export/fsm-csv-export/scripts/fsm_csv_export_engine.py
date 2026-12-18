@@ -455,16 +455,6 @@ def download_result(
     return decode_file_content(raw_content), enclosure_name
 
 
-def preflight_export_destination(props, output_dir, exports_root):
-    """Validate branch export callers before authentication or job creation."""
-    environment = props.get("environment", "")
-    if not isinstance(environment, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", environment):
-        raise ValueError("Unsafe export environment identifier")
-    return validate_export_directory(
-        output_dir or exports_root, project_id=exports_root.parent.name,
-    )
-
-
 def write_export_artifact(
     props: dict[str, str],
     scope: ExportScope,

@@ -7,7 +7,7 @@ pillar: "HCM"
 type: "orchestration"
 execution_mode: "hybrid"
 owner_team: "HCM Benefits Configuration pillar team"
-version: "0.2.0"
+version: "0.2.1"
 inputs: ["implementation_objective", "project_context", "target_environment", "operation", "alert_codes"]
 outputs: ["validated_business_intent", "execution_preview", "execution_result", "verification_result"]
 depends_on: ["hcm.hcm-tool.alert-foundation"]
@@ -28,6 +28,23 @@ required_privileges:
 ---
 
 # Benefits Alerts
+
+## Purpose
+
+Enable or disable the 14 explicitly allowlisted existing Benefits alerts by
+validating business intent and delegating resolution, preview, approval,
+execution, and verification to Alert Foundation. Exclude alert creation,
+deletion, copying, delivery, and template changes.
+
+## Shared Benefits Knowledge
+
+For requirements, design or validation guidance, read the applicable checks in
+[Benefits base practices](../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/benefits-base-practices.md) and use the
+[Benefits reference index](../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/reference.md) for Oracle sources.
+Select practices relevant to this task; record findings with their IDs and
+supporting evidence in the task's existing output when applicable. Shared
+knowledge is advisory: retain this skill's implemented scope, validation,
+execution route and approval gates. Placeholder capabilities remain unsupported.
 
 ## Scope
 
@@ -55,6 +72,37 @@ For an explicit request for all Benefits alerts, expand to exactly this list and
 show the complete selection before approval. Otherwise ask for missing codes
 or the desired enable/disable operation; never infer a toggle from current state.
 Different desired states require separate validated selections.
+
+## Preflight Checks
+
+Apply the [error-handling guidelines](../../../../governance/error-handling-guidelines.md)
+through the provider workflow below. Complete these gates in order:
+
+1. Before any provider read, validate the implementation objective, project
+   context, exact target environment, and required operation and alert codes.
+   Run the local intake guard to reject malformed input, unsupported operations,
+   unknown fields, and empty, duplicate, or non-allowlisted selections. Run the
+   provider compatibility check and confirm provider contract-version consistency
+   before external access; a passing transport check alone is insufficient.
+2. Through Alert Foundation's declared route, validate environment identity,
+   session state, required roles, privileges, and scopes before mutation.
+   Require each code to resolve to exactly one existing alert with fresh state
+   and canonical identity. Have the provider validate its required metadata and
+   logical request shape, and confirm that evidence destinations are safe paths
+   within the selected project workspace and can persist required artifacts.
+3. Validate the entire selection before its first write. Distinguish preview
+   from live execution, report alerts already in the desired state as unchanged,
+   and require each provider-owned immutable preview to target the exact
+   environment and allowlisted parent and change only EnabledFlag. Present the
+   exact mutation and verification plan and obtain individual approval before
+   each write, as required by the provider workflow.
+
+If a gate fails, stop before the dependent provider call or write, classify the
+failure using the governance taxonomy, and preserve redacted provider diagnostic
+references and the recommended next action. Provider-owned durable diagnostics
+must identify status, stage, failure class, environment, and available artifact
+or external identifiers. Retain the failure and recovery rules below: no alternate
+execution route, automatic write retry, or automatic rollback is permitted.
 
 ## Provider workflow
 

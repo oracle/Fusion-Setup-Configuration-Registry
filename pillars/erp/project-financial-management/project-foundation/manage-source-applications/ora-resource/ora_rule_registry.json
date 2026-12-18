@@ -19,11 +19,11 @@
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Validate the full request, give the strong spaced-code nudge, resolve user decisions and DisplaySequence guidance, and retain DFF intent; block spaced-code DFF writes under this skill's spaced-code DFF hold before any creation; no writes",
+          "applies_when": "Validate the mutually exclusive standalone code read, lookup type update and code maintenance shapes. For code maintenance apply DisplaySequence guidance and retain DFF intent. Send valid requests to Apps Common Lookups for resource preflight at the selected handoff",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 42
+            "line": 45
           },
           "readiness": {
             "status": "ready",
@@ -44,11 +44,11 @@
             "SRCAPP.INPUT"
           ],
           "on_failure": "stop",
-          "applies_when": "Resolve per-new-row defaults without changing supplied values",
+          "applies_when": "Resolve per-new-row defaults without changing supplied values. For lookup type and standard code updates use only supplied values",
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 23
+            "line": 24
           },
           "readiness": {
             "status": "ready",
@@ -69,11 +69,11 @@
             "SRCAPP.DEFAULTS"
           ],
           "on_failure": "stop",
-          "applies_when": "Select declared route from resolved DFF intent and original record count before external work",
+          "applies_when": "Select the Apps Common Lookups lookup type or code operation and any DFF phase from the resolved request",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 43
+            "line": 46
           },
           "readiness": {
             "status": "ready",
@@ -94,11 +94,11 @@
             "SRCAPP.DEFAULTS"
           ],
           "on_failure": "stop",
-          "applies_when": "Resolve parent using resolve_source_application_parent",
+          "applies_when": "Delegate the Standard Lookup parent read to Apps Common Lookups using resolve_source_application_parent",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 32
+            "line": 51
           },
           "readiness": {
             "status": "ready",
@@ -113,17 +113,19 @@
           "execution_route": "fusion-rest",
           "transitions": {
             "resolved": "SRCAPP.DFF_META",
+            "read_verified": "SRCAPP.READ_VERIFIED",
+            "not_applicable": "SRCAPP.DFF_META",
             "issues": "SRCAPP.ISSUES"
           },
           "prerequisites": [
             "SRCAPP.PARENT"
           ],
           "on_failure": "stop",
-          "applies_when": "Inspect complete state using inspect_source_application_codes",
+          "applies_when": "Delegate Standard Lookup code reads to Apps Common Lookups using inspect_source_application_codes and assess the complete task baseline. For a standalone code read verify the item through read_source_application_code_item. For update_lookup_type record not_applicable and retain the resolved parent",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 33
+            "line": 52
           },
           "readiness": {
             "status": "ready",
@@ -137,19 +139,19 @@
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
-            "resolved": "SRCAPP.PACKAGE",
-            "not_applicable": "SRCAPP.PACKAGE",
+            "resolved": "SRCAPP.DEPENDENCIES",
+            "not_applicable": "SRCAPP.DEPENDENCIES",
             "issues": "SRCAPP.ISSUES"
           },
           "prerequisites": [
             "SRCAPP.STATE"
           ],
           "on_failure": "stop",
-          "applies_when": "If DFF intent exists resolve inspect_source_application_dff_metadata then run the offline planner against the owning input contract before preparation; otherwise record not_applicable with no metadata request",
+          "applies_when": "Resolve deployed metadata for any absent code or explicit DFF intent; otherwise record not_applicable. Run the offline planner against the complete applicable target evidence. For update_lookup_type use the target-bound parent alone",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 34
+            "line": 53
           },
           "readiness": {
             "status": "ready",
@@ -157,25 +159,21 @@
           }
         },
         {
-          "id": "SRCAPP.PACKAGE",
-          "node_type": "step",
+          "id": "SRCAPP.READ_VERIFIED",
+          "node_type": "terminal",
           "sequence": 45,
-          "action_type": "reference_lookup",
-          "execution_route": "fusion-rest",
-          "transitions": {
-            "resolved": "SRCAPP.DEPENDENCIES",
-            "not_applicable": "SRCAPP.DEPENDENCIES",
-            "issues": "SRCAPP.ISSUES"
-          },
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
           "prerequisites": [
-            "SRCAPP.DFF_META"
+            "SRCAPP.STATE"
           ],
           "on_failure": "stop",
-          "applies_when": "Inspect original package or captured sources using inspect_source_application_package only for FSM creation; REST-only or all-existing work records not_applicable without exports",
+          "applies_when": "Return ITEM_READ_VERIFIED and the saved standard fields from the independently verified item GET",
           "source": {
-            "file": "ora_reference_lookups.md",
+            "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 35
+            "line": 57
           },
           "readiness": {
             "status": "ready",
@@ -193,7 +191,7 @@
             "missing": "SRCAPP.ISSUES"
           },
           "prerequisites": [
-            "SRCAPP.PACKAGE"
+            "SRCAPP.DFF_META"
           ],
           "on_failure": "stop",
           "applies_when": "Evaluate required resolver outputs and selected workflow prerequisites without creating prerequisites",
@@ -222,11 +220,11 @@
             "SRCAPP.DEPENDENCIES"
           ],
           "on_failure": "stop",
-          "applies_when": "Apply policy to the whole batch and classify no-ops before preview",
+          "applies_when": "Apply scope and preservation policy and classify exact lookup type or code no-ops. For ordinary creates retain one approval for the exact batch and recheck each code before submission. Before a DFF continuation use the active approval fingerprint and verify all approved saved base codes",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 66
+            "line": 57
           },
           "readiness": {
             "status": "ready",
@@ -247,11 +245,11 @@
             "SRCAPP.DESIGN"
           ],
           "on_failure": "stop",
-          "applies_when": "Require selected phase prerequisites: native source mapping only for FSM; deployed DFF evidence for REST. Return a proposal only; later exact runtime approval remains required by the selected owner",
+          "applies_when": "Return the Standard Lookup REST proposal from complete target-bound evidence. Use the live parent snapshot for a lookup type update, the live code snapshot for a standard code update, or the expanded lookup response for a DFF PATCH. Apps Common Lookups owns preflight and approval before execution",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 61
+            "line": 58
           },
           "readiness": {
             "status": "ready",
@@ -269,11 +267,11 @@
             "SRCAPP.PREVIEW"
           ],
           "on_failure": "stop",
-          "applies_when": "Return VALIDATED_FOR_PREVIEW; no import or business completion",
+          "applies_when": "Return VALIDATED_FOR_PREVIEW. Business completion requires saved-state verification",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 62
+            "line": 59
           },
           "readiness": {
             "status": "ready",
@@ -295,7 +293,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 63
+            "line": 60
           },
           "readiness": {
             "status": "ready",
@@ -315,7 +313,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 64
+            "line": 61
           },
           "readiness": {
             "status": "ready",

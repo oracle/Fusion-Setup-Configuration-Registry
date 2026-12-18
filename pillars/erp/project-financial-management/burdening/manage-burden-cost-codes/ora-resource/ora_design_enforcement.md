@@ -64,7 +64,7 @@ Development acceptance of update preservation is recorded separately under
 noship; prior create evidence cannot establish that coverage. Runtime business
 verification uses terminal status, row errors and independent populated-export
 comparison.
-An active Run Book, complete native package and current session approval remain
+An active Run Book, complete native package and the installed Loader's artifact-specific approval remain
 mandatory regardless of rule readiness.
 
 ## Date transition capability

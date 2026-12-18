@@ -1,0 +1,209 @@
+{
+  "version": 1,
+  "source": "Product-owner supplied Learning REST availability. Minimums refer to FA pod application releases, not REST path versions.",
+  "default_minimum_release": "26.10",
+  "rest_minimum_releases": {
+    "learningProviderConfigurations": "27.04",
+    "learningConfigurations": "27.01",
+    "learningAccessGroups": "27.01"
+  },
+  "skills": [
+    {
+      "skill_id": "hcm.learning-management",
+      "name": "Learning Management",
+      "manifest": "SKILL.md",
+      "rest_resources": []
+    },
+    {
+      "skill_id": "hcm.learning-management.external-providers",
+      "name": "External Providers Implementation Guidance",
+      "manifest": "external-providers/SKILL.md",
+      "rest_resources": [
+        "learningProviderConfigurations"
+      ]
+    },
+    {
+      "skill_id": "hcm.learning-management.learning-assignment",
+      "name": "Learning Assignment Implementation Guidance",
+      "manifest": "learning-assignment/SKILL.md",
+      "rest_resources": []
+    },
+    {
+      "skill_id": "hcm.learning-management.learning-assignment.learning-assignment-profiles",
+      "name": "Learning Assignment Profiles Setup Task Guidance",
+      "manifest": "learning-assignment/learning-assignment-profiles/SKILL.md",
+      "rest_resources": [
+        "learningAssignmentProfiles"
+      ]
+    },
+    {
+      "skill_id": "hcm.learning-management.learning-assignment.learning-records",
+      "name": "Learning Records Setup Task Guidance",
+      "manifest": "learning-assignment/learning-records/SKILL.md",
+      "rest_resources": []
+    },
+    {
+      "skill_id": "hcm.learning-management.learning-audience",
+      "name": "Learning Audience Implementation Guidance",
+      "manifest": "learning-audience/SKILL.md",
+      "rest_resources": []
+    },
+    {
+      "skill_id": "hcm.learning-management.learning-catalog",
+      "name": "Learning Catalog Implementation Guidance",
+      "manifest": "learning-catalog/SKILL.md",
+      "rest_resources": []
+    },
+    {
+      "skill_id": "hcm.learning-management.learning-catalog.manage-catalog-administration-profiles",
+      "name": "manage-catalog-administration-profiles",
+      "manifest": "learning-catalog/manage-catalog-administration-profiles/SKILL.md",
+      "rest_resources": [
+        "learningCatalogProfiles"
+      ]
+    },
+    {
+      "skill_id": "hcm.learning-management.learning-catalog.manage-categories",
+      "name": "Manage Categories Setup Task Guidance",
+      "manifest": "learning-catalog/manage-categories/SKILL.md",
+      "rest_resources": [
+        "learningCommunities"
+      ]
+    },
+    {
+      "skill_id": "hcm.learning-management.learning-catalog.manage-courses",
+      "name": "Manage Courses Setup Task Guidance",
+      "manifest": "learning-catalog/manage-courses/SKILL.md",
+      "rest_resources": [
+        "learningCourses",
+        "learningItemAudiences"
+      ]
+    },
+    {
+      "skill_id": "hcm.learning-management.learning-catalog.manage-events",
+      "name": "Manage Events Setup Task Guidance",
+      "manifest": "learning-catalog/manage-events/SKILL.md",
+      "rest_resources": [
+        "learningEvents"
+      ]
+    },
+    {
+      "skill_id": "hcm.learning-management.learning-catalog.manage-learning-paths",
+      "name": "Manage Learning Paths Setup Task Guidance",
+      "manifest": "learning-catalog/manage-learning-paths/SKILL.md",
+      "rest_resources": [
+        "learningPaths",
+        "learningItemAudiences"
+      ]
+    },
+    {
+      "skill_id": "hcm.learning-management.learning-catalog.manage-official-communities",
+      "name": "Manage Official Communities Setup Task Guidance",
+      "manifest": "learning-catalog/manage-official-communities/SKILL.md",
+      "rest_resources": [
+        "learningCommunities"
+      ]
+    },
+    {
+      "skill_id": "hcm.learning-management.learning-catalog.manage-self-paced-learning",
+      "name": "Manage Self-Paced Learning Setup Task Guidance",
+      "manifest": "learning-catalog/manage-self-paced-learning/SKILL.md",
+      "rest_resources": [
+        "learningSelfPacedItems",
+        "learningItemAudiences"
+      ]
+    },
+    {
+      "skill_id": "hcm.learning-management.learning-catalog.manage-topics",
+      "name": "Manage Topics Setup Task Guidance",
+      "manifest": "learning-catalog/manage-topics/SKILL.md",
+      "rest_resources": [
+        "learningCommunities"
+      ]
+    },
+    {
+      "skill_id": "hcm.learning-management.learning-configurations",
+      "name": "Learning Configurations Implementation Guidance",
+      "manifest": "learning-configurations/SKILL.md",
+      "rest_resources": [
+        "learningConfigurations"
+      ]
+    },
+    {
+      "skill_id": "hcm.learning-management.learning-configurations.configure-background-processing",
+      "name": "Configure Background Processing",
+      "manifest": "learning-configurations/configure-background-processing/SKILL.md",
+      "rest_resources": [
+        "learningConfigurations"
+      ]
+    },
+    {
+      "skill_id": "hcm.learning-management.learning-configurations.configure-learning-defaults",
+      "name": "Configure Learning Defaults",
+      "manifest": "learning-configurations/configure-learning-defaults/SKILL.md",
+      "rest_resources": [
+        "learningConfigurations"
+      ]
+    },
+    {
+      "skill_id": "hcm.learning-management.learning-management-common",
+      "name": "Learning Management Common Implementation Guidance",
+      "manifest": "learning-management-common/SKILL.md",
+      "rest_resources": []
+    },
+    {
+      "skill_id": "hcm.learning-management.learning-resources",
+      "name": "Learning Resources Implementation Guidance",
+      "manifest": "learning-resources/SKILL.md",
+      "rest_resources": []
+    },
+    {
+      "skill_id": "hcm.learning-management.learning-resources.manage-classrooms",
+      "name": "Manage Classrooms Setup Task Guidance",
+      "manifest": "learning-resources/manage-classrooms/SKILL.md",
+      "rest_resources": [
+        "learningClassrooms"
+      ]
+    },
+    {
+      "skill_id": "hcm.learning-management.learning-resources.manage-instructors",
+      "name": "Manage Instructors Setup Task Guidance",
+      "manifest": "learning-resources/manage-instructors/SKILL.md",
+      "rest_resources": [
+        "learningInstructors"
+      ]
+    },
+    {
+      "skill_id": "hcm.learning-management.learning-resources.manage-training-suppliers",
+      "name": "Manage Training Suppliers Setup Task Guidance",
+      "manifest": "learning-resources/manage-training-suppliers/SKILL.md",
+      "rest_resources": [
+        "learningTrainingSuppliers"
+      ]
+    },
+    {
+      "skill_id": "hcm.learning-management.recommendations",
+      "name": "Recommendations Implementation Guidance",
+      "manifest": "recommendations/SKILL.md",
+      "rest_resources": []
+    },
+    {
+      "skill_id": "hcm.learning-management.recommendations.manage-recommendation-profiles",
+      "name": "Manage Recommendation Profiles Setup Task Guidance",
+      "manifest": "recommendations/manage-recommendation-profiles/SKILL.md",
+      "rest_resources": [
+        "wlfRecommendationProfiles"
+      ]
+    }
+  ],
+  "additional_capabilities": [
+    {
+      "name": "Access Groups",
+      "skill_id": null,
+      "manifest": null,
+      "rest_resources": [
+        "learningAccessGroups"
+      ]
+    }
+  ]
+}

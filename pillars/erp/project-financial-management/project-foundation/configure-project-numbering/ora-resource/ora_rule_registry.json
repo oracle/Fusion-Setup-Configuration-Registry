@@ -1,0 +1,255 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_PJF_CONFIGURE_PROJECT_NUMBERING",
+      "task_name": "Configure Project Numbering",
+      "start_node": "PJN.INPUT",
+      "nodes": [
+        {
+          "id": "PJN.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJN.FRAMEWORK",
+            "issues": "PJN.ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every numbering request; retain row identity and input presence",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJN.FRAMEWORK",
+          "node_type": "step",
+          "sequence": 15,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJN.LOOKUPS",
+            "issues": "PJN.ISSUES"
+          },
+          "prerequisites": [
+            "PJN.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run resolve_numbering_fscm_framework before native acquisition or FSCM business reads and resolve_numbering_hcm_framework when Project Unit or Business Unit reference reads are required. Bind the export default and explicit lookup-header policies to their own family, target/profile and acquisition phase. Failed or incomplete qualification stops before dependent acquisition",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 166
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJN.LOOKUPS",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJN.DEPENDENCIES",
+            "issues": "PJN.ISSUES"
+          },
+          "prerequisites": [
+            "PJN.FRAMEWORK"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require the applicable qualified framework receipts, inspect the declared native evidence, then resolve required determinant identities and applicable reads with their explicit family headers. Supplemental candidate deferral is resolved with an explicit disposition; required missing/ambiguous evidence returns issues",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 167
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJN.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "PJN.DEFAULTS",
+            "issues": "PJN.ISSUES"
+          },
+          "prerequisites": [
+            "PJN.LOOKUPS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require all applicable mandatory dependency evidence. Only the supplemental candidate check can have the explicit PJN-POL-001 deferred disposition; preserve distinct reference outcomes",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 38
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJN.DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "PJN.DESIGN",
+            "issues": "PJN.ISSUES"
+          },
+          "prerequisites": [
+            "PJN.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply documented business-to-code mappings and omitted-value preservation only after complete baseline resolution",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 33
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJN.DESIGN",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "PJN.GATE",
+            "issues": "PJN.ISSUES"
+          },
+          "prerequisites": [
+            "PJN.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate the intended final business state and all applicable operation, conflict and preservation gates",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 53
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJN.GATE",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PJN.PROPOSAL_READY",
+            "already_matches": "PJN.ALREADY_MATCHES",
+            "issues": "PJN.ISSUES"
+          },
+          "prerequisites": [
+            "PJN.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require all mandatory current task-rule evidence and supported selected-operation scope, including current explicit downstream-impact confirmation for an actual parent change. Pending/declined/held/stale confirmation returns issues. Only PJN-POL-001 supplemental candidate deferral is nonblocking and must be disclosed. Ready is a proposal for the owning Loader workflow only",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 68
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJN.PROPOSAL_READY",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJN.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Qualified create/update proposal only; Loader preparation, approval and submission remain separate",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 69
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJN.ALREADY_MATCHES",
+          "node_type": "terminal",
+          "sequence": 71,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJN.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Fresh complete requested state already matches; no import proposal or business write",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 70
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJN.ISSUES",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return accumulated task-specific issues with dependent Not assessed results and safe next actions; no business write",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 71
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

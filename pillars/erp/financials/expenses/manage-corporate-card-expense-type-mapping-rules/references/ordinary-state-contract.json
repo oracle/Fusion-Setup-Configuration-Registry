@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "card-mapping-ordinary-preservation-contract-v1",
+  "primaryFields": {"EXM_MAP_TYPE": ["DefaultLookupCode"], "ORA_EXM_MAP_CODE": ["ToLookupCode"]},
+  "root": {"entity": "EXM_MAP_TYPE", "keyFields": ["FromLookupType", "MapTypeCode"]},
+  "related": {"entity": "EXM_MAP_TYPE_TRANSLATION", "keyFields": ["EXM_MAP_TYPE.FromLookupType", "EXM_MAP_TYPE.MapTypeCode", "Language"], "fields": ["Description", "SourceLang"]},
+  "mode": "preserve-existing-translations",
+  "writeOrder": "root-before-related",
+  "relatedSetters": "literal-nontranslatable",
+  "publicValidation": {"entrypoint": "scripts/fsm_task_adapter.py", "command": "validate-ordinary-state", "requiredArguments": ["baseline", "blueprint"], "proofSchema": "card-mapping-public-ordinary-proof-v1", "stateKey": "ordinaryState"},
+  "sourceIds": ["SRC-FW-OA", "SRC-FW-CSV", "SRC-FW-IDENTITY", "SRC-CODE-07", "SRC-CODE-09", "SRC-CODE-11", "SRC-CODE-12", "SRC-CODE-21"],
+  "qualification": "LOCAL_STAGED_PROPOSAL_PENDING_INDEPENDENT_SOURCE_AND_RUNTIME_REVIEW"
+}

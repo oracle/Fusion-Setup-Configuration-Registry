@@ -91,6 +91,13 @@ integrations, reporting, or environment setup:
 4. Ask A-Team/core to resolve ownership if two pillars require different
    behavior for the same shared object.
 
+Pillar developers may change files under `pillars/`, `shared/`, and
+`knowledge/product-guidance/`. Both MR auditors flag each changed path outside
+these folders as MAJOR with action: **Reach out to the framework team to approve
+it.** This includes deletions and both sides of renames/copies. The check runs
+for every MR because Git intake does not establish contributor roles; a finding
+requests framework review and does not grant approval.
+
 ## Framework Contributions
 
 Contributions outside pillar-owned areas should be coordinated with the A-Team

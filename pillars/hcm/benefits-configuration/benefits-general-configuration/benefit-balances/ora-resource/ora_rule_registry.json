@@ -5,8 +5,31 @@
     {
       "task_code": "BEN_MANAGE_BENEFIT_BALANCE",
       "task_name": "Benefit Balances",
-      "start_node": "BEN_BAL.VALIDATE_REQUEST",
+      "start_node": "BEN_BAL.DEFAULT_START_DATE",
       "nodes": [
+        {
+          "id": "BEN_BAL.DEFAULT_START_DATE",
+          "node_type": "step",
+          "sequence": 5,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "defaulted": "BEN_BAL.VALIDATE_REQUEST",
+            "invalid": "BEN_BAL.HANDLE_ISSUE"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Default omitted EffectiveStartDate to today in the user's timezone for Create, Update, Correction, End date, and Delete (ZAP), without confirmation before validation or lookups; retain start-date context without adding RangeStartDate to End date or ZAP effectiveOf; preserve supplied valid dates, reject invalid or ambiguous supplied dates, and reuse the resolved date for each row",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 50
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
         {
           "id": "BEN_BAL.VALIDATE_REQUEST",
           "node_type": "decision",
@@ -17,13 +40,15 @@
             "valid": "BEN_BAL.CHECK_READINESS",
             "invalid": "BEN_BAL.HANDLE_ISSUE"
           },
-          "prerequisites": [],
+          "prerequisites": [
+            "BEN_BAL.DEFAULT_START_DATE"
+          ],
           "on_failure": "stop",
-          "applies_when": "Validate operation, object, artifact, target context, record prerequisites, per-section date-effectivity and effectiveOf availability, and unsupported CSV routing",
+          "applies_when": "Ignore the DateEffectivity metadata property; reject DELETE_CHANGES; apply the CurrencyName, BalanceUsageMeaning, NonMonetaryUnitsMeaning, and LegalEmployerName optional-field overrides even when live metadata marks them mandatory; validate the resolved EffectiveStartDate, operation, object, artifact, target context, record prerequisites, identity selector presence and current-schema keys for Update, Correction, End date, and Delete (ZAP); mandatory REST identity validation follows readiness, per-section effectiveOf availability and unsupported CSV routing",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 40
+            "line": 45
           },
           "readiness": {
             "status": "ready",
@@ -33,11 +58,11 @@
         {
           "id": "BEN_BAL.CHECK_READINESS",
           "node_type": "decision",
-          "sequence": 20,
+          "sequence": 18,
           "action_type": "resolve_dependency",
           "execution_route": "local",
           "transitions": {
-            "ready": "BEN_BAL.LOOKUP_USAGE",
+            "ready": "BEN_BAL.LOOKUP_IDENTITY",
             "missing": "BEN_BAL.HANDLE_ISSUE"
           },
           "prerequisites": [
@@ -48,7 +73,35 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 37
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_BAL.LOOKUP_IDENTITY",
+          "node_type": "decision",
+          "sequence": 19,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "matched": "BEN_BAL.LOOKUP_USAGE",
+            "skipped": "BEN_BAL.LOOKUP_USAGE",
+            "invalid": "BEN_BAL.HANDLE_ISSUE",
+            "ambiguous": "BEN_BAL.HANDLE_ISSUE",
+            "unverified": "BEN_BAL.HANDLE_ISSUE"
+          },
+          "prerequisites": [
+            "BEN_BAL.CHECK_READINESS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run resolve_benefit_balance_identity for Update, Correction (Correct), End date, and Delete (ZAP) as of resolved EffectiveStartDate; exactly match BenefitBalanceId only when supplied, otherwise BenefitBalanceName; skip only Create and Read/verify",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 94
           },
           "readiness": {
             "status": "ready",
@@ -60,7 +113,7 @@
           "node_type": "decision",
           "sequence": 21,
           "action_type": "reference_lookup",
-          "execution_route": "core.fusion-api.rest-api-client",
+          "execution_route": "fusion-rest",
           "transitions": {
             "matched": "BEN_BAL.LOOKUP_UNITS",
             "skipped": "BEN_BAL.LOOKUP_UNITS",
@@ -68,14 +121,14 @@
             "invalid": "BEN_BAL.HANDLE_ISSUE"
           },
           "prerequisites": [
-            "BEN_BAL.CHECK_READINESS"
+            "BEN_BAL.LOOKUP_IDENTITY"
           ],
           "on_failure": "continue",
           "applies_when": "Validate supplied BalanceUsageMeaning through BEN_BNFTS_BAL_USG; 403 records unverified_forbidden",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 50
+            "line": 95
           },
           "readiness": {
             "status": "ready",
@@ -87,7 +140,7 @@
           "node_type": "decision",
           "sequence": 22,
           "action_type": "reference_lookup",
-          "execution_route": "core.fusion-api.rest-api-client",
+          "execution_route": "fusion-rest",
           "transitions": {
             "matched": "BEN_BAL.LOOKUP_LEGAL_EMPLOYER",
             "skipped": "BEN_BAL.LOOKUP_LEGAL_EMPLOYER",
@@ -102,7 +155,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 51
+            "line": 96
           },
           "readiness": {
             "status": "ready",
@@ -114,7 +167,7 @@
           "node_type": "decision",
           "sequence": 23,
           "action_type": "reference_lookup",
-          "execution_route": "core.fusion-api.rest-api-client",
+          "execution_route": "fusion-rest",
           "transitions": {
             "matched": "BEN_BAL.LOOKUP_CURRENCY",
             "skipped": "BEN_BAL.LOOKUP_CURRENCY",
@@ -129,7 +182,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 52
+            "line": 97
           },
           "readiness": {
             "status": "ready",
@@ -141,7 +194,7 @@
           "node_type": "decision",
           "sequence": 24,
           "action_type": "reference_lookup",
-          "execution_route": "core.fusion-api.rest-api-client",
+          "execution_route": "fusion-rest",
           "transitions": {
             "matched": "BEN_BAL.DERIVE_EFFECTIVE_OF",
             "skipped": "BEN_BAL.DERIVE_EFFECTIVE_OF",
@@ -156,7 +209,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 53
+            "line": 98
           },
           "readiness": {
             "status": "ready",
@@ -177,11 +230,11 @@
             "BEN_BAL.LOOKUP_CURRENCY"
           ],
           "on_failure": "stop",
-          "applies_when": "Default an omitted supported Create, Update, or Correction EffectiveEndDate to 4712/12/31; derive and verify YYYY-MM-DD effectiveOf per supported row and omit it from unsupported sections",
+          "applies_when": "Ignore any supplied Create EffectiveEndDate before validation, notify the user, and proceed with end of time; default supported Create rows and omitted Update or Correction EffectiveEndDate to 4712/12/31; derive and verify YYYY-MM-DD effectiveOf per supported row and omit it from unsupported sections",
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 49
+            "line": 51
           },
           "readiness": {
             "status": "ready",
@@ -195,18 +248,150 @@
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
-            "compliant": "BEN_BAL.GATE_EXECUTION",
+            "compliant": "BEN_BAL.LOOKUP_NAME",
             "blocked": "BEN_BAL.HANDLE_ISSUE"
           },
           "prerequisites": [
             "BEN_BAL.DERIVE_EFFECTIVE_OF"
           ],
           "on_failure": "stop",
-          "applies_when": "Enforce object scope, current schema, identities, prerequisites, and mutation approval",
+          "applies_when": "Reject DELETE_CHANGES and enforce the four task-specific optional-field overrides, object scope, current schema, identities, and prerequisites; leave name uniqueness advisory and mutation approval to core.data-loader",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 35
+            "line": 93
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_BAL.LOOKUP_NAME",
+          "node_type": "decision",
+          "sequence": 31,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "checked": "BEN_BAL.REVIEW_NAME",
+            "unverified": "BEN_BAL.REVIEW_NAME",
+            "skipped": "BEN_BAL.REVIEW_NAME"
+          },
+          "prerequisites": [
+            "BEN_BAL.ENFORCE_DESIGN"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Run resolve_benefit_balance_name for Create or explicit rename and supported candidates as of the resolved start date; skip other operations and disclose unavailable advisory evidence",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 99
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_BAL.REVIEW_NAME",
+          "node_type": "decision",
+          "sequence": 32,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "clear": "BEN_BAL.RECHECK_DECISION",
+            "apply": "BEN_BAL.RECHECK_DECISION",
+            "keep": "BEN_BAL.RECHECK_DECISION",
+            "skip": "BEN_BAL.RECHECK_DECISION",
+            "pending": "BEN_BAL.HANDLE_ISSUE"
+          },
+          "prerequisites": [
+            "BEN_BAL.LOOKUP_NAME"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate input and application name uniqueness for Create or explicit rename as of the resolved start date; display the Recommendation Presentation Contract and record the exact proposal and decision; clear only when no recommendation applies or fails",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 94
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_BAL.RECHECK_DECISION",
+          "node_type": "decision",
+          "sequence": 33,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "BEN_BAL.REFRESH_NAME",
+            "invalid": "BEN_BAL.HANDLE_ISSUE"
+          },
+          "prerequisites": [
+            "BEN_BAL.REVIEW_NAME"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Stage only exact displayed selected Apply BenefitBalanceName values and revalidate changed shape, length, current-schema keys, date context, and artifact integrity; rebuild changed immutable DAT for loader validation; Keep as configured and Skip preserve submitted values; input uniqueness remains advisory and the next lookup rechecks application uniqueness",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 46
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_BAL.REFRESH_NAME",
+          "node_type": "decision",
+          "sequence": 34,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "checked": "BEN_BAL.FINAL_WARNINGS",
+            "unverified": "BEN_BAL.FINAL_WARNINGS",
+            "unchanged": "BEN_BAL.FINAL_WARNINGS",
+            "skipped": "BEN_BAL.FINAL_WARNINGS"
+          },
+          "prerequisites": [
+            "BEN_BAL.RECHECK_DECISION"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Recheck resolve_benefit_balance_name after Apply changes names or context or evidence is stale; retain unchanged evidence only while current for the same start date; skip inapplicable operations",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 100
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_BAL.FINAL_WARNINGS",
+          "node_type": "decision",
+          "sequence": 35,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "clear": "BEN_BAL.GATE_EXECUTION",
+            "acknowledged": "BEN_BAL.GATE_EXECUTION",
+            "pending": "BEN_BAL.HANDLE_ISSUE"
+          },
+          "prerequisites": [
+            "BEN_BAL.REFRESH_NAME"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate final input and application uniqueness after revalidation; show only unacknowledged final evidence and accept explicit acknowledgement of remaining best-practice failures before loader preview; another Apply starts a new persisted validation pass",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 95
           },
           "readiness": {
             "status": "ready",
@@ -224,14 +409,14 @@
             "blocked": "BEN_BAL.HANDLE_ISSUE"
           },
           "prerequisites": [
-            "BEN_BAL.ENFORCE_DESIGN"
+            "BEN_BAL.FINAL_WARNINGS"
           ],
           "on_failure": "stop",
-          "applies_when": "Confirm current approval is bound to the validated artifact, target, and operation",
+          "applies_when": "Complete recommendation decisions, revalidation, and final warning acknowledgement before core.data-loader preview; hand off final artifact, target, operation, and safe evidence references; only Core Data Loader obtains its separate approval bound to the exact artifact before upload or initiation; recommendation decisions do not grant mutation approval",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 52
+            "line": 55
           },
           "readiness": {
             "status": "ready",
@@ -253,7 +438,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 53
+            "line": 56
           },
           "readiness": {
             "status": "ready",
@@ -275,7 +460,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 54
+            "line": 57
           },
           "readiness": {
             "status": "ready",
@@ -295,7 +480,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 55
+            "line": 58
           },
           "readiness": {
             "status": "ready",

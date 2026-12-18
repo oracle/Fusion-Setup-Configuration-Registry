@@ -19,11 +19,11 @@
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "A Performance Templates REST request is evaluated",
+          "applies_when": "A Performance Templates setup request is evaluated; reject REST writes and route creation/updates to FSM",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 190
+            "line": 322
           },
           "readiness": {
             "status": "ready",
@@ -44,11 +44,11 @@
             "PT.VALIDATE_REST_INPUT"
           ],
           "on_failure": "stop",
-          "applies_when": "A REST request is evaluated",
+          "applies_when": "Read-only REST metadata is required for setup validation",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 62
+            "line": 147
           },
           "readiness": {
             "status": "ready",
@@ -62,8 +62,8 @@
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
-            "found": "PT.RESOLVE_REST_DEPENDENCIES",
-            "not_required": "PT.RESOLVE_REST_DEPENDENCIES",
+            "found": "PT.READ_DEPENDENCY_REFERENCES",
+            "not_required": "PT.READ_DEPENDENCY_REFERENCES",
             "not_found": "RETURN_ISSUES"
           },
           "prerequisites": [
@@ -74,7 +74,33 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 63
+            "line": 148
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PT.READ_DEPENDENCY_REFERENCES",
+          "node_type": "decision",
+          "sequence": 35,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PT.RESOLVE_REST_DEPENDENCIES",
+            "missing": "PT.RESOLVE_REST_DEPENDENCIES",
+            "blocked": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PT.READ_EXISTING_TEMPLATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve every applicable supplied, inherited, defaulted or changed reference and feature input through this file; record not_required for unrelated branches. Only a complete successful lookup can report missing.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 149
           },
           "readiness": {
             "status": "ready",
@@ -88,18 +114,103 @@
           "action_type": "resolve_dependency",
           "execution_route": "local",
           "transitions": {
-            "ready": "PT.APPLY_PAYLOAD_DEFAULTS",
+            "ready": "PT.PREFLIGHT_GENERAL_PROCESS",
+            "missing": "PT.PREREQUISITE_HANDOFF",
             "blocked": "RETURN_ISSUES"
           },
           "prerequisites": [
-            "PT.READ_EXISTING_TEMPLATE"
+            "PT.READ_DEPENDENCY_REFERENCES"
           ],
           "on_failure": "stop",
-          "applies_when": "Create, update, delete, or child operation; require parent state only for an existing parent",
+          "applies_when": "Classify every applicable dependency after fresh lookup evidence; missing returns a handoff only for verified absence and a supported owner. Ambiguity, failed reads and unsupported providers are blocked. Parent state is required only for an existing parent",
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 59
+            "line": 116
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PT.PREFLIGHT_GENERAL_PROCESS",
+          "node_type": "decision",
+          "sequence": 45,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "PT.PREFLIGHT_SECTIONS_CONTENT",
+            "no_change": "PT.PREFLIGHT_SECTIONS_CONTENT",
+            "not_required": "PT.PREFLIGHT_SECTIONS_CONTENT",
+            "blocked": "RETURN_ISSUES",
+            "needs_verification": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PT.RESOLVE_REST_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "General/Process create or update: run scripts/validate_general_process.py using fresh current state, requested changes and resolved context; stop on nonzero exit. Other tabs/read-only requests record not_required. Preserve existing full-task validation and approvals",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 349
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PT.PREFLIGHT_SECTIONS_CONTENT",
+          "node_type": "decision",
+          "sequence": 46,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "PT.PREFLIGHT_PERIODS",
+            "no_change": "PT.PREFLIGHT_PERIODS",
+            "not_required": "PT.PREFLIGHT_PERIODS",
+            "blocked": "RETURN_ISSUES",
+            "needs_verification": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PT.PREFLIGHT_GENERAL_PROCESS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Sections/Content create or update: run scripts/validate_sections_content.py using fresh current state, requested changes and resolved context; stop on nonzero exit. Other tabs/read-only requests record not_required. Never infer that this tab's no_change means the entire request has no changes",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 350
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PT.PREFLIGHT_PERIODS",
+          "node_type": "decision",
+          "sequence": 47,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "PT.APPLY_PAYLOAD_DEFAULTS",
+            "no_change": "PT.APPLY_PAYLOAD_DEFAULTS",
+            "not_required": "PT.APPLY_PAYLOAD_DEFAULTS",
+            "blocked": "RETURN_ISSUES",
+            "needs_verification": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PT.PREFLIGHT_SECTIONS_CONTENT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Periods create/update or parent date/type changes affecting periods: run scripts/validate_periods.py with fresh period state and resolved context; stop on nonzero exit. Other tabs/read-only requests record not_required. Materialize reported default/dependent impacts through the existing defaulting gate, validate the final archive, and never interpret tab no_change as whole-request completion",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 351
           },
           "readiness": {
             "status": "ready",
@@ -116,14 +227,14 @@
             "applied": "PT.ENFORCE_DEPENDENT_FIELD_INVARIANTS"
           },
           "prerequisites": [
-            "PT.RESOLVE_REST_DEPENDENCIES"
+            "PT.PREFLIGHT_PERIODS"
           ],
           "on_failure": "stop",
-          "applies_when": "Create or change a template or child; preserve omitted PATCH fields and record no applicable defaults for delete",
+          "applies_when": "Create or change a template or child; preserve existing values and complete FSM lineage; unsupported deletion stops",
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 158
+            "line": 300
           },
           "readiness": {
             "status": "ready",
@@ -148,7 +259,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 52
+            "line": 352
           },
           "readiness": {
             "status": "ready",
@@ -173,7 +284,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 53
+            "line": 353
           },
           "readiness": {
             "status": "ready",
@@ -194,11 +305,11 @@
             "PT.ENFORCE_REST_DESIGN"
           ],
           "on_failure": "stop",
-          "applies_when": "A mutation is requested after all validation and design gates pass",
+          "applies_when": "Final FSM archive passes validation and the core.data-loader workflow owns approval; REST writes remain blocked",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 52
+            "line": 62
           },
           "readiness": {
             "status": "ready",
@@ -218,7 +329,29 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 53
+            "line": 63
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PT.PREREQUISITE_HANDOFF",
+          "node_type": "terminal",
+          "sequence": 95,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PT.RESOLVE_REST_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return missing prerequisite requirements and safe resume context to the SKILL.md orchestrator; no template approval or provider mutation occurs in this graph",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 64
           },
           "readiness": {
             "status": "ready",
@@ -240,7 +373,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 54
+            "line": 65
           },
           "readiness": {
             "status": "ready",

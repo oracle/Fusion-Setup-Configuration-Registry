@@ -17,7 +17,7 @@ DEFAULTS = {
     "source": {"BatchSize": 10000},
     "document": {"CostedFlag": "No", "ImportCostAccFlag": "No", "AllowDuplicateRefFlag": "No",
                  "AllowBurdenFlag": "No", "AllowInactiveSuspAssgnFlag": "No",
-                 "CostAccJournalFlag": "No", "AdjustAccJournalFlag": "No"},
+                 "CostAccJournalFlag": "No", "AdjustAccJournalFlag": "No", "PurgeableFlag": "No"},
     "entry": {"AllowAdjustmentsFlag": "No", "AllowReversalFlag": "No",
               "CcProcessFlag": "No"},
 }
@@ -214,9 +214,9 @@ def prepare_create_inputs(inputs, *, operation="create", profile=PROFILE, docume
     Native field keys identify internal mapping targets. DFF intake additionally
     accepts these exact column names as user input, without guessing labels.
     Each supplied group describes one new source/document/entry hierarchy. No
-    existing-record update or UI event is simulated. Explicit values are never
-    silently changed: BatchSize has the disclosed normalization policy below;
-    other policy conflicts remain visible alongside blocking issues.
+    existing-record update or UI event is simulated. Disclose the BatchSize
+    normalization and the default for a blank PurgeableFlag. Preserve other
+    supplied values and report policy conflicts as blocking issues.
 
     document_entry_count is the total intended child count for this document,
     not the count in one projected input group. Callers projecting a multi-entry
@@ -245,7 +245,10 @@ def prepare_create_inputs(inputs, *, operation="create", profile=PROFILE, docume
                 serialization="native_dff_passthrough", lookup_required=False,
                 validation_owner="Fusion", runtime_verification="not_established")
         for field, value in DEFAULTS[group].items():
-            if field not in fields:
+            archive_choice = group == "document" and field == "PurgeableFlag"
+            supplied = fields.get(field)
+            blank_archive_choice = archive_choice and isinstance(supplied, str) and not supplied.strip()
+            if field not in fields or blank_archive_choice:
                 raw_dependency = (group == "document" and field == "CostedFlag" and
                                   any(_english_choice(fields.get(key), "Yes")
                                       for key in ("CommitmentFlag", "AllowBurdenFlag")))
@@ -264,6 +267,16 @@ def prepare_create_inputs(inputs, *, operation="create", profile=PROFILE, docume
                              if (group, field) in INITIALLY_DISABLED else
                              "Explicit user value overrides; not a blank-cell importer default"),
                 }
+                if archive_choice:
+                    provenance[group][field].update(
+                        condition="absent or blank on new document creation",
+                        source="Approved FSCR preparation policy; ora_defaulting_rules.md",
+                        source_context="Prior successful import with explicit N and PNTIFAQQY predefined export",
+                        note="Resolve the proposed No through FND YES_NO and disclose it before approval",
+                    )
+                    provenance[group][field].pop("qualification_date")
+                    if blank_archive_choice:
+                        provenance[group][field]["original_value"] = supplied
                 if raw_dependency:
                     provenance[group][field].update(
                         condition="raw import omitted while commitment or burdened import is Yes",
@@ -275,7 +288,10 @@ def prepare_create_inputs(inputs, *, operation="create", profile=PROFILE, docume
     # Evaluate after every group's initial defaults, before validating targets.
     # Missing-only proposals reproduce this qualified saved profile; they are
     # neither universal Fusion defaults nor a simulation of UI event resets.
-    if document_entry_count == 1 and _qualified_supplier_invoice_profile(values):
+    # This separately qualified profile requires an explicit archive choice.
+    if (document_entry_count == 1 and
+            not provenance["document"]["PurgeableFlag"]["default_applied"] and
+            _qualified_supplier_invoice_profile(values)):
         for field in ("TiebackToSource", "AllowEmpOrgOverrideFlag"):
             if field not in values["document"]:
                 values["document"][field] = "No"

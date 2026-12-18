@@ -1,5 +1,17 @@
 # Costing of Payment Sources HDL Design Enforcement
 
+## Minimum Release Design Rules
+
+| Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
+|---|---|---|---|---|---|
+| Minimum-release eligibility is checked by CPS.CHECK_RELEASE | Blocker | find_target_environment_release | Current releaseVersion is missing, malformed, unverified for the exact target, or lower than 11.13.26.10.0 | Compare the five numeric components as an integer tuple against (11, 13, 26, 10, 0), inclusively; never compare version strings lexicographically. A lower release is unavailable; unknown or invalid evidence is blocked. Stop at CPS.RELEASE_BLOCKED before task input validation, costing or reference reads, metadata, sample generation, export, preparation, preview, approval, or import. No waiver, alternate route, or registry-readiness override may bypass eligibility. | No |
+
+## Minimum Release Lookup Requirements
+
+| Resolver | When Required | Values Needed | Source File |
+|---|---|---|---|
+| find_target_environment_release | Every task operation before task-specific reads or artifacts | Verified current target releaseVersion and target identity | ora_reference_lookups.md |
+
 ## Enforcement Order
 
 | Sequence | Step | What Must Happen |
@@ -19,6 +31,7 @@ it neither expands supported write operations nor requires upload approval.
 |---|---|---|---|---|---|
 | A search result is used for HDL preparation | Blocker | search_payment_sources | An ambiguous/partial search is treated as a resolved target, a name or generic LOV Code is relabeled as an HDL key, or Without Costing is treated as complete-history absence | Retain source-field provenance, resolve one candidate, and require the current HDL template's identity and operation validation | Yes |
 | Any supported operation consumes a source-parent association | Blocker | resolve_organization_payment_method_code | A parent LOV row alone, supplied keys, user confirmation, stale context or a user-filtered ambiguous match is treated as relationship evidence; or parent keys substitute for child keys | Require the automatic parent-binding gate's joined-source and unique-LOV evidence. Do not ask for association confirmation. Retain separate child and parent identities and the remaining source-code requirement; this policy does not enable unsupported operations or new mutation routes | Yes |
+| Any supported operation consumes PaymentSourceCode | Blocker | search_payment_sources | Source-code lookup evidence is absent, stale or conflicts with an explicit supplied code; the code is guessed from a display name, generic LOV Code, numeric ID or parent code; or a resolved code is requested again from the user | Apply Payment Source Identity in ora_reference_lookups.md to the selected current source evidence. Keep source code and parent code distinct, preserve spelling, and stop on missing/conflicting identity before rendering. This does not widen operation or mutation scope | Yes |
 | Every Create, Update, End Date or Zap | Blocker | | A mutation route other than HDL through core.data-loader is selected. | Use the approved HDL archive workflow. Read-only lookup GET is not a mutation route. | Yes |
 | A supported HDL operation includes CostInfoV3 flags | Blocker | | The requested flag choices are lost or changed between input validation and preview, current-state search values overwrite desired values, or CostableType substitutes for a checkbox | Preserve the normalized requested flag set from ora_input_validation.md through the core.data-loader preview. Unselected is explicit N; omission is not permission to change a flag | Yes |
 | Any runtime task operation | Blocker | | Execution requires the original authoring attachments or asks the user to provide reference captures/metadata exports to rediscover a mapping already embedded in the skill | Use the packaged mappings and lookup contracts. Request only business inputs, selection or normal workflow approval. An unsupported contract is an authoring maintenance gap, not a reference-file intake step | No |
@@ -64,6 +77,11 @@ it neither expands supported write operations nor requires upload approval.
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| CPS.HDL.ENFORCE_ROUTE | decision | 30 | design_enforcement | ready_create->CPS.HDL.GATE_CREATE;ready_update->CPS.UPDATE.REFRESH;no_change->CPS.UPDATE.NO_CHANGE;blocked->CPS.HDL.HANDLE_ERROR | CPS.HDL.CHECK_DEPENDENCIES | stop | Enforce the selected HDL route. Update requires the complete validated snapshot and exact delta; if all resulting business values equal the baseline, return no_change without an archive. Otherwise continue through preparation and freshness to the single loader approval gate |
-| CPS.ZAP.ENFORCE | decision | 31 | design_enforcement | ready->CPS.ZAP.REFRESH;blocked->CPS.HDL.HANDLE_ERROR | CPS.ZAP.CHECK_DEPENDENCIES | stop | Apply only Zap policies: three explicit components for full Zap, or only the reconciled failed CostInfo targets for recovery, full logical history, preserved source/method, validated loader route and immutable preview; approval occurs once at the loader gate after refresh |
-| CPS.END_DATE.ENFORCE | decision | 34 | design_enforcement | ready->CPS.END_DATE.REFRESH;no_change->CPS.END_DATE.NO_CHANGE;blocked->CPS.HDL.HANDLE_ERROR | CPS.END_DATE.CHECK_DEPENDENCIES | stop | Enforce the combined End Date archive and both component capabilities; F=E returns verified no change. Otherwise proceed to freshness and the single loader gate for CostInfoV3 and CostAllocationV3 together |
+| CPS.CHECK_RELEASE | decision | 2 | design_enforcement | supported->CPS.SEARCH.VALIDATE_INPUT;unsupported->CPS.RELEASE_BLOCKED;blocked->CPS.RELEASE_BLOCKED | CPS.LOOKUP_RELEASE | stop | Every task operation; evaluate only minimum-release eligibility, not later costing design rules |
+| CPS.HDL.ENFORCE_ROUTE | decision | 32 | design_enforcement | ready_create->CPS.HDL.GATE_CREATE;ready_update->CPS.UPDATE.REFRESH;no_change->CPS.UPDATE.NO_CHANGE;blocked->CPS.HDL.HANDLE_ERROR | CPS.HDL.CHECK_DEPENDENCIES | stop | Enforce the selected HDL route. Update requires the complete validated snapshot and exact delta; if all resulting business values equal the baseline, return no_change without an archive. Otherwise continue through preparation and freshness to the single loader approval gate |
+| CPS.ZAP.ENFORCE | decision | 33 | design_enforcement | ready->CPS.ZAP.REFRESH;blocked->CPS.HDL.HANDLE_ERROR | CPS.ZAP.CHECK_DEPENDENCIES | stop | Apply only Zap policies: three explicit components for full Zap, or only the reconciled failed CostInfo targets for recovery, full logical history, preserved source/method, validated loader route and immutable preview; approval occurs once at the loader gate after refresh |
+| CPS.END_DATE.ENFORCE | decision | 36 | design_enforcement | ready->CPS.END_DATE.REFRESH;no_change->CPS.END_DATE.NO_CHANGE;blocked->CPS.HDL.HANDLE_ERROR | CPS.END_DATE.CHECK_DEPENDENCIES | stop | Enforce the combined End Date archive and both component capabilities; F=E returns verified no change. Otherwise proceed to freshness and the single loader gate for CostInfoV3 and CostAllocationV3 together |
+
+## Minimum Release Enforcement Source
+
+- Developer instruction: all Payroll Cost Accounting tasks must be unavailable in environments below 11.13.26.10.0. Only release-discovery preflight may run before eligibility passes. Informational help may explain availability without executing the tasks.

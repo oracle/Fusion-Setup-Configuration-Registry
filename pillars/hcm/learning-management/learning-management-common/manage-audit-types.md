@@ -58,8 +58,8 @@ Use this task metadata when invoking those skills:
 
 Use this metadata file when planning, sequencing, exporting, importing, or validating setup data for `Manage Audit Types` under `Learning Management Common`.
 
-Guidance migrated from the offering setup workflow and PM FDD version 7;
-source review dates and limits are retained in [taxonomy and sources](references/taxonomy-and-sources.md).
+Use the packaged decision guidance and [public Oracle sources](references/taxonomy-and-sources.md).
+Implementation recommendations are distinct from product defaults and tenant evidence.
 Use [Common workflow](references/workflow.md) for intake, proposal, approval and
 reconciliation. This is task-specific guidance within the Common skill, not a
 new nested skill or a new executor.
@@ -68,7 +68,7 @@ new nested skill or a new executor.
 
 The approved taxonomy includes this row, but its exact task code is
 `ORA_GMS_MANAGE_AUDIT_TYPES`. Oracle's
-[Grants configuration documentation](https://docs.oracle.com/en/cloud/saas/project-management/25c/oapfm/overview-of-grants-management-configuration.html)
+[Grants configuration documentation (26C)](https://docs.oracle.com/en/cloud/saas/project-management/26c/oapfm/overview-of-grants-management-configuration.html)
 describes Manage Audit Types for award audits, not Learning audit policy.
 
 Ask the taxonomy owner to confirm or correct the Learning applicability and

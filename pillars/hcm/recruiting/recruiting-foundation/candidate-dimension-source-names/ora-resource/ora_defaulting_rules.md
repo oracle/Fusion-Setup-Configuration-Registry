@@ -12,10 +12,9 @@
 | ModuleId, Priority and UrlHeaderRegex | Blank | Add Row nullable fields not supplied by the supported request | No | |
 | Existing fields | Preserve exported values | Retrieve, rename and every existing row during Add Row | No | resolve_source_export |
 
-Direct-source defaults and nullable fields are grounded in the product sources in
-reference lookups. Do not derive Name, URL or language. The UI computes the next
-sequence, but a normal export can omit seeded rows; do not infer that sequence from
-its maximum. Report a blank Sequence as Not populated in fresh export. That label
+Apply the direct-source defaults and nullable-field rules above. Do not derive
+Name, URL or language. A normal export can omit seeded rows; do not infer the next
+sequence from its maximum. Report a blank Sequence as Not populated in fresh export. That label
 is presentation text, never an imported data value. Preview all applied defaults.
 
 ## Task Nodes

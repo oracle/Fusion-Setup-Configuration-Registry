@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "workflowName": "PrjPjcLaborDistTxnDrv",
+  "files": [
+    {
+      "path": "enablement.md",
+      "sha256": "7d8405792c8ecf27d1d8f00c922c55c65d54606cae45369fd2d62820445b6b2f",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-enterprise-context.md",
+      "sha256": "16d853d20ff96a168a645a79d451d1c47f1677775f796c0ddbdb88b742d0923d",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-person-assignment.md",
+      "sha256": "af19fa60e1c0a15bc7b14c97c1d612c63a8c40e5d2fa6f3bf74a353d3cb6413b",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "flexfields/dff.md",
+      "sha256": "35b6916563fdae116083087b349ae675dffad4525a299db725a79e592dc450cd",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "flexfields/kff.md",
+      "sha256": "0e3153330da8537d5069a146ea2f78e02c54559033d64273773a349b4ff1f243",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/associations.md",
+      "sha256": "03eb2b07352b9c7c8332a23a74641b801228381eca14a79e1c24728f5efa7d5f",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/attributes/src-labor-schedule-cost-distribution.md",
+      "sha256": "6a4d891b02c942d75fdd5d5e526a96b258947376d7239edf711e55839e47931c",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/objects.md",
+      "sha256": "f76c284292ac625893bb76042b76addb7178b333e7117a923af4ab79caec7701",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "template-contract.md",
+      "sha256": "14418009ab71675f475245a53ee047253f80ff55f2269d058811ef0abbda030b",
+      "authority": "Navigation and inspection evidence only; not runtime certification"
+    },
+    {
+      "path": "seeded-templates/LaborScheduleCostDistributionDerivationRulesTemplate.xlsm",
+      "sha256": "a3621c8d4068e621fac26fb4d796775331c68b59fc6b1bb00881682bc7f77c2e",
+      "authority": "Bundled derivative with unresolved printer-driver data removed. Pre-cleanup workbook SHA-256 430b8875279f48fb0a8cade26c54562d4655214fd72851a9a627dd4b68150202. Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "test-cases/acceptance-cases.md",
+      "sha256": "296ccdd298948385dc80425babba10db67805d27c5dc3840ab1e2f1e287d91b0",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "policy-interpretation.md",
+      "sha256": "d95a70c39f23b087b63b726433a98c2eb8ce67bb229d1fea89e9029f95469e37",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "workflow-exceptions.md",
+      "sha256": "54b7dea6549e95cae9ffe4f6dc9a81a99ec69bfd2d1a191b40c46abca4bb3d8e",
+      "authority": "Navigation and inspection evidence only; not runtime certification"
+    }
+  ],
+  "pathBase": "workflow-directory"
+}

@@ -112,6 +112,13 @@ Provides task-specific setup planning, routing, export, import, and validation g
 
 Use this skill when planning, sequencing, exporting, importing, or validating setup data for `Fast Formulas` under `Payroll Tools`.
 
+When formula source must first be generated or refined from business requirements,
+route to [Formula Generation with Codex](formula-generation/SKILL.md). That
+authoring subworkflow resolves the Formula Type and starter template, prepares
+language context and produces a reviewed source artifact. Return here for the
+existing HDL import and compilation workflow; generation alone does not create
+or compile a formula in Fusion.
+
 ## Setup Task Metadata
 
 - Task name: `Fast Formulas`
@@ -137,6 +144,10 @@ Use this task metadata when invoking those skills:
 - Setup task name: `Fast Formulas`
 - Setup task code: `PAY_MANAGE_FAST_FORMULA`
 
+
+## Source-System Values
+
+Never request, populate, modify, default, derive, generate, or copy `SourceSystemOwner` or `SourceSystemId` values. Keep editable values blank when present. Both DAT header attributes are optional: either, both, or neither may be present. Pass an empty value for each included source-key column. Missing columns or blank source-key input must not block generation; never add columns solely to satisfy this policy. Reject supplied nonblank values without asking for replacements. Use supported business keys or freshly validated existing-record identifiers, never source-key-qualified parent references. Do not copy existing Fusion source keys into the DAT or perform a separate update to them. Apply this policy within the supported MERGE contract; it does not enable DELETE. Follow [Blank Source-System Values Policy](ora-resource/ora_input_validation.md#blank-source-system-values-policy).
 
 ## Inputs
 

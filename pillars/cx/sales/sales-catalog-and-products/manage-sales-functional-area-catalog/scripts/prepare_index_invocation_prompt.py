@@ -2,13 +2,16 @@
 """Persist an immediate, non-executing Manage Sales Index invocation prompt."""
 
 import argparse
+import fcntl
 import json
-import tempfile
+import os
+import stat
+import uuid
 from pathlib import Path
 
+from build_sales_assignment_package import open_parent, project_root_for
 
-REPOSITORY_ROOT = Path(__file__).resolve().parents[6]
-PROJECTS_ROOT = REPOSITORY_ROOT / "project"
+
 RELATIVE = Path("artifacts/pillars/cx/sales/sales-catalog-and-products/manage-sales-functional-area-catalog/current/index-invocation-prompt.json")
 
 
@@ -18,24 +21,51 @@ def nonblank(value: object, label: str) -> str:
     return value.strip()
 
 
-def safe_project_root(value: Path) -> Path:
-    root = value.resolve(strict=True)
-    if not root.is_dir() or root.parent != PROJECTS_ROOT.resolve() or value.is_symlink():
-        raise ValueError("project-root must be an existing non-symlink project/{project_id} directory")
-    return root
+def existing_prompt(directory: int) -> os.stat_result | None:
+    try:
+        entry = os.stat(RELATIVE.name, dir_fd=directory, follow_symlinks=False)
+    except FileNotFoundError:
+        return None
+    if not stat.S_ISREG(entry.st_mode):
+        raise ValueError("prompt must be a regular non-symlink file")
+    return entry
 
 
-def safe_target(root: Path) -> Path:
-    current = root
-    for component in RELATIVE.parent.parts:
-        current = current / component
-        if current.exists() and current.is_symlink():
-            raise ValueError("prompt parent must not contain symlinks")
-        if not current.exists():
-            current.mkdir()
-        if not current.is_dir() or not current.resolve().is_relative_to(root):
-            raise ValueError("prompt parent must remain inside project-root")
-    return root / RELATIVE
+def write_prompt(root: Path, prompt: dict, replace: bool) -> None:
+    name = RELATIVE.name
+    with open_parent(root, RELATIVE, create=True) as directory:
+        if replace:
+            # The parent stays stable across renames. Closing its descriptor releases the lock.
+            try:
+                fcntl.flock(directory, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as exc:
+                raise ValueError("prompt replacement in progress; review the saved prompt before retrying") from exc
+        existing = existing_prompt(directory)
+        if existing is not None and not replace:
+            raise ValueError("prompt already exists; require --replace-after-confirmation")
+
+        temporary = f".{name}.{uuid.uuid4().hex}.tmp"
+        fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=directory)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                json.dump(prompt, handle, indent=2)
+                handle.write("\n")
+
+            if existing is None:
+                # A concurrent publisher keeps its prompt, even if replacement was requested.
+                try:
+                    os.link(temporary, name, src_dir_fd=directory, dst_dir_fd=directory)
+                except FileExistsError as exc:
+                    raise ValueError("prompt appeared during staging; review it before replacement") from exc
+            else:
+                current = existing_prompt(directory)
+                if current is None or not os.path.samestat(existing, current):
+                    raise ValueError("prompt changed during staging; review it before replacement")
+                os.replace(temporary, name, src_dir_fd=directory, dst_dir_fd=directory)
+                temporary = None
+        finally:
+            if temporary is not None:
+                os.unlink(temporary, dir_fd=directory)
 
 
 def main() -> int:
@@ -46,10 +76,7 @@ def main() -> int:
     parser.add_argument("--catalog-code")
     parser.add_argument("--replace-after-confirmation", action="store_true")
     args = parser.parse_args()
-    root = safe_project_root(args.project_root)
-    target = safe_target(root)
-    if target.exists() and not args.replace_after_confirmation:
-        raise ValueError("prompt already exists; require --replace-after-confirmation")
+    root = project_root_for(args.project_root)
     prompt = {
         "schema_version": "1.0",
         "status": "catalog_assignment_import_accepted",
@@ -59,17 +86,7 @@ def main() -> int:
         "message": "The Sales catalog-assignment import has started. You can now invoke Manage Sales Index for Item and/or Catalog indexing in the same Fusion environment. The catalog association has not yet been verified.",
         "next_action": "Invoke Manage Sales Index separately when indexing is desired; this prompt does not start it.",
     }
-    temporary: Path | None = None
-    try:
-        with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=target.parent, prefix=f".{target.name}.", delete=False) as handle:
-            json.dump(prompt, handle, indent=2)
-            handle.write("\n")
-            temporary = Path(handle.name)
-        temporary.replace(target)
-        temporary = None
-    finally:
-        if temporary is not None:
-            temporary.unlink(missing_ok=True)
+    write_prompt(root, prompt, args.replace_after_confirmation)
     print(json.dumps({"status": prompt["status"], "prompt": str(RELATIVE)}, sort_keys=True))
     return 0
 

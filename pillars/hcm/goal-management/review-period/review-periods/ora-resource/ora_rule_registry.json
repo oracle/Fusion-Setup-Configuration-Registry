@@ -154,7 +154,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 33
+            "line": 35
           },
           "readiness": {
             "status": "ready",
@@ -218,6 +218,7 @@
           "execution_route": "local",
           "transitions": {
             "passed": "REVIEW_PERIODS.REST_DESCRIBE",
+            "loader": "REVIEW_PERIODS.LOADER_VALIDATE",
             "blocked": "REVIEW_PERIODS.BLOCKED"
           },
           "prerequisites": [
@@ -228,7 +229,32 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 34
+            "line": 47
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "REVIEW_PERIODS.LOADER_VALIDATE",
+          "node_type": "step",
+          "sequence": 65,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "REVIEW_PERIODS.LOADER_READY",
+            "invalid": "REVIEW_PERIODS.BLOCKED"
+          },
+          "prerequisites": [
+            "REVIEW_PERIODS.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Policy-selected Review Period Data Loader create/update after design checks",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 156
           },
           "readiness": {
             "status": "ready",
@@ -637,7 +663,29 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 44
+            "line": 61
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "REVIEW_PERIODS.LOADER_READY",
+          "node_type": "terminal",
+          "sequence": 225,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "REVIEW_PERIODS.LOADER_VALIDATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Loader task validation passed; return to Core preview without executing a mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 72
           },
           "readiness": {
             "status": "ready",
@@ -659,7 +707,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 45
+            "line": 62
           },
           "readiness": {
             "status": "ready",
@@ -681,7 +729,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 46
+            "line": 63
           },
           "readiness": {
             "status": "ready",
@@ -703,7 +751,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 47
+            "line": 64
           },
           "readiness": {
             "status": "ready",
@@ -725,7 +773,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 48
+            "line": 65
           },
           "readiness": {
             "status": "ready",
@@ -747,7 +795,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 49
+            "line": 66
           },
           "readiness": {
             "status": "ready",
@@ -769,7 +817,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 50
+            "line": 67
           },
           "readiness": {
             "status": "ready",
@@ -791,7 +839,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 51
+            "line": 68
           },
           "readiness": {
             "status": "ready",
@@ -813,7 +861,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 52
+            "line": 69
           },
           "readiness": {
             "status": "ready",
@@ -833,7 +881,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 53
+            "line": 70
           },
           "readiness": {
             "status": "ready",
@@ -853,7 +901,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 54
+            "line": 71
           },
           "readiness": {
             "status": "ready",

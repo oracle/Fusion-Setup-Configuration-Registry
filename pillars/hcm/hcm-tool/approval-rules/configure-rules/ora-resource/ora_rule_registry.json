@@ -23,7 +23,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 48
+            "line": 353
           },
           "readiness": {
             "status": "ready",
@@ -37,7 +37,8 @@
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
-            "resolved": "APPROVAL_RULES.APPLY_DEFAULTS",
+            "resolved": "APPROVAL_RULES.VALIDATE_NAMED_SCOPE",
+            "resolved_metadata": "APPROVAL_RULES.DESCRIBE_TASK_ACTION",
             "not_found": "APPROVAL_RULES.PROCESS_ISSUE",
             "ambiguous": "APPROVAL_RULES.PROCESS_ISSUE",
             "lookup_failed": "APPROVAL_RULES.LOOKUP_ISSUE"
@@ -46,11 +47,95 @@
             "APPROVAL_RULES.VALIDATE_INPUT"
           ],
           "on_failure": "stop",
-          "applies_when": "An exact approval process name is supplied",
+          "applies_when": "An exact approval process name is supplied; take resolved_metadata only for the explicit task-action metadata diagnostic, otherwise resolved",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 34
+            "line": 49
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APPROVAL_RULES.DESCRIBE_TASK_ACTION",
+          "node_type": "decision",
+          "sequence": 3,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "described": "APPROVAL_RULES.TASK_METADATA_REPORTED",
+            "action_not_advertised": "APPROVAL_RULES.TASK_METADATA_REPORTED",
+            "ambiguous": "APPROVAL_RULES.TASK_METADATA_REPORTED",
+            "lookup_failed": "APPROVAL_RULES.LOOKUP_ISSUE"
+          },
+          "prerequisites": [
+            "APPROVAL_RULES.RESOLVE_PROCESS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Explicit read-only task-action signature diagnostic after exact process resolution",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 52
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APPROVAL_RULES.VALIDATE_NAMED_SCOPE",
+          "node_type": "decision",
+          "sequence": 4,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "matched": "APPROVAL_RULES.APPLY_DEFAULTS",
+            "not_required": "APPROVAL_RULES.APPLY_DEFAULTS",
+            "matched_topology": "APPROVAL_RULES.READ_TASK_TOPOLOGY",
+            "not_required_topology": "APPROVAL_RULES.READ_TASK_TOPOLOGY",
+            "not_found": "APPROVAL_RULES.NAMED_SCOPE_ISSUE",
+            "ambiguous": "APPROVAL_RULES.NAMED_SCOPE_ISSUE",
+            "contract_missing": "APPROVAL_RULES.NAMED_SCOPE_ISSUE",
+            "lookup_failed": "APPROVAL_RULES.LOOKUP_ISSUE"
+          },
+          "prerequisites": [
+            "APPROVAL_RULES.RESOLVE_PROCESS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate for every request; validate existing named selectors when supplied, not new definitions. For stage/topology/property work take matched_topology or not_required_topology after this check; otherwise take matched or not_required",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 50
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APPROVAL_RULES.READ_TASK_TOPOLOGY",
+          "node_type": "decision",
+          "sequence": 5,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "read": "APPROVAL_RULES.APPLY_DEFAULTS",
+            "lookup_failed": "APPROVAL_RULES.LOOKUP_ISSUE",
+            "scope_invalid": "APPROVAL_RULES.NAMED_SCOPE_ISSUE"
+          },
+          "prerequisites": [
+            "APPROVAL_RULES.VALIDATE_NAMED_SCOPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Stage or participant topology/type/property work requires a current full task-file baseline or task-write verification",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 51
           },
           "readiness": {
             "status": "ready",
@@ -60,21 +145,21 @@
         {
           "id": "APPROVAL_RULES.APPLY_DEFAULTS",
           "node_type": "step",
-          "sequence": 3,
+          "sequence": 6,
           "action_type": "apply_default",
           "execution_route": "local",
           "transitions": {
             "reviewed": "APPROVAL_RULES.ENFORCE_DESIGN"
           },
           "prerequisites": [
-            "APPROVAL_RULES.RESOLVE_PROCESS"
+            "APPROVAL_RULES.VALIDATE_NAMED_SCOPE"
           ],
           "on_failure": "stop",
-          "applies_when": "A hierarchy participant type is selected without an explicit override",
+          "applies_when": "Review only applicable defaults for the selected rule or task operation after named-scope validation and, for topology/property work, after the current task baseline was read",
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 32
+            "line": 36
           },
           "readiness": {
             "status": "ready",
@@ -84,7 +169,7 @@
         {
           "id": "APPROVAL_RULES.ENFORCE_DESIGN",
           "node_type": "decision",
-          "sequence": 4,
+          "sequence": 7,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -95,11 +180,11 @@
             "APPROVAL_RULES.APPLY_DEFAULTS"
           ],
           "on_failure": "stop",
-          "applies_when": "A Configure Rules design has passed initial validation",
+          "applies_when": "A Configure Rules design has passed initial validation and the named-scope gate has passed or is not required",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 61
+            "line": 141
           },
           "readiness": {
             "status": "ready",
@@ -109,7 +194,7 @@
         {
           "id": "APPROVAL_RULES.VERIFY_WRITE_CONTRACT",
           "node_type": "decision",
-          "sequence": 5,
+          "sequence": 8,
           "action_type": "resolve_dependency",
           "execution_route": "local",
           "transitions": {
@@ -120,11 +205,11 @@
             "APPROVAL_RULES.ENFORCE_DESIGN"
           ],
           "on_failure": "stop",
-          "applies_when": "A create, update, delete, or publish action is requested",
+          "applies_when": "A rule-content or task-topology/property mutation is requested; select only its applicable contract",
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 33
+            "line": 37
           },
           "readiness": {
             "status": "ready",
@@ -134,7 +219,7 @@
         {
           "id": "APPROVAL_RULES.INPUT_ISSUE",
           "node_type": "terminal",
-          "sequence": 6,
+          "sequence": 9,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -146,7 +231,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 52
+            "line": 72
           },
           "readiness": {
             "status": "ready",
@@ -156,7 +241,7 @@
         {
           "id": "APPROVAL_RULES.DESIGN_ISSUE",
           "node_type": "terminal",
-          "sequence": 7,
+          "sequence": 10,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -168,7 +253,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 53
+            "line": 73
           },
           "readiness": {
             "status": "ready",
@@ -178,7 +263,7 @@
         {
           "id": "APPROVAL_RULES.PROCESS_ISSUE",
           "node_type": "terminal",
-          "sequence": 8,
+          "sequence": 11,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -190,7 +275,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 54
+            "line": 74
           },
           "readiness": {
             "status": "ready",
@@ -200,19 +285,17 @@
         {
           "id": "APPROVAL_RULES.LOOKUP_ISSUE",
           "node_type": "terminal",
-          "sequence": 9,
+          "sequence": 12,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
-          "prerequisites": [
-            "APPROVAL_RULES.RESOLVE_PROCESS"
-          ],
+          "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "A supported read-only lookup fails",
+          "applies_when": "A process, named-scope or task-topology read-only lookup fails",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 55
+            "line": 75
           },
           "readiness": {
             "status": "ready",
@@ -222,7 +305,7 @@
         {
           "id": "APPROVAL_RULES.WRITE_CONTRACT_REQUIRED",
           "node_type": "terminal",
-          "sequence": 10,
+          "sequence": 13,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -234,7 +317,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 56
+            "line": 76
           },
           "readiness": {
             "status": "ready",
@@ -244,7 +327,7 @@
         {
           "id": "APPROVAL_RULES.WRITE_CONTRACT_AVAILABLE",
           "node_type": "terminal",
-          "sequence": 11,
+          "sequence": 14,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -256,7 +339,51 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 57
+            "line": 77
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APPROVAL_RULES.NAMED_SCOPE_ISSUE",
+          "node_type": "terminal",
+          "sequence": 15,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "APPROVAL_RULES.VALIDATE_NAMED_SCOPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "A supplied ruleset or participant is missing, ambiguous, or cannot be verified because its lookup contract is incomplete",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 78
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APPROVAL_RULES.TASK_METADATA_REPORTED",
+          "node_type": "terminal",
+          "sequence": 16,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "APPROVAL_RULES.DESCRIBE_TASK_ACTION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return read-only metadata evidence, signature discrepancies or explicitly unavailable/ambiguous action status. Never execute a write from this diagnostic terminal",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 71
           },
           "readiness": {
             "status": "ready",

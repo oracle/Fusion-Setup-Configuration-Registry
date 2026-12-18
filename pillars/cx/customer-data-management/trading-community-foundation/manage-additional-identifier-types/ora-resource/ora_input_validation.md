@@ -25,8 +25,9 @@ Before an import preview, require one unchanged ZIP with a valid ZIP signature,
 exactly one `ASM_SETUP_CSV_METADATA.xml` member, and exactly one
 `ObjectShortName` value of `HZ_MANAGE_ADDITIONAL_IDENTIFIER_TYPES`. Bind the
 absolute ZIP path, SHA-256, target environment, `executionRoute=data-loader`,
-and the task-local native FSM adapter to the approval envelope. Reject generic
-Data Loader upload and initiation routes.
+active Run Book binding, and the task-local native FSM adapter to the retained
+interactive preview. Reject saved approval envelopes and generic Data Loader
+upload and initiation routes.
 
 ## Task Nodes
 

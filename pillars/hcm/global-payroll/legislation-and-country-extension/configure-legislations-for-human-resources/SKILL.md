@@ -7,14 +7,13 @@ pillar: "HCM"
 offering: "Global Payroll"
 functional_area: "Legislation and Country Extension"
 functional_area_code: "ORA_LEGISLATION_AND_COUNTRY_EXTENSION"
-setup_task_code: "PAY_CONFIGURE_LEGISLATIONS_FOR_HUMAN_RESOURCES"
-setup_task_name: "Configure Legislations for Human Resources"
 task_code: "PAY_CONFIGURE_LEGISLATIONS_FOR_HUMAN_RESOURCES"
 task_name: "Configure Legislations for Human Resources"
 parent_skill_id: "hcm.global-payroll.legislation-and-country-extension"
 available_flag: "Y"
 export_import_supported_flag: "Y"
 csv_export_import_supported_flag: "Y"
+dataloader_import_mode: "REST"
 source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "assisted"
@@ -123,12 +122,12 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 
 ## CSV Export, Import, and Validation Workflow
 
-`CSVExportImportSupportedFlag` is `Y` for this task, so route task setup data work through the shared skills:
+`CSVExportImportSupportedFlag` is `Y` for this task, so route task setup data work through the relevant skills:
 
 1. Export setup task data with `shared.setup-export.task-level-export`.
 2. Validate setup task data with `shared.validation.setup-data-validator`.
 3. Validate reference data with `shared.validation.reference-data-validator`.
-4. Import setup task data with `core.data-loader`, using `dataloader_import_mode=REST` and `businessObject=deleteInstalledLegislation`; task behavior is defined by `ora-resource/ora_rule_registry.json` and its owning `ora_*` resources.
+4. Import setup task data with `core.data-loader`.
 
 Use this task metadata when invoking those skills:
 

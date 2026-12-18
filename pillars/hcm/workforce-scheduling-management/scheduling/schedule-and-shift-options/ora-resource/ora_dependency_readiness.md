@@ -27,4 +27,4 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| SSO.DEPENDENCIES | step | 2 | resolve_dependency | ready->SSO.LOOKUP.CURRENT;blocked->SSO.ERROR | SSO.VALIDATE | stop | Always |
+| SSO.DEPENDENCIES | step | 2 | resolve_dependency | ready->SSO.LOOKUP.CURRENT;blocked->SSO.FETCH_LOAD_DIAGNOSTICS | SSO.VALIDATE | stop | Always |

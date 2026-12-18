@@ -5,12 +5,17 @@
 | Situation | What Should Happen |
 |---|---|
 | Required task context, source, target, or metadata validation is missing or invalid | Classify as input_validation and stop before a side effect |
+| Update or Delete user key is missing, mismatched, ambiguous, or unverified | Classify as input_validation and stop before preview or mutation; validate whether the current record satisfies the supplied user key using workflow-approved evidence; do not infer keys, select a candidate, or require separate exact record identity |
 | The task, business object, or CSV support flag conflicts with the request | Classify as catalog_or_metadata_mismatch and stop; do not substitute an object or route |
 | The read-only PeriodTypeMeaning lookup returns 403 | Record unverified_forbidden for that row and field; do not throw a field-validation error or mark the meaning invalid. Continue independent checks; require authoritative verification before live load |
 | The PeriodTypeMeaning lookup returns zero or multiple distinct exact matches | Record invalid or ambiguous for that field; do not select a candidate or rewrite the supplied meaning |
+| A uniquely matched PeriodTypeMeaning has no nonempty LookupCode | Classify as catalog_or_metadata_mismatch and block readiness; do not infer or populate PeriodType |
+| A supplied PeriodType conflicts with the LookupCode matched for PeriodTypeMeaning | Classify as input_validation and stop before preview; disclose the conflict and require corrected input without silently overwriting it |
 | Authentication or privileges prevent the selected core workflow | Classify as authorization_or_privilege after the permitted authentication handling and stop |
 | A data-changing upload or initiation has an uncertain result | Classify as approval_blocker, retain sanitized diagnostics, and do not retry automatically |
 | A Data Loader process fails or exceeds its wait window | Classify as process_failed or process_timeout, preserve available status evidence, and stop |
+| Date-pair duplication, StartDate greater than or equal to EndDate, or an unverified advisory pair lookup | Present the owning recommendation and evidence; an explicit decision and acceptance of final warnings permits loader handoff; do not convert the best practice into a hard validation error |
+| Recommendation decision or final warning acceptance is pending | Preserve exact displayed proposal, decision state, evidence and safe resume stage; pause before loader preview; refresh changed evidence and do not repeat unchanged acknowledged warnings |
 
 ## Error Classifications
 
@@ -47,7 +52,7 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| BEN_YR.GATE_EXECUTION | decision | 40 | execution_gate | approved->BEN_YR.READY_FOR_LOAD;blocked->BEN_YR.HANDLE_ISSUE | BEN_YR.ENFORCE_DESIGN | stop | Confirm approval is current and bound to the exact validated artifact and target |
-| BEN_YR.HANDLE_ISSUE | step | 90 | error_handler | handled->BEN_YR.RETURN_ISSUES | none | stop | A validation, dependency, design, or approval gate blocks progress |
-| BEN_YR.READY_FOR_LOAD | terminal | 100 | terminal | none | BEN_YR.GATE_EXECUTION | stop | Every task-local gate passed; core.data-loader owns any approved load |
+| BEN_YR.GATE_EXECUTION | decision | 40 | execution_gate | ready->BEN_YR.READY_FOR_LOAD;blocked->BEN_YR.HANDLE_ISSUE | BEN_YR.FINAL_WARNINGS | stop | Confirm final artifact and target, mandatory readiness, recorded decisions and accepted final warnings before core.data-loader handoff; loader owns preview and separate approval before mutation |
+| BEN_YR.HANDLE_ISSUE | step | 90 | error_handler | handled->BEN_YR.RETURN_ISSUES | none | stop | Disclose mandatory blockers or preserve pending recommendation decisions and warning acknowledgement for resume; acknowledged best-practice failures are not blockers |
+| BEN_YR.READY_FOR_LOAD | terminal | 100 | terminal | none | BEN_YR.GATE_EXECUTION | stop | Task-local review complete; hand off final artifact to core.data-loader for validation, preview, separate approval and any approved load; this terminal authorizes no mutation |
 | BEN_YR.RETURN_ISSUES | terminal | 110 | terminal | none | none | stop | A blocking issue was safely classified and disclosed |

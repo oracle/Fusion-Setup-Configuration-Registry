@@ -33,7 +33,13 @@ outputs:
   - "token_usage_record"
 depends_on:
   - "core.fusion-api.apps-common.lookups"
-  - "core.fusion-api.apps-common.profile-options"
+  - "hcm.performance-management.performance-management-common.manage-administrator-profile-values"
+  - "hcm.hcm-tool.profile-rating-model-configuration"
+  - "hcm.hcm-tool.profile-types-and-content-section-configuration"
+  - "hcm.hcm-tool.profile-management-data-load-migration-and-maintenance"
+  - "hcm.hcm-tool.profile-management-content-library-configuration.content-items"
+  - "hcm.hcm-tool.profile-management-content-library-configuration.content-types"
+  - "hcm.global-payroll.payroll-tools.fast-formulas"
   - "shared.setup-export.task-level-export"
   - "shared.validation.setup-data-validator"
   - "shared.validation.reference-data-validator"
@@ -116,6 +122,8 @@ Provides task-specific setup planning, routing, export, import, and validation g
 
 Use this skill when planning, sequencing, exporting, importing, or validating setup data for `Performance Template Sections` under `Performance Template Section`.
 
+Before answering any template section question that mentions an attribute, read the [Performance Template Section UI labels](references/ui-labels.md). Use those exact labels in explanations, clarification questions, plans, previews, validation findings, and results, whether the input is a prompt, document, or CSV. Keep native CSV headers, JSON keys, and code identifiers unchanged; pair an identifier with its verified UI label when explaining a technical mapping.
+
 ## Setup Task Metadata
 
 - Task name: `Performance Template Sections`
@@ -128,6 +136,56 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 - Business Object: ``
 
 ## CSV Export, Import, and Validation Workflow
+
+### Dependency ownership and handoffs
+
+Use [conditional dependency planning](../../performance-guidance-dependencies.md)
+for selected owner work. Rated and profile-content sections consume only their
+selected models and sources. A reusable synchronized section does not itself
+consume a document type, review period or goal plan: their matching and period
+associations are checked by Performance Templates when the section is used.
+
+Reference resolution is read-only. Resolve the existing rating model/level,
+profile section, content type, or other applicable reference through
+[Reference Lookups](ora-resource/ora_reference_lookups.md). Missing or ambiguous
+results do not authorize creation, modification, or a similar-name substitute.
+The following are conditional owner handoffs, not prerequisites to invoke for
+every section and not new FSCR dependency schema types:
+
+| Requested prerequisite work | Owning workflow | Consumer boundary |
+|---|---|---|
+| Resolve selected profiles or model-profile content; explicitly requested maintenance | [Profile Management Data Load, Migration and Maintenance](../../../hcm-tool/profile-management-data-load-migration-and-maintenance/SKILL.md) | Require exact selected profile/source identity, effective coverage and verified content under its parent. Use only the declared read contract or owner-verified evidence; no profile or worker update is implied by section selection. |
+| Resolve or explicitly create selected competency content | [Content Items](../../../hcm-tool/profile-management-content-library-configuration/content-items/SKILL.md) and [Content Types](../../../hcm-tool/profile-management-content-library-configuration/content-types/SKILL.md) | Resolve the selected item under its exact supported content type and profile section. Seeded types are reference-only; requested supported item creation belongs to its owner. |
+| Read or explicitly change an applicable feature profile | [PM Manage Administrator Profile Values](../../performance-management-common/manage-administrator-profile-values/SKILL.md) | Pass exact code, effective-read operation, target/session and project context. For a requested change also pass exact value and level/scope. The owner retains its core provider, preview, approval and re-login requirements. Re-read effective state before resuming; configured values alone are insufficient. |
+| Create a new compatible rating model | [Profile Rating Model Configuration](../../../hcm-tool/profile-rating-model-configuration/SKILL.md) | Pass the reviewed rating purpose, Performance Management consumer, scale/level requirements, effective date, explicit selectors and project/environment context. Let the owner perform suitability/reuse checks and its approved creation workflow. It supports create/reuse, not update/delete. Consume creation_or_reuse_result, readback_comparison and consumer_handoffs only when verified; then resolve the exact model and levels for the section. |
+| Create prerequisite competency or Skill profile sections with requested subscribers | [Profile Types and Content Section Configuration](../../../hcm-tool/profile-types-and-content-section-configuration/SKILL.md) | Pass the exact seeded profile type, content-section intent, required subscriber meanings, requested operation and project/environment context. The owner validates supported scope and approvals. Its current create-only contract does not permit adding subscribers to an existing section or updating/deleting existing configuration; report that gap rather than submitting an update. After verified supported creation, repeat the consumer lookup and same-section subscriber check. |
+| Create a requested Performance Rating Calculation formula | [Fast Formulas](../../../global-payroll/payroll-tools/fast-formulas/SKILL.md) | Pass the explicit formula purpose, supplied calculation logic, effective context and source artifacts. The owner controls validation and its declared loader workflow. Generic task metadata alone does not prove a formula-specific creation or readback contract: if unsupported, return its blocker and retain the section blueprint. Do not invent formula code, a FastFormulaId, or a section-local formula write. |
+
+Invoke a creation/configuration branch only for explicit prerequisite intent,
+after the owner confirms its supported route. A request merely to use a named
+reference remains reference-only. Do not put provider-owned setup rows in the
+section archive or invent a combined load. Each owner retains its existing
+approval workflow; do not reuse section approval or add duplicate loader
+approval for the same artifact.
+
+Resume only with a verified owner result matching the selected target,
+requested identity and business scope. An accepted load, name-only match or
+unverified ID is insufficient. Refresh applicable references and effective
+profiles, rerun section rules and prepare a fresh section preview. Preserve
+successful prerequisite work and report partial completion if the section
+fails; do not replay or delete the prerequisite automatically.
+
+Writing Assistant content, goal-plan setup, and downstream template activation
+remain separately owned related work. The current section contract does not
+declare an automated creator for those requirements. Record the missing owner
+capability and hold only the affected readiness claim; do not invent a
+spreadsheet uploader, goal-plan writer, or template update. A Questionnaire
+section's scoring/weight settings do not themselves request questionnaire
+creation or association.
+
+Safe planning can retain unresolved owner work, but an affected import cannot
+proceed until its required references and feature checks pass. No dependency
+handoff overrides the existing section-type and dependent-field invariants.
 
 `CSVExportImportSupportedFlag` is `Y` for this task, so route task setup data work through the relevant skills:
 

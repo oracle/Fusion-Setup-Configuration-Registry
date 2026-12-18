@@ -17,7 +17,7 @@ Do not synthesize business values. Create uses explicit branch inputs plus one r
 | Other optional supported fields | Leave blank when omitted | Preserve unless explicitly changed | Attributes Workbook field contracts |
 | Audit fields | Leave to Fusion | Preserve; reject requested edits | Data model evidence |
 | Internal service controls | Retain template serialization; never expose | Retain source serialization; never expose | ADF service evidence |
-| `BANK_BRANCH.csv` | Preserve member and header; no requested row | Preserve member and header; no requested row | Entity-operation ownership contract |
+| `BANK_BRANCH.csv` | Write the same create values in this member's column order | Preserve member and header with no requested row | Entity-operation ownership contract |
 
 ## Task Nodes
 

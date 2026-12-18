@@ -27,5 +27,5 @@ complete history/detail, and it emits no account values, flags or sequences.
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| COE.SEARCH.APPLY_DEFAULTS | decision | 3 | apply_default | applied->COE.SEARCH.CHECK_DEPENDENCIES;invalid->COE.HDL.HANDLE_ERROR | COE.SEARCH.VALIDATE_INPUT | stop | Apply only Search pagination/filter defaults. |
-| COE.HDL.APPLY_DEFAULTS | decision | 20 | apply_default | applied->COE.HDL.CHECK_DEPENDENCIES;skipped->COE.HDL.CHECK_DEPENDENCIES;invalid->COE.HDL.HANDLE_ERROR | COE.HDL.VALIDATE_VALUES | stop | Apply conditional defaults to requested Create/Update rows, Correct changes or End Date special attribute; do not overwrite baseline values or infer an End Date date. |
+| COE.SEARCH.APPLY_DEFAULTS | decision | 5 | apply_default | applied->COE.SEARCH.CHECK_DEPENDENCIES;invalid->COE.HDL.HANDLE_ERROR | COE.SEARCH.VALIDATE_INPUT | stop | Apply only Search pagination/filter defaults. |
+| COE.HDL.APPLY_DEFAULTS | decision | 22 | apply_default | applied->COE.HDL.CHECK_DEPENDENCIES;skipped->COE.HDL.CHECK_DEPENDENCIES;invalid->COE.HDL.HANDLE_ERROR | COE.HDL.VALIDATE_VALUES | stop | Apply conditional defaults to requested Create/Update rows, Correct changes or End Date special attribute; do not overwrite baseline values or infer an End Date date. |

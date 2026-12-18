@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 1,
+  "task": "manage-courses",
+  "source": "task behavior contract",
+  "requirements": [
+    {
+      "id": "copy_snapshot",
+      "when": "operation:copy",
+      "provider": "learning-catalog.manage-courses",
+      "route": "course_copy_workflow.collect_observation; exact Course, CAP, complete membership/impact, copy Describe and explicit loader operation review through FoundationReads",
+      "kind": "course_copy",
+      "source": "manage-courses/references/copy-course.md",
+      "failure": "CRS-COPY: fresh source and destination scope, exact distinct unused title, current three-parameter action and loader absence, source-backed effects and no-assignment contract required."
+    },
+    {
+      "id": "field_update_snapshot",
+      "when": "operation:update",
+      "provider": "learning-catalog.manage-courses",
+      "route": "course_field_update.collect_observation; exact Course, complete impact, current mapping and returned LOVs through FoundationReads",
+      "kind": "course_field_update",
+      "source": "manage-courses/references/field-update.md",
+      "failure": "Require exact Draft/Active Public field update or Private CAP/visibility update, operation-specific impact, current mappings and immutable sparse PATCH validation."
+    },
+    {
+      "id": "private_cap_preservation",
+      "when": "operation:update",
+      "provider": "learning-catalog.manage-courses",
+      "route": "course_private_cap.assess; metadata-bound source-backed access effects, separately verified in controlled acceptance",
+      "kind": "private_cap_preservation",
+      "source": "manage-courses/references/private-cap-replacement.md",
+      "failure": "CRS-PRIVATE-CAP-QUALIFICATION: fresh target metadata and source-backed effects required; controlled audience acceptance is reported separately."
+    },
+    {
+      "id": "parent_identity_recovery",
+      "when": "operation:create",
+      "provider": "learning-catalog.manage-courses",
+      "route": "course_parent_create.collect_observation; current Course Describe, registration and complete exact-title GET through FoundationReads",
+      "kind": "course_parent_identity",
+      "source": "manage-courses/references/parent-only-create.md",
+      "failure": "One Draft Public/Private parent requires a current unique-title recovery contract and zero title/custom-number matches before exact artifact approval."
+    },
+    {
+      "id": "required_dff",
+      "when": "operation:create,update",
+      "provider": "core.fusion-api.apps-common.descriptive-flexfields",
+      "route": "deployed resource Describe; no setup import or deployment",
+      "kind": "dff",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "contexts": [
+        "WLF_LEARNING_ITEM",
+        "WLF_LI_COURSE"
+      ]
+    },
+    {
+      "id": "loader_registration",
+      "when": "mutation",
+      "provider": "core.data-loader",
+      "route": "load_business_object_schema; existing task operation/template validator",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "exact_registration",
+        "operation_supported",
+        "all_fields_mapped"
+      ]
+    },
+    {
+      "id": "person_data_scope",
+      "when": "person_references",
+      "provider": "hcm.hcm-security.hcm-data-role",
+      "route": "documented role/security-profile mappings and exact person read; never functional grants",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "exact_person_scope"
+      ]
+    },
+    {
+      "id": "learner_audience",
+      "when": "private_audience",
+      "provider": "learning-catalog",
+      "route": "course_audience.collect; separate audience-only update after verified Private Course resolution",
+      "kind": "course_audience",
+      "source": "manage-courses/references/private-audiences.md",
+      "failure": "Resolve exact Person/User Group identities, Course read and audience-create access, standalone registration and audience-only Core approval; removal/replacement are unsupported."
+    },
+    {
+      "id": "reconciliation",
+      "when": "reconciliation",
+      "provider": "learning-catalog",
+      "route": "task-local dependency backlog",
+      "kind": "unsupported",
+      "source": "task behavior contract",
+      "failure": "LC-RECONCILE: no supported assignment reconciliation execution/verification contract."
+    },
+    {
+      "id": "assignment_impact",
+      "when": "assignment_impact",
+      "provider": "learning-catalog.manage-courses",
+      "route": "documented metrics, where-used and change-request reads",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "complete_impact",
+        "history_preservation",
+        "explicit_decision"
+      ]
+    },
+    {
+      "id": "unified_listing",
+      "when": "unified_listing",
+      "provider": "core.fusion-api.apps-common.profile-options",
+      "route": "effective profileValues and profileOptions Site value child; CAP read workflow",
+      "kind": "profile",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "codes": [
+        "ORA_WLF_SINGLE_CATALOG_LISTING_REDWOOD"
+      ]
+    },
+    {
+      "id": "cap_readiness",
+      "when": "cap_reference",
+      "provider": "hcm.learning-management.learning-catalog.manage-catalog-administration-profiles",
+      "route": "cap_workflow.execute retrieve; default selection through supported owner read",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "exact_profile",
+        "usable_state",
+        "default_when_requested"
+      ]
+    },
+    {
+      "id": "other_references",
+      "when": "other_references",
+      "provider": "shared.validation.reference-data-validator",
+      "route": "task-local exact documented reference routes; no generic executable resolver assumed",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "exact_identity",
+        "active_state",
+        "compatible_scope"
+      ]
+    },
+    {
+      "id": "migration",
+      "when": "enablement",
+      "provider": "learning-catalog.manage-courses",
+      "route": "migration and assignment-management prerequisite owners; profile reads alone insufficient",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "migration_complete",
+        "assignment_management_ready"
+      ]
+    },
+    {
+      "id": "child_eligibility",
+      "when": "new_children",
+      "provider": "learning-catalog.manage-courses",
+      "route": "course_child_eligibility.collect_observation; fixed Course selector and SPL/Event owner reads",
+      "kind": "course_spl_selection",
+      "source": "manage-courses/references/spl-eligibility.md",
+      "failure": "LC-CHILD: exact existing SPL/Event selection must be established; other child operations remain unsupported."
+    },
+    {
+      "id": "association_execution",
+      "when": "new_children",
+      "provider": "learning-catalog.manage-courses",
+      "route": "course_association_contract.collect_observation; course_combined_create.collect_observation for numberless Draft creation with eligible Draft/Active SPL additions or exactly one eligible Draft/Active Event; current Course LOCAL/PARENT and CourseImportKey mappings",
+      "kind": "course_association",
+      "source": "manage-courses/references/course-write-contract.md",
+      "failure": "LC-ASSOCIATION: require verified Draft/Active membership and applicable impact, or bounded combined Draft intent, eligible activities, current mapping and exact captured-input validation in the Course live session (legacy archive validation only for investigation)."
+    },
+    {
+      "id": "content_readiness",
+      "when": "content_readiness",
+      "provider": "learning-catalog.manage-courses",
+      "route": "existing content/status/processing reads and task checker",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "content_type_supported",
+        "content_usable"
+      ]
+    },
+    {
+      "id": "lifecycle",
+      "when": "lifecycle",
+      "provider": "learning-catalog.manage-courses",
+      "route": "existing task lifecycle and current-state checker",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "transition_supported",
+        "current_state",
+        "usage_safety"
+      ]
+    },
+    {
+      "id": "course_dates",
+      "when": "operation:update",
+      "provider": "learning-catalog.manage-courses",
+      "route": "manage-courses/scripts course-local checker; Fusion effective date and loader effectiveOf mapping",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "date_effective_intent",
+        "effective_of_mapped"
+      ]
+    },
+    {
+      "id": "facilitators",
+      "when": "facilitators",
+      "provider": "learning-catalog.manage-courses",
+      "route": "ORA_WLF_FACILITATOR_TYPE then exact learningInstructors or learningTrainingSuppliers finder",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "type_routing",
+        "exact_active_facilitator",
+        "exact_active_instructors"
+      ]
+    },
+    {
+      "id": "activation_snapshot",
+      "when": "activation",
+      "kind": "course_activation",
+      "provider": "learning-catalog.manage-courses",
+      "route": "course_activation_contract.collect_observation; complete Course membership and owner identity readback",
+      "source": "manage-courses/references/association-and-activation.md",
+      "failure": "Require Draft membership, a usable learner option and attributable assignment impact; separate permission and lifecycle checks remain mandatory."
+    }
+  ],
+  "final_checks": [
+    "input",
+    "capability",
+    "payload",
+    "current_state",
+    "dependencies",
+    "date_effective"
+  ]
+}

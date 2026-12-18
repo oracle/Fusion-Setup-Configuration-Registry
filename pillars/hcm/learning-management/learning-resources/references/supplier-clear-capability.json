@@ -1,0 +1,12 @@
+{
+  "status": "unverified",
+  "candidateStatus": "rejected",
+  "encoding": null,
+  "verifiedFields": [],
+  "candidateEncoding": "empty-dat-cell",
+  "candidateSource": "Development evidence: Features by Country or Territory PATCH contract, 2026-10-13",
+  "candidateScope": "Confirmed for PayrollLicense only; not supplier evidence",
+  "probeTarget": null,
+  "probeSupplierId": null,
+  "probeSupplierNumber": null
+}

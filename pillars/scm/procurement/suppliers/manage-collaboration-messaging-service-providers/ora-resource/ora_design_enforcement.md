@@ -1,5 +1,17 @@
 # Service Providers Create/Update Design Enforcement
 
+## Active Workflow and Historical Reference
+
+Use the task's [Supported Execution Route](../SKILL.md#supported-execution-route)
+and [FSM-Only Route Enforcement](ora_input_validation.md#fsm-only-route-enforcement)
+for current setup work. Retained REST-write and operator-setup descriptions are
+grouped in [Historical Setup Reference](#historical-setup-reference) below;
+they are not selectable preparation, approval, dispatch, retry or browser-save
+instructions. Missing native FSM coverage remains a specific blocker.
+Declared read-only lookups and historical-result verification retain their
+existing scopes. The separately selected Customer Acceptance workflow retains
+its own execution and approval contract.
+
 ## Enforcement Order
 
 | Sequence | Step | What Must Happen |
@@ -101,35 +113,12 @@ The 26D PDF also covers inbound messages on printed pages 426–427.
 | A predefined provider needs customization | Blocking | | Proposed package adds or replaces provider messages without a qualified change contract | Preserve the request and follow the published provider-specific customization guidance; do not treat a duplicate definition as permission to overwrite provider setup | No |
 
 
-## Assisted Delivery Design
-
-Public product source: [Define Delivery Methods, Oracle 26D](https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/26d/facmm/define-delivery-methods.html).
-The historical task record retains the original operator instructions and
-approval; these rules qualify that already declared route.
-
-| Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
-|---|---|---|---|---|---|
-| Assisted new method | Blocking | | Provider is predefined, current name absence is not established or identity is ambiguous | New methods require a user-defined provider and a unique selected name. Keep strict create intent; do not reuse/update a name collision silently | No |
-| Assisted predefined-provider update | Blocking | | Request includes fields beyond the existing URL, username/password change documented for predefined providers | Permit only that documented existing-method update; do not change type, recipient, PDF flag, attachments or add a method | No |
-| Assisted PDF setting | Blocking | | Requested setting is not Email, is not an explicit boolean, or another setting is being substituted | Preserve the exact Email option and its sole-attachment PO PDF condition; explicit false is valid. Do not turn FileExtension into PDF behavior or discard Attach Payload | No |
-| Assisted credential setup | Blocking | | Raw credential supplied, operator cannot enter values directly in Fusion, or new authenticated delivery has no credential-entry action | Use direct operator entry in Fusion, without chat/DOM/screenshot capture; preserve existing credentials only when not replacing. Do not infer CSF semantics or lower the security choice | No |
-| Assisted field update | Blocking | | Supplied nonsecret setting cannot be represented by the selected current documented screen or an update would change identity/type implicitly | Preserve every supplied choice, require the applicable current screen fields and include each intended result in private fieldExpectations. Stop only the unsupported field, never silently drop it | No |
-| Assisted retry and verification | Blocking | | Prior attempted save is uncertain, the preview changed, or verification is being used to authorize another save | Reopen and reconcile through assisted_delivery_verify. Preserve action uncertainty separately; new review/approval is required for any later deliberate mutation | No |
-
 ## Task Nodes
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
 | CMKSP.ASSISTED_DESIGN | decision | 68 | design_enforcement | passed->CMKSP.ASSISTED_GATE;blocked->RETURN_ISSUES | CMKSP.ASSISTED_CONTEXT | stop | Only the selected assisted setup operation: evaluate Assisted Delivery Design against the original immutable review. Existing FSM/REST design rules retain their own scope |
 
-
-## Assisted Provider, Connection and Integration Design
-
-| Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
-|---|---|---|---|---|---|
-| configure_service_provider | Blocking | | Current create name collides, user-defined requirement fails, mandatory screen fields are missing or changes exceed the selected provider's editable fields | Preserve exact current provider scope and use its actual eligible type/ID-type choices; no invented defaults or duplicate provider | No |
-| configure_provider_connection | Blocking | | Direction/document/provider/message scope disagrees, primary outbound delivery is missing, inbound delivery is supplied, or an active-definition conflict exists | Reconcile exact current scope and apply existing direction/activation rules before preview; no implicit old-definition deactivation | No |
-| configure_event_integration | Blocking | | External environment/event/target is ambiguous, a different event substitutes for CMK, or requested activation lacks exact review | Bind actual source/event/destination and mappings privately, test connections and review exact activation before operator action; never guess event identifiers | No |
 
 ## Customer Acceptance Design
 
@@ -172,7 +161,7 @@ approval; these rules qualify that already declared route.
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| CMKSP.EARLY_DESIGN | decision | 1 | design_enforcement | clear->CMKSP.REQUEST_SHAPE;not_applicable->CMKSP.REQUEST_SHAPE;blocked->RETURN_ISSUES | none | stop | First apply FSM-Only Route Enforcement: runbook_rest_operation, export_message_transformation_package and assisted UI setup/execute return blocked locally without any external call. Then apply Early Supplied-Value Design Checks only to explicit invalid combinations already established by the customer inputs. No external call occurs. For customer_acceptance_prepare, customer_acceptance_execute, customer_acceptance_verify, assisted_delivery_setup with no explicit invalid combination, assisted verification and every unrelated/unchanged-import stage return not_applicable without GET. Dynamic design checks remain downstream. |
+| CMKSP.EARLY_DESIGN | decision | 1 | design_enforcement | clear->CMKSP.REQUEST_SHAPE;not_applicable->CMKSP.REQUEST_SHAPE;blocked->RETURN_ISSUES | none | stop | First apply FSM-Only Route Enforcement: runbook_rest_operation, unprofiled export_message_transformation_package, every other action export and assisted UI setup/execute return blocked locally without any external call. Only the explicitly profiled source export/verification in Transformation Source Acquisition may continue to its dedicated request branch; this does not permit setup REST writes. Then apply Early Supplied-Value Design Checks only to explicit invalid combinations already established by the customer inputs. No external call occurs. For customer_acceptance_prepare, customer_acceptance_execute, customer_acceptance_verify, assisted_delivery_setup with no explicit invalid combination, assisted verification and every unrelated/unchanged-import stage return not_applicable without GET. Dynamic design checks remain downstream. |
 
 ## Reusable Component Relationship Contracts
 
@@ -186,7 +175,7 @@ profile selection belong to ora_reference_lookups.md.
 | A component uses only verified existing parents | Blocking | qualify_cmk_provider_task_composition | The owning component contract or its current identity, native parent representation, transport fields or eligibility checks did not qualify | Accept supported_component_contract only for the selected existing-parent component after its own resolver passes. Apply this across qualified transports and message modes; do not substitute File Export for Email or another supplied transport. Preserve each profile's unsupported fields and transport restrictions. Historical project evidence and prior import receipts are not prerequisites for an already supported construction contract | No |
 | A package-new provider and delivery method supply the bounded four-component projection | Blocking | qualify_cmk_combined_provider_references | Current reference qualification did not return supported_provider_delivery_connections for exactly the Combined Provider Creation Qualification projection | Use the existing bounded field/transport/document restrictions and exact native names and stored flags. Reject unsupported release/model/schema, collisions, ambiguous parents or extra relationships within the projection. This profile does not qualify another transport or a new message/external-definition parent | No |
 | The four-component projection is supported_provider_delivery_connections | Informational | | None solely because its provider or delivery parent is new | Accept its package-local provider and primary-delivery dependencies without a previous project qualification link or experimental exception. The same projection may be part of the default composition; validate every other requested component separately without splitting the package | No |
-| A supported component or projection reaches package preparation | Blocking | | Current field/reference checks, immutable package validation, Task Hook or Core Data Loader approval is missing, or construction support is being reported as execution success | Keep the selected transport, Inactive connection status, complete scope and normal approval/result/readback requirements. New projects and Run Books require fresh execution context, not repeated historical capability discovery | No |
+| A supported component or projection reaches package preparation | Blocking | | Current field/reference checks, immutable package validation, Task Hook or Core Data Loader approval is missing, or construction support is being reported as execution success | Keep the selected transport, Inactive connection status for existing profiles or explicitly qualified Active only under Active File Export Provider Design, complete scope and normal approval/result/readback requirements. New projects and Run Books require fresh execution context, not repeated historical capability discovery | No |
 
 ## Supported Same Package Custom XSL Relationships
 
@@ -196,13 +185,27 @@ acceptance and complete saved-reference comparison qualified its natural-key
 relationships. A new implementation uses current component checks and this
 contract; a previous customer project or test receipt is not a prerequisite.
 This supports preparation, not a prediction of this execution's result.
+The separately selected native_existing_provider_custom_xsl_chain_fsm variant
+is defined in Existing Provider Custom XSL Chain Construction Profile. It
+retains the same native child-reference mappings while qualifying a saved
+provider instead of creating one. That variant is authored construction
+support; native acceptance and saved-state verification remain pending for
+each actual run.
 
 | Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
 |---|---|---|---|---|---|
 | A new provider, File Export method, custom external definition, custom XSL message and two Inactive connections form the bounded projection | Blocking | qualify_cmk_custom_xsl_chain | Current qualification did not return supported_custom_xsl_chain for the exact release, six native schemas, component identities and natural-key edges | Apply each owning component contract and the bounded profile before classifying its package-new parents. Require one unambiguous intended parent per edge, filename and literal XML validation, complete collision checks and an acyclic graph. No generated parent ID or prior import receipt is needed | No |
 | The selected projection is supported_custom_xsl_chain | Informational | | None solely because its provider, delivery, external definition or message parent is new | Accept the qualified package-local natural-key dependencies without an experimental exception. Keep the entire task composition and evaluate any additional components independently; the projection is a capability boundary, not a mandatory whole-task row count | No |
+| An existing provider, new File Export method, external definition, custom XSL message and two Inactive connections form the existing-provider projection | Blocking | qualify_cmk_custom_xsl_chain | Current qualification did not return supported_existing_provider_custom_xsl_chain for the exact selected profile, unique saved provider, five intended creations, current native model and all three new-parent links | Apply Existing Provider Custom XSL Chain Construction Profile. Require the saved provider's public/native identity and stored flag to agree, keep its CSV header-only and preserve its complete before-row. Validate external-to-message, message-to-outbound and delivery-to-outbound keys exactly; do not force a new provider or a historical customer receipt | No |
+| The selected projection is supported_existing_provider_custom_xsl_chain | Informational | | None solely because the provider already exists while the delivery, external definition and message are new | Accept only this bounded construction after every current check passes, without an experimental exception solely for provider reuse. Reuse is not a provider create, update or defaulting request. Extra Email methods or other components must independently pass their existing component contracts; this File Export chain does not qualify another transport on its new-parent links | No |
 | The selected release, schema, transport or message mode is outside the custom XSL profile | Blocking | | A different profile is silently inferred from the bounded qualification | Retain the actual unsupported or unqualified edge finding under Provider Composition Qualification. Do not generalize this evidence to Email, Mapping file, activation, message execution or another release/model/schema | No |
 | A supported custom chain reaches execution or verification | Blocking | | Immutable validation, Task Hook approval, actual native result or complete saved-state comparison is omitted | Keep Core Data Loader approval and all existing result and preservation gates. Observe unspecified importer defaults separately from requested values and explicit clears. A supported profile does not prove import success, rollback or message delivery | No |
+
+## All-New Messaging Qualification Boundary
+
+| Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
+|---|---|---|---|---|---|
+| All-new messaging is requested outside an existing bounded profile | Blocking | assess_cmk_all_new_messaging_scope,resolve_cmk_composition_parent_references,match_cmk_composition_relationship_evidence | Any requested source/variant/component or exact package-new edge remains unqualified; authored native key coverage alone is being treated as a supported profile | Retain Email and all requested new definitions and Inactive connections. Report each provider-to-delivery, provider-to-connection, new-definition-to-inbound/outbound and delivery-to-outbound edge independently. Use Composition Parent Reference Dispatch and reuse applicable supported contracts or exact-edge qualification through match_cmk_composition_relationship_evidence. An intended parent is not a missing saved ID; its import edge still needs the current source-qualified construction contract. Do not expand File Export evidence, substitute saved definitions or use a row count as qualification. Native acceptance and saved-state verification remain separate pending evidence | No |
 
 ## Provider Composition Design
 
@@ -214,8 +217,8 @@ the existing reference resolvers; a declared row is not proof of saved setup.
 | Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
 |---|---|---|---|---|---|
 | A requested package contains related rows | Blocking | | Build a dependency graph using exact typed native parent keys and field mappings. Each edge must resolve to exactly one verified existing parent or one intended parent in this same task package. Missing, duplicate, conflicting or cyclic parents block the complete package. Never equate customer location, physical location, B2B account and master-account identities or invent generated IDs | Retain per-edge parent source, native key/column mapping, exact target/task and evidence fingerprints; report the precise failing row/relationship | No |
-| A package-new parent outside Reusable Component Relationship Contracts is intended in this package | Blocking | | Neither supported construction contract applies, and neither current same-target native relationship qualification nor an explicit recorded task-rule waiver accepting this exact unqualified edge is present. Example counts, graph readiness, metadata order and a broad package request do not qualify same-package parent resolution. Never borrow a cross-task or unfinished-import parent | Apply Reusable Component Relationship Contracts and Supported Same Package Custom XSL Relationships first; unsupported package-new edges retain Provider Composition Qualification and their exact evidence or exception requirements. General CSV documentation alone is not qualification. Keep an unqualified edge blocked unless the existing Task Hook exception path permits the exact experimental attempt; retain its original overridden status through preview and result | No |
-| A component contract supports the requested scope | Blocking | | Another component's defaults, transport, direction or activation choices are copied into this row, or an unrelated row is added to satisfy an example | Apply defaults per component only; retain explicit field states and require all requested connections Inactive and routing Disabled within these composition profiles | No |
+| A package-new parent outside Reusable Component Relationship Contracts is intended in this package | Blocking | | No applicable supported construction contract, including the explicitly selected existing-provider custom XSL variant, Existing Message New Provider Construction Profile or Active File Export Provider Construction Profile, applies, and neither current same-target native relationship qualification nor an explicit recorded task-rule waiver accepting this exact unqualified edge is present. Example counts, graph readiness, metadata order and a broad package request do not qualify same-package parent resolution. Never borrow a cross-task or unfinished-import parent | Apply Reusable Component Relationship Contracts and Supported Same Package Custom XSL Relationships first, including the exact existing-provider variant when requested; unsupported package-new edges retain Provider Composition Qualification and their exact evidence or exception requirements. General CSV documentation alone is not qualification. Keep an unqualified edge blocked unless the existing Task Hook exception path permits the exact experimental attempt; retain its original overridden status through preview and result | No |
+| A component contract supports the requested scope | Blocking | | Another component's defaults, transport, direction or activation choices are copied into this row, or an unrelated row is added to satisfy an example | Apply defaults per component only; retain explicit field states and require all requested connections Inactive and routing Disabled within existing composition profiles; only native_new_provider_active_file_messages_fsm and native_new_provider_active_email_messages_fsm may retain explicitly requested Active after its dedicated eligibility/conflict gates | No |
 | Any row or reference is blocked | Blocking | | The request is silently split, a row is omitted, or existing configuration is replayed/recreated to satisfy a package shape | Return complete row-level findings and one next action; changing scope requires an explicit user decision and a fresh immutable preview | No |
 
 
@@ -232,4 +235,78 @@ the existing reference resolvers; a declared row is not proof of saved setup.
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| CMKSP.COMPOSITION_DESIGN | decision | 402 | design_enforcement | passed->CMKSP.COMPOSITION_PACKAGE;blocked->CMKSP.COMPOSITION_ISSUES | CMKSP.COMPOSITION_REFERENCES | stop | Only the selected composition: apply Reusable Component Relationship Contracts, Supported Same Package Custom XSL Relationships, Provider Composition Design and Provider Composition Qualification to the complete requested row dependency graph. Supported component/projection construction needs no historical customer bundle; other package-new edges retain qualification or explicit exact-edge exception requirements. Fixed example counts do not select or split the package; no mutation |
+| CMKSP.COMPOSITION_DESIGN | decision | 402 | design_enforcement | passed->CMKSP.COMPOSITION_PACKAGE;blocked->CMKSP.COMPOSITION_ISSUES | CMKSP.COMPOSITION_REFERENCES | stop | Only the selected composition: apply All-New Messaging Qualification Boundary when applicable, then Active File Export Provider Design or Existing Message New Provider Design for its explicitly selected profile, Reusable Component Relationship Contracts, Supported Same Package Custom XSL Relationships, Provider Composition Design and Provider Composition Qualification to the complete requested row dependency graph. Supported component/projection construction needs no historical customer bundle; other package-new edges retain qualification or explicit exact-edge exception requirements. Fixed example counts do not select or split the package; no mutation |
+
+## Historical Setup Reference
+
+The sections below retain earlier REST-write, operator-setup and diagnostic
+contracts for interpreting existing evidence. They do not authorize a new
+setup action, a new approval request, a compatibility retest or a fallback
+from FSM. References to preparation, dispatch, Save or a future attempt in
+these retained descriptions belong to the historical contract only.
+
+The existing rule graph continues to reject new REST and assisted setup at
+its entry gate. Historical verification may classify an already recorded
+result only through its declared verification branch; it cannot replay the
+action or count as native FSM acceptance. Field/reference evidence may support
+an active native FSM profile only where that profile explicitly qualifies it.
+Task Nodes remain in their existing owning files with unchanged identities,
+conditions, transitions and approval boundaries.
+
+## Assisted Delivery Design
+
+Historical reference only; no new setup execution is authorized.
+
+Public product source: [Define Delivery Methods, Oracle 26D](https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/26d/facmm/define-delivery-methods.html).
+The historical task record retains the original operator instructions and
+approval; these rules qualify that already declared route.
+
+| Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
+|---|---|---|---|---|---|
+| Assisted new method | Blocking | | Provider is predefined, current name absence is not established or identity is ambiguous | New methods require a user-defined provider and a unique selected name. Keep strict create intent; do not reuse/update a name collision silently | No |
+| Assisted predefined-provider update | Blocking | | Request includes fields beyond the existing URL, username/password change documented for predefined providers | Permit only that documented existing-method update; do not change type, recipient, PDF flag, attachments or add a method | No |
+| Assisted PDF setting | Blocking | | Requested setting is not Email, is not an explicit boolean, or another setting is being substituted | Preserve the exact Email option and its sole-attachment PO PDF condition; explicit false is valid. Do not turn FileExtension into PDF behavior or discard Attach Payload | No |
+| Assisted credential setup | Blocking | | Raw credential supplied, operator cannot enter values directly in Fusion, or new authenticated delivery has no credential-entry action | Use direct operator entry in Fusion, without chat/DOM/screenshot capture; preserve existing credentials only when not replacing. Do not infer CSF semantics or lower the security choice | No |
+| Assisted field update | Blocking | | Supplied nonsecret setting cannot be represented by the selected current documented screen or an update would change identity/type implicitly | Preserve every supplied choice, require the applicable current screen fields and include each intended result in private fieldExpectations. Stop only the unsupported field, never silently drop it | No |
+| Assisted retry and verification | Blocking | | Prior attempted save is uncertain, the preview changed, or verification is being used to authorize another save | Reopen and reconcile through assisted_delivery_verify. Preserve action uncertainty separately; new review/approval is required for any later deliberate mutation | No |
+
+## Assisted Provider, Connection and Integration Design
+
+Historical reference only; no new setup execution is authorized.
+
+| Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
+|---|---|---|---|---|---|
+| configure_service_provider | Blocking | | Current create name collides, user-defined requirement fails, mandatory screen fields are missing or changes exceed the selected provider's editable fields | Preserve exact current provider scope and use its actual eligible type/ID-type choices; no invented defaults or duplicate provider | No |
+| configure_provider_connection | Blocking | | Direction/document/provider/message scope disagrees, primary outbound delivery is missing, inbound delivery is supplied, or an active-definition conflict exists | Reconcile exact current scope and apply existing direction/activation rules before preview; no implicit old-definition deactivation | No |
+| configure_event_integration | Blocking | | External environment/event/target is ambiguous, a different event substitutes for CMK, or requested activation lacks exact review | Bind actual source/event/destination and mappings privately, test connections and review exact activation before operator action; never guess event identifiers | No |
+
+## Transformation Source Export Gate
+
+| Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
+|---|---|---|---|---|---|
+| Source-only package export | Blocking | qualify_cmk_transformation_source_export | Current source/descriptor/destination qualification is missing, intent changed, or exact-operation approval is absent or mismatched | Follow Qualification and approval in references/transformation-source-export.md. Without approval return the exact immutable preview only. With matching approval return a one-action Run Book/Core client handoff. Never dispatch from a lookup or treat prior export/import approvals as approval for this action; leave all setup writes on FSM/Data Loader | No |
+
+## Existing Message New Provider Design
+
+| Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
+|---|---|---|---|---|---|
+| Explicit existing-definition/Email construction profile | Blocking | qualify_cmk_existing_message_provider_composition | Any component, current existing-message ownership/eligibility, intended native key, native schema, collision or selected scope check fails | Accept supported_new_provider_existing_messages only for the complete Existing Message New Provider Construction Profile. For the Active Email variant additionally require check_cmk_new_provider_active_connections and the qualified Email-specific saved representation evidence. This independently authored profile supplies the new-provider/Email/existing-definition edge contract; it is not File Export evidence generalized to Email. Keep complete request, normal Task Hook/approval and native/readback gates. Record authored construction support separately from native acceptance and saved-state verification | No |
+
+## Active File Export Provider Design
+
+The selected profile applies the following canonical design rules and both
+independently bound lookup requirements through CMKSP.COMPOSITION_DESIGN.
+
+## Design Rules
+
+| Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
+|---|---|---|---|---|---|
+| Explicit Active File Export new-provider composition | Blocking | qualify_cmk_active_file_provider_composition | Any current provider/definition/delivery/status eligibility, all-status collision, intended active-scope uniqueness, native field/edge or immutable coverage check failed; another profile's Inactive result is substituted | Accept supported_new_provider_active_file_messages only for the exact selected projection. Current canonical seeded-definition eligibility and exact Active-to-OverrideStatus evidence are independent of absence checks. Complete public/native provider absence and zero all-status child references qualify only the new-provider conflict boundary; never extend this evidence to existing providers or treat it as message eligibility. Keep Core Task Hook/approval, one submission and full six-object readback; no deactivation, status downgrade, routing change, transmission, scope split or new write route | No |
+| Explicit Active File Export profile before immutable handoff | Blocking | check_cmk_new_provider_active_connections | Current exact Active code, complete all-status collision evidence or intended active-scope uniqueness is missing, stale or conflicting | Stop before package approval; retain the full intent and precise conflict. Provider absence does not waive independent definition eligibility and cannot replace complete child-reference coverage | No |
+
+## Design Lookup Requirements
+
+| Resolver | When Required | Values Needed | Source File |
+|---|---|---|---|
+| qualify_cmk_active_file_provider_composition | Only native_new_provider_active_file_messages_fsm before composition design and immutable handoff | Exact current selected projection eligibility, native model/field/edge qualification and independent canonical seeded-definition evidence with request/target/source fingerprints | ora_reference_lookups.md |
+| check_cmk_new_provider_active_connections | Only native_new_provider_active_file_messages_fsm or native_new_provider_active_email_messages_fsm before composition design and repeated final Task Hook | Current exact Active code, complete public/native namespace and all-status reference absence, unique intended provider/document/direction scopes and exact artifact binding | ora_reference_lookups.md |

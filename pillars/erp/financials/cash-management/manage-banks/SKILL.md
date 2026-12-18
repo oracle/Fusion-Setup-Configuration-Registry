@@ -87,9 +87,7 @@ applicability:
   fusion_releases:
     - "27A (source evidence); revalidate templates and behavior for other releases"
 side_effects: []
-required_privileges:
-  - "Effective ORA_ASM_FUNCTIONAL_SETUPS_USER_ABSTRACT, assigned directly or inherited, for FSM CSV package export and import"
-  - "Effective CE_MANAGE_BANK_PRIV, assigned directly or inherited"
+required_privileges: []
 ---
 
 # Manage Banks Setup Task Guidance
@@ -135,16 +133,9 @@ Use this skill when planning, sequencing, exporting, or validating setup data fo
 
 ## Access Preflight
 
-Before requesting a task export or handing a candidate to Core Data Loader,
-require current, target-environment evidence that the signed-in executor is the
-approved identity and effectively holds `ORA_ASM_FUNCTIONAL_SETUPS_USER_ABSTRACT`
-and `CE_MANAGE_BANK_PRIV`, whether assigned directly or inherited. Accept an
-authorized effective role/privilege report or security-administrator attestation
-bound to the executor, environment, and observation time. A direct role-assignment
-list without inherited expansion is insufficient unless it proves those effective
-entitlements. A successful service call proves only that exact action; it is not
-a complete access inventory. Missing, stale, mismatched, denied, zero-match, or
-ambiguous evidence stops before export or candidate handoff.
+Use the authenticated task export and Core Data Loader workflows for the selected
+environment. If Fusion denies the operation, report the authorization failure
+through the selected workflow.
 
 ## CSV Export, Import, and Validation Workflow
 

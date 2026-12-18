@@ -85,6 +85,10 @@ required_privileges: []
 
 # WorkDay Definitions Setup Task Guidance
 
+## Mandatory Restriction Gate
+
+Before task processing, read [Mandatory Restrictions](ora-resource/ora_design_enforcement.md) and its Restriction Sources. Apply that pre-execution gate to every requested update, field clear and deletion, including direct invocation, prepared-artifact handoff and resumed work. Recheck before preparation and execution when intent, target or evidence changes. Keep the existing graph, release-first order, declared evidence reads and provider approval ownership; passing this gate grants no additional operation or route. Follow its blocked-request disclosure without silently omitting any requested change.
+
 ## Purpose
 
 Provides task-specific setup planning, routing, export, import, and validation guidance for `WorkDay Definitions` under `Time and Labor Additional`.
@@ -169,5 +173,11 @@ Use this workflow when `dataloader_import_mode: "REST"` and a Fusion Data Loader
 - `token_usage_record`
 
 ## Implementation Notes
+
+For a requested status or verification check after successful Create or Update, follow [Successful Create and Update Readback](ora-resource/ora_reference_lookups.md#successful-create-and-update-readback). Verify saved configuration against the approved values before claiming verified completion; preserve the existing provider reports and no-automatic-polling behavior.
+
+For Create, enforce [Create Search Evidence and Naming Resolution](ora-resource/ora_reference_lookups.md#create-search-evidence-and-naming-resolution) using the existing lookup. Reuse valid same-workflow search results and decisions; require resolved naming and creation intent before the proposal and retain the separate provider-owned final approval.
+
+For a request to find an existing Workday Definition for reuse, use the existing search and [Reuse Assessment](ora-resource/ora_reference_lookups.md#reuse-assessment). Show saved configuration, compare supplied requirements, and return the confirmed saved name. Name-only reuse requires confirmation; update/delete targeting retains its existing behavior.
 
 Use the parent functional-area skill `hcm.workforce-time-management.time-and-labor-additional` for functional-area sequencing and scope decisions. Track token usage for any generated project artifact or skill-run record using the manifest policy.

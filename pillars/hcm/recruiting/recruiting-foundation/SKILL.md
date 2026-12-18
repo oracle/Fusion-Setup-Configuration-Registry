@@ -120,6 +120,16 @@ Use this functional-area skill after Recruiting scope is confirmed and the proje
 6. [Geography Hierarchy Structure](geography-hierarchy-structure/SKILL.md) (`ORA_IRC_GEO_HRCHY_STRUCTURE`)
 7. [Candidate Dimension Source Names](candidate-dimension-source-names/SKILL.md) (`ORA_MANAGE_CANDIDATE_DIMENSION_SOURCE_NAMES`)
 
+## Dependency Ownership and Audit Names
+
+Resolve the legacy audit name below to its current owner through the selected
+Recruiting setup task. Retain the task's ownership, preflight, approval, and
+verification checks; an owner reference does not authorize an external operation.
+
+| Audit dependency name | Current owner | Use and boundary |
+| --- | --- | --- |
+| `core.fusion-api.apps-common.profile-options.value-sets` | [core.fusion-api.apps-common.value-sets](../../../../core/fusion-api/apps-common/value-sets/SKILL.md) | Legacy audit name for the Value Sets owner. Use the Recruiting and Candidate Experience Value Sets task's exact ValueSetCode routing and current ModuleId allowlist. Root definitions remain read-only; only supported child-value changes may enter its immutable approval and verification workflow. |
+
 ## Inputs
 
 - `implementation_objective`

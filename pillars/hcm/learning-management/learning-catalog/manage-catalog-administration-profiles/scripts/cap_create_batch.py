@@ -1,13 +1,13 @@
-"""Independent one-root CAP creates using the existing shared-loader handoff.
+"""CAP root creation through shared loader: one compatible dataset by default.
 
-This is NOT a multi-root DAT, atomic transaction, mixed updater or generic write
-route. Every member uses unchanged prepare_create/submit_create validation. A
-later explicit approval binds the exact manifest and every retained preview/ZIP.
-Stop after the first failed, uncertain or locally unverified submission; no retry.
+prepare-dataset binds every row to one DAT/ZIP and shared preview. Legacy prepare
+and submit retain independent-root-loads semantics; never migrate old approvals.
+Neither mode is atomic. No mixed writes, automatic splitting or uncertain retry.
 """
 from __future__ import annotations
 
 import argparse
+import copy
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -40,6 +40,66 @@ def _relative_file(base, value):
     return path
 
 
+def prepare_dataset(*, rows, project_root, output_dir, timeout=180):
+    """One compatible DAT/ZIP with per-row evidence; no approval or upload.
+
+    Legacy prepare_batch remains explicit independent-root-loads evidence only.
+    No omission-to-blank coercion, splitting or fallback to independent loads.
+    """
+    raise ValueError('File-based load handoff is retired. Use catalog_import.py with an existing native source and cap_create_session.evaluate in the same interactive session. Saved previews cannot authorize execution.')
+    project = _project(project_root)
+    destination = Path(output_dir).resolve()
+    _require(handoff._inside(destination, project) and not destination.exists(),
+             'Use a new dataset directory within the selected project')
+    _require(isinstance(rows, list) and 1 <= len(rows) <= 20, 'Dataset budget is 1 to 20 roots')
+    _require(type(timeout) is int and 1 <= timeout <= 600, 'Preflight timeout must be 1 to 600 seconds')
+    evidence_rows, ids, data_lines, contexts = [], [], [], []
+    header = None
+    loader = handoff.shared_loader()
+    fingerprint = handoff.source_fingerprint()
+    for row in rows:
+        _require(isinstance(row, dict) and set(row) == {'row_id', 'source_path', 'evidence_path', 'task_context_path'},
+                 'Explicit root rows and evidence are required')
+        row_id = row['row_id']
+        _require(isinstance(row_id, str) and re.fullmatch(r'[A-Za-z0-9_-]{1,100}', row_id)
+                 and row_id not in ids, 'Distinct stable row IDs are required')
+        paths = {key: Path(row[key]).resolve(strict=True)
+                 for key in ('source_path', 'evidence_path', 'task_context_path')}
+        _require(all(p.is_file() and handoff._inside(p, project) for p in paths.values()),
+                 'Dataset inputs must belong to the project')
+        evidence = handoff._json(paths['evidence_path'])
+        _require('rowEvidence' not in evidence, 'Nested datasets are forbidden')
+        handoff.validation.validate_evidence(evidence, handoff.validation.CONTRACT, fingerprint)
+        handoff._verify_evidence_refs(evidence, project)
+        content = paths['source_path'].read_bytes()
+        lines = [v for v in content.decode('utf-8-sig').splitlines() if v.strip()]
+        _require(len(lines) == 2 and (header is None or lines[0] == header),
+                 'Rows require identical verified headers; no automatic blank/omission conversion')
+        # Validate exact copied bytes later as well; this rejects each source early.
+        handoff.validation.validate_archive(loader.prepare_archive(paths['source_path']).content,
+                                           handoff.validation.CONTRACT, evidence)
+        header = lines[0]
+        data_lines.append(lines[1])
+        evidence_rows.append(evidence)
+        ids.append(row_id)
+        contexts.append(paths['task_context_path'])
+    _require(all(p.read_bytes() == contexts[0].read_bytes() for p in contexts), 'One task context is required')
+    evidence = copy.deepcopy(evidence_rows[0])
+    evidence.update(schemaVersion='2.0', mode='single-dataset-roots', rowIds=ids,
+                    rowEvidence=evidence_rows,
+                    intendedFields=[r['intendedFields'] for r in evidence_rows])
+    handoff.validation.validate_evidence(evidence, handoff.validation.CONTRACT, fingerprint)
+    destination.mkdir(parents=True, mode=0o700)
+    source = destination / handoff.validation.CONTRACT['datFile']
+    with source.open('x', encoding='utf-8') as stream:
+        stream.write(header + '\n' + '\n'.join(data_lines) + '\n')
+    evidence_path = destination / 'dataset-evidence.json'
+    handoff._save_new(evidence_path, evidence)
+    return handoff.prepare_create(source_path=source, evidence_path=evidence_path,
+        task_context_path=contexts[0], project_root=project,
+        output_dir=destination / 'prepared', timeout=timeout)
+
+
 def _member(prepared, row_id, destination, project, loader):
     retained, final, archive, _ = submission._frozen_preview(
         prepared["previewPath"], project, prepared["previewSha256"], loader)
@@ -57,6 +117,7 @@ def prepare_batch(*, rows, project_root, output_dir, timeout=180):
     Each row contains row_id, source_path, evidence_path and task_context_path.
     A partially prepared batch retains its artifacts but has no approval manifest.
     """
+    raise ValueError('File-based load handoff is retired. Use catalog_import.py with an existing native source and cap_create_session.evaluate in the same interactive session. Saved previews cannot authorize execution.')
     project = _project(project_root)
     destination = Path(output_dir).resolve()
     _require(handoff._inside(destination, project) and not destination.exists(),
@@ -173,6 +234,7 @@ def submit_batch(*, manifest_path, project_root, approved_manifest_sha256, appro
     All accepted rows still require loader monitoring and independent readback.
     A batch attempt is not resumable as a fresh submission after uncertainty.
     """
+    raise ValueError('File-based load handoff is retired. Use catalog_import.py with an existing native source and cap_create_session.evaluate in the same interactive session. Saved previews cannot authorize execution.')
     _require(approve_upload is True, "Explicit approval of the exact batch is required")
     project = _project(project_root)
     manifest, checked = verify_batch(manifest_path=manifest_path, project_root=project,
@@ -223,7 +285,7 @@ def submit_batch(*, manifest_path, project_root, approved_manifest_sha256, appro
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("prepare", "submit"))
+    parser.add_argument("action", choices=("prepare", "prepare-dataset", "submit"))
     parser.add_argument("--project-root", type=Path, required=True)
     parser.add_argument("--rows", type=Path, help="Local JSON array of explicit preparation rows")
     parser.add_argument("--output-dir", type=Path)
@@ -232,10 +294,11 @@ def main():
     parser.add_argument("--approve-upload", action="store_true")
     args = parser.parse_args()
     try:
-        if args.action == "prepare":
+        if args.action in {"prepare", "prepare-dataset"}:
             _require(args.rows is not None and args.output_dir is not None and not args.approve_upload,
                      "Preparation needs local rows and a new output directory, not approval")
-            result = prepare_batch(rows=json.loads(args.rows.read_text()), project_root=args.project_root,
+            prepare = prepare_dataset if args.action == 'prepare-dataset' else prepare_batch
+            result = prepare(rows=json.loads(args.rows.read_text()), project_root=args.project_root,
                                    output_dir=args.output_dir)
         else:
             _require(args.manifest is not None and args.rows is None and args.output_dir is None,
@@ -244,7 +307,7 @@ def main():
                                   approved_manifest_sha256=args.approved_manifest_sha256,
                                   approve_upload=args.approve_upload)
         print(json.dumps(result, indent=2, allow_nan=False))
-        return 0 if result["status"] in {"awaiting_exact_batch_approval", "submitted"} else 2
+        return 0 if result["status"] in {"awaiting_exact_batch_approval", "awaiting_exact_load_approval", "submitted"} else 2
     except Exception:
         print(json.dumps({"status": "blocked_or_uncertain", "retryAllowed": False,
                           "message": "Batch did not complete; inspect retained state before any further action."}))

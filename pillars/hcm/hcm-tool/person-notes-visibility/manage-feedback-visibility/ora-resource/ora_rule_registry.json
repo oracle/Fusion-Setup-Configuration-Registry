@@ -19,7 +19,7 @@
             "search": "FEEDBACK_VISIBILITY.SEARCH_CONTEXT_TERM",
             "create": "FEEDBACK_VISIBILITY.FIND_EXACT_CONTEXT",
             "edit": "FEEDBACK_VISIBILITY.FIND_EXACT_CONTEXT",
-            "delete": "FEEDBACK_VISIBILITY.FIND_EXACT_CONTEXT",
+            "unsupported": "FEEDBACK_VISIBILITY.ROUTE_UNSUPPORTED",
             "invalid": "FEEDBACK_VISIBILITY.INPUT_INVALID"
           },
           "prerequisites": [],
@@ -28,7 +28,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 41
+            "line": 43
           },
           "readiness": {
             "status": "ready",
@@ -78,7 +78,7 @@
             "FEEDBACK_VISIBILITY.VALIDATE_REQUEST"
           ],
           "on_failure": "stop",
-          "applies_when": "The requested operation is exact-context read, create, edit, or delete",
+          "applies_when": "The requested operation is exact-context read, create or edit",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
@@ -156,7 +156,7 @@
             "FEEDBACK_VISIBILITY.FIND_EXACT_CONTEXT"
           ],
           "on_failure": "stop",
-          "applies_when": "Create, edit, or delete input includes or depends on ContextType, DefaultNoteVisibilityCode, ManagerType, or NotificationManagerTypeList",
+          "applies_when": "Create or edit input includes or depends on ContextType, DefaultNoteVisibilityCode, ManagerType, or NotificationManagerTypeList",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
@@ -183,7 +183,7 @@
             "FEEDBACK_VISIBILITY.RESOLVE_COMMON_LOOKUPS"
           ],
           "on_failure": "stop",
-          "applies_when": "Create, edit, or delete input includes or depends on a profile option value",
+          "applies_when": "Create or edit input includes or depends on a profile option value",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
@@ -209,7 +209,7 @@
             "FEEDBACK_VISIBILITY.RESOLVE_PROFILE_OPTIONS"
           ],
           "on_failure": "stop",
-          "applies_when": "The requested operation is create, edit, or delete",
+          "applies_when": "The requested operation is create or edit",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
@@ -235,11 +235,11 @@
             "FEEDBACK_VISIBILITY.VERIFY_DATALOADER_CONTRACT"
           ],
           "on_failure": "stop",
-          "applies_when": "The requested operation is create, edit, or delete",
+          "applies_when": "The requested operation is create or edit",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 43
+            "line": 44
           },
           "readiness": {
             "status": "ready",
@@ -363,7 +363,7 @@
           "transitions": {},
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "No exact ContextType configuration matches a read, edit, or delete request",
+          "applies_when": "No exact ContextType configuration matches a read or edit request",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
@@ -423,7 +423,7 @@
           "transitions": {},
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "The operation is unsupported by Data Loader metadata or requests a direct Fusion REST mutation",
+          "applies_when": "Delete or another unsupported FSCR operation is requested, the operation is unsupported by Data Loader metadata, or a direct Fusion REST mutation is requested",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",

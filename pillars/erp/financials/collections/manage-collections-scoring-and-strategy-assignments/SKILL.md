@@ -173,6 +173,12 @@ Use the parent functional-area skill `erp.financials.collections` for functional
 
 ## Source-Backed Task Behavior
 
+Apply [Assignment UI parity and recovery](references/assignment-ui-parity-contract.md)
+for changed EndDate calendar context, enabled business-scope duplicate checks,
+evidence-backed predelinquent currency omission, and verified-state reverse
+updates. These offline checks do not establish a prior import's SQL cause or
+an unknown rollback's live outcome.
+
 The mandatory EO BuId, ProfileClassId, ScoreFormulaId and StrategyGroupId map
 through the import hook to Name, Name1, ScoreName and GroupName. New portable
 create input must supply these four names as well as the existing key, business

@@ -5,25 +5,104 @@
     {
       "task_code": "PAY_MANAGE_BALANCE_EXCEPTION_REPORTS",
       "task_name": "Balance Exception Reports",
-      "start_node": "BEXR.VALIDATE-REQUEST",
+      "start_node": "BEXR.LOOKUP_RELEASE",
       "nodes": [
         {
-          "id": "BEXR.VALIDATE-REQUEST",
+          "id": "BEXR.LOOKUP_RELEASE",
           "node_type": "step",
           "sequence": 1,
-          "action_type": "validate_input",
-          "execution_route": "local",
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
           "transitions": {
-            "valid": "BEXR.CHECK-DEPENDENCIES",
-            "invalid": "RETURN-ISSUES"
+            "resolved": "BEXR.CHECK_RELEASE",
+            "blocked": "BEXR.RELEASE_BLOCKED"
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "A Balance Exception Reports request is received",
+          "applies_when": "Every task operation; execute only find_target_environment_release, not task-specific balance, metadata, or reference lookups",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 121
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEXR.CHECK_RELEASE",
+          "node_type": "decision",
+          "sequence": 2,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "supported": "BEXR.VALIDATE-REQUEST",
+            "unsupported": "BEXR.RELEASE_BLOCKED",
+            "blocked": "BEXR.RELEASE_BLOCKED"
+          },
+          "prerequisites": [
+            "BEXR.LOOKUP_RELEASE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every task operation; evaluate only minimum-release eligibility, not later balance design rules",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 49
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEXR.VALIDATE-REQUEST",
+          "node_type": "step",
+          "sequence": 3,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "BEXR.CHECK-REPORT-IDENTITY",
+            "invalid": "RETURN-ISSUES"
+          },
+          "prerequisites": [
+            "BEXR.CHECK_RELEASE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "A Balance Exception Reports create or update request is received",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 35
+            "line": 148
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEXR.CHECK-REPORT-IDENTITY",
+          "node_type": "decision",
+          "sequence": 4,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "create_absent": "BEXR.CHECK-DEPENDENCIES",
+            "update_exists": "BEXR.CHECK-DEPENDENCIES",
+            "not_required": "BEXR.CHECK-DEPENDENCIES",
+            "exists": "RETURN-ISSUES",
+            "blocked": "RETURN-ISSUES"
+          },
+          "prerequisites": [
+            "BEXR.VALIDATE-REQUEST"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Create or update preparation requires verified report identity evidence; other read-only operations pass through as not_required",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 149
           },
           "readiness": {
             "status": "ready",
@@ -33,7 +112,7 @@
         {
           "id": "BEXR.CHECK-DEPENDENCIES",
           "node_type": "step",
-          "sequence": 2,
+          "sequence": 5,
           "action_type": "resolve_dependency",
           "execution_route": "local",
           "transitions": {
@@ -41,7 +120,7 @@
             "blocked": "RETURN-ISSUES"
           },
           "prerequisites": [
-            "BEXR.VALIDATE-REQUEST"
+            "BEXR.CHECK-REPORT-IDENTITY"
           ],
           "on_failure": "stop",
           "applies_when": "Request inputs passed structural validation",
@@ -58,7 +137,7 @@
         {
           "id": "BEXR.RESOLVE-LDG",
           "node_type": "step",
-          "sequence": 3,
+          "sequence": 6,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -73,7 +152,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 20
+            "line": 126
           },
           "readiness": {
             "status": "ready",
@@ -83,7 +162,7 @@
         {
           "id": "BEXR.RESOLVE-CONSOLIDATION-GROUP",
           "node_type": "step",
-          "sequence": 4,
+          "sequence": 7,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -98,7 +177,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 21
+            "line": 127
           },
           "readiness": {
             "status": "ready",
@@ -108,7 +187,7 @@
         {
           "id": "BEXR.RESOLVE-PAYROLL",
           "node_type": "step",
-          "sequence": 5,
+          "sequence": 8,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -123,7 +202,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 22
+            "line": 128
           },
           "readiness": {
             "status": "ready",
@@ -133,7 +212,7 @@
         {
           "id": "BEXR.RESOLVE-CATEGORY",
           "node_type": "step",
-          "sequence": 6,
+          "sequence": 9,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -148,7 +227,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 23
+            "line": 129
           },
           "readiness": {
             "status": "ready",
@@ -158,22 +237,23 @@
         {
           "id": "BEXR.EVALUATE-BALANCE-EXCEPTION",
           "node_type": "step",
-          "sequence": 7,
+          "sequence": 10,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
             "resolved": "BEXR.APPLY-BASE-NAME-DEFAULT",
+            "not_required": "BEXR.VERIFY-FSM-TEMPLATE",
             "unresolved": "RETURN-ISSUES"
           },
           "prerequisites": [
             "BEXR.RESOLVE-CATEGORY"
           ],
           "on_failure": "stop",
-          "applies_when": "A report definition contains included exceptions that require LDG-owned or seeded/shared applicability evaluation",
+          "applies_when": "Evaluate supplied entries only; omitted or empty membership returns not_required without an exception lookup",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 24
+            "line": 130
           },
           "readiness": {
             "status": "ready",
@@ -183,7 +263,7 @@
         {
           "id": "BEXR.VERIFY-FSM-TEMPLATE",
           "node_type": "step",
-          "sequence": 8,
+          "sequence": 11,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -199,7 +279,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 25
+            "line": 131
           },
           "readiness": {
             "status": "ready",
@@ -209,7 +289,7 @@
         {
           "id": "BEXR.APPLY-BASE-NAME-DEFAULT",
           "node_type": "step",
-          "sequence": 9,
+          "sequence": 12,
           "action_type": "apply_default",
           "execution_route": "local",
           "transitions": {
@@ -234,7 +314,7 @@
         {
           "id": "BEXR.ENFORCE-FSM-DESIGN",
           "node_type": "step",
-          "sequence": 10,
+          "sequence": 13,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -249,7 +329,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 34
+            "line": 50
           },
           "readiness": {
             "status": "ready",
@@ -259,7 +339,7 @@
         {
           "id": "BEXR.EXECUTION-GATE",
           "node_type": "decision",
-          "sequence": 11,
+          "sequence": 14,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -274,7 +354,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 44
+            "line": 63
           },
           "readiness": {
             "status": "ready",
@@ -284,7 +364,7 @@
         {
           "id": "RETURN-SUCCESS",
           "node_type": "terminal",
-          "sequence": 12,
+          "sequence": 15,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -296,7 +376,27 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 45
+            "line": 64
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEXR.RELEASE_BLOCKED",
+          "node_type": "terminal",
+          "sequence": 26,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Release eligibility failed; disclose unavailable with detected and required versions for a lower release, or blocked with the actual failure class for missing, invalid, or failed verification; no task-specific operation is authorized",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 62
           },
           "readiness": {
             "status": "ready",
@@ -306,7 +406,7 @@
         {
           "id": "RETURN-ISSUES",
           "node_type": "terminal",
-          "sequence": 13,
+          "sequence": 30,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -316,7 +416,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 46
+            "line": 65
           },
           "readiness": {
             "status": "ready",

@@ -10,18 +10,44 @@ from __future__ import annotations
 from datetime import date
 from copy import deepcopy
 from pathlib import Path
+from runpy import run_path
 import base64
-import sys
 import hashlib
 import json
 from typing import Any, Mapping
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "goal-management-common/scripts"))
-from goal_business_rules import validate_goal_plan_rules, validate_goal_setting_rules
+load_repo_module = run_path(str(
+    Path(__file__).resolve().parents[3] / "goal-management-common/scripts/repository_module.py"
+))["load_repo_module"]
+_business_rules = load_repo_module(
+    "pillars/hcm/goal-management/goal-management-common/scripts/goal_business_rules.py"
+)
+validate_goal_plan_rules = _business_rules.validate_goal_plan_rules
+validate_goal_setting_rules = _business_rules.validate_goal_setting_rules
+resolve_goal_edit_permission = _business_rules.resolve_goal_edit_permission
 
 
 class PayloadValidationError(ValueError):
     """Raised before a mutation payload is created."""
+
+
+def prepare_goal_plan_loader_row(fields: Mapping[str, Any]) -> dict[str, Any]:
+    """Encode business Booleans for the registered goalPlans ADF_REST source."""
+    return {
+        name: ("true" if value else "false") if isinstance(value, bool) else deepcopy(value)
+        for name, value in fields.items()
+    }
+
+
+def validate_goal_plan_loader_booleans(
+    captured: Mapping[str, Any], business_fields: Mapping[str, Any]
+) -> None:
+    """Check exact captured tokens before any semantic decoding or preview."""
+    for name, value in business_fields.items():
+        if isinstance(value, bool):
+            expected = "true" if value else "false"
+            if captured.get(name) != expected:
+                raise PayloadValidationError(f"{name} must use loader text {expected!r}")
 
 
 GOAL_PLAN_ELIGIBILITY_PROFILE_CHILD = "perfGoalEligibilityProfiles"
@@ -437,6 +463,8 @@ def build_included_worker_payload(fields: Mapping[str, Any]) -> dict[str, Any]:
         raise PayloadValidationError(
             "included-worker payload must not contain: " + ", ".join(sorted(forbidden))
         )
+    if fields["CascadingLevel"] not in {"0", "1", "2", "999999", "1000000"}:
+        raise PayloadValidationError("CascadingLevel must be a supported local string code")
     return {key: fields[key] for key in ("PersonId", "AssignmentId", "CascadingLevel")}
 
 
@@ -487,6 +515,10 @@ def build_template_goal_batch(
     if addition_kind == "non_library" and reference_id not in (None, ""):
         raise PayloadValidationError("non-library Goal Plan additions must not reference a Library Goal")
     _default_template_goal_priority(payload, execution_context, addition_kind)
+    try:
+        payload["AllowKeyAttrUpdateFlag"] = resolve_goal_edit_permission(goal_fields)
+    except ValueError as exc:
+        raise PayloadValidationError(str(exc)) from exc
     has_start = payload.get("StartDate") not in (None, "")
     has_target = payload.get("TargetCompletionDate") not in (None, "")
     if has_start != has_target:
@@ -547,6 +579,10 @@ def build_template_goal_child_create(
     if addition_kind == "non_library" and reference_id not in (None, ""):
         raise PayloadValidationError("non-library Goal Plan additions must not reference a Library Goal")
     _default_template_goal_priority(payload, execution_context, addition_kind)
+    try:
+        payload["AllowKeyAttrUpdateFlag"] = resolve_goal_edit_permission(goal_fields)
+    except ValueError as exc:
+        raise PayloadValidationError(str(exc)) from exc
     forbidden = {"ManagerAssignmentId", "adfBatchRoot", "host", "revision", "ETag", "PerfCategoryCode"} & set(payload)
     if forbidden:
         raise PayloadValidationError("goal fields include forbidden runtime/filter data")

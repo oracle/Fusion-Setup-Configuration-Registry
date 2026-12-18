@@ -1,0 +1,204 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "XLA_MANAGE_TRANSACTION_ACCOUNT_DEFINITION",
+      "task_name": "Manage Transaction Account Definitions",
+      "start_node": "TAD.VALIDATE_INPUT",
+      "nodes": [
+        {
+          "id": "TAD.VALIDATE_INPUT",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "TAD.APPLY_DEFAULTS",
+            "invalid": "TAD.HANDLE_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate supplied shape and intended operation. For FSM imports verify the final ZIP against the persisted preflight digest and reconcile its contents with the project artifact evidence, FSM contract and intended change during Task Hook validation before preview. Check required resolved values after declared defaults and lookups",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 52
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TAD.APPLY_DEFAULTS",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "TAD.RESOLVE_REFERENCES",
+            "blocked": "TAD.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "TAD.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply DEFAULT accounting context and custom definition owner C; preserve unrelated rule ownership and explicit values; distinguish server defaults, omission and unchanged update fields",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 18
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TAD.RESOLVE_REFERENCES",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "TAD.CHECK_DEPENDENCIES",
+            "blocked": "TAD.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "TAD.APPLY_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run only applicable declared resolvers with complete supported evidence; unresolved required contracts block",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 50
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TAD.CHECK_DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "TAD.ENFORCE_DESIGN",
+            "blocked": "TAD.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "TAD.RESOLVE_REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate applicable dependencies using their declared resolvers; no dependency creation or cross-task execution",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TAD.ENFORCE_DESIGN",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "TAD.RETURN_READY",
+            "blocked": "TAD.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "TAD.CHECK_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate every applicable documented runtime design rule; passed means validation readiness only",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 54
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TAD.RETURN_READY",
+          "node_type": "terminal",
+          "sequence": 60,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TAD.ENFORCE_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "All applicable validation checks passed; return accumulated rule results without requiring later load approval or completion",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 62
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TAD.HANDLE_ISSUES",
+          "node_type": "step",
+          "sequence": 70,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "TAD.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "A reached validation node reports invalid, unresolved or blocked evidence; disclose exact owning rule/resolver and safe next action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 63
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TAD.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return blocking validation issues and preserved evidence; never claim readiness or attempt a write",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 64
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

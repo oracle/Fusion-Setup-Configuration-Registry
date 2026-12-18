@@ -25,7 +25,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 59
+            "line": 57
           },
           "readiness": {
             "status": "ready",
@@ -163,7 +163,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 37
+            "line": 36
           },
           "readiness": {
             "status": "ready",

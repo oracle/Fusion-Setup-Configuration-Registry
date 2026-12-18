@@ -1,0 +1,208 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJR_SUBMIT_PROCESS_TO_MAINTAIN_PROJECT_RESOURCE_SEARCH_INDEX",
+      "task_name": "Submit Process to Maintain Project Resource Search Index",
+      "start_node": "SIDX.INPUT",
+      "nodes": [
+        {
+          "id": "SIDX.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "SIDX.REFERENCES",
+            "invalid": "SIDX.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every search-index preparation, submission or resume request",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SIDX.REFERENCES",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "SIDX.DEPENDENCIES",
+            "not_requested": "SIDX.DEPENDENCIES",
+            "error": "SIDX.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "SIDX.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Inspect a supplied known request; no request lookup is required for fixed-request preparation",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SIDX.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "SIDX.DEFAULTS",
+            "invalid": "SIDX.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "SIDX.REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate supplied known-request facts and fixed process scope",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SIDX.DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "SIDX.DESIGN",
+            "invalid": "SIDX.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "SIDX.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Fixed process identifiers and optional caller presence handling",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SIDX.DESIGN",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "prepared": "SIDX.EXECUTION_GATE",
+            "invalid": "SIDX.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "SIDX.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Before a new immediate-refresh handoff or known-request resume",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 16
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SIDX.EXECUTION_GATE",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "prepared": "SIDX.RETURN_PREPARED",
+            "invalid": "SIDX.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "SIDX.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Fixed-request preparation handoff; ESS owner retains exact approval and execution",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 16
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SIDX.RETURN_PREPARED",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "SIDX.EXECUTION_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return prepared; this is not a submitted request or process result",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 17
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SIDX.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return actual input, identity, approval or process issues without inventing failures",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 18
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

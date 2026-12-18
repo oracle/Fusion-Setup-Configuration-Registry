@@ -41,7 +41,7 @@
             "read_search": "GOAL_PLANS.SEARCH",
             "assignee_search": "GOAL_PLANS.ASSIGNEE_SEARCH",
             "csv": "GOAL_PLANS.CSV_READY",
-            "hdl": "GOAL_PLANS.HDL_VALIDATE",
+            "hdl": "GOAL_PLANS.DEPENDENCIES",
             "worker_create": "GOAL_PLANS.WORKER_ROUTE",
             "continue": "GOAL_PLANS.DEPENDENCIES",
             "invalid": "GOAL_PLANS.BLOCKED"
@@ -55,31 +55,6 @@
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
             "line": 106
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "GOAL_PLANS.HDL_VALIDATE",
-          "node_type": "step",
-          "sequence": 21,
-          "action_type": "validate_input",
-          "execution_route": "local",
-          "transitions": {
-            "passed": "GOAL_PLANS.HDL_READY",
-            "invalid": "GOAL_PLANS.BLOCKED"
-          },
-          "prerequisites": [
-            "GOAL_PLANS.VALIDATE"
-          ],
-          "on_failure": "stop",
-          "applies_when": "A DAT/ZIP source and explicit HDL intent both exist",
-          "source": {
-            "file": "ora_input_validation.md",
-            "anchor": "task-nodes",
-            "line": 107
           },
           "readiness": {
             "status": "ready",
@@ -104,7 +79,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 538
+            "line": 540
           },
           "readiness": {
             "status": "ready",
@@ -130,7 +105,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 149
+            "line": 151
           },
           "readiness": {
             "status": "ready",
@@ -155,7 +130,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 95
+            "line": 97
           },
           "readiness": {
             "status": "ready",
@@ -180,7 +155,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 148
+            "line": 150
           },
           "readiness": {
             "status": "ready",
@@ -220,6 +195,7 @@
           "transitions": {
             "rest": "GOAL_PLANS.REST_DESCRIBE",
             "assignment": "GOAL_PLANS.ASSIGNMENT_PREVIEW",
+            "hdl": "GOAL_PLANS.HDL_VALIDATE",
             "blocked": "GOAL_PLANS.BLOCKED"
           },
           "prerequisites": [
@@ -230,7 +206,32 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 79
+            "line": 81
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GOAL_PLANS.HDL_VALIDATE",
+          "node_type": "step",
+          "sequence": 65,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "GOAL_PLANS.HDL_READY",
+            "invalid": "GOAL_PLANS.BLOCKED"
+          },
+          "prerequisites": [
+            "GOAL_PLANS.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Generated or supplied native or FSCR loader source after shared business validation",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 107
           },
           "readiness": {
             "status": "ready",
@@ -255,7 +256,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 539
+            "line": 541
           },
           "readiness": {
             "status": "ready",
@@ -280,7 +281,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 540
+            "line": 542
           },
           "readiness": {
             "status": "ready",
@@ -340,7 +341,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 541
+            "line": 543
           },
           "readiness": {
             "status": "ready",
@@ -365,7 +366,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 542
+            "line": 544
           },
           "readiness": {
             "status": "ready",
@@ -391,7 +392,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 543
+            "line": 545
           },
           "readiness": {
             "status": "ready",
@@ -416,7 +417,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 544
+            "line": 546
           },
           "readiness": {
             "status": "ready",
@@ -442,7 +443,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 545
+            "line": 547
           },
           "readiness": {
             "status": "ready",
@@ -468,7 +469,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 546
+            "line": 548
           },
           "readiness": {
             "status": "ready",
@@ -493,7 +494,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 547
+            "line": 549
           },
           "readiness": {
             "status": "ready",
@@ -519,7 +520,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 548
+            "line": 550
           },
           "readiness": {
             "status": "ready",
@@ -545,7 +546,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 549
+            "line": 551
           },
           "readiness": {
             "status": "ready",
@@ -570,7 +571,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 550
+            "line": 552
           },
           "readiness": {
             "status": "ready",
@@ -596,7 +597,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 551
+            "line": 553
           },
           "readiness": {
             "status": "ready",
@@ -622,7 +623,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 552
+            "line": 554
           },
           "readiness": {
             "status": "ready",
@@ -647,7 +648,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 553
+            "line": 555
           },
           "readiness": {
             "status": "ready",
@@ -673,7 +674,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 554
+            "line": 556
           },
           "readiness": {
             "status": "ready",
@@ -699,7 +700,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 555
+            "line": 557
           },
           "readiness": {
             "status": "ready",
@@ -724,7 +725,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 556
+            "line": 558
           },
           "readiness": {
             "status": "ready",
@@ -750,7 +751,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 557
+            "line": 559
           },
           "readiness": {
             "status": "ready",
@@ -776,7 +777,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 558
+            "line": 560
           },
           "readiness": {
             "status": "ready",
@@ -801,7 +802,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 559
+            "line": 561
           },
           "readiness": {
             "status": "ready",
@@ -827,7 +828,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 560
+            "line": 562
           },
           "readiness": {
             "status": "ready",
@@ -853,7 +854,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 561
+            "line": 563
           },
           "readiness": {
             "status": "ready",
@@ -878,7 +879,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 562
+            "line": 564
           },
           "readiness": {
             "status": "ready",
@@ -904,7 +905,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 563
+            "line": 565
           },
           "readiness": {
             "status": "ready",
@@ -930,7 +931,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 564
+            "line": 566
           },
           "readiness": {
             "status": "ready",
@@ -955,7 +956,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 565
+            "line": 567
           },
           "readiness": {
             "status": "ready",
@@ -981,7 +982,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 566
+            "line": 568
           },
           "readiness": {
             "status": "ready",
@@ -1007,7 +1008,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 567
+            "line": 569
           },
           "readiness": {
             "status": "ready",
@@ -1033,7 +1034,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 568
+            "line": 570
           },
           "readiness": {
             "status": "ready",
@@ -1058,7 +1059,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 569
+            "line": 571
           },
           "readiness": {
             "status": "ready",
@@ -1089,7 +1090,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 570
+            "line": 572
           },
           "readiness": {
             "status": "ready",
@@ -1114,7 +1115,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 571
+            "line": 573
           },
           "readiness": {
             "status": "ready",
@@ -1139,7 +1140,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 572
+            "line": 574
           },
           "readiness": {
             "status": "ready",

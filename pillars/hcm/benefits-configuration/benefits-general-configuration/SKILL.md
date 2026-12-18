@@ -10,7 +10,7 @@ functional_area_code: "ORA_BENEFITS_GENERAL_CONFIGURATION"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "HCM benefits configuration pillar team"
-version: "0.1.0"
+version: "0.1.2"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -23,6 +23,7 @@ outputs:
   - "skill_run_record"
   - "token_usage_record"
 depends_on:
+  - "hcm.benefits-configuration.benefits-common"
   - "shared.implementation-planning.offering-task-map-builder"
   - "shared.implementation-planning.task-dependency-resolver"
   - "shared.setup-export.functional-area-export"
@@ -89,6 +90,8 @@ required_setup_tasks:
   - "BEN_MANAGE_REGULATORY_BODY"
   - "BEN_MANAGE_LEGAL_ENTITY_INFORMATION"
   - "BEN_MANAGE_BENEFIT_REPORTING_GROUPS"
+  - "BEN_MANAGE_BENEFIT_CARRIER"
+  - "BEN_MANAGE_PLAN_GROUPING"
 applicability:
   industries:
     - "All"
@@ -102,6 +105,16 @@ required_privileges: []
 
 # Benefits General Configuration Implementation Guidance
 
+## Shared Benefits Knowledge
+
+For requirements, design or validation guidance, read the applicable checks in
+[Benefits base practices](../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/benefits-base-practices.md) and use the
+[Benefits reference index](../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/reference.md) for Oracle sources.
+Select practices relevant to this task; record findings with their IDs and
+supporting evidence in the task's existing output when applicable. Shared
+knowledge is advisory: retain this skill's implemented scope, validation,
+execution route and approval gates. Placeholder capabilities remain unsupported.
+
 ## Purpose
 
 Provides HCM Benefits Configuration implementation guidance for the Benefits General Configuration functional area.
@@ -109,6 +122,39 @@ Provides HCM Benefits Configuration implementation guidance for the Benefits Gen
 ## When to Use
 
 Use this functional-area skill after Benefits Configuration scope is confirmed and the project needs benefits general configuration setup planning, baseline export, import sequencing, or validation checkpoints.
+
+## Benefits Common Routing
+
+When the request or a dependent setup task requires common lookups or profile
+options, delegate to [Benefits Common](../benefits-common/SKILL.md)
+(`hcm.benefits-configuration.benefits-common`) using the applicable contract:
+
+| Work | Benefits Common contract | Owning core provider |
+| --- | --- | --- |
+| `manage-common-lookups` / Manage Common Lookups | [Lookup routing](../benefits-common/manage-common-lookups.md) | `core.fusion-api.apps-common.lookups` — Application Lookup Foundation Skill |
+| `manage-profile-options` / Manage Profile Options | [Profile-option routing](../benefits-common/manage-profile-options.md) | `core.fusion-api.apps-common.profile-options` — Application Profile Option Foundation Skill |
+
+Pass the target environment, requested outcome, and every consultant-supplied
+exact `LookupType` or `ProfileOptionName` unchanged. Include the lookup view and
+affected `LookupCode` for code-level work, or the profile level and scope key
+for profile-option work. Known Benefits lists are examples, not allow lists;
+accept other exact codes without a prefix restriction.
+
+Require Benefits Common to query current values through the relevant foundation
+skill before proposing a change or a dependent configuration change. Retain the
+provider's current-state evidence and compare it with the requested state.
+Missing identifiers, ambiguous results, failed reads, unsupported operations,
+or insufficient privileges block the affected proposal and execution; return
+the provider gap and recommended action. Report no change needed when current
+and requested states match.
+
+Follow Benefits Common's provider workflow and obtain explicit approval
+immediately before a mutation after presenting the exact target environment,
+operation, and payload. Return provider results and sanitized diagnostics to
+the originating setup task. Common Applications / ApplCore owns both core
+skills. Do not bypass Benefits Common with direct core execution, REST, browser,
+FSM, or loader calls for this work, or create duplicate Benefits-specific core
+skills. These delegations do not add catalog setup tasks or loader mappings.
 
 ## Catalog Metadata
 
@@ -131,6 +177,8 @@ Use this functional-area skill after Benefits Configuration scope is confirmed a
 11. [Manage Regulatory Bodies](manage-regulatory-bodies/SKILL.md) (`BEN_MANAGE_REGULATORY_BODY`)
 12. [Configure Default Benefits Relationships](configure-default-benefits-relationships/SKILL.md) (`BEN_MANAGE_LEGAL_ENTITY_INFORMATION`)
 13. [Benefit Reporting Groups](benefit-reporting-groups/SKILL.md) (`BEN_MANAGE_BENEFIT_REPORTING_GROUPS`)
+14. [Manage Benefit Carriers](manage-benefit-carriers/SKILL.md) (`BEN_MANAGE_BENEFIT_CARRIER`)
+15. [Configure Plan Type Groups](configure-plan-type-groups/SKILL.md) (`BEN_MANAGE_PLAN_GROUPING`)
 
 ## Inputs
 
@@ -151,13 +199,13 @@ Use this functional-area skill after Benefits Configuration scope is confirmed a
 
 Use the generated setup-task metadata files for task-level planning and sequencing. Track token usage for any generated project artifact or skill-run record using the manifest policy.
 
-For a routed HDL task, confirm date-effectivity, `effectiveOf` availability, and
+For a routed HDL task, confirm `effectiveOf` availability and
 supported operations separately for every included DAT section using current
 target-environment Data Loader metadata before deriving row controls. Where a
 section exposes `effectiveOf`, derive it from each row's exact operation and
 required date; serialize any embedded date as `YYYY-MM-DD`. Omit `effectiveOf`
 from sections that do not expose it. Stop artifact preparation when a section's
-date-effective contract is missing or ambiguous; do not infer it from another
+field and operation contract is missing or ambiguous; do not infer it from another
 section or from the task name. The task-local operation mapping remains the
 authority for supported actions and required dates.
 
@@ -169,3 +217,9 @@ preparing input or requesting upload approval. The configured object is
 For Manage Regulatory Bodies, follow the
 [Organization HDL workflow](manage-regulatory-bodies/SKILL.md) before preparing
 input or requesting upload approval. The configured object is `Organization`.
+
+For Benefit Balances, Regulations, and Benefit Reporting Groups, do not use
+the `DateEffectivity` metadata property as a validation gate. A null, missing,
+or other value does not block preparation or require an override or warning
+acknowledgement. Validate section fields and supported operations separately
+under each task's guidance.

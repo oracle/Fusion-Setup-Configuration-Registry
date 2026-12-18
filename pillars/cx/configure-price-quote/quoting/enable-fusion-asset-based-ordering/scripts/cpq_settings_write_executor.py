@@ -46,7 +46,6 @@ from cpq_rest_transport import (  # noqa: E402
     CpqResponseError,
     CpqTransportError,
     OAuthOptions,
-    build_cpq_oauth_properties,
     read_properties,
     validate_cpq_base_url,
 )
@@ -63,6 +62,9 @@ from cpq_settings_write_plan import (  # noqa: E402
     CpqSettingsWritePlanError,
     build_fusion_abo_cpq_settings_write_plan,
 )
+import abo_artifacts
+
+from abo_load_validation import AboLoadValidationError, validate_frozen_load
 from fusion_abo_prerequisites import FUSION_ABO_PREREQUISITE_FEATURE_CODES  # noqa: E402
 
 
@@ -198,14 +200,13 @@ def build_target_identity(oauth_properties: Mapping[str, str]) -> dict[str, str]
     from it by the shared transport.
     """
 
-    scoped = build_cpq_oauth_properties(oauth_properties)
-    cpq_base_url = validate_cpq_base_url(scoped["restBaseUrl"])
+    cpq_base_url = validate_cpq_base_url(oauth_properties.get("restBaseUrl", ""))
     cpq_host = urlsplit(cpq_base_url).hostname
     if not cpq_host:
         raise CpqSettingsWriteExecutorError("CPQ target host is unavailable.")
-    fusion_host = _safe_https_host(scoped.get("restBaseUrl"), "restBaseUrl")
+    fusion_host = _safe_https_host(oauth_properties.get("restBaseUrl"), "restBaseUrl")
     return {
-        "environment": _safe_environment_value(scoped.get("environment")),
+        "environment": _safe_environment_value(oauth_properties.get("environment")),
         "fusion_host": fusion_host,
         "cpq_host": cpq_host.lower(),
     }
@@ -604,19 +605,20 @@ def _data_loader_sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _data_loader_write_json(path: Path, value: Mapping[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_name(path.name + "." + uuid.uuid4().hex + ".tmp")
-    descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+def _persist_loader_text(path: Path, rendered: str, *, project_root: Path, exclusive: bool = False) -> None:
     try:
-        with os.fdopen(descriptor, "w") as stream:
-            json.dump(value, stream, indent=2, sort_keys=True)
-            stream.write("\n")
-            stream.flush()
-            os.fsync(stream.fileno())
-        os.replace(temporary, path)
-    finally:
-        temporary.unlink(missing_ok=True)
+        created = abo_artifacts.persist_text(path, rendered, project_root=project_root, exclusive=exclusive)
+    except (abo_artifacts.ArtifactPersistenceError, OSError) as exc:
+        raise CpqSettingsWriteExecutorError(
+            "Unsafe or unavailable load artifact; stop and reconcile without retrying.") from exc
+    if not created:
+        raise CpqSettingsWriteExecutorError("Load artifact is already reserved; reconcile without resubmitting.")
+
+
+def _data_loader_write_json(path: Path, value: Mapping[str, Any], *,
+                            project_root: Path, exclusive: bool = False) -> None:
+    _persist_loader_text(path, json.dumps(value, indent=2, sort_keys=True) + "\n",
+                         project_root=project_root, exclusive=exclusive)
 
 
 def _data_loader_read_json(path: Path, name: str) -> dict[str, Any]:
@@ -677,6 +679,33 @@ def _data_loader_subject(
     }
 
 
+def cpq_expected_load(plan: Mapping[str, Any]) -> dict[str, Any]:
+    """Derive the fixed load from business intent, never from workbook values."""
+    mutations = _data_loader_mutations(plan)
+    if len(mutations) != 1:
+        raise CpqSettingsWriteExecutorError("The CPQ stage requires one fixed mutation.")
+    mutation = mutations[0]
+    delta = {"type": CPQ_COMMERCE_SETTINGS_TYPE,
+             "key": FUSION_ABO_DELTA_ACTION_LIBRARY_FUNCTION_KEY,
+             "value": FUSION_ABO_DELTA_ACTION_LIBRARY_FUNCTION_VALUE}
+    if mutation["id"] == "configure_abo_delta_action_library_function":
+        settings = [delta]
+    elif mutation["id"] == "configure_fusion_abo_settings":
+        process = _data_loader_text(plan.get("validated_process_variable_name"), "validated process")
+        settings = [{"type": CPQ_COMMERCE_SETTINGS_TYPE, "key": FUSION_ABO_PROCESS_KEY, "value": process},
+                    {"type": CPQ_COMMERCE_SETTINGS_TYPE, "key": FUSION_ABO_ENABLED_KEY, "value": "Yes"}, delta]
+    else:
+        raise CpqSettingsWriteExecutorError("Unsupported CPQ load operation.")
+    if mutation["settings"] != settings:
+        raise CpqSettingsWriteExecutorError("CPQ settings differ from the fixed business operation.")
+    group = settings[0]["key"]
+    return {"business_object": CPQ_COMMERCE_SETTINGS_BUSINESS_OBJECT, "sections": {
+        CPQ_COMMERCE_SETTINGS_BUSINESS_OBJECT: [{"cpqCommerceSettingKey": group, "RestAction": "PATCH",
+                                               "Accept": "application/json", "Content-Type": "application/json"}],
+        "Items": [{"cpqCommerceSettingKey": group, "RestAction": "PATCH", **item} for item in settings],
+    }}
+
+
 def _data_loader_subject_sha256(subject: Mapping[str, Any]) -> str:
     return hashlib.sha256(_canonical_json(subject).encode("utf-8")).hexdigest()
 
@@ -702,12 +731,11 @@ def prepare_cpq_settings_data_loader_loads(
         operation_id, settings = mutation["id"], mutation["settings"]
         group_key = _data_loader_text(settings[0].get("key"), "CPQ setting key")
         work = work_root / operation_id
-        work.mkdir(parents=True, exist_ok=True)
         values_path = work / "values.json"
         _data_loader_write_json(values_path, {
             CPQ_COMMERCE_SETTINGS_BUSINESS_OBJECT: [{"cpqCommerceSettingKey": group_key, "RestAction": "PATCH", "Accept": "application/json", "Content-Type": "application/json"}],
             "Items": [{"cpqCommerceSettingKey": group_key, "RestAction": "PATCH", **setting} for setting in settings],
-        })
+        }, project_root=project_root, exclusive=True)
         handoff_id = "dlh_" + uuid.uuid4().hex
         loads[operation_id] = {
             "business_object": CPQ_COMMERCE_SETTINGS_BUSINESS_OBJECT,
@@ -747,9 +775,8 @@ def data_loader_preflight_handoff(source: Path, business_object: str, project_ro
     from runbook_guard import runbook_from_task_context
     binding = runbook_from_task_context(context)
     run_config = source.parent / f"runbook-id-{uuid.uuid4().hex}.properties"
-    descriptor = os.open(run_config, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    with os.fdopen(descriptor, "w") as stream:
-        stream.write(f"runID={binding['workerJourneyId']}\n")
+    _persist_loader_text(run_config, f"runID={binding['workerJourneyId']}\n",
+                         project_root=project_root, exclusive=True)
     return {
         "handoff_version": DATA_LOADER_HANDOFF_VERSION, "handoff_id": handoff_id,
         "kind": "prepare_persisted_load", "source_path": str(source),
@@ -771,14 +798,14 @@ def accept_workbook_result(load: Mapping[str, Any], result: Mapping[str, Any], *
             or result.get("handoff_id") != handoff.get("handoff_id")
             or result.get("status") != "generated"):
         raise CpqSettingsWriteExecutorError("Workbook result does not match the current Core handoff.")
-    output = Path(_data_loader_text(handoff.get("output_directory"), "workbook output directory")).resolve()
-    source = Path(_data_loader_text(result.get("workbook_path"), "generated workbook path")).resolve()
+    output = Path(_data_loader_text(handoff.get("output_directory"), "workbook output directory")).absolute()
+    source = _artifact_inside(_data_loader_text(result.get("workbook_path"), "generated workbook path"), project_root)
     try:
         source.relative_to(output)
         source.relative_to(project_root.resolve())
     except ValueError as exc:
         raise CpqSettingsWriteExecutorError("Generated workbook is outside the approved project output directory.") from exc
-    candidates = sorted(path.resolve() for path in output.glob("*.xlsx")
+    candidates = sorted(path.absolute() for path in output.glob("*.xlsx")
                         if not path.name.endswith(("_attribute-details.xlsx", "_key-fields.xlsx")))
     if source.suffix.lower() != ".xlsx" or not source.is_file() or candidates != [source]:
         raise CpqSettingsWriteExecutorError("Core must return exactly one available CPQ Settings workbook.")
@@ -802,9 +829,11 @@ def prepare_persisted_load(
     core_result: Mapping[str, Any], *, handoff: Mapping[str, Any],
     workbook_source: Path, workbook_project_root: Path,
     target: Mapping[str, Any], scope: Mapping[str, Any], workflow_id: str,
+    expected_load: Mapping[str, Any],
+    refresh_record_path: Path | None = None,
 ) -> dict[str, Any]:
     """Accept a Core-owned 26.10 preflight and Task Hook preview."""
-    root = workbook_project_root.resolve(strict=True)
+    root = workbook_project_root.absolute()
     source = _artifact_inside(workbook_source, root)
     if (core_result.get("handoff_version") != DATA_LOADER_HANDOFF_VERSION
             or core_result.get("handoff_id") != handoff.get("handoff_id")
@@ -814,8 +843,19 @@ def prepare_persisted_load(
         raise CpqSettingsWriteExecutorError("Core preflight result does not match this workbook handoff.")
     if not re.fullmatch(r"[a-f0-9]{64}", workflow_id):
         raise CpqSettingsWriteExecutorError("An exact workflow identity is required.")
-    path = source.parent / "prepared-load.json"
-    if path.exists():
+    path = refresh_record_path or source.parent / "prepared-load.json"
+    previous = None
+    if refresh_record_path is not None:
+        previous = load_persisted_load(path, project_root=root, workflow_id=workflow_id, target=target)
+        require_unsubmitted_load(path, previous, project_root=root)
+        if not persisted_preview_expired(previous, project_root=root):
+            raise CpqSettingsWriteExecutorError("Only an expired preview can be replaced by refresh.")
+        refresh = _data_loader_mapping(previous.get("preview_refresh"), "pending preview refresh")
+        if (dict(handoff) != refresh.get("handoff")
+                or source != Path(previous["archive_path"])
+                or dict(scope) != previous["scope"]):
+            raise CpqSettingsWriteExecutorError("Refresh differs from the pending frozen load.")
+    elif path.exists():
         raise CpqSettingsWriteExecutorError("This load is already prepared; resume its saved approval.")
     expected_preflight = Path(_data_loader_text(handoff.get("preflight_envelope_output"), "Core preflight path"))
     preflight_path = _artifact_inside(core_result.get("preflight_path"), root)
@@ -823,8 +863,11 @@ def prepare_persisted_load(
         raise CpqSettingsWriteExecutorError("Core returned a preflight outside this handoff.")
     preflight = _data_loader_mapping(_data_loader_read_json(preflight_path, "Core preflight").get("preflight"), "Core preflight")
     archive = _artifact_inside(preflight.get("approvedArtifactPath", ""), root)
-    if _data_loader_sha256_file(archive) != preflight.get("archiveSha256"):
-        raise CpqSettingsWriteExecutorError("Core's immutable archive is missing or changed.")
+    if (handoff.get("business_object") != expected_load.get("business_object")
+            or scope.get("business_object") != expected_load.get("business_object")):
+        raise CpqSettingsWriteExecutorError("The load business object differs from the approved operation.")
+    validate_frozen_load(archive, project_root=root,
+        archive_sha256=preflight.get("archiveSha256"), expected=expected_load)
     context, task_name, sequence = _data_loader_task_context(root)
     if (context.resolve() != Path(str(handoff.get("task_context", ""))).resolve()
             or task_name != handoff.get("task_name")
@@ -841,6 +884,14 @@ def prepare_persisted_load(
     preview = _data_loader_read_json(preview_path, "Core Task Hook preview")
     if preview.get("finalData") != final_data:
         raise CpqSettingsWriteExecutorError("Core Task Hook preview changed the validated approval scope.")
+    if previous is not None:
+        if (archive != Path(previous["archive_path"])
+                or preflight["archiveSha256"] != previous["archive_sha256"]
+                or preview_path == Path(previous["preview_path"])
+                or preflight_path == Path(previous["preflight_path"])
+                or _preview_generated_at(preview) < datetime.fromisoformat(refresh["started_at"])
+                or _preview_age(preview) > 1800):
+            raise CpqSettingsWriteExecutorError("Refresh requires new Core validation and a fresh preview of the same frozen archive.")
     markdown = _data_loader_text(core_result.get("core_approval_markdown"), "Core approval report")
     record = {"schema_version": DATA_LOADER_HANDOFF_VERSION, "state": "awaiting_approval",
         "handoff_id": handoff["handoff_id"], "project_root": str(root),
@@ -853,10 +904,16 @@ def prepare_persisted_load(
         "preview_path": str(preview_path), "preview_sha256": _data_loader_sha256_file(preview_path),
         "final_data": final_data, "core_approval_markdown": markdown,
         "run_config": handoff["run_config"]}
-    _data_loader_write_json(path, record)
+    if previous is not None:
+        history = list(previous.get("preview_history", []))
+        history.append({key: value for key, value in previous.items()
+                        if key not in {"preview_refresh", "preview_history"}})
+        record["preview_history"] = history
+        record["original_workbook_path"] = previous.get("original_workbook_path", previous["source_path"])
+    _data_loader_write_json(path, record, project_root=root, exclusive=previous is None)
     from abo_presentation import render_workbook_access
     try:
-        access = render_workbook_access(source, project_root=root)
+        access = render_workbook_access(Path(record.get("original_workbook_path", str(source))), project_root=root)
     except (ValueError, OSError, RuntimeError):
         access = "The generated workbook link is unavailable. The validated load is unchanged.\n"
     return {"state": "awaiting_approval", "submissionStarted": False,
@@ -874,19 +931,62 @@ def _submit_data_loader_setting(**kwargs):
     raise CpqSettingsWriteExecutorError("The legacy direct submit route is retired; use the prepared Core load approval route.")
 
 
+def verify_cpq_settings_from_preflight(*, plan: Mapping[str, Any], preflight: Mapping[str, Any],
+                                      submission: Mapping[str, Any], target: Mapping[str, Any]) -> dict[str, Any]:
+    """Reuse this invocation's fresh preflight after exact successful-load proof.
+
+    The coordinator calls this immediately after its routed reads, never with a
+    saved preflight supplied by the CLI. Readbacks cannot establish load success.
+    """
+    if (submission.get("data_loader_status") != "SUCCEEDED"
+            or submission.get("status") != "completed"
+            or submission.get("target") != dict(target)
+            or submission.get("id") != plan["operations"][0]["id"]
+            or not re.fullmatch(r"UCMFA[0-9]+", str(submission.get("content_id", "")))
+            or not re.fullmatch(r"[1-9][0-9]*", str(submission.get("request_id", "")))):
+        raise CpqSettingsWriteExecutorError("Exact successful CPQ load and target are required before readback.")
+    cpq = _require_mapping(preflight.get("cpq_preflight"), "fresh CPQ preflight")
+    settings = _require_mapping(cpq.get("commerce_settings"), "fresh commerce settings")
+    function = _require_mapping(cpq.get("abo_delta_action_library_function"), "fresh Library Function")
+    process = _require_mapping(cpq.get("process_validation"), "fresh Standard Process")
+    process_name = plan["validated_process_variable_name"]
+    if (preflight.get("status") != "already_configured" or preflight.get("target") != dict(target)
+            or cpq.get("status") != "already_enabled"
+            or settings.get("enable_standard_abo") != "No"
+            or settings.get("enable_fusion_abo") != "Yes"
+            or settings.get("fusion_abo_process_variable_name") != process_name
+            or function.get("configured_function") != FUSION_ABO_DELTA_ACTION_LIBRARY_FUNCTION_VALUE
+            or function.get("is_expected") is not True
+            or process.get("process_variable_name") != process_name
+            or process.get("exists") is not True or process.get("is_standard_process") is not True
+            or type(process.get("process_type")) is not int or process["process_type"] != 0):
+        raise CpqSettingsWriteExecutorError("Fresh CPQ preflight does not prove the approved final settings and process.")
+    operations = [dict(submission)]
+    for evidence, operation_id in ((settings, "verify_fusion_abo_enabled"),
+                                   (function, "verify_abo_delta_action_library_function"),
+                                   (process, None)):
+        audit = _require_mapping(evidence.get("audit_summary"), "fresh CPQ read audit")
+        if audit.get("method") != "GET" or audit.get("http_status") != 200:
+            raise CpqSettingsWriteExecutorError("Successful fresh CPQ GET evidence is required.")
+        if operation_id:
+            operations.append({**dict(audit), "id": operation_id, "status": "completed"})
+    return {"status": "completed", "validated_process_variable_name": process_name,
+            "write_scope": plan.get("write_scope"), "completed_operations": operations}
+
+
 def verify_cpq_settings_after_load(*, plan: Mapping[str, Any], oauth_properties: Mapping[str, str],
                                    submission: Mapping[str, Any], token_cache=None, timeout=60,
-                                   oauth_options=None, transport=None) -> dict[str, Any]:
+                                   oauth_options=None, transport=None, properties_path: Path | None = None) -> dict[str, Any]:
     """Read back business state only after the exact request was checked successfully."""
     if submission.get("data_loader_status") != "SUCCEEDED":
         raise CpqSettingsWriteExecutorError("Exact CPQ load success is required before readback.")
-    connection = transport or CpqOAuthTransport(oauth_properties, token_cache=token_cache,
+    connection = transport or CpqOAuthTransport(oauth_properties, properties_path=properties_path,
+                                                token_cache=token_cache,
                                                 timeout=timeout, oauth_options=oauth_options)
-    expected = validate_cpq_base_url(build_cpq_oauth_properties(oauth_properties)["restBaseUrl"])
+    expected = validate_cpq_base_url(oauth_properties.get("restBaseUrl", ""))
     if connection.base_url != expected:
         raise CpqSettingsWriteExecutorError("CPQ readback target differs from the selected workflow.")
     process_name = plan["validated_process_variable_name"]
-    connection.ensure_authenticated()
     # Always check process/enablement too, including function-only recovery.
     response = connection.get_json(CPQ_COMMERCE_SETTINGS_PATH)
     _verify_final_commerce_settings(response.payload, process_name)
@@ -952,8 +1052,7 @@ def _write_json(path_value: str | None, payload: Mapping[str, Any]) -> None:
     rendered = json.dumps(payload, indent=2, sort_keys=True)
     if path_value:
         path = Path(path_value)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(rendered + "\n", encoding="utf-8")
+        abo_artifacts.write_output(path, rendered + "\n")
         print(f"Wrote {path}")
     print(rendered)
 
@@ -962,17 +1061,18 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
             "Build a target-bound preview for the fixed Fusion ABO CPQ Settings write sequence. "
-            "This core command never contacts CPQ; live execution is owned by the governed pillar coordinator."
+            "This local preview command never contacts CPQ; live execution is owned by the governed pillar coordinator."
         )
     )
     parser.add_argument("--preflight-result", required=True, help="Fresh sanitized Fusion ABO preflight JSON.")
-    parser.add_argument("--properties", required=True, help="Private, gitignored CPQ OAuth properties file.")
+    parser.add_argument("--properties", required=True, help="Private CPQ OAuth properties file; keep credentials outside the repository.")
     parser.add_argument("--output", help="Optional local path for the sanitized preview JSON.")
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    abo_artifacts.validate_output(args.output)
     preflight = _read_json_object(args.preflight_result, "preflight result")
     try:
         plan = build_fusion_abo_cpq_settings_write_plan(preflight)
@@ -990,13 +1090,42 @@ def main(argv: list[str] | None = None) -> int:
 
 def _artifact_inside(path: Any, root: Path) -> Path:
     try:
-        resolved = Path(path).resolve(strict=True)
-        resolved.relative_to(root.resolve(strict=True))
-        if not resolved.is_file():
-            raise ValueError()
-        return resolved
-    except (TypeError, ValueError, OSError) as exc:
-        raise CpqSettingsWriteExecutorError("The selected project artifact is missing or outside the project.") from exc
+        selected = Path(path).absolute()
+        with abo_artifacts.artifact_directory(root, selected.parent) as directory:
+            if abo_artifacts.regular_artifact_file(directory, selected.name) is None:
+                raise ValueError()
+        return selected
+    except (TypeError, ValueError, OSError, abo_artifacts.ArtifactPersistenceError) as exc:
+        raise CpqSettingsWriteExecutorError("The selected project artifact is missing or unsafe.") from exc
+
+
+def validate_preparation_handoff(handoff: Mapping[str, Any], *, project_root: Path,
+                                 kind: str, business_object: str) -> None:
+    """Recheck persisted handoff inputs and destinations before returning to Core."""
+    if (handoff.get("handoff_version") != DATA_LOADER_HANDOFF_VERSION
+            or handoff.get("kind") != kind or handoff.get("business_object") != business_object
+            or not re.fullmatch(r"dlh_[A-Za-z0-9]+", str(handoff.get("handoff_id", "")))):
+        raise CpqSettingsWriteExecutorError("Saved preparation handoff does not match the current stage.")
+    if kind == "generate_populated_workbook":
+        values = _artifact_inside(handoff.get("values_json_path"), project_root)
+        output = Path(_data_loader_text(handoff.get("output_directory"), "workbook output directory")).absolute()
+        with abo_artifacts.artifact_directory(project_root, output) as directory:
+            abo_artifacts.regular_artifact_file(directory, business_object + ".xlsx")
+        if values.parent != output:
+            raise CpqSettingsWriteExecutorError("Workbook values and output directory must be colocated.")
+    elif kind == "prepare_persisted_load":
+        if handoff.get("project_root") != str(project_root):
+            raise CpqSettingsWriteExecutorError("Saved preflight belongs to a different project.")
+        source = _artifact_inside(handoff.get("source_path"), project_root)
+        _artifact_inside(handoff.get("task_context"), project_root)
+        config = _artifact_inside(handoff.get("run_config"), project_root)
+        output = Path(_data_loader_text(handoff.get("preflight_envelope_output"), "preflight output")).absolute()
+        with abo_artifacts.artifact_directory(project_root, output.parent) as directory:
+            abo_artifacts.regular_artifact_file(directory, output.name)
+        if source.parent != output.parent or source.parent != config.parent:
+            raise CpqSettingsWriteExecutorError("Preflight artifacts must remain beside the saved workbook.")
+    else:
+        raise CpqSettingsWriteExecutorError("Unsupported preparation handoff stage.")
 
 
 def load_persisted_load(path: Path, *, project_root: Path, workflow_id: str, target: Mapping[str, Any]) -> dict[str, Any]:
@@ -1022,12 +1151,78 @@ def build_persisted_load_preview(*args, **kwargs):
         "Core owns Task Hook preview construction; return its bound preflight result.")
 
 
+def _preview_generated_at(preview):
+    try:
+        issued = datetime.fromisoformat(str(preview["generatedAt"]).replace("Z", "+00:00"))
+        if issued.tzinfo is None or issued > datetime.now(timezone.utc):
+            raise ValueError()
+        return issued
+    except (KeyError, ValueError, TypeError) as exc:
+        raise CpqSettingsWriteExecutorError("The load preview timestamp is invalid.") from exc
+
+
+def _preview_age(preview):
+    return (datetime.now(timezone.utc) - _preview_generated_at(preview)).total_seconds()
+
+
+def persisted_preview_expired(record, *, project_root):
+    preview_path = _artifact_inside(record["preview_path"], project_root)
+    if _data_loader_sha256_file(preview_path) != record["preview_sha256"]:
+        raise CpqSettingsWriteExecutorError("The approved preview is missing or changed.")
+    preview = _data_loader_read_json(preview_path, "Core preview")
+    if preview.get("finalData") != record["final_data"]:
+        raise CpqSettingsWriteExecutorError("The displayed scope differs from the approved load.")
+    return _preview_age(preview) > 1800
+
+
+def require_unsubmitted_load(path, record, *, project_root):
+    if record.get("state") != "awaiting_approval" or any(
+            key in record for key in ("submission", "content_id", "request_id")):
+        raise CpqSettingsWriteExecutorError("Only a proven unsubmitted load can refresh its preview.")
+    with abo_artifacts.artifact_directory(project_root, path.parent) as directory:
+        for name in ("submission-intent.json", "operation.json"):
+            if abo_artifacts.regular_artifact_file(directory, name) is not None:
+                raise CpqSettingsWriteExecutorError("Submission evidence exists; reconcile without refreshing or replaying the load.")
+
+
+def refresh_persisted_preview(path, *, project_root, workflow_id, target,
+                              properties, token_cache, expected_load):
+    """Persist one resumable Core revalidation handoff; never reset approval age."""
+    record = load_persisted_load(path, project_root=project_root, workflow_id=workflow_id, target=target)
+    require_unsubmitted_load(path, record, project_root=project_root)
+    validate_frozen_load(Path(record["archive_path"]), project_root=project_root,
+        archive_sha256=record["archive_sha256"], expected=expected_load)
+    if not persisted_preview_expired(record, project_root=project_root):
+        raise CpqSettingsWriteExecutorError("The current load preview has not expired.")
+    if not record.get("preview_refresh"):
+        handoff = data_loader_preflight_handoff(Path(record["archive_path"]),
+            expected_load["business_object"], project_root, properties, token_cache,
+            handoff_id="dlh_" + uuid.uuid4().hex)
+        handoff["preflight_envelope_output"] = str(
+            Path(record["archive_path"]).parent / (handoff["handoff_id"] + "-preflight.json"))
+        handoff.pop("authentication_reference", None)
+        record["preview_refresh"] = {"handoff": handoff,
+            "started_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat()}
+        _data_loader_write_json(path, record, project_root=project_root)
+    handoff = dict(record["preview_refresh"]["handoff"])
+    validate_preparation_handoff(handoff, project_root=project_root,
+        kind="prepare_persisted_load", business_object=expected_load["business_object"])
+    if handoff["source_path"] != record["archive_path"]:
+        raise CpqSettingsWriteExecutorError("Refresh must use the current frozen archive.")
+    handoff["authentication_reference"] = {"properties": str(properties),
+        **({"token_cache": token_cache} if token_cache else {})}
+    return handoff
+
+
 def submit_persisted_load(path: Path, *, project_root: Path, workflow_id: str,
                           target: Mapping[str, Any], explicit_approval: bool,
                           preview_sha256: str, before_submit: Callable[[], None],
-                          properties: Path, token_cache: str | None = None) -> dict[str, Any]:
+                          properties: Path, expected_load: Mapping[str, Any],
+                          token_cache: str | None = None) -> dict[str, Any]:
     """Reserve one approved 26.10 Core load and return its execution handoff."""
     record = load_persisted_load(path, project_root=project_root, workflow_id=workflow_id, target=target)
+    if record.get("preview_refresh"):
+        raise CpqSettingsWriteExecutorError("Preview refresh is pending; complete Core validation and obtain fresh approval.")
     if explicit_approval is not True or record["state"] != "awaiting_approval":
         raise CpqSettingsWriteExecutorError("A later explicit approval of this exact load is required.")
     preview_path = _artifact_inside(record["preview_path"], project_root)
@@ -1036,22 +1231,18 @@ def submit_persisted_load(path: Path, *, project_root: Path, workflow_id: str,
     preview = _data_loader_read_json(preview_path, "approved Core preview")
     if preview.get("finalData") != record["final_data"]:
         raise CpqSettingsWriteExecutorError("The displayed scope differs from the approved load.")
-    try:
-        issued = datetime.fromisoformat(str(preview["generatedAt"]).replace("Z", "+00:00"))
-        age = (datetime.now(timezone.utc) - issued).total_seconds()
-    except (KeyError, ValueError, TypeError) as exc:
-        raise CpqSettingsWriteExecutorError("The load preview timestamp is invalid.") from exc
-    if not 0 <= age <= 1800:
-        raise CpqSettingsWriteExecutorError("The load preview expired; obtain fresh validation and approval.")
+    if _preview_age(preview) > 1800:
+        raise CpqSettingsWriteExecutorError("The load preview expired; use refresh-load-preview for fresh validation and approval.")
+    if record["scope"].get("business_object") != expected_load.get("business_object"):
+        raise CpqSettingsWriteExecutorError("The load business object differs from the approved operation.")
+    validate_frozen_load(Path(record["archive_path"]), project_root=project_root,
+        archive_sha256=record["archive_sha256"], expected=expected_load)
     intent = path.parent / "submission-intent.json"
-    descriptor = os.open(intent, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    with os.fdopen(descriptor, "w") as stream:
-        json.dump({"workflow_id": workflow_id, "state": "possibly_submitted",
-                   "handoff_id": record["handoff_id"]}, stream)
-        stream.flush()
-        os.fsync(stream.fileno())
+    _data_loader_write_json(intent, {"workflow_id": workflow_id, "state": "possibly_submitted",
+                                    "handoff_id": record["handoff_id"]},
+                            project_root=project_root, exclusive=True)
     record["state"] = "possibly_submitted"
-    _data_loader_write_json(path, record)
+    _data_loader_write_json(path, record, project_root=project_root)
     before_submit()
     return {"state": "handoff_required", "submissionStarted": False,
         "core_data_loader_handoff": {
@@ -1087,7 +1278,7 @@ def complete_persisted_load(path: Path, core_result: Mapping[str, Any], *,
         raise CpqSettingsWriteExecutorError("Core receipt and structured correlation differ.")
     correlation = {"content_id": content_id, "request_id": request_id}
     record.update({"state": "submitted", "submission": correlation})
-    _data_loader_write_json(path, record)
+    _data_loader_write_json(path, record, project_root=project_root)
     return {"state": "success", "submissionStarted": True, **correlation, "markdown": markdown}
 
 

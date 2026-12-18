@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "workflowName": "FinExmWorkflowExpAutoApproval",
+  "files": [
+    {
+      "path": "enablement.md",
+      "sha256": "179c56f02c3cd164205b8807a2522bd671151d9b8c9295cde1cf6bed74f3b53e",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-enterprise-context.md",
+      "sha256": "737080d9bc0bd192a288ebec4ddad2f35ec63ad12d3c88f4aadf71210f3c5e03",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "flexfields/dff.md",
+      "sha256": "fb56884f65f7c5d1b3b7528ac012c7972104b4eccf83680c32ad303189f24d5c",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "flexfields/kff.md",
+      "sha256": "20b9d48d7cf217a1b295a67b970ebe91290192c885e3b5b05a44ec4e4f6e5f77",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/associations.md",
+      "sha256": "163fd7f74ad1501190c85a4f4eb87f7a94c1eecd2ea8e4d90f1c9e0ab4d04cbc",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/attributes/src-expense-attendees.md",
+      "sha256": "05382236a72c2bce2c652bf34d77dfae9cb5dbed025d90ba668975c76d4780ea",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/attributes/src-expense-item.md",
+      "sha256": "1d9f45c552daac86dffbbfb01931ba2f3bffd9b848a0f6f6b6ae7e80f57b43e5",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/objects.md",
+      "sha256": "5e03ea032d17b3200f4727157ce936209a2ce7346b134415fd5163d0b431242c",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "template-contract.md",
+      "sha256": "ae546013dcc15535535069e1fb28e0ea45b06ae3d9eb66814ba8c52b0824c0ed",
+      "authority": "Navigation and inspection evidence only; not runtime certification"
+    },
+    {
+      "path": "seeded-templates/AutomaticApprovalRulesforTouchlessExpensesTemplate-Basic.xlsm",
+      "sha256": "b90e6704e3c34794b93dbf437c2d6d624dec1962c91729974a53add8ce96f84d",
+      "authority": "Bundled derivative with unresolved printer-driver data removed. Pre-cleanup workbook SHA-256 3f6236d120dc00b61edcec719ddf3b848c66825c9287e81024c4215eff371e99. Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "test-cases/acceptance-cases.md",
+      "sha256": "2f65a41850e642bf5c11e2070b2e285afc23398c219a8b6c40a7f22072c0784a",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "policy-interpretation.md",
+      "sha256": "1e1902f2cf60f5e6dcb15daffbf6ea9f4692f95b58a1d1d859354be89bd8ad96",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "workflow-exceptions.md",
+      "sha256": "9008d12bb63f8e64f7f3e45cde60e4fb0eac088373f6096276f7df7b00fc386a",
+      "authority": "Navigation and inspection evidence only; not runtime certification"
+    },
+    {
+      "path": "runtime-restrictions.md",
+      "sha256": "4b2ed791876ebe38cf6f0891a52304cec9cf3063e1bb90bf6e2dcd25f2322138",
+      "authority": "Scoped source restrictions only; not target validation or a product mapping repair"
+    }
+  ],
+  "pathBase": "workflow-directory"
+}

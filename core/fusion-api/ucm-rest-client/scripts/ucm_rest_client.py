@@ -233,6 +233,7 @@ def encode_multipart(
     *,
     file_name: str,
     content_type: str,
+    file_content: bytes | None = None,
 ) -> tuple[bytes, str]:
     boundary = f"----fdos-ucm-{uuid.uuid4().hex}"
     chunks: list[bytes] = []
@@ -250,7 +251,7 @@ def encode_multipart(
             f"Content-Type: {content_type}\r\n\r\n"
         ).encode("utf-8")
     )
-    chunks.append(file_path.read_bytes())
+    chunks.append(file_path.read_bytes() if file_content is None else file_content)
     chunks.append(b"\r\n")
     chunks.append(f"--{boundary}--\r\n".encode("ascii"))
     return b"".join(chunks), f"multipart/form-data; boundary={boundary}"

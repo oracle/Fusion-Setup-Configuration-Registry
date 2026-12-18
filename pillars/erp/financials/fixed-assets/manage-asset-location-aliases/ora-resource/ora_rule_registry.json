@@ -1,0 +1,472 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_FA_MANAGE_ASSET_LOCATION_ALIAS",
+      "task_name": "Manage Asset Location Aliases",
+      "start_node": "LAA.VALIDATE_INPUT",
+      "nodes": [
+        {
+          "id": "LAA.VALIDATE_INPUT",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "LAA.RESOLVE_CONTEXT",
+            "missing": "LAA.REQUEST_INPUT",
+            "invalid": "LAA.HANDLE_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Apply Required Groups, Field Validation and Dependency-Aware Validation.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LAA.REQUEST_INPUT",
+          "node_type": "step",
+          "sequence": 12,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "requested": "LAA.INPUT_PENDING"
+          },
+          "prerequisites": [
+            "LAA.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the missing initial business inputs identified by input validation.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 45
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LAA.RESOLVE_CONTEXT",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "LAA.CHECK_DEPENDENCIES",
+            "missing_input": "LAA.REQUEST_CONTEXT",
+            "unverified": "LAA.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "LAA.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run the System Controls resolver first, then the structure, existing-alias and requested-language resolvers in Lookup Operations.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 89
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LAA.REQUEST_CONTEXT",
+          "node_type": "step",
+          "sequence": 25,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "requested": "LAA.INPUT_PENDING"
+          },
+          "prerequisites": [
+            "LAA.RESOLVE_CONTEXT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return missing business inputs identified by structure/language resolvers.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 46
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LAA.CHECK_DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "LAA.RESOLVE_VALUES",
+            "blocked": "LAA.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "LAA.RESOLVE_CONTEXT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply Dependency Rules, Instance Eligibility and Translation Readiness to the resolver results.",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LAA.RESOLVE_VALUES",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "LAA.CLASSIFY_OPERATION",
+            "missing_input": "LAA.REQUEST_VALUES",
+            "unverified": "LAA.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "LAA.CHECK_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run the applicable component resolver in Lookup Operations.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 90
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LAA.REQUEST_VALUES",
+          "node_type": "step",
+          "sequence": 45,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "requested": "LAA.INPUT_PENDING"
+          },
+          "prerequisites": [
+            "LAA.RESOLVE_VALUES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return missing business context identified by the component resolver.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 47
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LAA.CLASSIFY_OPERATION",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "unchanged": "LAA.MATCHED",
+            "comparison_complete": "LAA.MATCHED",
+            "change": "LAA.APPLY_DEFAULTS",
+            "conflict": "LAA.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "LAA.RESOLVE_VALUES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply Operation Classification using the completed alias-state and value resolver results.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 92
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LAA.APPLY_DEFAULTS",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "LAA.ENFORCE_DESIGN",
+            "blocked": "LAA.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "LAA.CLASSIFY_OPERATION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply Standard Defaults, Omitted Component Handling and Default Scope.",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LAA.ENFORCE_DESIGN",
+          "node_type": "decision",
+          "sequence": 70,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "LAA.CHECK_ARTIFACT",
+            "blocked": "LAA.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "LAA.APPLY_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply Design Rules and return the accepted design to the parent artifact workflow.",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 24
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LAA.CHECK_ARTIFACT",
+          "node_type": "decision",
+          "sequence": 80,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "LAA.FINAL_READINESS",
+            "unavailable_or_invalid": "LAA.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "LAA.ENFORCE_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run the package resolver on the parent-prepared artifact under the parent approval workflow.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 91
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LAA.FINAL_READINESS",
+          "node_type": "decision",
+          "sequence": 90,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "LAA.HANDOFF",
+            "blocked": "LAA.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "LAA.CHECK_ARTIFACT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require all applicable dependency results and package resolver output to remain verified for the unchanged request.",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 41
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LAA.HANDOFF",
+          "node_type": "decision",
+          "sequence": 100,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "LAA.READY",
+            "incomplete": "LAA.APPROVAL_PENDING"
+          },
+          "prerequisites": [
+            "LAA.FINAL_READINESS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require completed read-only FINAL_READINESS and the unchanged immutable artifact; return validated_for_import without requiring submission approval or an acceptance receipt. Data Loader obtains submission approval after task validation and its final preview.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 28
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LAA.READY",
+          "node_type": "terminal",
+          "sequence": 810,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "LAA.HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return validated_for_import to the parent; this is not an import-completion result.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 29
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LAA.MATCHED",
+          "node_type": "terminal",
+          "sequence": 850,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "LAA.CLASSIFY_OPERATION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the completed comparison result from Operation Classification.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 30
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LAA.HANDLE_ISSUES",
+          "node_type": "step",
+          "sequence": 900,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "LAA.BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Apply Error Situations and Alias Result Disclosure; delegate shared failure handling to the parent.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 31
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LAA.BLOCKED",
+          "node_type": "terminal",
+          "sequence": 920,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "LAA.HANDLE_ISSUES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return findings and the safe resume stage.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 32
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LAA.APPROVAL_PENDING",
+          "node_type": "terminal",
+          "sequence": 930,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "LAA.HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the missing, stale or mismatched validation/artifact evidence. Do not request submission approval during task validation.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 33
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LAA.INPUT_PENDING",
+          "node_type": "terminal",
+          "sequence": 950,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return the business inputs requested by the reached input-request node.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

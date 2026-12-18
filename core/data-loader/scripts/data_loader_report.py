@@ -6,6 +6,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 from typing import Any, Callable, Iterable, TextIO
+from urllib.parse import quote
 
 
 _FAILED_MARKERS = ("ERROR", "FAILED", "FAILURE", "REJECTED")
@@ -105,7 +106,17 @@ def _fbdi_process_label(value: Any) -> str:
 
 def _link(name: str, raw_path: str) -> str:
     path = str(Path(raw_path).expanduser().resolve())
-    target = f"<{path}>" if any(character.isspace() for character in path) else path
+    # Encode URL delimiters and Markdown syntax without changing ordinary paths.
+    destination = re.sub(
+        r"[%#?()\[\]<>\\|\x00-\x1f\x7f]",
+        lambda match: quote(match.group(), safe=""),
+        path,
+    )
+    target = (
+        f"<{destination}>"
+        if any(character.isspace() for character in destination)
+        else destination
+    )
     safe_name = name.replace("[", "\\[").replace("]", "\\]")
     return f"[{safe_name}]({target})"
 
@@ -1498,355 +1509,12 @@ def _preflight_validation(payload: dict[str, Any]) -> dict[str, Any] | None:
     }
 
 
-def _visual_error_rows(
-    errors: list[dict[str, Any]],
-    data_sets: list[dict[str, Any]],
-    fsm_diagnostics: list[dict[str, str]],
-) -> list[dict[str, str]]:
-    rows: list[dict[str, str]] = []
-    for item in errors:
-        message = _data_set_error_message(item)
-        if message is not None:
-            rows.append(
-                {
-                    "businessObject": _error_business_object_name(item, data_sets),
-                    "stage": _text(
-                        item.get("OriginatingProcessName")
-                        or item.get("OriginatingProcess"),
-                        "Processing",
-                    ),
-                    "message": message,
-                }
-            )
-    rows.extend(fsm_diagnostics)
-    return rows
 
 
-def build_visual_model(
-    result: dict[str, Any] | Any,
-    report_type: str,
-    *,
-    status_only: bool = False,
-) -> dict[str, Any]:
-    """Create the allow-listed data model used by the inline Loader dashboard."""
-    if report_type == "error":
-        payload = result.as_dict() if hasattr(result, "as_dict") else dict(result)
-        if payload.get("stage") == "input-required":
-            return {
-                "kind": "input-required",
-                "title": "Additional input required",
-                "tone": "progress",
-                "summary": _text(payload.get("error"), "Additional input is required."),
-            }
-        preflight = _preflight_validation(payload)
-        if preflight is not None:
-            passed = ", ".join(item["sourceName"] for item in preflight["eligible"])
-            facts = [("Passed validation", passed)]
-            if preflight["sourceType"]:
-                facts.append(("Source type", preflight["sourceType"]))
-            if preflight["cxFiles"]:
-                facts.append((
-                    "CX Import files",
-                    ", ".join(
-                        f"{item['fileName']} ({item['role']})"
-                        for item in preflight["cxFiles"]
-                    ),
-                ))
-            if preflight["cxImportObjectCode"]:
-                facts.append(("Object Name", preflight["cxImportObjectCode"]))
-            if preflight["cxUcmAccount"]:
-                facts.append(("UCM Account", preflight["cxUcmAccount"]))
-            if preflight["archiveName"]:
-                facts.append(("Validated ZIP", preflight["archiveName"]))
-            return {
-                "kind": "validation",
-                "title": "Business Object Validation",
-                "tone": "progress",
-                "summary": (
-                    f"{len(preflight['eligible'])} source(s) passed source validation. "
-                ),
-                "facts": facts,
-                "nextAction": "Reply with an approval to upload and initiate this exact validated load.",
-            }
-        partial = _partial_business_object_validation(payload)
-        if partial is not None:
-            return {
-                "kind": "error",
-                "title": "Business objects need attention",
-                "tone": "failed",
-                "summary": "No data was uploaded.",
-                "facts": [
-                    (
-                        "Eligible business objects",
-                        ", ".join(
-                            item.get("businessObject", "Business object")
-                            for item in partial["eligible"]
-                        ),
-                    )
-                ],
-                "errors": [
-                    {
-                        "businessObject": item.get("businessObject", "Business object"),
-                        "stage": "Validation",
-                        "message": _partial_validation_issue(item),
-                    }
-                    for item in partial["failed"]
-                ],
-                "nextAction": ", ".join(_label(item) for item in partial["required"])
-                + " couldn't be included. "
-                + ", ".join(
-                    _label(str(item.get("businessObject") or "Business object"))
-                    for item in partial["eligible"]
-                )
-                + " are ready to load. Would you like to continue with only the ready business objects?",
-            }
-        stage = _text(payload.get("stage"), "operation")
-        details = [_text(payload.get("error"), "The operation failed.")]
-        if payload.get("httpStatus") not in (None, ""):
-            details.append(f"HTTP {payload['httpStatus']}")
-        if payload.get("RequestId") not in (None, ""):
-            details.append(f"Request ID: {payload['RequestId']}")
-        details.extend(_response_messages(payload.get("response")))
-        return {
-            "kind": "error",
-            "title": "Data load needs attention",
-            "tone": "failed",
-            "summary": "The requested operation did not complete.",
-            "failure": {"stage": _label(stage), "details": details},
-            "nextAction": _next_action(stage, _text(payload.get("error"))),
-        }
-
-    payload = dict(result)
-    if report_type == "validation":
-        sections = [
-            _text(section, "Business object")
-            for section in payload.get("sections") or []
-        ]
-        return {
-            "kind": "validation",
-            "title": "Business Object Validation",
-            "tone": "success",
-            "summary": "The source file is ready for upload.",
-            "facts": [
-                ("Source file", _text(payload.get("fileName"))),
-                ("Business object", _text(payload.get("UIName") or payload.get("BusObjTopDiscriminator"))),
-                ("Workbook structure", "Valid"),
-                ("Live schema validation", "Valid"),
-                ("Prepared archive", _text(payload.get("archiveName"))),
-            ],
-            "sections": sections,
-            "nextAction": "Submit a data-load request to upload and initiate this file.",
-        }
-    if report_type == "mandatory-attributes":
-        attributes = [_text(item, "Attribute") for item in payload.get("attributes") or []]
-        return {
-            "kind": "sample",
-            "title": f"{_text(payload.get('UIName') or payload.get('BusObjTopDiscriminator'), 'Business object')} mandatory attributes",
-            "tone": "success",
-            "summary": "",
-            "sections": [_text(payload.get("BusObjTopDiscriminator"), "Business object")],
-            "previews": [{"section": attribute, "details": "Mandatory"} for attribute in attributes],
-        }
-    if report_type == "key-attributes":
-        rows = [row for row in payload.get("rows") or [] if isinstance(row, dict)]
-        sections = list(dict.fromkeys(_text(row.get("section"), "Business object") for row in rows))
-        return {
-            "kind": "sample",
-            "title": f"{_text(payload.get('UIName') or payload.get('BusObjTopDiscriminator'), 'Business object')} mandatory and foreign-key attributes",
-            "tone": "success",
-            "summary": "",
-            "sections": sections,
-            "previews": [
-                {
-                    "section": _text(row.get("attribute"), "Attribute"),
-                    "details": f"{_text(row.get('classification'), 'Key attribute')} · {_text(row.get('section'), 'Business object')}",
-                }
-                for row in rows
-            ],
-        }
-    if report_type == "sample":
-        previews = []
-        for item in payload.get("previewRows") or []:
-            if isinstance(item, dict):
-                previews.append(
-                    {
-                        "section": _text(item.get("section"), "Section"),
-                        "details": _preview_fields(item.get("headers") or (), item.get("values")),
-                    }
-                )
-        sections = [
-            _text(item.get("discriminator"), "Section") if isinstance(item, dict) else _text(item, "Section")
-            for item in payload.get("sections") or []
-        ]
-        if not previews:
-            previews = [{"section": section, "details": "Section included in the generated sample."} for section in sections]
-        return {
-            "kind": "sample",
-            "title": "Sample files generated",
-            "tone": "success",
-            "summary": "Your editable Data Loader sample is ready.",
-            "sections": sections,
-            "previews": previews,
-        }
-
-    if report_type == "attribute-details":
-        section_summaries = [
-            item for item in payload.get("sectionSummaries") or [] if isinstance(item, dict)
-        ]
-        sections = [
-            _text(item.get("section"), "Section") for item in section_summaries
-        ] or [_text(item, "Section") for item in payload.get("sections") or []]
-        previews = [
-            {
-                "section": _text(item.get("section"), "Section"),
-                "details": f"{_text(item.get('attributeCount'), '0')} attributes",
-            }
-            for item in section_summaries
-        ]
-        return {
-            "kind": "attribute-details",
-            "title": f"{_text(payload.get('UIName') or payload.get('BusObjTopDiscriminator'), 'Business object')} Attribute details",
-            "tone": "success",
-            "summary": f"Schema details for {_text(payload.get('UIName') or payload.get('BusObjTopDiscriminator'), 'Business object')}.",
-            "facts": [
-                ("Business Object", _text(payload.get("UIName") or payload.get("BusObjTopDiscriminator"))),
-                ("Discriminator", _text(payload.get("BusObjTopDiscriminator"))),
-                ("Sections", _text(payload.get("sectionCount"))),
-            ],
-            "sections": sections,
-            "previews": previews,
-        }
-
-    if report_type == "initiation":
-        loads = [item for item in payload.get("loads") or [] if isinstance(item, dict)]
-        if loads:
-            return {
-                "kind": "initiation",
-                "title": "Data loads initiated",
-                "tone": "success",
-                "summary": "Fusion accepted each data load for asynchronous processing.",
-                "facts": [
-                    (
-                        f"Load {index}",
-                        " · ".join(
-                            (
-                                _text(item.get("dataSetName") or item.get("fileName")),
-                                f"Content ID {_text(item.get('ContentId'))}",
-                                f"Request ID {_text(item.get('RequestId'))}",
-                            )
-                        ),
-                    )
-                    for index, item in enumerate(loads, start=1)
-                ],
-                "errors": [],
-                "nextAction": "",
-            }
-        return {
-            "kind": "initiation",
-            "title": "Data load initiated",
-            "tone": "success",
-            "summary": "Fusion accepted the data load for asynchronous processing.",
-            "facts": [
-                ("Data Set Name", _text(payload.get("dataSetName") or payload.get("fileName"))),
-                ("UCM Content ID", _text(payload.get("ContentId"))),
-                ("Request ID", _text(payload.get("RequestId"))),
-            ],
-            "errors": [],
-            "nextAction": "",
-        }
-
-    data_sets = [item for item in payload.get("dataSets") or [] if isinstance(item, dict)]
-    errors = [item for item in payload.get("dataSetErrors") or [] if isinstance(item, dict)]
-    rows = [
-        {
-            "name": _text(item.get("DataSetName") or item.get("UIName") or item.get("BusinessObject"), "Unknown data set"),
-            "status": _status(item.get("DataSetStatus") or item.get("DataSetStatusMeaning")),
-            "total": _text(item.get("ObjectTotalCount")),
-            "loaded": _text(item.get("ObjectLoadedCount")),
-            "failed": _text(item.get("ObjectErrorCount")),
-        }
-        for item in data_sets
-    ]
-    process_diagnostics = _fsm_process_log_diagnostics(payload)
-    process_diagnostics.extend(_fbdi_process_log_diagnostics(payload))
-    business_errors = _visual_error_rows(errors, data_sets, process_diagnostics)
-    log_warnings = _non_fsm_error_log_warning_rows(payload)
-    fbdi_log_warnings = [
-        {
-            "businessObject": item["dataSetName"],
-            "stage": item["stage"],
-            "message": f"{item['processName']}: {item['message']}",
-        }
-        for item in _fbdi_process_log_warning_rows(payload)
-    ]
-    log_warnings.extend(fbdi_log_warnings)
-    visual_errors = business_errors + log_warnings
-    process_log_errors = [
-        item
-        for item in payload.get("fsmProcessLogErrors") or []
-        if isinstance(item, dict) and item.get("error")
-    ]
-    fbdi_process_log_errors = [
-        item
-        for item in payload.get("fbdiProcessLogErrors") or []
-        if isinstance(item, dict) and item.get("error")
-    ]
-    return {
-        "kind": "status",
-        "title": "Data load status",
-        "tone": "failed" if any("Failed" in row["status"] for row in rows) else ("success" if rows and all("Succeeded" in row["status"] for row in rows) else "progress"),
-        "summary": _overall_status(data_sets),
-        "statusOnly": status_only,
-        "statusRows": rows,
-        "errors": visual_errors,
-        "nextAction": (
-            (
-                "Address the source diagnostics, then retry the status lookup for the unavailable log sections."
-                if log_warnings
-                else "Address the listed diagnostics, validate the corrected source, and resubmit it."
-            )
-            if business_errors
-            else (
-                "Retry the status lookup to complete the Data Loader error log."
-                if log_warnings
-                else (
-                    "FSM ProcessLog could not be downloaded. Retry the status lookup."
-                    if process_log_errors
-                    else (
-                        "FBDI ESS log could not be downloaded. Retry the status lookup."
-                        if fbdi_process_log_errors
-                        else ("Check again shortly; errors can be queried after Fusion returns a data set." if not rows else "")
-                    )
-                )
-            )
-        ),
-    }
 
 
-def write_inline_visual(
-    result: dict[str, Any] | Any,
-    report_type: str,
-    output_path: str | Path,
-    *,
-    status_only: bool = False,
-) -> Path:
-    """Write a populated dashboard to an explicitly selected visualization path."""
-    try:
-        import data_loader_visual
-    except ModuleNotFoundError:  # Imported from the skill root by tests.
-        from scripts import data_loader_visual
-    return data_loader_visual.write_dashboard(
-        build_visual_model(result, report_type, status_only=status_only), Path(output_path)
-    )
 
 
-def verify_inline_visual(output_path: str | Path) -> bool:
-    """Verify that the dashboard path can safely be handed to the inline renderer."""
-    try:
-        import data_loader_visual
-    except ModuleNotFoundError:  # Imported from the skill root by tests.
-        from scripts import data_loader_visual
-    return data_loader_visual.verify_dashboard(Path(output_path))
 
 
 def emit_inline_or_markdown(

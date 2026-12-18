@@ -33,7 +33,7 @@ restrictions and required governance remain enforceable regardless of history.
 | A questionnaire change or deletion is requested | Blocker | | The feedback template is in use. | Change the questionnaire or delete the template only when it isn't in use. | No |
 | Existing-template work is proposed | Blocker | | The stable ID or exact name does not resolve exactly once. | Supply one exact identity; do not use a partial-name match. | Yes |
 | New dependent questionnaire or template association is proposed | Blocker | resolve_questionnaire_association_compatibility | Compatibility is ineligible or unresolved for the effective template type. | Performance Goal Feedback requires seeded PERF_GOAL_QSTNR_V1; reject custom intent during intake. Custom creation/derivation belongs only to General Feedback in this workflow. Resolve target IDs rather than copying examples. | No |
-| A Feedback Template mutation is proposed | Blocker | | Channel is not declared REST POST/PATCH, or the exact request lacks current approval. | Reject unsupported channels; validate and approve the immutable REST preview. | No |
+| A Feedback Template mutation is proposed | Blocker | | Channel lacks a validated Core HDL handoff, requests direct REST mutation, or the exact load lacks current approval. | Reject unsupported channels; use the selected route’s immutable preview and approval. | No |
 | Performance Goal Feedback activation is proposed | Blocker | resolve_goal_activation_impact | Current active-template evidence or the exact activation impact is unresolved, or approval does not cover that effect. | Resolve the impact, show it in the immutable preview, and obtain fresh approval. | Yes |
 
 ## Design Lookup Requirements
@@ -48,4 +48,4 @@ restrictions and required governance remain enforceable regardless of history.
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| FEEDBACK_TEMPLATES.ENFORCE | decision | 20 | design_enforcement | passed->FEEDBACK_TEMPLATES.DONE;blocked->RETURN_ISSUES | FEEDBACK_TEMPLATES.VALIDATE | stop | A feedback template is being created, changed, activated, inactivated, or deleted. |
+| FEEDBACK_TEMPLATES.ENFORCE | decision | 20 | design_enforcement | passed->FEEDBACK_TEMPLATES.LOADER_READY;blocked->RETURN_ISSUES | FEEDBACK_TEMPLATES.VALIDATE | stop | A feedback template is being created, changed, activated, inactivated, or deleted. |

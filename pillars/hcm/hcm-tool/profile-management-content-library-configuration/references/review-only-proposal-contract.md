@@ -1,5 +1,8 @@
 # Complete Review-Only Proposal Contract
 
+> For FSM imports, [existing-record policy](../../profile-types-and-content-section-configuration/references/fsm-existing-record-policy.md) governs duplicate-only checks and reporting: no duplicate-check exports, REST failures are advisory, and users may continue with existing records or optionally remove them. Older duplicate-only blocking rules in this resource are superseded; required payload/provider checks and non-FSM contracts still apply.
+
+
 ## Purpose
 
 Define the canonical supplied-configuration output required before provider
@@ -97,7 +100,3 @@ It does not authorize package construction, a Fusion create/import, or another p
 
 Prepare configuration | Review assumptions
 ```
-
-## Synthetic Golden Scenario
-
-The repository fixture `tests/fixtures/complete-review-only-proposal.json` demonstrates the complete contract with synthetic values only. It is local regression evidence; it does not establish live acceptance and is not a provider payload.

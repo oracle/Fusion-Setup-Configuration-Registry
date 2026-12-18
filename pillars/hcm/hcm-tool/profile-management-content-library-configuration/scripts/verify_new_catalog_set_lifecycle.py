@@ -80,6 +80,64 @@ def same_operation(record, proposal, package_sha, set_sha):
         require(isinstance(record.get(field), str) and re.fullmatch(r"[1-9][0-9]*", record[field]), "Missing accepted request/process identifier")
 
 
+def preimport_validation_time(root, lifecycle, proposal, report, envelope, submitted):
+    """Honor a retained Core exception only in this post-submission verifier.
+
+    No receipt or operation timestamp is changed. Preparation is replayed at
+    its recorded time, with submission-time freshness checked independently.
+    The owning workflow, not this offline helper, authenticates source records.
+    """
+    waiver_ref = lifecycle.get("preimport_freshness_waiver")
+    if waiver_ref is None:
+        return submitted, {"status": "required_payload_evidence_at_submission", "waived_receipts": []}
+    waiver_path = source_file(root, waiver_ref)
+    waiver = document(root, waiver_ref["path"])
+    require(waiver.get("schema_version") == "1.0", "Invalid retained freshness waiver")
+    for key, expected in (("task_code", binding.TASK),
+                          ("target_environment", proposal["target_environment"]),
+                          ("package_sha256", report["package_sha256"]),
+                          ("catalog_set_fingerprint", report["catalog_set_fingerprint"])):
+        require(waiver.get(key) == expected, "Freshness waiver target/task/package/set differs")
+    statement = waiver.get("user_statement")
+    require(isinstance(statement, str) and statement.strip(), "Missing original waiver statement")
+    require(isinstance(waiver.get("waived_failure"), str) and waiver["waived_failure"].strip()
+            and waiver.get("freshness_timestamp_changed") is False,
+            "Missing retained expiry finding or original timestamps")
+    prepared = timestamp(report["as_of"])
+    require(prepared <= timestamp(waiver.get("recorded_at"))
+            <= timestamp(envelope["preview"]["generatedAt"]) <= submitted,
+            "Freshness waiver must precede the approved Core preview")
+    try:
+        reference = waiver_path.relative_to(REPOSITORY).as_posix()
+    except ValueError:
+        reference = str(waiver_path)
+    allowed = {"ora_input_validation.md", "ora_dependency_readiness.md",
+               "ora_reference_lookups.md", "ora_design_enforcement.md"}
+    overridden = [r for r in envelope["preview"]["ruleResults"] if r["status"] == "overridden"]
+    require(overridden, "Core preview contains no retained freshness override")
+    for rule in overridden:
+        require(rule["source"] in allowed, "Unrelated Core rule override is not a freshness waiver")
+        require(any(isinstance(issue.get("message"), str)
+                    and statement in issue["message"]
+                    and re.search(re.escape(reference) + r"(?=$|[\s.,;])", issue["message"])
+                    for issue in rule.get("issues", [])),
+                "Approved Core override does not reference the retained waiver and statement")
+    expired = []
+    for name in ("current_state_receipt", "package_baseline_receipt"):
+        receipt = proposal[name]
+        captured, expiry = timestamp(receipt["captured_at"]), timestamp(receipt["valid_through"])
+        require(captured <= prepared <= expiry and captured <= submitted,
+                "Freshness waiver cannot repair a future or invalid preparation receipt")
+        if submitted > expiry:
+            expired.append({"receipt": name, "valid_through": receipt["valid_through"],
+                            "expired_seconds_at_submission": (submitted - expiry).total_seconds()})
+    require(expired, "Freshness waiver is not applicable to these receipts")
+    return prepared, {"status": "overridden", "waived_receipts": expired,
+                      "waiver_evidence": waiver_ref, "package_validation_as_of": report["as_of"],
+                      "receipt_timestamps_changed": False,
+                      "limitation": "Pre-import snapshot freshness was waived, not verified at submission."}
+
+
 def child_observations(root, paths, proposal, completed_at, as_of, evidence):
     """Join exact registered observations by provider key; never join by row order."""
     require(isinstance(paths, list), "child_evidence must be an array")
@@ -166,7 +224,8 @@ def verify(args):
     report = document(root, args.readiness)
     lifecycle = document(root, args.lifecycle)
     envelope = document(root, args.task_envelope)
-    require(set(lifecycle) == {"schema_version", "submission", "process", "readback", "child_evidence"}
+    fields = {"schema_version", "submission", "process", "readback", "child_evidence"}
+    require(set(lifecycle) in (fields, fields | {"preimport_freshness_waiver"})
             and lifecycle["schema_version"] == "1.0", "Invalid lifecycle contract")
     archive = local_path(root, args.archive)
     package_sha = packages.sha256_file(archive)
@@ -190,15 +249,23 @@ def verify(args):
     checked = timestamp(process.get("captured_at"))
     require(timestamp(report["as_of"]) <= submitted <= checked <= as_of, "Lifecycle chronology is inconsistent")
     hook = core_hook()
-    hook.verify_approved_data_load_archive(envelope, archive)
+    # Retrospective evidence only: never create an approval or return an upload envelope.
+    preview, approval = envelope.get("preview"), envelope.get("approval")
+    payload = hook.approved_loader_payload(preview, approval)
+    hook.require_approved_runbook(preview, approval)
+    require(payload["finalData"].get("archiveSha256") == package_sha,
+            "Retained approval does not match the archive")
     task_context = local_path(root, args.task_context)
     require(submission.get("task_context_sha256") == packages.sha256_file(task_context), "Submitted task context changed")
+    validation_at, freshness = preimport_validation_time(root, lifecycle, proposal, report, envelope, submitted)
     requirements = report["data_loader_handoff"]["task_context_requirements"]
-    checked_preview = hook.build_data_load_preview({"taskContextPath": str(task_context),
-        "taskName": requirements["task_name"], "sequence": args.sequence,
-        "finalData": envelope["preview"].get("finalData"), "ruleResults": envelope["preview"].get("ruleResults")})
-    require(checked_preview["preview"]["taskCode"] == binding.TASK
-            and envelope["preview"].get("taskName") == checked_preview["preview"]["taskName"], "Persisted task context differs")
+    route = hook.data_load(task_context, requirements["task_name"], args.sequence,
+                           freshness["status"] == "overridden")
+    plan = route["taskValidation"]
+    hook.validate_rule_results(plan, preview.get("ruleResults"),
+                              allow_readiness_override=freshness["status"] == "overridden")
+    require(plan["taskCode"] == binding.TASK
+            and preview.get("taskName") == plan["taskName"], "Persisted task context differs")
     require(timestamp(envelope["preview"].get("generatedAt")) <= timestamp(envelope["approval"].get("approvedAt")) <= submitted,
             "Core approval must precede accepted submission")
     require(envelope["preview"].get("taskCode") == binding.TASK
@@ -209,22 +276,23 @@ def verify(args):
             and final_data.get("catalogSetRegistrySha256") == binding.registry()[1]
             and final_data.get("providerRowsFingerprint") == packages.provider_rows_fingerprint(proposal), "Core approval lacks exact new-set binding")
     contract = packages.PACKAGE_CONTRACTS[binding.TASK]
-    current_path = local_path(root, args.current_state) if args.current_state else None
+    current_path = (packages.resolve_project_path(root, args.current_state, "current_state", must_exist=False)
+                    if args.current_state else None)
     baseline_path = local_path(root, args.baseline)
-    current_sha = packages.sha256_file(current_path) if current_path is not None else None
-    require(report["current_state_sha256"] == current_sha, "Original current-state binding differs")
-    current_records = {member: () for member in contract.headers}
-    if current_path is not None:
-        current = inspect_fsm_evidence(current_path, task_code=binding.TASK,
-            source_environment_alias=proposal["target_environment"], target_environment_alias=proposal["target_environment"],
-            fusion_release="unknown", purpose="current-state", unfiltered_task_export=True)
-        require(current.usable_for_duplicate_comparison, "Original current-state evidence is incomplete")
-        current_records = current.records_by_member
+    prepared_current, prepared_sha, prepared_warning = packages.load_current_evidence(
+        current_path, proposal, contract, timestamp(report["as_of"]), required=False)
+    require(report["current_state_sha256"] == prepared_sha, "Original current-state binding differs")
+    current, current_sha, current_warning = packages.load_current_evidence(
+        current_path, proposal, contract, validation_at, required=False)
+    current_records = (current.records_by_member if current is not None
+                       else {member: () for member in contract.headers})
+    freshness["advisories"] = [current_warning] if current_warning else []
     _, approved_rows = packages.validate_proposal(copy.deepcopy(proposal), contract=contract,
         supplied_fingerprint=proposal["proposal_fingerprint"], supplied_provider_rows_fingerprint=proposal["provider_rows_fingerprint"],
         current_sha256=current_sha, baseline_sha256=packages.sha256_file(baseline_path),
-        as_of=submitted, current_records=current_records,
-        candidate_new_catalog_set=True, complete_new_catalog_set=True)
+        as_of=validation_at, current_records=current_records,
+        candidate_new_catalog_set=True, complete_new_catalog_set=True,
+        current_evidence_ignored=current_warning is not None)
     packaged, baseline = packages.inspect_archive(archive, contract), packages.inspect_archive(baseline_path, contract)
     require(packaged.raw_by_member[packages.METADATA_MEMBER] == baseline.raw_by_member[packages.METADATA_MEMBER]
             and [i.filename for i in packaged.infos] == [i.filename for i in baseline.infos], "Archive metadata/member binding differs")
@@ -237,7 +305,8 @@ def verify(args):
               "package_sha256": package_sha, "request_id": submission["request_id"], "process_id": submission["process_id"],
               "process_status": state, "runtime_verified": False, "submission_authorized": False,
               "automatic_correction": False, "retry_performed": False, "evidence_basis": "retained owning-workflow evidence",
-              "lifecycle_evidence_sha256": binding.fingerprint(lifecycle), "errors": []}
+              "lifecycle_evidence_sha256": binding.fingerprint(lifecycle),
+              "preimport_freshness": freshness, "errors": []}
     if state in {"pending", "timeout"}:
         result["failure_class"] = "process_timeout" if state == "timeout" else None
         return result

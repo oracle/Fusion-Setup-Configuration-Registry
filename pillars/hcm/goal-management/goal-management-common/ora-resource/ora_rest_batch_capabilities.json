@@ -90,5 +90,7 @@
       "runtime_action": "delete",
       "runtime_method": "DELETE"
     }
-  ]
+  ],
+  "direct_execution_supported": false,
+  "usage": "offline_domain_validation_only"
 }

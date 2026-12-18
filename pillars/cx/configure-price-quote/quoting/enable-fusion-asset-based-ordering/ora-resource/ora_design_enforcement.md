@@ -8,18 +8,21 @@ preparation and Core approvals. Initialization evidence cannot authorize ESS.
 
 ## Required Sequence
 
-1. Fresh routed CPQ/Fusion preflight; show the full ABO template and exact normal
+1. Fresh routed CPQ/Fusion preflight. If already configured, build the strict
+   existing-settings proof and continue at step 4 without CPQ import stages.
+   Otherwise show the full ABO template and exact normal
    or function-only CPQ plan. Stop for preparation-only approval before generating
    a workbook or starting Core. Bind the permission to the current business
    proposal and its two-hour validity; recheck scope and consume it once before
    preparation. Decline cancels only this unconsumed proposal. Resume shows the
    same proposal; changed/expired proposals require fresh preflight and approval.
-2. Retain one Core persisted preflight, evaluate ordered task rules against
+2. Match the frozen CPQ ZIP/DAT to the independently approved fixed settings before offering approval. Retain one Core persisted preflight, evaluate ordered task rules against
    validated source records, show Core's Markdown verbatim and obtain a second contextual
    approval. Preparation consent never authorizes or substitutes for this load.
-3. Reserve intent, then have Core verify and submit the exact persisted artifact after independent load approval; return Core's receipt
+3. Recheck actual frozen content against the approved operation before reserving intent, then have Core verify and submit the exact persisted artifact after independent load approval; return Core's receipt
    and pause: "Check the CPQ load status and continue."
-4. On that explicit request, verify exact load success and all three CPQ values.
+4. Verify exact imported load success and all final CPQ values, or complete
+   current existing-settings proof as defined in ora_cpq_verification.md.
    Show the full ABO template and fixed selective proposal; stop for separate
    preparation-only approval before generating a companion workbook or starting
    Core. Preserve cpq_completed and use separate preparation metadata. Recheck
@@ -38,9 +41,14 @@ preparation and Core approvals. Initialization evidence cannot authorize ESS.
    Preserve the single submission reservation and bounded ESS monitoring.
    Relay the full ESS approval and final completion templates, not summaries.
 
+Pending CPQ, Partial and Initial Full load resume/orphan recovery must repeat the same non-waivable content check. Submitted/uncertain records remain reconciliation-only. The shared local validator uses no Core Python implementation imports.
+
 ## Prohibitions
 
 - No Core edits, direct publish POST, substituted execution route or global retry.
+- CPQ reads must use the public Core CPQ CLI through the fixed ABO read adapter.
+  Do not reintroduce pillar HTTP/token/retry implementations or import private
+  Core helpers. Preserve the selected-profile fingerprint at every readback.
 - Keep the Core preflight, archive digest, task preview and approval envelope bound to the exact load. Do not reconstruct the validated archive from an edited workbook.
 - No detached runner/listener or artificial keepalive.
 - No automatic Data Loader polling, republish on uncertainty, or ESS before readiness.
@@ -50,3 +58,9 @@ preparation and Core approvals. Initialization evidence cannot authorize ESS.
   legacy checkpoints to insert the new preparation gate.
   Refresh only a stopped, unsubmitted preparation with no companion intent or
   receipt. Never use the earlier preparation affirmative as Core load approval.
+
+## Task Nodes
+
+| Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
+|---|---|---|---|---|---|---|---|
+| ABO.DESIGN_SCOPE | decision | 20 | design_enforcement | valid->ABO.READ_PREFLIGHT;blocked->ABO.RETURN_ISSUES | ABO.VALIDATE_INPUT | stop | Enforce exact project/target/process and fixed ABO business scope before declared reads. Preserve separate preparation and load approvals, frozen ZIP/DAT validation, persisted Core handoffs and final selective-readiness before ESS. No caller-selected payload or substitute execution route. |

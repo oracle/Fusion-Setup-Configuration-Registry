@@ -20,7 +20,7 @@ type: "planning"
 execution_mode: "hybrid"
 owner_team: "ERP project financial management pillar team"
 
-version: "0.3.7"
+version: "0.3.8"
 inputs:
   - "target_environment_and_requested_operation"
   - "exact_fixed_parent_and_transaction_context"
@@ -97,6 +97,7 @@ applicability:
   fusion_releases:
     - "Current Oracle Fusion Cloud release"
 side_effects:
+  - "Delegates approved status updates for verified routed variation rows to the Run Book skill."
   - "Creates plans and exports; an approved FSM import writes context-sensitive configuration and may trigger broader automatic deployment."
   - "A separately approved common DFF API call deploys only the confirmed application/code pair; additional transaction writes need their own declared adapter."
 required_privileges:
@@ -115,6 +116,22 @@ Inspect Project Costing Details, fixed ApplicationId 10036 and DescriptiveFlexfi
 Use the shared Data Loader FSM route for configuration and the shared targeted DFF API for deployment/status. Browser/UI writes are not selected. The updated common API targeting contract applies to this exact application/code; FSM automatic redeployment uncertainty remains separate under Segment Creation and Targeted Deployment below. No blanket write hold applies to supported preparation or approved nonproduction test stages.
 
 Root registration/storage creation, EFF page/category design, transaction data loading, deletion through omitted CSV rows, and sandbox publishing are outside this skill. New global segments and new root registrations are outside this task. Preserve the existing discriminator. Coordinate overlap with Manage Project Costing Descriptive Flexfields using exact parent/context/segment keys so the same change is owned once.
+
+## Run Book completion for routed variations
+
+Check the current request and task handoff for the originating variation before preparing the execution preview. A direct parent request follows the regular parent workflow and preview. A variation row already in a Run Book is eligible only if the current request and handoff include its catalog task code.
+
+- `ORA_GMS_PROJECT_STANDARD_COST_COLLECTION_DESC_FLEXFIELD`
+- `PJC_PROJECT_STANDARD_COST_COLLECTION_DESC_FLEXFIELD_EXPENSES`
+- `PJC_PROJECT_STANDARD_COST_COLLECTION_DESC_FLEXFIELD_FOR_INV`
+- `PJC_PROJECT_STANDARD_COST_COLLECTION_DESC_FLEXFIELD_PAY`
+- `PJC_PROJECT_STD_CST_COLLECTION_DESC_FLEXFIELD_PO`
+
+1. Keep the parent and each requested variation in the plan. Before presenting the parent execution for approval, use the selected Fusion profile and Run Book to resolve their assigned rows by catalog task code. Record the Run Book ID, the parent and variation `ParentWorkerJourneyId` and `WorkerJourneyTaskId` values, and the exact requested change for each variation in the project execution context. If a row is missing or ambiguous, report its unresolved tracking and leave it pending.
+2. Add the exact variation row and proposed **Completed at 100% after successful readback** update to the same preview as the parent execution. Present the setup and Run Book updates for approval together. An explicit end-to-end auto-approval for the current request covers the exact conditional Run Book updates disclosed in this preview. An approval scoped to import covers that import alone.
+3. After the approved parent execution reaches terminal success, independently verify the saved setup for each requested variation through this skill's supported readback. Resume this step from the saved execution context when verification happens in a later turn. Reread the recorded parent and variation rows in the same Run Book.
+4. When the parent is Completed and the exact approved variation is verified and still Not Started, call the [existing Run Book task update](../../../../../core/runbook/SKILL.md#update-the-current-task) with that variation's allocation and task IDs and the payload `{"status":"completed","taskPercentage":100}`. Skip a row already Completed. Leave rows with missing evidence, unexpected status, or a missing approval pending and explain the reason. For an uncertain write, read the row and follow the Run Book recovery procedure before any further action.
+5. Refresh the live Run Book after reconciliation and show its actual statuses. Keep the preview, readback, update result and final Run Book read with the execution evidence.
 
 ## Read Order
 
@@ -170,7 +187,7 @@ request through its selected route; business completion needs independent
 readback of requested and preserved state.
 
 For pre-import FSM Task Hook validation, select the preparation phase defined
-in Error Handling's Preparation and Completion Gates. After the applicable
+in Error Handling's Preparation and Completion Gates. Apply the [final archive flag check](ora-resource/ora_input_validation.md#final-archive-flag-validation) to the exact Core-prepared ZIP and bind the result to its SHA-256 before preview. After the applicable
 input, baseline, default, dependency and design checks pass, SCCF.TEST_GATE
 returns prepared to SCCF.DONE_PREPARED. This terminal means eligibility for the
 owning Data Loader preview only: approval, upload, import, deployment and final

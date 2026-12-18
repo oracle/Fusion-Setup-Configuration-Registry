@@ -1,5 +1,15 @@
 # Absence Plans Dependency Readiness
 
+## Execution scope
+
+This resource describes Absence business-object data. Apply the
+[execution routing boundaries](../../references/execution-routing.md) before selecting an executor.
+Data Loader instructions here do not route profile-option, lookup/value-set
+definition, or flexfield-definition/deployment changes through an Absence
+business object; enter the selected Apps Common provider for those operations.
+Setting values in already-deployed business-record DFF/DDF segments remains
+part of the owning Absence object workflow.
+
 ## Required Dependency Order
 
 | Sequence | Dependency | What Must Happen |
@@ -40,6 +50,17 @@
 | dataloader_date_effective_contract | Date-effective Data Loader contract | Yes | Every parent or included child/DFF Data Loader preparation | Lookup | Registered Data Loader business object absencePlans and a requester-supplied or explicitly user-confirmed current-system-date business date for a create; explicit business date for a date-scoped non-create, or explicit complete-deletion scope for the selected logical target for ZAP | refresh_absence_plans_dataloader_template | The UCM template, not REST describe, governs DAT columns and effectiveOf support | Require effectiveOf on the parent and every included supported section; derive its operation-specific value from the resolved business date or date-free ZAP scope and omit physical EffectiveStartDate | Current DAT effectiveOf support and derived value |
 | flex_context | DDF or DFF context | Conditional | DDF or DFF data is supplied | Lookup | Flex kind, supplied context, and current describe response | resolve_absence_plan_flex_context | Contexts and segments are deployment-specific | Provide the intended context and segment values; do not reuse US, GB, or observed legislative contexts blindly | __FLEX_Context and current allowed segments |
 
+## Requested Eligibility Profile Creation
+
+Explicit creation and create-if-missing intent follows the
+[Benefits eligibility handoff](../../references/eligibility-profile-handoff.md).
+Creation is owned by `hcm.benefits-configuration.benefits-eligibility.eligibility-profiles` through SKILL.md,
+not by the lookup resolver or this task's local rule registry. Require verified
+provider completion, then resume this task from its start node and re-run
+`resolve_absence_plan_eligibility_profile` before association. A failed lookup, missing
+profile, or supplied name alone never authorizes creation. Identity-only
+maintenance retains its existing operation-relevant dependency rules.
+
 ## Dependency Classification
 
 | Result Category | When Used | Can Run Lookup/Create? |
@@ -59,3 +80,24 @@ The current Data Loader template, target LOV enforcement, immutable artifact val
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
 | AP.RESOLVE_DEPENDENCIES | step | 20 | resolve_dependency | ready->AP.RESOLVE_PLAN_IDENTITY;blocked->AP.HANDLE_ISSUE | AP.VALIDATE_INPUT | stop | After required inputs are classified and before plan identity resolution or defaults are considered |
+
+## Conditional Fast Formula Dependency and Resume
+
+Apply the [shared Absences contract](../../references/fast-formula-dependency.md)
+only to affected formula attachments. Persist formula_dependency_resolution and
+formula_dependency_handoff in the existing blueprint/run outputs. The owner
+verifies identity, expected type, scope, effective coverage and compiled-valid
+state; this task retains exact attachment selectability and component bindings.
+A missing formula with explicit create-if-missing intent, or a persisted
+formula with requested compilation work, returns owner_work_requested and
+FORMULA_CREATE_AND_RESUME. Continue the existing owner workflow, gathering only
+missing business inputs; preserve separate save, compile and consumer approvals.
+Missing/uncompiled results without requested owner work return a recovery offer;
+failed/incomplete reads remain failures. After verified owner completion, the
+original compound request automatically re-enters this task at its registry
+start_node, revalidates the exact attachment and prepares the consumer preview.
+A consumer binding/LOV failure is an attachment blocker, not another FF create.
+
+| Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
+|---|---|---|---|---|---|---|---|
+| AP.CHECK_FORMULA_DEPENDENCY | decision | 38 | resolve_dependency | not_required->AP.RESOLVE_REFERENCES;resolved->AP.RESOLVE_REFERENCES;missing->AP.FORMULA_HANDOFF_REQUIRED;uncompiled->AP.FORMULA_HANDOFF_REQUIRED;owner_work_requested->AP.FORMULA_CREATE_AND_RESUME;ambiguous->AP.HANDLE_ISSUE;incompatible->AP.HANDLE_ISSUE;lookup_failed->AP.HANDLE_ISSUE | AP.RESOLVE_PLAN_IDENTITY | stop | Before existing formula attachment lookups, apply the shared contract for selected/changed/revalidated formulas; return not_required for unrelated work, unchanged references, plain View or History. Validate each component/attribute independently and retain owner evidence. Return owner_work_requested only after a successful complete missing lookup plus explicit creation intent, or for a persisted formula with requested compilation; preserve pending jobs and all completed attachments. |

@@ -26,7 +26,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 34
+            "line": 63
           },
           "readiness": {
             "status": "ready",
@@ -40,7 +40,7 @@
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
-            "usable": "TCS.VALIDATE_INPUT",
+            "usable": "TCS.FEATURE_AVAILABILITY",
             "blocked": "TCS.HANDLE_ERROR",
             "lookup_failure": "TCS.HANDLE_ERROR"
           },
@@ -52,7 +52,34 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 35
+            "line": 64
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TCS.FEATURE_AVAILABILITY",
+          "node_type": "decision",
+          "sequence": 7,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "enabled": "TCS.VALIDATE_INPUT",
+            "not_enabled": "TCS.HANDLE_ERROR",
+            "unavailable": "TCS.HANDLE_ERROR",
+            "failed": "TCS.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "TCS.CHECK_REST_CAPABILITY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every request after release and REST-capability checks and before validation, Consumer Set search, usage lookup, preview, approval, or provider handoff; run verify_time_consumer_sets_feature_enabled",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 62
           },
           "readiness": {
             "status": "ready",
@@ -71,14 +98,14 @@
             "invalid": "TCS.HANDLE_ERROR"
           },
           "prerequisites": [
-            "TCS.CHECK_REST_CAPABILITY"
+            "TCS.FEATURE_AVAILABILITY"
           ],
           "on_failure": "stop",
-          "applies_when": "A Time Consumer Sets name search, create, or update request passed the release and REST-capability gates",
+          "applies_when": "A Time Consumer Sets name search, create, or update request passed the release, REST-capability, and feature-availability gates",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 63
+            "line": 74
           },
           "readiness": {
             "status": "ready",
@@ -92,7 +119,7 @@
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
-            "resolved": "TCS.CHECK_DEPENDENCIES",
+            "update-single": "TCS.CHECK_TIME_PROFILE_USAGE",
             "no_equivalent": "TCS.CHECK_DEPENDENCIES",
             "single_match": "TCS.SEARCH_SINGLE_RESULT",
             "multiple_matches": "TCS.SEARCH_MULTIPLE_RESULTS",
@@ -105,11 +132,65 @@
             "TCS.VALIDATE_INPUT"
           ],
           "on_failure": "stop",
-          "applies_when": "A criteria search is requested, an existing Consumer Set is updated using supplied criteria, or a new Consumer Set is checked for a similar existing set",
+          "applies_when": "Search, Create, read-only reuse, or Update. Emit update-single only for one selected complete existing record; update-single is the only Update continuation. single_match and multiple_matches are read-only or selection terminals, never update readiness. no_equivalent is Create only; use-existing returns the selected record without mutation. Re-enter this search with the selected criteria before resuming an Update.",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 36
+            "line": 65
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TCS.CHECK_TIME_PROFILE_USAGE",
+          "node_type": "step",
+          "sequence": 16,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "used": "TCS.CHECK_PROCESSING_PROFILE_USAGE",
+            "unused": "TCS.CHECK_PROCESSING_PROFILE_USAGE",
+            "blocked": "TCS.HANDLE_ERROR",
+            "lookup_failure": "TCS.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "TCS.SEARCH_TIME_CONSUMER_SETS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Update only after update-single; execute check_time_consumer_set_time_profile_usage before any update preparation. Both used and unused require complete evidence.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 67
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TCS.CHECK_PROCESSING_PROFILE_USAGE",
+          "node_type": "step",
+          "sequence": 17,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "used": "TCS.CHECK_DEPENDENCIES",
+            "unused": "TCS.CHECK_DEPENDENCIES",
+            "blocked": "TCS.HANDLE_ERROR",
+            "lookup_failure": "TCS.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "TCS.CHECK_TIME_PROFILE_USAGE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Update only; execute check_time_consumer_set_processing_profile_usage using the same environment, persisted identity and effective date; retain both completed results for combined review.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 68
           },
           "readiness": {
             "status": "ready",
@@ -130,11 +211,11 @@
             "TCS.SEARCH_TIME_CONSUMER_SETS"
           ],
           "on_failure": "stop",
-          "applies_when": "A create or update request passed the Consumer Set criteria-search or duplicate-check gate",
+          "applies_when": "Create passed its duplicate decision, or Update completed both profile-usage checks after selecting the complete current Consumer Set",
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 41
+            "line": 48
           },
           "readiness": {
             "status": "ready",
@@ -161,7 +242,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 37
+            "line": 66
           },
           "readiness": {
             "status": "ready",
@@ -187,7 +268,7 @@
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 43
+            "line": 44
           },
           "readiness": {
             "status": "ready",
@@ -202,17 +283,43 @@
           "execution_route": "local",
           "transitions": {
             "passed": "TCS.PROVIDER_APPROVAL",
+            "update_ready": "TCS.REVIEW_UPDATE_USAGE",
             "blocked": "TCS.HANDLE_ERROR"
           },
           "prerequisites": [
             "TCS.APPLY_DEFAULTS"
           ],
           "on_failure": "stop",
-          "applies_when": "Validation, lookup resolution, defaults, preservation, and Complete Summary generation have completed after release support and REST capability confirmation",
+          "applies_when": "Validation, lookup resolution, defaults, preservation, and Complete Summary generation have completed after release support and REST capability confirmation. Emit update_ready for Update only after both usage lookups completed; passed is Create only.",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 78
+            "line": 123
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TCS.REVIEW_UPDATE_USAGE",
+          "node_type": "decision",
+          "sequence": 55,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "reviewed": "TCS.PROVIDER_APPROVAL",
+            "blocked": "TCS.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "TCS.ENFORCE_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Update only; require both completed usage checks and display combined current profile usage, proposed changes and shared impact before provider-owned explicit confirmation. reviewed means disclosure is complete, not permission to update.",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 124
           },
           "readiness": {
             "status": "ready",
@@ -234,11 +341,11 @@
             "TCS.ENFORCE_DESIGN"
           ],
           "on_failure": "stop",
-          "applies_when": "A valid business-only Complete Summary is present; provider execution and approval ownership remain unchanged",
+          "applies_when": "A valid business-only Complete Summary is present; provider execution and approval ownership remain unchanged. For Update, require completed TCS.REVIEW_UPDATE_USAGE and explicit contextual confirmation after disclosure, bound to the unchanged environment, identity, date, changes, complete usage and provider artifact. Missing or refused confirmation emits blocked; do not upload, submit or update.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 76
+            "line": 90
           },
           "readiness": {
             "status": "ready",
@@ -260,7 +367,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 73
+            "line": 87
           },
           "readiness": {
             "status": "ready",
@@ -282,7 +389,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 78
+            "line": 92
           },
           "readiness": {
             "status": "ready",
@@ -304,7 +411,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 79
+            "line": 93
           },
           "readiness": {
             "status": "ready",
@@ -326,7 +433,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 80
+            "line": 94
           },
           "readiness": {
             "status": "ready",
@@ -348,7 +455,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 81
+            "line": 95
           },
           "readiness": {
             "status": "ready",
@@ -366,11 +473,11 @@
             "TCS.CHECK_RELEASE_SUPPORT"
           ],
           "on_failure": "stop",
-          "applies_when": "The target environment is before release 27A; inform the user that Time Consumer Sets is not available through this skill",
+          "applies_when": "The target environment is before release 27A; display the exact Unsupported release message from ora_error_handling.md Disclosure Rules",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 74
+            "line": 88
           },
           "readiness": {
             "status": "ready",
@@ -390,7 +497,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 75
+            "line": 89
           },
           "readiness": {
             "status": "ready",
@@ -412,7 +519,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 77
+            "line": 91
           },
           "readiness": {
             "status": "ready",

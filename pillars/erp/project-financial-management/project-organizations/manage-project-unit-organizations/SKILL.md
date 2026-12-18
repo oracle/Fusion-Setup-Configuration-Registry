@@ -138,10 +138,12 @@ have not been independently retested in a tenant during authoring.
 
 Before any workflow-selected REST request, apply the offering's
 [REST version and query compatibility preflight](../../references/rest-query-compatibility.md).
-Determine the effective framework version from the selected core client or
-workflow, construct compatible query parameters, and verify that the outgoing
-header agrees. Do not hardcode a separate pillar version. Existing route,
-validation, classification/matching, persistence and approval gates still apply.
+At the first organization lookup in preparation or post-load verification, use
+the [HCM framework discovery contract](ora-resource/ora_reference_lookups.md#hcm-framework-discovery)
+to resolve the effective version from the selected Fusion environment. Reuse
+the resolved version for that phase's HCM requests and verify that the outgoing
+header agrees. Existing route, validation, classification/matching, persistence
+and approval gates still apply.
 
 ## Required workflow
 

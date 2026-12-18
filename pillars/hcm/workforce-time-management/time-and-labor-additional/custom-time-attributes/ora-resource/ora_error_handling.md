@@ -8,6 +8,7 @@
 
 | Situation | What Should Happen |
 |---|---|
+| Mandatory Restriction Gate blocks an update, field clear or deletion | Report blocked status, the exact source file and heading plus rule or field label, requested effect, and documented supported alternatives. Retain all requested changes and identify those not prepared or executed. For unresolved permission or evidence, report the specific gap. Do not report success or retry through another route; return to the gate only after a supported revised request or the required evidence is available. |
 | Required parent or dependent field is missing or has an unsupported selection | Identify the field and accepted choices; stop before preview. |
 | Name normalization, Value Location mapping, or source/category lookup is unresolved | Report the specific missing contract; do not generate a guessed value or assume local authority. |
 | A requested data source is absent from the fresh export | Present the mismatch and obtain explicit user confirmation that the source is available in Fusion before continuing. Record the lookup as overridden and reconcile the requested source link after import. If the link is unchanged, report the update as not applied and do not retry automatically. |

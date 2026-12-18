@@ -146,6 +146,59 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 
 The compiled registry is an execution handoff, not authorization. Apply its task-specific approval gate immediately before delegating one Common Lookup mutation.
 
+## Preflight Checks
+
+Follow `governance/error-handling-guidelines.md` and the task-local resource read order before preview or execution.
+
+- Validate the business outcome, operation, target environment, required privileges, and provider-managed session state.
+- Resolve one exact owned parent and code when applicable. Require case-sensitive `ORA_IRC` or `ORA_HCO` prefixes.
+- Freshly read required current resources and establish exact absence for creates through the Common Lookup provider.
+- Validate requested fields against documented metadata. Preserve identity, ownership evidence, seed identity, protected fields, and unrequested values.
+- Validate payload shape, source file existence and type, and destination paths within the selected project workspace.
+- For explicit CSV requests, confirm current catalog flags, task identity, package validity, and required validation results.
+- Use supported preview or dry-run behavior. Present the immutable preview before requesting approval for one delegated lookup mutation.
+- Keep `core.data-loader` approval authoritative for FSM imports. Do not add a duplicate approval gate.
+- Stop before side effects for ambiguous matches, unsupported fields or CSV flags, missing guidance, unsafe paths, or overwrite conflicts.
+- Block destructive actions until the applicable exact-action approval exists. Never substitute another execution route.
+
+## Failure Handling and Diagnostics
+
+Apply the governance failure classes to every durable failure:
+
+- `input_validation`, `catalog_or_metadata_mismatch`: report invalid fields or unsupported scope and stop before execution.
+- `auth_expired_or_invalid`, `authorization_or_privilege`: follow the delegate's authentication policy; never treat 401/403 as resource absence.
+- `transport_or_environment`, `fusion_api_error`: preserve sanitized environment, HTTP status, endpoint, response summary, and ECID when available.
+- `process_timeout`, `process_failed`: apply the selected CSV delegate's polling and failure contract when asynchronous jobs exist.
+- `artifact_persistence`, `approval_blocker`: stop completion or execution until persistence or the applicable approval gate is resolved.
+
+The selected core or shared delegate owns transport, authentication, retry limits, and polling intervals.
+Permit one cache-managed token refresh after 401/403 only when its contract allows it; never replace explicit tokens silently.
+Allow read-only transport retries only with documented bounded attempts and backoff; otherwise stop.
+Never automatically retry lookup mutations, imports, loaders, or ESS submissions, including uncertain outcomes.
+Any live retry requires explicit approval or established idempotency under the selected delegate's contract.
+Do not retry invalid inputs, unsupported metadata, missing privileges, conflicts, or missing approval.
+
+On polling timeout, stop at the delegate's declared limit and record elapsed wait, last status, and next-check guidance.
+Include environment, operation, TaskCode or job identity, and ProcessId/requestId when available.
+Obtain approval before retrying or resubmitting the operation through its declared route.
+For failed jobs, retrieve available ProcessLog or status evidence through that delegate.
+If verification fails or differs, preserve the discrepancy and stop without corrective mutation.
+
+Persist sanitized diagnostics under `project/{project_id}` alongside required run and token records.
+Include `status`, `stage`, `failure_class`, `message`, `recommended_action`, `environment`, `skill_id`, `artifact_refs`, and available external identifiers.
+Preserve safe partial results with an `errors` array containing stage, entity ID, message, failure class, and recommended action.
+Record failure or partial status and retain the delegate's nonzero exit status; never report partial output as success.
+If project persistence fails, retain sanitized diagnostics in a safe temporary location when possible and report both destinations.
+Do not claim durable completion until required records exist.
+Report checks performed and skipped during handoff.
+
+## Redaction Rules
+
+Never print or persist credentials, tokens, token caches, private keys, secrets, wallet files, headers, or full base64 payloads.
+Redact sensitive customer details and lookup values from previews, diagnostics, process logs, verification evidence, and project artifacts.
+Retain only safe identifiers, response summaries, approved non-sensitive deltas, and artifact references needed for review.
+Apply these rules before any project or temporary write and before displaying delegated results.
+
 ## Setup Task Metadata
 
 - Task name: `Manage Communicate Lookups`

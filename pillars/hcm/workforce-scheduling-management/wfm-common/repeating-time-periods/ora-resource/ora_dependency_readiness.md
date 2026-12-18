@@ -48,4 +48,4 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| RTP.CHECK_FSM_READINESS | decision | 40 | resolve_dependency | ready->RTP.ENFORCE_FSM_SAFETY;blocked->RTP.BLOCKED | RTP.CHECK_FUNCTIONAL_MATCHES | stop | A Repeating Time Periods create or edit request is prepared through FSM CSV import |
+| RTP.CHECK_FSM_READINESS | decision | 40 | resolve_dependency | ready->RTP.ENFORCE_FSM_SAFETY;blocked->RTP.FETCH_LOAD_DIAGNOSTICS | RTP.CHECK_FUNCTIONAL_MATCHES | stop | A Repeating Time Periods create or edit request is prepared through FSM CSV import |

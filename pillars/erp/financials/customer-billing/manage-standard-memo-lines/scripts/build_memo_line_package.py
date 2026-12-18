@@ -6,12 +6,9 @@ from datetime import date
 from decimal import Decimal, InvalidOperation
 import io
 import json
-import os
 from pathlib import Path
 import re
-import subprocess
-import sys
-import tempfile
+import runpy
 from xml.etree import ElementTree
 from zipfile import BadZipFile, ZIP_DEFLATED, ZipFile
 
@@ -146,48 +143,37 @@ def build_rows(design):
     return output
 
 
-def build(template, design, destination):
+def build(template, design, output):
     control, columns = template_contract(template)
     records = build_rows(design)
-    # Publish only a complete file and never replace another version.
-    with tempfile.NamedTemporaryFile(dir=destination.parent) as staged:
-        with ZipFile(staged, "w", compression=ZIP_DEFLATED) as archive:
-            archive.writestr(CONTROL, control)
-            for entity, rows in records.items():
-                stream = io.StringIO(newline="")
-                writer = csv.DictWriter(stream, columns[entity], quoting=csv.QUOTE_ALL)
-                writer.writeheader()
-                writer.writerows(rows)
-                archive.writestr(f"{entity}.csv", stream.getvalue().encode("utf-8"))
-        staged.flush()
-        os.link(staged.name, destination)
+    with ZipFile(output, "w", compression=ZIP_DEFLATED) as archive:
+        archive.writestr(CONTROL, control)
+        for entity, rows in records.items():
+            stream = io.StringIO(newline="")
+            writer = csv.DictWriter(stream, columns[entity], quoting=csv.QUOTE_ALL)
+            writer.writeheader()
+            writer.writerows(rows)
+            archive.writestr(f"{entity}.csv", stream.getvalue().encode("utf-8"))
     return {entity: len(rows) for entity, rows in records.items()}
 
 
-def project_paths(project, template, design, destination):
-    # The registry service owns project identity, lifecycle and new artifact destinations.
-    registry = (Path(__file__).resolve().parents[6] / "core/project-mgmt/artifact-registry-manager"
-                / "scripts/project_artifact_paths.py")
-    check = subprocess.run([sys.executable, "-I", str(registry), "--project-root", str(project),
-                            "--output", str(destination)], capture_output=True, text=True)
-    require(check.returncode == 0, "Select a new artifact destination in an initialized FSCR project")
-    project = project.resolve(strict=True)
-    approved = [project / name for name in ("exports", "artifacts", "blueprints")]
-    paths = [template.resolve(strict=True), design.resolve(strict=True), destination.resolve()]
-    for path, roots in zip(paths, (approved[:1], approved[1:], approved[1:2])):
-        require(any(path.is_relative_to(root) for root in roots), "Path outside the selected project area")
-    require(paths[2].suffix.lower() == ".zip", "Select a new ZIP destination")
-    return paths
-
-
-if __name__ == "__main__":
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project-root", required=True, type=Path)
     for arg in ("template", "design", "destination"):
         parser.add_argument(arg, type=Path)
     args = parser.parse_args()
     try:
-        template, design, destination = project_paths(args.project_root, args.template, args.design, args.destination)
-        print(json.dumps(build(template, json.loads(design.read_text(encoding="utf-8")), destination)))
+        candidate_io = (Path(__file__).resolve().parents[6] / "pillars/erp/financials/receivables"
+                        / "manage-receivables-lookups/scripts/receivables_candidate_zip.py")
+        candidate_files = runpy.run_path(str(candidate_io))["candidate_files"]
+        with candidate_files(args.template, args.design, args.destination, args.project_root) as files:
+            template, design, output = files
+            counts = build(template, json.load(design), output)
+        print(json.dumps(counts))
     except (OSError, ValueError, BadZipFile, csv.Error, ElementTree.ParseError, InvalidOperation) as error:
         parser.exit(1, f"Package preparation failed: {error}\n")
+
+
+if __name__ == "__main__":
+    main()

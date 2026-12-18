@@ -10,7 +10,7 @@ functional_area_code: "ORA_PJF_PROJECT_FOUNDATION_FA"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "ERP project financial management pillar team"
-version: "0.1.3"
+version: "0.1.6"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -76,6 +76,7 @@ workspace_outputs:
     default_location: "project/{project_id}/artifacts/shared/token-usage/current/token-usage-log.md"
     versioning_policy: "append-only"
 required_setup_tasks:
+  - "PJF_MANAGE_REVENUE_CATEGORIES"
   - "PJF_MANAGE_EXPENDITURE_TYPES"
   - "PJF_MANAGE_LABOR_ORGANIZATION_COSTING_RULES"
   - "PJF_MANAGE_CLASS_CATEGORIES"
@@ -90,6 +91,17 @@ required_setup_tasks:
   - "PJF_MANAGE_LABOR_COSTING_RULES"
   - "PJF_SUBMIT_PROCESS_TO_REFRESH_RESOURCE_ELEMENTS"
   - "PJF_TASK_MANAGERS_MUST_BE_PROJECT_MEMBERS_PROFILE_OPTION"
+  - "ORA_PJF_MANAGE_ATTACHMENT_CATEGORIES"
+  - "PJF_MANAGE_PROJECT_FOUNDATION_DESCRIPTIVE_FLEXFIELDS"
+  - "ORA_PJF_MANAGE_MESSAGES"
+  - "ORA_PJF_MANAGE_VALUE_SETS"
+  - "PJF_MANAGE_ACTION_CONTROLS"
+  - "PJF_MANAGE_PROJECT_NOTE_DESCRIPTIVE_FLEXFIELDS"
+  - "PJF_MANAGE_PROJECT_NOTE_TYPE"
+  - "PJF_MANAGE_JOB_MAPPINGS"
+  - "ORA_PJF_CONFIGURE_PROJECT_NUMBERING"
+  - "PJF_ENABLE_OVERTIME_CALCULATION_ON_BU_IMPLEMENTATION_OPT"
+  - "PJF_ALLOW_FUTUREDATED_PEOPLE_PROJECT_MEMBERS_PROFILE_OPT"
 applicability:
   industries:
     - "All"
@@ -120,6 +132,8 @@ Use this functional-area skill after Project Financial Management scope is confi
 
 ## Setup Tasks
 
+- [Manage Revenue Categories](manage-revenue-categories/SKILL.md) (`PJF_MANAGE_REVENUE_CATEGORIES`)
+
 1. [Manage Project Types](manage-project-types/SKILL.md) (`PJF_MANAGE_PROJECT_TYPES`)
 2. [Manage Project Statuses](manage-project-statuses/SKILL.md) (`PJF_MANAGE_PROJECT_STATUSES`)
 3. [Manage Project Roles](manage-project-roles/SKILL.md) (`PJF_MANAGE_PROJECT_ROLES`)
@@ -143,6 +157,17 @@ Use this functional-area skill after Project Financial Management scope is confi
 20. [Manage Reporting Resource Breakdown Structures](manage-reporting-resource-breakdown-structures/SKILL.md) (`PJF_MANAGE_REPORTING_RESOURCE_BREAKDOWN_STRUCTURES`)
 21. [Manage Expenditure Categories](manage-expenditure-categories/SKILL.md) (`PJF_MANAGE_EXPENDITURE_CATEGORIES`)
 22. [Specify Number of Days to Display People with Terminated Assignments](specify-number-of-days-to-display-people-with-terminated-assignments/SKILL.md) (`PJF_NUMBER_DAYS_AFTER_TERMINATION_DISP_EMP_PJTS_PROFILE_OPT`)
+23. [Manage Project Foundation Attachment Categories](manage-project-foundation-attachment-categories/SKILL.md) (`ORA_PJF_MANAGE_ATTACHMENT_CATEGORIES`)
+24. [Manage Project Foundation Descriptive Flexfields](manage-project-foundation-descriptive-flexfields/SKILL.md) (`PJF_MANAGE_PROJECT_FOUNDATION_DESCRIPTIVE_FLEXFIELDS`)
+25. [Manage Project Foundation Messages](manage-project-foundation-messages/SKILL.md) (`ORA_PJF_MANAGE_MESSAGES`)
+26. [Manage Project Foundation Value Sets](manage-project-foundation-value-sets/SKILL.md) (`ORA_PJF_MANAGE_VALUE_SETS`)
+27. [Manage Action Controls](manage-action-controls/SKILL.md) (`PJF_MANAGE_ACTION_CONTROLS`)
+28. [Manage Project Note Descriptive Flexfields](manage-project-note-descriptive-flexfields/SKILL.md) (`PJF_MANAGE_PROJECT_NOTE_DESCRIPTIVE_FLEXFIELDS`)
+29. [Manage Job Mappings](manage-job-mappings/SKILL.md) (`PJF_MANAGE_JOB_MAPPINGS`)
+30. [Configure Project Numbering](configure-project-numbering/SKILL.md) (`ORA_PJF_CONFIGURE_PROJECT_NUMBERING`)
+31. [Configure Project Accounting Business Function: Overtime Calculation Indicator](configure-project-accounting-business-function-overtime-calculation-indicator/SKILL.md) (`PJF_ENABLE_OVERTIME_CALCULATION_ON_BU_IMPLEMENTATION_OPT`)
+32. [Manage Project Note Type](manage-project-note-type/SKILL.md) (`PJF_MANAGE_PROJECT_NOTE_TYPE`)
+33. [Allow People with Future Effective Start Dates as Project Members](allow-people-with-future-effective-start-dates-as-project-members/SKILL.md) (`PJF_ALLOW_FUTUREDATED_PEOPLE_PROJECT_MEMBERS_PROFILE_OPT`)
 
 ## Inputs
 

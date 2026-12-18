@@ -1,6 +1,6 @@
 # Bounded CREATE preparation contract
 
-This task performs no external operations and supports offline preparation of one new Travel program, an optional
+This task routes live CREATE through [the setup workflow](live-setup-workflow.md), using local preparation of one new Travel program, an optional
 upload-rule row and an optional company-account row using existing issuer/site
 references. Company-account payment codes are COMPANY and BOTH. The supported
 field list is explicit in `scripts/prepare_fsm_package.py`; metadata/header
@@ -25,7 +25,7 @@ requires retaining the original format and unused members. The empty optional
 cell policy is a client CREATE design decision, not a claim that generic CSV-to-XML
 or UPDATE null semantics have been reverse engineered or live-qualified.
 
-## Downstream requirements (outside this offline skill)
+## Live workflow requirements
 
 1. Bind the template and fresh unfiltered baseline to the exact environment,
    completed task export and release. The offline helper checks embedded metadata;
@@ -43,9 +43,11 @@ or UPDATE null semantics have been reverse engineered or live-qualified.
    approved bytes. On failure/uncertain completion retain IDs and do not resubmit.
    Verify persisted requested values and unrelated-state preservation afterward.
 
+Administrator CREATE uses the evidence-gated [EBS reference contract](ebs-reference-resolution.md): exact current GLOBAL name, approved target person number, qualified visibility and fresh same-target capture. The package writes only `CardAdminName`; read-back must also verify the exported person number.
+
 ## Explicit unsupported scope
 
-Updates, rename, deletion, new issuer/site, transfer credentials, administrator,
+Updates, rename, deletion, new issuer/site, transfer credentials,
 remittance, DFFs and nonempty inactive dates require a separate supported contract.
 The author must extend the allowlist, field rules, references and tests together;
 do not remove a guard merely to make a candidate pass. Inactive or absent optional

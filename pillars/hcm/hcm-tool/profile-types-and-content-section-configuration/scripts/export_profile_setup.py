@@ -8,6 +8,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from profile_runtime_modules import load_public_module
+
 ROOT = Path(__file__).resolve().parents[5]
 ADAPTER = ROOT / 'shared/setup-export/task-level-export/scripts/export_setup_task_csv.py'
 TASKS = {'HRT_MANAGE_PROFILE_TYPES': 'profile-types', 'HRT_MANAGE_CONTENT_SUBSCRIBERS': 'content-subscribers'}
@@ -33,7 +36,7 @@ def plan(request, props):
         raise ValueError('Invalid export criteria or template/data mode conflict.')
     sys.path.insert(0, str(ADAPTER.parent))
     sys.path.insert(0, str(ROOT / 'shared/setup-export/fsm-csv-export/scripts'))
-    from fsm_csv_export_engine import normalize_task_export_criteria
+    normalize_task_export_criteria = load_public_module("fsm_csv_export_engine").normalize_task_export_criteria
     criteria = normalize_task_export_criteria(request['criteria'], request['task_code'])
     if criteria != request['criteria']:
         raise ValueError('Review normalized criteria including the exact TaskCode before approval.')
@@ -83,7 +86,7 @@ def main():
     args = parser.parse_args()
     try:
         sys.path.insert(0, str(ROOT / 'core/auth/fusion-oauth-authentication/scripts'))
-        from fusion_auth import read_properties
+        read_properties = load_public_module("fusion_auth").read_properties
         props = read_properties(ROOT / 'core/auth/fusionEnv.properties')
         request = json.loads(args.request.read_text())
         command, fingerprint = plan(request, props)

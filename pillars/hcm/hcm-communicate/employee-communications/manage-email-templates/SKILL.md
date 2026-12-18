@@ -149,8 +149,8 @@ part of this automated route. Express and Survey templates remain outside the
 supported FSM import scope.
 
 For status transitions, require a fresh task-level export that identifies every
-requested Campaign template and its current `DesignStatusCode`. Build the
-candidate with `scripts/build_status_transition_archive.py` from that archive,
+requested Campaign template and its current `DesignStatusCode`. Prepare the
+candidate through the retained FSM session with `--operation template-status`,
 retain every archive member and every field unchanged except each selected
 template's `DesignStatusCode`, and allow only
 `ORA_ACTIVE` or `ORA_INACTIVE` as each new value. Each selected
@@ -159,11 +159,10 @@ candidate through
 `core.data-loader` and its Task Hook workflow. The task does not collect a
 separate confirmation. One immutable archive covers every status transition
 and new-template row it contains. Do not retry a status import. After
-submission, this task polls the returned request through the Data Loader
-status helper until it reaches a terminal result. After terminal import
-success, obtain a fresh task-level
-export to verify every selected
-`MessageDesignCode` and resulting status.
+submission, return Core Data Loader's accepted-initiation Markdown immediately. Do not poll automatically.
+A later explicit status request uses the Data Loader status helper.
+After terminal success is confirmed, request the required fresh task export before claiming verification.
+Verify every selected `MessageDesignCode` and resulting status through that approved export.
 
 For standard Campaign-template creation, use the hardcoded Campaign editor
 defaults in `ora-resource/ora_defaulting_rules.md`: Basic and Advanced Block
@@ -179,9 +178,9 @@ do not compare a target template's editor metadata with these creation defaults.
 
 ## Post-Import Content Design Handoff
 
-After a Campaign template is successfully created through FSM import, or a
-Campaign template FSM archive is successfully imported, first report the
-terminal import result and the fresh verification evidence. Then explicitly ask
+After accepted initiation, return the Core result immediately.
+On a later requested status check, report the terminal result and any fresh verification evidence.
+After verified success, explicitly ask
 the requester to open Fusion **Setup and Maintenance → HCM Communicate →
 Employee Communications → Manage Email Templates**, select the template, and
 review and design its email content. Content design is manual Fusion UI work;
@@ -239,12 +238,28 @@ conflicts and require the requester to select **Import only new templates** or
 **Replace existing templates** before building the immutable execution
 candidate. Do not silently replace, skip, or rename a template.
 
-For **Import only new templates**, run
-`scripts/filter_new_campaign_templates.py` to build a derived ZIP that retains
-only source parents whose name and key are both absent from the target and only
-their linked metadata/type rows; preserve every other source member unchanged.
-For **Replace existing templates**, use an immutable verified copy of the
-source ZIP without regenerating, renaming, or dropping its linked rows. If no
+For **Import only new templates**, run the retained FSM candidate session with
+`--operation template-filter-new` and `--target-export` pointing to the fresh target export.
+The session retains only nonconflicting source parents and their linked metadata/type rows.
+It preserves every other source member and generates the ZIP only after contextual approval.
+
+For an explicitly requested offline file deliverable, `scripts/filter_new_campaign_templates.py` may build a derived ZIP.
+This separate authoring operation does not authorize using that generated file for live submission.
+Use fresh, distinct filenames for the derived ZIP and optional JSON summary.
+The offline filter and status-transition builder accept exactly the three documented
+Campaign CSV members and `ASM_SETUP_CSV_METADATA.xml`. They reject extra members
+before creating an output. They preserve ASM bytes without attesting its task identity.
+See [execution boundaries](ora-resource/ora_execution_boundaries.md) for helper origins,
+output-directory guarantees, platform limitations, and the FSM submission route.
+These offline helpers share `scripts/campaign_archive.py`, which uses Core processing
+limits for compressed and expanded bytes,
+member counts, nesting, CSV records and fields, and processing time. The code generator
+uses the same limits for target ZIP or CSV input. Oversized or malformed inputs fail closed.
+Neither output may alias either input or an existing destination, including links.
+The ZIP's parent directories may be created, including a shared summary directory.
+Otherwise, the summary's parent directory must already exist.
+For **Replace existing templates**, use the original verified native source ZIP in the ordinary retained Core session.
+Do not regenerate, rename, or drop its linked rows. If no
 source templates remain after a new-only filter, report that there is nothing
 to import.
 
@@ -312,6 +327,13 @@ failure or verify the resulting status.
 
 
 
+
+## Prepare setup data for approval
+
+Follow the [setup data session contract](../references/communicate-setup-data-session.md).
+Supported task operations: `template-create`, `template-status`, or `template-filter-new`.
+The offering-local adapter preserves unchanged Core and this task's business rules.
+Do not use legacy offline artifact builders for live candidate preparation.
 
 ## Inputs
 

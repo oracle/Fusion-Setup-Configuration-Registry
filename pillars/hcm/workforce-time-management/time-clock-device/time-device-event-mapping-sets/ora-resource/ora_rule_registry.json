@@ -5,25 +5,52 @@
     {
       "task_code": "ORA_HWM_MANAGE_TIME_DEVICE_EVENT_MAPPING_SETS",
       "task_name": "Time Device Event Mapping Sets",
-      "start_node": "TDEMSET_VALIDATE_INPUT",
+      "start_node": "TDEMSET_FEATURE_AVAILABILITY",
       "nodes": [
+        {
+          "id": "TDEMSET_FEATURE_AVAILABILITY",
+          "node_type": "decision",
+          "sequence": 5,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "enabled": "TDEMSET_VALIDATE_INPUT",
+            "not_enabled": "TDEMSET_FEATURE_BLOCKED",
+            "unavailable": "TDEMSET_FEATURE_BLOCKED",
+            "failed": "TDEMSET_FEATURE_BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every request before validation, Mapping Set search, usage lookup, preview, approval, or provider handoff; run verify_time_profile_feature_enabled",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 49
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
         {
           "id": "TDEMSET_VALIDATE_INPUT",
           "node_type": "step",
-          "sequence": 1,
+          "sequence": 10,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
             "valid": "TDEMSET_SEARCH_MAPPING_SETS",
             "invalid": "TDEMSET_INPUT_BLOCKED"
           },
-          "prerequisites": [],
+          "prerequisites": [
+            "TDEMSET_FEATURE_AVAILABILITY"
+          ],
           "on_failure": "stop",
           "applies_when": "Always",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 52
+            "line": 59
           },
           "readiness": {
             "status": "ready",
@@ -33,7 +60,7 @@
         {
           "id": "TDEMSET_SEARCH_MAPPING_SETS",
           "node_type": "step",
-          "sequence": 2,
+          "sequence": 20,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -52,7 +79,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 30
+            "line": 50
           },
           "readiness": {
             "status": "ready",
@@ -62,11 +89,11 @@
         {
           "id": "TDEMSET_RESOLVE_EXISTING_PARENT",
           "node_type": "step",
-          "sequence": 3,
+          "sequence": 30,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
-            "resolved": "TDEMSET_VALIDATE_PARENT_CHILD_IDS",
+            "resolved": "TDEMSET_CHECK_PROFILE_USAGE",
             "not_applicable": "TDEMSET_VALIDATE_PARENT_CHILD_IDS",
             "not_resolved": "TDEMSET_PARENT_BLOCKED"
           },
@@ -78,7 +105,33 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 31
+            "line": 51
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TDEMSET_CHECK_PROFILE_USAGE",
+          "node_type": "step",
+          "sequence": 35,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "used": "TDEMSET_VALIDATE_PARENT_CHILD_IDS",
+            "unused": "TDEMSET_VALIDATE_PARENT_CHILD_IDS",
+            "blocked": "TDEMSET_PROFILE_USAGE_BLOCKED"
+          },
+          "prerequisites": [
+            "TDEMSET_RESOLVE_EXISTING_PARENT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Update only; run check_time_device_mapping_set_profile_usage for the verified existing Mapping Set. Require complete current usage evidence before continuing; an unresolved contract blocks.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 53
           },
           "readiness": {
             "status": "ready",
@@ -88,7 +141,7 @@
         {
           "id": "TDEMSET_VALIDATE_PARENT_CHILD_IDS",
           "node_type": "step",
-          "sequence": 4,
+          "sequence": 40,
           "action_type": "resolve_dependency",
           "execution_route": "local",
           "transitions": {
@@ -103,7 +156,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 31
+            "line": 33
           },
           "readiness": {
             "status": "ready",
@@ -113,7 +166,7 @@
         {
           "id": "TDEMSET_RESOLVE_MAPPING_IDS",
           "node_type": "step",
-          "sequence": 5,
+          "sequence": 50,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -128,7 +181,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 32
+            "line": 52
           },
           "readiness": {
             "status": "ready",
@@ -138,7 +191,7 @@
         {
           "id": "TDEMSET_APPLY_DEFAULTS",
           "node_type": "step",
-          "sequence": 6,
+          "sequence": 60,
           "action_type": "apply_default",
           "execution_route": "local",
           "transitions": {
@@ -154,7 +207,7 @@
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 32
+            "line": 33
           },
           "readiness": {
             "status": "ready",
@@ -164,22 +217,48 @@
         {
           "id": "TDEMSET_ENFORCE_SUMMARY",
           "node_type": "step",
-          "sequence": 7,
+          "sequence": 70,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
             "passed": "TDEMSET_PROVIDER_APPROVAL",
+            "update_ready": "TDEMSET_REVIEW_UPDATE_USAGE",
             "blocked": "TDEMSET_SUMMARY_BLOCKED"
           },
           "prerequisites": [
             "TDEMSET_APPLY_DEFAULTS"
           ],
           "on_failure": "stop",
-          "applies_when": "Validation, criteria search, lookup resolution, defaulting or preservation, and Complete Summary generation have completed",
+          "applies_when": "Validation, criteria search, lookup resolution, defaulting or preservation, and Complete Summary generation have completed; emit update_ready for Update and passed for Create",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 64
+            "line": 117
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TDEMSET_REVIEW_UPDATE_USAGE",
+          "node_type": "decision",
+          "sequence": 75,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "reviewed": "TDEMSET_PROVIDER_APPROVAL",
+            "blocked": "TDEMSET_UPDATE_REVIEW_BLOCKED"
+          },
+          "prerequisites": [
+            "TDEMSET_ENFORCE_SUMMARY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Update only; require completed check_time_device_mapping_set_profile_usage evidence and display current Time Profile usage, proposed changes, and impact before requesting provider-owned explicit confirmation. reviewed means disclosure is complete, not permission to update.",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 118
           },
           "readiness": {
             "status": "ready",
@@ -189,7 +268,7 @@
         {
           "id": "TDEMSET_PROVIDER_APPROVAL",
           "node_type": "step",
-          "sequence": 8,
+          "sequence": 80,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -200,161 +279,7 @@
             "TDEMSET_ENFORCE_SUMMARY"
           ],
           "on_failure": "stop",
-          "applies_when": "A valid business-only Complete Summary and Defaults Applied are displayed; provider execution and approval ownership remain unchanged",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 32
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "TDEMSET_READY",
-          "node_type": "terminal",
-          "sequence": 9,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [
-            "TDEMSET_PROVIDER_APPROVAL"
-          ],
-          "on_failure": "stop",
-          "applies_when": "Input, criteria search, parent-child relationship, Event Mappings, defaults, and Complete Summary passed for handoff to the provider-owned approval process",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 33
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "TDEMSET_INPUT_BLOCKED",
-          "node_type": "terminal",
-          "sequence": 10,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [
-            "TDEMSET_VALIDATE_INPUT"
-          ],
-          "on_failure": "stop",
-          "applies_when": "Input validation failed",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 34
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "TDEMSET_SEARCH_MULTIPLE_MATCHES",
-          "node_type": "terminal",
-          "sequence": 11,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [
-            "TDEMSET_SEARCH_MAPPING_SETS"
-          ],
-          "on_failure": "stop",
-          "applies_when": "Multiple matching Mapping Sets were shown for user selection",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 35
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "TDEMSET_SEARCH_NO_MATCHES",
-          "node_type": "terminal",
-          "sequence": 12,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [
-            "TDEMSET_SEARCH_MAPPING_SETS"
-          ],
-          "on_failure": "stop",
-          "applies_when": "No Mapping Set met every supplied search criterion",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 36
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "TDEMSET_AWAIT_DUPLICATE_CHOICE",
-          "node_type": "terminal",
-          "sequence": 13,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [
-            "TDEMSET_SEARCH_MAPPING_SETS"
-          ],
-          "on_failure": "stop",
-          "applies_when": "A create request has a matching Mapping Set and awaits the user's use-existing or create-new choice",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 37
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "TDEMSET_SEARCH_BLOCKED",
-          "node_type": "terminal",
-          "sequence": 14,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [
-            "TDEMSET_SEARCH_MAPPING_SETS"
-          ],
-          "on_failure": "stop",
-          "applies_when": "Criteria search is incomplete, unavailable, or ambiguous",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 38
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "TDEMSET_PARENT_BLOCKED",
-          "node_type": "terminal",
-          "sequence": 15,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [
-            "TDEMSET_RESOLVE_EXISTING_PARENT"
-          ],
-          "on_failure": "stop",
-          "applies_when": "Existing Mapping Set could not be resolved",
+          "applies_when": "A valid business-only Complete Summary and Defaults Applied are displayed; provider execution and approval ownership remain unchanged. For Update, require completed TDEMSET_REVIEW_UPDATE_USAGE and explicit confirmation after disclosure of current Time Profile usage and proposed changes, bound to the unchanged environment, set, usage, and artifact. Missing or refused confirmation emits blocked; do not upload, submit, or update.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
@@ -366,17 +291,17 @@
           }
         },
         {
-          "id": "TDEMSET_RELATION_BLOCKED",
+          "id": "TDEMSET_READY",
           "node_type": "terminal",
-          "sequence": 16,
+          "sequence": 90,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
           "prerequisites": [
-            "TDEMSET_VALIDATE_PARENT_CHILD_IDS"
+            "TDEMSET_PROVIDER_APPROVAL"
           ],
           "on_failure": "stop",
-          "applies_when": "Parent-child IDs are invalid or unresolved",
+          "applies_when": "Input, criteria search, parent-child relationship, Event Mappings, defaults, and Complete Summary passed for handoff to the provider-owned approval process",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
@@ -388,17 +313,39 @@
           }
         },
         {
-          "id": "TDEMSET_MAPPING_BLOCKED",
+          "id": "TDEMSET_FEATURE_BLOCKED",
           "node_type": "terminal",
-          "sequence": 17,
+          "sequence": 95,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
           "prerequisites": [
-            "TDEMSET_RESOLVE_MAPPING_IDS"
+            "TDEMSET_FEATURE_AVAILABILITY"
           ],
           "on_failure": "stop",
-          "applies_when": "Event Mapping lookup did not resolve",
+          "applies_when": "Feature availability is not enabled, unavailable, or failed; return the availability failure guidance without continuing Mapping Set activity.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 38
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TDEMSET_INPUT_BLOCKED",
+          "node_type": "terminal",
+          "sequence": 100,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TDEMSET_VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Input validation failed",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
@@ -410,17 +357,17 @@
           }
         },
         {
-          "id": "TDEMSET_DEFAULTS_BLOCKED",
+          "id": "TDEMSET_SEARCH_MULTIPLE_MATCHES",
           "node_type": "terminal",
-          "sequence": 18,
+          "sequence": 110,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
           "prerequisites": [
-            "TDEMSET_APPLY_DEFAULTS"
+            "TDEMSET_SEARCH_MAPPING_SETS"
           ],
           "on_failure": "stop",
-          "applies_when": "Defaulting could not complete safely",
+          "applies_when": "Multiple matching Mapping Sets were shown for user selection",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
@@ -432,17 +379,17 @@
           }
         },
         {
-          "id": "TDEMSET_SUMMARY_BLOCKED",
+          "id": "TDEMSET_SEARCH_NO_MATCHES",
           "node_type": "terminal",
-          "sequence": 19,
+          "sequence": 120,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
           "prerequisites": [
-            "TDEMSET_ENFORCE_SUMMARY"
+            "TDEMSET_SEARCH_MAPPING_SETS"
           ],
           "on_failure": "stop",
-          "applies_when": "Business-only Complete Summary requirements were not met",
+          "applies_when": "No Mapping Set met every supplied search criterion",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
@@ -454,9 +401,163 @@
           }
         },
         {
+          "id": "TDEMSET_AWAIT_DUPLICATE_CHOICE",
+          "node_type": "terminal",
+          "sequence": 130,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TDEMSET_SEARCH_MAPPING_SETS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "A create request has a matching Mapping Set and awaits the user's use-existing or create-new choice",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TDEMSET_SEARCH_BLOCKED",
+          "node_type": "terminal",
+          "sequence": 140,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TDEMSET_SEARCH_MAPPING_SETS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Criteria search is incomplete, unavailable, or ambiguous",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 45
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TDEMSET_PARENT_BLOCKED",
+          "node_type": "terminal",
+          "sequence": 150,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TDEMSET_RESOLVE_EXISTING_PARENT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Existing Mapping Set could not be resolved",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 46
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TDEMSET_RELATION_BLOCKED",
+          "node_type": "terminal",
+          "sequence": 160,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TDEMSET_VALIDATE_PARENT_CHILD_IDS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Parent-child IDs are invalid or unresolved",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 47
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TDEMSET_MAPPING_BLOCKED",
+          "node_type": "terminal",
+          "sequence": 170,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TDEMSET_RESOLVE_MAPPING_IDS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Event Mapping lookup did not resolve",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 48
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TDEMSET_DEFAULTS_BLOCKED",
+          "node_type": "terminal",
+          "sequence": 180,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TDEMSET_APPLY_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Defaulting could not complete safely",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 49
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TDEMSET_SUMMARY_BLOCKED",
+          "node_type": "terminal",
+          "sequence": 190,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TDEMSET_ENFORCE_SUMMARY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Business-only Complete Summary requirements were not met",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 50
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
           "id": "TDEMSET_APPROVAL_BLOCKED",
           "node_type": "terminal",
-          "sequence": 20,
+          "sequence": 200,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -468,7 +569,51 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 44
+            "line": 51
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TDEMSET_PROFILE_USAGE_BLOCKED",
+          "node_type": "terminal",
+          "sequence": 210,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TDEMSET_CHECK_PROFILE_USAGE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Current Time Profile usage contract or complete verified usage is unavailable; resolve the authoritative lookup contract before resuming",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 52
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TDEMSET_UPDATE_REVIEW_BLOCKED",
+          "node_type": "terminal",
+          "sequence": 220,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TDEMSET_REVIEW_UPDATE_USAGE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Current Time Profile usage or update impact disclosure is incomplete",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 53
           },
           "readiness": {
             "status": "ready",

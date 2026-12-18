@@ -1,0 +1,407 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJT_MANAGE_SPRINTS",
+      "task_name": "Manage Sprints",
+      "start_node": "PJT.SPRINT.VALIDATE_REQUEST",
+      "nodes": [
+        {
+          "id": "PJT.SPRINT.VALIDATE_REQUEST",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJT.SPRINT.TARGET",
+            "invalid": "PJT.SPRINT.RETURN_ISSUES",
+            "unsupported": "PJT.SPRINT.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate the requested operation and the fields supplied by the current task request. Accept an explicit empty Description on create, plan_create, update and plan_update. Leave Description length validation to Fusion. Return invalid for missing or malformed fields and unsupported for out-of-scope operations or Description values.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 29
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.SPRINT.TARGET",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "collection_required": "PJT.SPRINT.COLLECTION",
+            "item_required": "PJT.SPRINT.ITEM",
+            "blocked": "PJT.SPRINT.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJT.SPRINT.VALIDATE_REQUEST"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Verify target access through SPRINT_CONTEXT. Select collection_required for list, create, plan_create, update by any selector or a name-only request. Use item_required for read or plan_update with a supplied SprintId.",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.SPRINT.COLLECTION",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "listed": "PJT.SPRINT.RETURN_LIST",
+            "exact_match": "PJT.SPRINT.ITEM",
+            "absent_for_create": "PJT.SPRINT.DEFAULTS",
+            "name_conflict": "PJT.SPRINT.RETURN_ISSUES",
+            "not_found": "PJT.SPRINT.RETURN_ISSUES",
+            "ambiguous": "PJT.SPRINT.RETURN_ISSUES",
+            "unavailable": "PJT.SPRINT.RETURN_ISSUES",
+            "incomplete": "PJT.SPRINT.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJT.SPRINT.TARGET"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Use find_sprints_in_scope after target verification. Use exact_match for a unique exact candidate or a qualifying sprints list with at least one exact match. Use absent_for_create only for complete scoped absence of all requested names. Stop for a name conflict or ambiguous or incomplete evidence.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.SPRINT.ITEM",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "found_for_read": "PJT.SPRINT.RETURN_READ",
+            "found_for_comparison": "PJT.SPRINT.DEFAULTS",
+            "not_found": "PJT.SPRINT.RETURN_ISSUES",
+            "identity_mismatch": "PJT.SPRINT.RETURN_ISSUES",
+            "unavailable": "PJT.SPRINT.RETURN_ISSUES",
+            "incomplete": "PJT.SPRINT.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJT.SPRINT.TARGET"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Use read_sprint_by_id with the validated supplied ID or each uniquely matched candidate. For a sprints list verify every matched item against its collection snapshot and keep absence evidence for the other rows. Use found_for_read for read and found_for_comparison for create, plan_create, plan_update or update only after all required item reads agree.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.SPRINT.DEFAULTS",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "PJT.SPRINT.DESIGN",
+            "unverified": "PJT.SPRINT.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJT.SPRINT.TARGET"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply the Standard Defaults to each requested row after scoped absence or independent item verification. Preserve omitted fields on existing sprints and keep requested-field presence and the saved baseline separate from effective values.",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 18
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.SPRINT.DESIGN",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "create_plan": "PJT.SPRINT.RETURN_CREATE_PLAN",
+            "update_plan": "PJT.SPRINT.RETURN_UPDATE_PLAN",
+            "already_matches": "PJT.SPRINT.ALREADY_MATCHES",
+            "create_candidate": "PJT.SPRINT.VALIDATE_CREATE_ARCHIVE",
+            "update_candidate": "PJT.SPRINT.VALIDATE_UPDATE_ARCHIVE",
+            "invalid_dates": "PJT.SPRINT.RETURN_ISSUES",
+            "conflict": "PJT.SPRINT.RETURN_ISSUES",
+            "blocked": "PJT.SPRINT.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJT.SPRINT.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate Design Rules. Report a scoped plan from verified REST evidence. For create or update, require populated export evidence and pass the applicable native identity check before returning a candidate or already_matches. A qualified exact saved match with different values can use create_candidate so FSM updates the row by name. Require all bulk rows to pass. Return conflict for duplicate request rows or unresolved name variants, and blocked for missing or inconclusive evidence.",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.SPRINT.VALIDATE_CREATE_ARCHIVE",
+          "node_type": "decision",
+          "sequence": 65,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJT.SPRINT.READY_FOR_LOADER",
+            "invalid": "PJT.SPRINT.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJT.SPRINT.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate the Final create archive rule after create_candidate. Return invalid if the exact archive, its template or owner preflight binding is missing or mismatched.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 30
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.SPRINT.VALIDATE_UPDATE_ARCHIVE",
+          "node_type": "decision",
+          "sequence": 66,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJT.SPRINT.UPDATE_READY_FOR_LOADER",
+            "invalid": "PJT.SPRINT.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJT.SPRINT.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate the Final update archive rule after update_candidate. Return invalid when the archive or preflight binding differs, or the approved row would target a different ID or replace a preserved value.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 31
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.SPRINT.RETURN_LIST",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJT.SPRINT.COLLECTION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return READ_VERIFIED after the complete list read.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 61
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.SPRINT.RETURN_READ",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJT.SPRINT.ITEM"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return READ_VERIFIED after item verification.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 62
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.SPRINT.RETURN_CREATE_PLAN",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJT.SPRINT.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return VALIDATED_PLAN for a proposed new sprint or a proposed change to an exact saved match.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 63
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.SPRINT.RETURN_UPDATE_PLAN",
+          "node_type": "terminal",
+          "sequence": 100,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJT.SPRINT.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return VALIDATED_PLAN for a proposed change to a verified sprint.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 64
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.SPRINT.ALREADY_MATCHES",
+          "node_type": "terminal",
+          "sequence": 110,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJT.SPRINT.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return ALREADY_MATCHES after all supplied values match the verified sprint.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 65
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.SPRINT.READY_FOR_LOADER",
+          "node_type": "terminal",
+          "sequence": 115,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJT.SPRINT.VALIDATE_CREATE_ARCHIVE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return READY_FOR_LOADER after successful create preflight and continue to the owning preview.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 66
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.SPRINT.UPDATE_READY_FOR_LOADER",
+          "node_type": "terminal",
+          "sequence": 116,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJT.SPRINT.VALIDATE_UPDATE_ARCHIVE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return READY_FOR_LOADER after successful update preflight and continue to the owning preview.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 67
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.SPRINT.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 120,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return VALIDATION_FAILED, BLOCKED or UNSUPPORTED using the established failure and observations.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 68
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

@@ -8,7 +8,7 @@
 | Comments | Omit the Comments field and ClobFiles entry | Create or Update and no description is supplied | No; a supplied description must be packaged as a referenced UTF-8 file | |
 | SearchTerms and FilterAttributes | Omit both finder inputs | LDG-scoped list or Read One precheck has no keyword | Yes; include both only when a keyword search is explicitly requested | |
 
-Do not default ConsolidationSetCode from ConsolidationSetName. The documented HDL shape requires both values, Oracle documents Code as immutable after creation, and the current UI uppercase behavior is not a universal HDL rule.
+For Create, when ConsolidationSetCode is omitted or blank, set it internally to the exact ConsolidationSetName before required-field validation and duplicate preflight. Preserve case, spaces, and punctuation; do not uppercase, trim, or truncate the value. Preserve an explicitly supplied nonblank code. Do not prompt for the internal code or add a user-facing notice about this default. The prepared HDL record still requires both fields and the existing length and duplicate checks. This is a task default authorized by the repository maintainer, not a claim that Fusion generates the code. For Update, preserve the existing immutable code; never regenerate it from a changed name.
 
 ## Task Nodes
 

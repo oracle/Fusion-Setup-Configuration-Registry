@@ -1,55 +1,34 @@
-# Service Types Design Enforcement
-
-## Native FSM mapping and preservation
-
-Compare captured native parent/children/metadata with the independent original
-producer's exact business mapping and verified baseline. Preserve original
-metadata bytes and parent business values. Output selected changed children
-only; reject foreign parent joins, unexpected rows, changed audit cells or
-unrequested existing-field changes. New audit cells are empty; explicit
-updates retain unspecified cells and require matching expected-current guards.
-Check code/meaning, description, Enabled, dates, integer sequence and Tag,
-omission/default/blank provenance, row counts and no-op exclusions. One conflict
-holds the whole package. Native readiness means eligible for Loader preview,
-never approved, imported or verified. Review/no-op produces no import.
-
-| Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
-|---|---|---|---|---|---|---|---|
-| PJFST.FSM_MAPPING | step | 4 | design_enforcement | satisfied->PJFST.FSM_READY;issues->PJFST.ISSUES | PJFST.FSM_DEPENDENCIES | stop | Exact captured mapping, defaults and preservation checked |
-
-The following rules are the separate Read-only Apps Common and local comparison rules.
+# Service Types Design Rules
 
 ## Enforcement Order
 
 | Sequence | Step | What Must Happen |
 |---|---|---|
-| 1 | Fixed parent | Confirm lookup identity, extensibility and access from the parent resolver |
-| 2 | Classify every row | Use complete current-state evidence; determine absent, identical, conflicting or review-only |
-| 3 | Input validation evidence | Retain the normalized date-order result from input validation; no additional lookup is needed for that input-only rule |
-| 4 | Batch boundary | A conflict or missing evidence holds all requested creates; no silent partial submission |
-| 5 | Preview readiness | Separate new creates from unchanged no-ops; approval follows preview, never precedes validation |
+| 1 | Fixed scope | Resolve the Manage Service Types task, fixed parent and one explicit operation |
+| 2 | Current-state checks | Identify exact matches, conflicts and protected values |
+| 3 | Approval and preservation | Bind explicit approval to exact changes and verify the saved state |
 
 ## Design Rules
 
 | Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
 |---|---|---|---|---|---|
-| Every supported request | Blocker | resolve_service_type_parent | Wrong/missing parent, not extensible, or failed access | Stop without changing parent or switching routes | No |
-| Every create/review | Blocker | find_service_type_codes | Failed or incomplete read, or multiple exact matches | Require complete unambiguous state | No |
-| Create absent code | Information | find_service_type_codes | None when all input and design checks passed | Classify create; preserve existing codes | No implicit update |
-| Create existing code | Blocker | find_service_type_codes | Any supplied or defaulted desired value differs from existing row | Show differences and explain update is outside this release; no POST or PATCH | No |
-| Identical repeat create | Information | find_service_type_codes | None when all supplied/defaulted values equal existing state | Classify no_op; omitted optional fields are not comparison constraints; never write | No |
-| Read-only review | Information | find_service_type_codes | None after complete successful read | Report requested current rows or verified not-found; do not ask for mutation approval | No |
-| Multiple requested codes | Blocker | find_service_type_codes | Any row conflicts or lacks required evidence | Show all classifications and hold the write batch; changes to selected rows need a new preview | No silent row exclusion |
+| Lookup type text | Blocker | resolve_service_type_lookup | Other lookup type or fields beyond Meaning and Description | Keep Module, REST Access Secured and configuration level protected | No |
+| Code create or update | Blocker | read_service_type_codes | False absence, conflicting state, unsupported rename or delete, or a change outside the approved scope | Use exact code comparison, retain no-ops and require explicit update intent for existing changes | No |
+| DFF context and target | Blocker | read_service_type_codes | Existing code with whitespace requires DFF changes, missing saved context evidence, nonblank context switch or mismatched child | Preserve exact existing codes. Require explicit saved null to select an enabled context | No |
+| Bulk write | Blocker | read_service_type_codes | Fresh state or planned changes no longer match the approved batch | Approve once, recheck before each write and independently verify each save | No |
+| Staged DFF continuation | Blocker | read_service_type_codes | Original approval fingerprint or complete independent base verification is unavailable | Verify every approved base before preparing any child PATCH and retain exact approved DFF intent | No |
 
 ## Design Lookup Requirements
 
 | Resolver | When Required | Values Needed | Source File |
 |---|---|---|---|
-| resolve_service_type_parent | Every supported request | Exact parent, extensibility, security/access evidence | ora_reference_lookups.md |
-| find_service_type_codes | Every supported request | Complete rows and exact match counts | ora_reference_lookups.md |
+| resolve_service_type_lookup | Any operation | Exact lookup identity and protected controls | ora_reference_lookups.md |
+| read_service_type_codes | Code operations | Complete state, matching identity and preservation evidence | ora_reference_lookups.md |
+| read_service_type_dff_metadata | Any absent code or explicit DFF intent | Writable deployed metadata and enabled context | ora_reference_lookups.md |
 
 ## Task Nodes
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| PJFST.DESIGN | step | 60 | design_enforcement | satisfied->PJFST.GATE;issues->PJFST.ISSUES | PJFST.CODES | stop | Every supported request; classify per-code create/no_op/review, hold all creates on any blocker |
+| PJFST.NATIVE_CHECK | step | 27 | design_enforcement | allowed->PJFST.NATIVE_PREVIEW;issues->PJFST.BLOCKED | PJFST.NATIVE_INPUT | stop | Evaluate the immutable native package, business mapping and unchanged values against the native contract |
+| PJFST.DESIGN | step | 60 | design_enforcement | allowed->PJFST.PREVIEW;already_configured->PJFST.NO_CHANGE;issues->PJFST.BLOCKED | PJFST.DEPENDENCIES | stop | Validate scope and preservation. Classify exact matches and require the approved staged preview and base evidence before proposing DFF continuation |

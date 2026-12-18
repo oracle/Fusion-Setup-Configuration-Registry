@@ -50,7 +50,6 @@ resolved.
 | LookupType is MOO_SETID_REVN_CATEGORY | Blocker |  | The request actually targets standard lookup MOO_REVN_CATEGORY | Route standard revenue-category maintenance to its dedicated task | Yes |
 | Inventory or Read | Blocker | resolve_set_enabled_lookup_state | Read-only evidence is treated as mutation authorization | Return sanitized current state only | Yes |
 | Accepted Data Loader initiation | Blocker |  | The same request attempts to poll status, retrieve ProcessLog, or run live verification after Fusion accepted initiation | Return the accepted initiation result and wait for a later explicit status or verification request | Yes |
-
 | REST_FALLBACK | Blocker | verify_set_lookup_rest_fallback | Dedicated verifier did not return eligible, receipt is missing/stale/cross-target, CSV is repairable, jobs are pending/uncertain, diagnostics incomplete, or rows partially applied | Exhaust applicable CSV recovery and reconcile all prior submissions; then fresh parent/set/state and a separate immutable REST preview. All-applied returns without a write | Yes |
 | Every changed FSM child | Blocker | verify_set_lookup_package_readiness | Matching unchanged in-package parent linkage or exact resolved SetCode is missing/conflicting | Add or retain one unchanged support parent per affected owned type; preserve unrelated baseline rows and never hand off a child-only package | Yes |
 
@@ -62,7 +61,6 @@ resolved.
 | resolve_lookup_reference_set | Every request except Package Export with no row scope | Per-row ReferenceGroupName, SetId, SetCode, optional BUOrgId, and assignment status | ora_reference_lookups.md |
 | resolve_set_enabled_lookup_state | Inventory, Read, direct REST, and every changed package row | Current or absent state lock, lookup timestamp, and returned child item identifier/link when present | ora_reference_lookups.md |
 | verify_set_lookup_package_readiness | Package Import or FSM Create, Update, or Disable | Fresh baseline, task identity and persisted Data Loader task context, metadata/member/header receipt, parent linkage, row delta, impact, state locks, final hash, and Data Loader handoff evidence | ora_reference_lookups.md |
-
 | verify_set_lookup_rest_fallback | Before final fallback preview | Same-target classified exhaustion receipt, applicable recovery outcomes, fully reconciled prior submissions, fresh exact row reads and RestFallbackEligible=true | ora_reference_lookups.md |
 
 ## Task Nodes

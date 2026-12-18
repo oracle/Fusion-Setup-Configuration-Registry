@@ -37,6 +37,7 @@ depends_on:
   - "shared.validation.reference-data-validator"
   - "core.data-loader"
 uses_core:
+  - "core.fusion-api.rest-api-client"
   - "core.runbook"
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
@@ -87,6 +88,7 @@ applicability:
     - "Current Oracle Fusion Cloud release"
 side_effects:
   - "Declared CMK setup operations may change messaging configuration after their owning approval gate."
+  - "An explicitly approved existing-definition transformation-package export creates a source artifact without changing CMK setup."
 required_privileges:
   - "Privileges for the selected CMK operation, environment and setup scope."
 ---
@@ -103,16 +105,16 @@ Read Customer Progress and Continuation Disclosure in
 [ora_error_handling.md](ora-resource/ora_error_handling.md#customer-progress-and-continuation-disclosure)
 for permitted CMK handoffs. Explain the current component and remaining
 business-document scope before delegating, without adding an approval gate.
-Preserve Core Data Loader's initiation report unchanged; status checks and
-continuation use their existing explicit-request workflows. This guidance
-adds no export, import, polling, retry, batching or cross-task execution route.
+Use [Shared Workflow Contracts](#shared-workflow-contracts) for Loader reports
+and requested status. This guidance adds no export, import, polling, retry,
+batching or cross-task execution route.
 
 ## Supported Execution Route
 
-This task supports FSM task-CSV export/import only. REST is limited to the
-read-only GET lookups explicitly declared by this skill. No business-resource
-REST POST, PATCH, PUT, DELETE, batch, action export or direct UI setup is a
-supported creation/update route. Availability in describe does not authorize
+Setup creation and updates support FSM task-CSV export/import only. REST is
+limited to the declared GET lookups and the separately approved source-only
+transformation-package export below. No business-resource create/update POST,
+PATCH, PUT, DELETE, batch or direct UI setup is a supported setup route. Availability in describe does not authorize
 another route. The existing shared FSM export and Core Data Loader services
 own their own technical transport calls; those services are the authorized
 FSM route, not direct CMK business REST operations.
@@ -124,6 +126,206 @@ plus Task Hook validation and approval. Verify the actual FSM result and every
 intended saved field through a fresh exact-task export. Never count a prior
 REST result as FSM acceptance evidence. A missing safe native representation
 is a specific preparation blocker, not permission to switch routes.
+
+For a composition that needs a package, look in the active project for a
+completed header-only template before requesting a new template export. Reuse
+it when its target, task, release, schema, provenance and source hash qualify
+under the [composition input contract](ora-resource/ora_input_validation.md#provider-task-composition).
+Keep the separate before- and after-import data evidence for verification.
+
+## Existing Definitions With a New Provider
+
+When existing definitions are explicitly selected with a new provider, Email
+method and Inactive XSL connections, select native_new_provider_existing_messages_fsm
+within the default provider-task composition. Apply
+[Existing Message New Provider Inputs](ora-resource/ora_input_validation.md#existing-message-new-provider-inputs),
+the owning [construction and reference contract](ora-resource/ora_reference_lookups.md#existing-message-new-provider-construction-profile)
+and [design gate](ora-resource/ora_design_enforcement.md#existing-message-new-provider-design).
+It keeps definition/external CSVs header-only and does not require copying XSL
+or samples. Existing message ownership and current document/direction/mode must
+qualify without a nonexistent new-provider ID. This is authored construction
+support; native import acceptance and complete saved-state verification need
+the actual project's evidence. Other component/transport profiles stay unchanged.
+
+For one new provider and a standard File Export method with explicitly Active
+Oracle-defined XSL connections, use either Purchase Order Outbound plus Invoice
+Inbound or Invoice Outbound alone. For these two projections,
+select `native_new_provider_active_file_messages_fsm` before reads. Its
+[inputs](ora-resource/ora_input_validation.md#active-file-export-provider-inputs),
+[construction and current-reference contract](ora-resource/ora_reference_lookups.md#active-file-export-provider-construction-profile)
+and [design gate](ora-resource/ora_design_enforcement.md#active-file-export-provider-design)
+retain the complete selected projection. Current canonical definition reads,
+status-code eligibility and complete all-status conflict checks are mandatory.
+The existing Inactive and Email profiles are unchanged; this selected Active
+profile adds no setup REST write or implicit activation. Native import success
+and saved-state verification still require the actual project evidence.
+
+For the exact Email PO Outbound and Invoice Inbound pair with both connections
+explicitly Active, select native_new_provider_active_email_messages_fsm. Use the existing
+Email construction relationships, the new-provider Active conflict check,
+and the [Email saved-state contract](ora-resource/ora_error_handling.md#active-email-provider-results).
+Keep the requested recipient and verify the saved Email method and both
+connections from the actual import. This profile covers setup only.
+
+## Transformation Source Acquisition
+
+When a requested new XSL definition needs an existing definition's source,
+read [Transformation Source Package Export](references/transformation-source-export.md).
+Select export_message_transformation_package with source_profile
+existing_definition_source_package; verification uses verify_message_transformation_package
+with the same profile and actual approved result. This narrowly bounded POST
+exports source material and does not create or update CMK setup. It is not the
+historical runbook_rest_operation route. All other action exports remain blocked.
+The invoking active Run Book uses the existing Core REST client after the
+source-export gate and exact-operation approval; its result re-enters the
+source verification branch. Source ZIPs belong under the active project's
+exports directory. Export success proves source acquisition only, not semantic
+fitness, native FSM acceptance or saved-state verification.
+
+## Supported Operation Matrix
+
+For a business request containing multiple supported records in this task,
+use qualify_provider_task_composition_fsm as the default package workflow.
+Retain the complete requested scope in one ZIP without adding example rows or
+splitting components into separate imports. An explicitly selected standalone
+or bounded operation retains its declared scope; if the request exceeds that
+scope, return the conflict for clarification rather than dropping records.
+Task boundaries and Core Data Loader's approval lifecycle remain unchanged.
+
+This matrix summarizes existing resource contracts; it does not add execution
+authority or replace their staged checks. Every profile needs its declared current target/reference/schema qualification.
+Import profiles additionally need active Run Book preparation and Core Data
+Loader approval; read-only reviews do not require an import package or approval. A compiled graph or prepared package does not prove
+a live import. Acceptance for one bounded scope does not qualify another.
+Partner properties, accounts, locations, settings and routing belong to the
+[configuration task matrix](../manage-simplified-collaboration-messaging-configuration/SKILL.md#supported-operation-matrix).
+
+Use this matrix first to select the operation or component profile from the
+business request. Field lists summarize the linked owning contracts; they do
+not grant arbitrary updates, clears or fields beyond those contracts. Read the
+linked input, reference and design rules before preparation.
+
+For rows marked **FSM**, follow [Shared Workflow Contracts](#shared-workflow-contracts)
+for the Run Book, exporter and Data Loader handoffs. Existing environment,
+feature, privilege, schema, reference and collision checks still apply.
+Read-only and acceptance rows retain their separate declared routes. A verifier
+names the follow-up contract, not an automatic operation or a claim that the
+current run passed.
+
+| Operation / profile | Supported fields / scope | Prerequisites | Exclusions | Preparation / execution route | Verifier |
+|---|---|---|---|---|---|
+| Source-only transformation package — export_message_transformation_package / existing_definition_source_package | One exact existing message source per request; retains the requested new-definition intent. | Current source/action descriptor, active project and Run Book, safe outputs, exact POST approval. | No setup change, semantic-fitness claim, message execution or reuse as target. | [Source acquisition contract](references/transformation-source-export.md); dedicated source-export graph and Core client. Authored/structurally validated; current project evidence records native action acceptance and source-file qualification separately. | verify_message_transformation_package; actual response and safe ZIP/source-byte checks only. |
+| New provider — Prepare Provider CSV ZIP | ProviderName, PartnerId, ProviderType, PartnerIdType; UserDefined and DelStatusUpdateEnabled; qualified optional provider columns. [Field contract](ora-resource/ora_input_validation.md#provider-csv-input-collection). | Current type/ID-type selections; exact native template; complete provider namespace and no name/flag collision. | No rename, delete or implicit update; no provider defaults applied to other objects. | FSM: [Prepare Provider CSV ZIP](ora-resource/ora_input_validation.md#confirmed-assisted-provider-zip-preparation). | post_import_verify_provider; full before/after evidence. |
+| Provider identifier correction — update_provider_identifier_fsm | PartnerId on one existing customer-defined provider row. [Field contract](ora-resource/ora_input_validation.md#existing-provider-identifier-update-inputs). | existing_provider_identifier_fsm; exact provider and explicit replacement identifier. | No rename, clear, create or changes to other cells. | FSM: Prepare Provider Identifier Update CSV ZIP; selected existing-row update contract. | post_import_verify_provider_identifier_update. |
+| Email delivery — ensure_delivery_method_setup / create_delivery_method | Method name, provider, recipient list; qualified FileExtension and explicit XML attachment choice. [DM4 fields](ora-resource/ora_input_validation.md#assisted-email-delivery-method-preparation). | native_fsm_delivery; existing user-defined provider; current Email code, field limits and global name check. | No update/clear, predefined-provider create, credentials, uncompressed-PDF or other unmapped settings. | FSM: Prepare Delivery Method CSV ZIP; reconciliation can return verified reuse without import. | post_import_verify_delivery_method; processing and saved settings reported separately. |
+| File Export delivery — ensure_delivery_method_setup / create_delivery_method | Method name, provider and optional FileExtension; bounded explicit negative AttachXmlFlag only after native qualification. [DM5 fields](ora-resource/ora_input_validation.md#file-export-and-expanded-email-preparation). | native_fsm_delivery; existing user-defined provider; current File Export code and global name check. | No custom repository account, endpoint, recipient or attachment default; no updates/clears. DM6 user-defined Business Event failed qualification; other transports need their own profiles. | FSM: Prepare Delivery Method CSV ZIP; [Business Event boundary](ora-resource/ora_reference_lookups.md#business-event-native-qualification). | post_import_verify_delivery_method; observed account is not a writable destination or delivery proof. |
+| External format — create_external_message_definition | Name with one _CUST suffix; document type, existing standard/version, XML root/subtype; represented description and identification paths. [Native fields](ora-resource/ora_input_validation.md#native-fsm-external-definition-inputs). | native_fsm_external_definition; current metadata/requiredness; unique name and five-field identification tuple. | No custom standard, equivalent-tuple overwrite or unmapped path fields. | FSM: active Run Book external-definition CSV/ZIP preparation. | post_import_verify_external_message_definition. |
+| XSL message — create_message_definition / duplicate_message_definition | Name with one _CUST suffix, document operation, external format, GenericXsltFilename, literal XSL and validation XML; qualified optional values. [Field contract](ora-resource/ora_input_validation.md#xsl-message-preparation). | Qualified DocOperationId join; selected original for duplicate; external reference or explicitly selected composition contract. | No inferred filename, executed XSL, unqualified Mapping file or implied package-new external parent. | FSM: Prepare Message Definition CSV ZIP. | post_import_verify_message_definition with native_fsm_export for full CSV comparison. |
+| Inbound connection — Prepare Connection CSV ZIP / ensure_connection_setup | Connection name, inbound document/message, provider, status and qualified optional XPath/retention fields. [Connection fields](ora-resource/ora_input_validation.md#connection-intake-and-assisted-zip-preparation). | Eligible saved references or selected composition contract; current status; complete name/association checks. | No delivery fields on inbound; Mapping file remains gated; Active requires its separate conflict checks. | FSM: Prepare Connection CSV ZIP; reconciliation can return reuse or review_required. | post_import_verify_connection or post_import_verify_connection_export under the selected profile. |
+| Outbound connection — Prepare Connection CSV ZIP / ensure_connection_setup | Connection name, outbound document/message, provider, status, primary/optional alternate delivery and qualified optional fields. [Connection fields](ora-resource/ora_input_validation.md#connection-intake-and-assisted-zip-preparation). | Eligible references or selected composition contract; provider-owned primary delivery; complete association checks. | No implicit activation/deactivation, unqualified Mapping file or skipped Active checks. | FSM: Prepare Connection CSV ZIP; [public reference profile](#public-message-backed-fsm-connection-profile). | post_import_verify_connection or post_import_verify_connection_export under the selected profile. |
+| Four-component package — qualify_combined_provider_setup | One new Generic user-defined Service provider, standard File Export method, inactive PO-out and Invoice-in XSL connections. [Bounded fields](ora-resource/ora_input_validation.md#combined-provider-creation-qualification). | Qualified current release/model/schema and eligible existing delivered message definitions. | No new message/external-format parent, other transport, activation or broader relationship inference. | FSM: bounded combined-provider Run Book preparation, standalone or projected inside composition. | post_import_verify_combined_provider_setup; four additions and all-six-object preservation. |
+| Active File Export profile — qualify_provider_task_composition_fsm / native_new_provider_active_file_messages_fsm | One new Generic user-defined Service provider, standard File Export method, and explicitly Active new XSL connections for PO Outbound plus Invoice Inbound or Invoice Outbound alone using existing Oracle definitions. [Active profile fields](ora-resource/ora_input_validation.md#active-file-export-provider-inputs). | Current native model/schema; canonical Oracle-definition eligibility; exact current Active lookup/native code; complete public/native provider absence and all-status child-conflict checks. | No inferred status, existing-provider activation/update, alternate delivery, new/custom definitions, other transport, routing write or runtime transmission. | FSM: Prepare Provider Task Composition CSV ZIP; dedicated current qualification, final immutable Task Hook and Core Data Loader approval. | verify_provider_task_composition_fsm; all three or four intended additions, every approved Active cell and all-six-object preservation. |
+| Custom XSL chain with new provider — qualify_provider_task_composition_fsm | Six-component native_custom_xsl_chain_fsm: new provider, File Export, PO external format/XSL message, PO-out and Invoice-in connections. [Profile fields](ora-resource/ora_reference_lookups.md#custom-xsl-chain-construction-profile). | Exact bounded projection; qualified component values, native parent keys and existing delivered inbound message. | No generalization to Email on these new-parent links, Mapping file, activation or another release/model/schema. | FSM: Prepare Provider Task Composition CSV ZIP; qualify_cmk_custom_xsl_chain selects this profile. | verify_provider_task_composition_fsm; each intended field/link and prior rows. |
+| Custom XSL chain with existing provider — qualify_provider_task_composition_fsm | Five new records under native_existing_provider_custom_xsl_chain_fsm: File Export, PO external format/XSL message and two inactive connections; provider is a reference. [Profile fields](ora-resource/ora_reference_lookups.md#existing-provider-custom-xsl-chain-construction-profile). | Unique saved user-defined Service provider with Generic ID; public/native identity agreement; all three new-parent links qualified. | No provider-create row, defaults or update; provider CSV stays header-only. Extra components, including Email, qualify independently. | FSM: Prepare Provider Task Composition CSV ZIP; same qualifier, explicit existing-provider profile. | verify_provider_task_composition_fsm; five intended additions plus unchanged saved provider and complete prior-row preservation. |
+| Request-derived composition — qualify_provider_task_composition_fsm | Requested row vector, explicit field states, requirement links and dependency edges across the six task BOs. [Composition input](ora-resource/ora_input_validation.md#provider-task-composition). | Every component/profile and parent edge qualifies; current references; reproducible immutable ZIP. | No omitted rows, silent splitting, fixed example row count or arbitrary new-parent relationships; unresolved edges retain qualification/exception gates. | FSM: Prepare Provider Task Composition CSV ZIP; one task package. | verify_provider_task_composition_fsm; counts derive from approved intent. |
+| Read-only provider review — review_provider_setup | Provider name and current public identity/type observation. [Review scope](#read-only-existing-provider-review). | Active Run Book and configured-origin binding; compatible public GET contract. | No create, complete-setting acceptance, import qualification or transport test. | Declared read-only Core REST lookup plan; no import package. | Current identity/type observation only. |
+| Messaging acceptance — customer_acceptance_prepare / customer_acceptance_execute | Existing supplier/site, document, provider/definition, sample payload and approved test destination. [Acceptance contract](#customer-acceptance-in-the-configured-environment). | Separate test request; declared CUA adapter; current privileges; Loopback or controlled destination; exact-action approval. | No setup edits, transactional PO creation, unverified destination or whole-configuration acceptance. | Declared customer-acceptance browser workflow; separate from FSM setup import. | customer_acceptance_verify; actual processing and separately observed receipt. |
+| Existing task-data migration — shared task export / task-CSV import | Complete supported CSV package and existing object relationships. [All-object validation](ora-resource/ora_input_validation.md#all-object-package-validation). | Exact-task complete package, current target compatibility and all-object checks. | No claim of new-record creation from migration; configuration-package migration requires its separate project/package route. | Shared task exporter then Core Data Loader FSM; preserve package relationships. | Actual native result plus scoped saved-value and preservation comparison. |
+
+For native export-based import verification, bind the original approved intent and immutable ZIP
+hash to the actual terminal native result and available per-object logs. Use
+fresh complete same-target before/after exports to compare every intended cell,
+identity and relationship, and preserve prior rows and unspecified cells across
+all six task objects. Missing, partial or differing evidence blocks a verified
+result; report actual saved effects separately and never infer rollback.
+The Active File Export profile recognizes only the
+[qualified service-populated values](ora-resource/ora_error_handling.md#service-populated-fields-for-active-file-export)
+for its selected projection on approved unspecified fields. The original
+input states and strict comparison of all other cells still apply.
+
+Retained REST-write and operator-setup descriptions in the detailed resources
+do not override [Supported Execution Route](#supported-execution-route). A missing
+native mapping remains a blocker, not authority to select those descriptions.
+Offering and functional-area selection remain owned by the existing routing
+workflow; this task does not change the selected project context.
+
+**Evidence status:** a declared contract or ready graph is not a live pass.
+Apply [Reusable Component Relationship Contracts](ora-resource/ora_design_enforcement.md#reusable-component-relationship-contracts)
+and [Supported Same Package Custom XSL Relationships](ora-resource/ora_design_enforcement.md#supported-same-package-custom-xsl-relationships)
+before [Provider Composition Qualification](ora-resource/ora_design_enforcement.md#provider-composition-qualification).
+Existing supported mappings use current references without rediscovering
+historical customer evidence. Other package-new relationships remain subject
+to qualification or a governed experimental exception. Every actual execution
+still requires its own native result and saved-state comparison.
+
+Import completion alone does not prove saved status. The explicitly selected
+Active profile can verify stored Active configuration through its exact
+approved-cell readback; this does not prove transaction processing,
+transformation execution, delivery or atomic rollback.
+The separately requested Customer Acceptance workflow covers its declared
+messaging-test scope; it does not create a transactional purchase order.
+
+### Evidence Status
+
+Evidence inventory reviewed on **2026-11-18**. Each column is independent:
+**Authored** means a declared contract exists; **Graph** means the current
+registry recompiles from its source, is ready, and passed the linked offline
+suite. Graph validation does not test every field or emulate Fusion. **Native
+import** requires an actual terminal result, while **Saved state** requires the
+profile's intended-value, relationship and preservation comparison. A submission,
+UI observation or metadata read cannot substitute for either result.
+
+**Not established** means compatible evidence was not located in the retained
+sources reviewed here; it does not assert that nobody has ever run the profile.
+**Recorded** cites a retained result summary; **Reported** has weaker provenance
+specified below. Neither extends acceptance to untested fields, relationships,
+releases or models. N/A marks a stage outside that operation's scope.
+
+The tables describe evidence, not new admission gates. Supported construction
+contracts still use their current request/target qualification; a historical
+customer bundle is not a new runtime prerequisite. Every new execution retains
+its own approval, native-result and verification checks. No activation, message
+processing, delivery or rollback is established by setup evidence alone.
+
+The [provider regression tests](noship/tests/) cover the structural rules.
+Native acceptance requires a terminal Fusion result and saved-state verification.
+
+| Profile / tested scope | Authored | Structural | Native import | Saved state | Release / evidence |
+|---|---|---|---|---|---|
+| New provider: one synthetic Service provider / Generic | Yes | Graph | Recorded Succeeded | Recorded pass: 13 cells and all-six-object preservation | 11.13.26.10.0; [P1](#provider-live-evidence) |
+| New providers: 3 provider types × 10 ID types | Yes | Graph; package receipt | Reported Succeeded; retained receipt proves submission only | Not run; verification export declined | 11.13.26.10.0; [P2](#provider-live-evidence) |
+| Provider identifier correction | Yes | Graph | Not established | Not established | No accepted release established |
+| DM4 Email creation / reuse | Yes | Graph | Not established | Not established | No accepted release established |
+| DM5 File Export creation / reuse | Yes | Graph | Not established | Not established | No accepted release established |
+| DM6 user-defined Business Event creation: rejection boundary | Rejection guard; no supported create profile | Graph | Recorded rejection in task narrative; raw log not retained here | Not established; no rollback inference | 26D narrative; [negative qualification](ora-resource/ora_reference_lookups.md#business-event-native-qualification) |
+| External message format creation | Yes | Graph | Not established | Not established | No accepted release established |
+| XSL message creation / duplication | Yes | Graph | Not established | Not established | No accepted release established |
+| Inbound connection creation | Yes | Graph | Not established | Not established | No accepted release established |
+| Outbound connection creation | Yes | Graph | Not established | Not established | No accepted release established |
+| Predefined Business Event outbound-connection branch | Yes | Graph | Not established; UI exercise is not an FSM import | Native representation reported from UI/export exercise only | 26D narrative; [bounded branch](ora-resource/ora_reference_lookups.md#predefined-business-event-connection-references) |
+| Four-component provider/delivery/connection package | Yes | Graph | Not established | Not established | 11.13.26.10.0 construction model; not live acceptance |
+| Active File Export provider/existing-message profile | Yes | Graph; synthetic native-key and gate regressions | Not established | Not established | 11.13.26.10.0 construction model; current metadata and actual native/readback evidence mandatory |
+| Custom XSL chain with new provider | Yes | Graph | Not established | Not established | 11.13.26.10.0 construction model; not live acceptance |
+| Custom XSL chain with existing provider | Yes | Graph; later reference qualification passed | Recorded successful processing: five chain rows plus independent Email; zero failures | Not run; verification export declined | 11.13.26.10.0; bounded six-record package only; [P3](#provider-live-evidence) |
+| Request-derived composition beyond the provider-only P2 test | Yes | Graph | Not established for other row vectors or parent edges | Not established | P2 has zero dependency edges; no broader acceptance |
+| Read-only provider review | Yes | Graph | N/A | Not assessed as a complete review profile | P3 identity reads alone do not prove the complete review |
+| Messaging acceptance | Yes | Graph | N/A | Not established for processing or receipt | Separate acceptance route; no accepted release established |
+| Existing task-data migration | Yes | Graph | Not established | Not established | No accepted release established |
+
+#### Provider Live Evidence
+
+These are optional, private workspace references, not distributed fixtures or
+runtime inputs. Project cleanup can remove them. Missing source files downgrade
+inspectability; retain the distinction between a recorded summary and a full
+independently reproducible evidence bundle. No customer setup values or export
+contents are copied into this skill.
+When reporting a recorded blocker, inspect later same-project preparation,
+initiation and result records for that exact scope before treating it as current.
+Keep processing success separate from saved-field and preservation verification.
+
+- **P1 — single-provider test, 2026-11-18:** [saved-state report](../../../../../project/draft-impl-project-2026-11-18/artifacts/pillars/scm/procurement/suppliers/manage-collaboration-messaging-service-providers/runs/20261118T062823Z-cmk-provider-matrix/prior-single-provider-verification.json) records request 448877 as Succeeded, exact intended provider values and preservation of all six objects. Its before/after export process references are 300108565764802 and 300108565764821. The [initiation record](../../../../../project/draft-impl-project-2026-11-18/state/runs/20261118T062045Z-cmk-import-initiation.json) binds the approved archive hash but predates completion; it is not the terminal result. The retained verification report records that later outcome; the raw native terminal payload is not linked in that report. Release is bound by the same-template [P2 preparation receipt](../../../../../project/draft-impl-project-2026-11-18/artifacts/pillars/scm/procurement/suppliers/manage-collaboration-messaging-service-providers/runs/20261118T062823Z-cmk-provider-matrix/preparation-receipt.json). This is bounded recorded evidence, not blanket provider-field acceptance.
+- **P2 — type/ID-type matrix, 2026-11-18:** the [preparation receipt](../../../../../project/draft-impl-project-2026-11-18/artifacts/pillars/scm/procurement/suppliers/manage-collaboration-messaging-service-providers/runs/20261118T062823Z-cmk-provider-matrix/preparation-receipt.json) records 30 intended provider rows, source release, archive hash, two byte-identical builds and zero dependency edges. The [initiation record](../../../../../project/draft-impl-project-2026-11-18/state/runs/20261118T063445Z-cmk-matrix-initiation.json) binds the same archive but still says processing completion NOT_CHECKED and saved-state verification NOT_RUN. Success was reported in this chat; a terminal native payload was not located in the retained project records. Do not promote the persisted submission receipt to independently evidenced import acceptance. The user declined the follow-up verification export.
+- **P3 — existing-provider chain, 2026-11-18; evidence reconciled 2026-11-19:** the earlier [reference blocker](../../../../../project/draft-impl-project-2026-11-18/artifacts/pillars/scm/procurement/suppliers/manage-collaboration-messaging-service-providers/runs/20261118T064831Z-cmk-existing-provider-flow/reference-blocker.json) was superseded by the [prepared-package record](../../../../../project/draft-impl-project-2026-11-18/artifacts/pillars/scm/procurement/suppliers/manage-collaboration-messaging-service-providers/runs/20261118T083223Z-cmk-combined-resume-prepared/preparation-summary.json). That record reports successful current reads after maintenance and removal of an extra harness-only UserDefinedFlag-true condition outside the selected inbound qualifier. It binds the qualified five-record chain plus independent Email component to one six-record archive, with zero provider rows. The [approved initiation](../../../../../project/draft-impl-project-2026-11-18/state/runs/20261118T083223Z-cmk-combined-resume-initiation.json) binds the same archive hash. The retained [native ProcessLog](../../../../../project/draft-impl-project-2026-11-18/artifacts/core/data-loader/runs/20261118T084809Z-cmk-combined-status/process-logs/fscr_cmk_existing_provider_combined_20261118.zip-fsm-300108567794742-1.log), referenced by the [status record](../../../../../project/draft-impl-project-2026-11-18/state/runs/20261118T084809Z-cmk-combined-status.json), records successful processing of two delivery rows and one row each for the external format, XSL definition, inbound connection and outbound connection, with zero failures or warnings. Saved-field, parent-link and unrelated-row preservation verification was not run; the follow-up export was declined. This is bounded native processing evidence for that package, not complete saved-state acceptance or authority to replay the import.
 
 ## Implementer Messages
 
@@ -285,10 +487,9 @@ not authorize assisted setup. SFTP and web-service creation still lack complete 
 representation in this FSM profile. Name the affected setting and retain the
 user's nonsecret choices; do not silently omit uncompressed-attachment or a
 requested custom account, collect secrets for a blocked route or switch
-transport. An accepted Data Loader initiation ends that request with its required
-in-progress report. Do not automatically poll or verify after submission.
-When results are requested, retain processing status, errors and partial
-success separately from saved-setting verification. A completed approved
+transport. Use [Shared Workflow Contracts](#shared-workflow-contracts) for
+initiation reports and requested status. Retain processing status, errors and
+partial success separately from saved-setting verification. A completed approved
 import uses `post_import_verify_delivery_method` and its dedicated verified
 result; it must not be reported as an unchanged reused method. Keep a dependent
 connection pending if required delivery settings remain unverified. Customer
@@ -351,6 +552,22 @@ transformation and sample XML cells for messages, and preservation of existing
 rows. They issue no setup writes. Keep the existing public message-verification
 profile available for its declared scope; neither profile proves PO delivery.
 
+## Shared Workflow Contracts
+
+Load the owning contract at the handoff below instead of maintaining a CMK
+copy of its technical lifecycle. These links select no new operation or route;
+complete the CMK feature, field, reference, design and package gates first.
+
+| Responsibility | Owning contract |
+|---|---|
+| Active Run Book binding and operation preflight | [Core Run Book](../../../../../core/runbook/SKILL.md#preflight); the selected Run Book processing step still owns CMK CSV/ZIP preparation. |
+| Task discovery, template/data export, download and export destinations | [Shared task export](../../../../../shared/setup-export/task-level-export/SKILL.md); apply this task's feature gate before the exporter. |
+| Immutable validation, Task Hook, import approval, upload and submission | [Core Data Loader execution](../../../../../core/data-loader/SKILL.md#execute-a-data-loading-request) and [Task Hook preview lifecycle](../../../../../core/data-loader/task-hook/SKILL.md#data-loader-preview-lifecycle). |
+| Initiation and other Loader reports | [Authoritative CLI output](../../../../../core/data-loader/SKILL.md#authoritative-cli-output). |
+| Explicitly requested load status, errors and ProcessLogs | [Core load-status contract](../../../../../core/data-loader/SKILL.md#inspect-data-load-status-or-information); saved-state verification remains the selected CMK verifier. |
+| Project state, skill-run and token records | [Project State Manager](../../../../../core/project-mgmt/project-state-manager/SKILL.md#implementation-notes), using this manifest's persistence declarations. |
+| Artifact registration and safe project artifact paths | [Artifact Registry Manager](../../../../../core/project-mgmt/artifact-registry-manager/SKILL.md); export destinations remain owned by shared task export. |
+
 ## Standard FSM Package Workflow
 
 1. Reuse supplied business requirements and current project evidence. Resolve
@@ -361,80 +578,19 @@ profile available for its declared scope; neither profile proves PO delivery.
 3. Qualify every component and dependency, then prepare one exact-task package
    through the active Run Book. Validate metadata, row/cell coverage and
    reproducibility before the immutable Core Data Loader handoff.
-4. Use Core Data Loader and Task Hook for validation, approval and submission.
-   Preserve the Core initiation terminal; follow-up status and verification
-   use their declared routes when requested.
+4. Hand off under [Shared Workflow Contracts](#shared-workflow-contracts).
 5. Return [Provider Composition Results and Recovery](ora-resource/ora_error_handling.md#provider-composition-results-and-recovery)
    for every requirement. Reconcile saved state before any recovery import.
 
-## Supported Operation Matrix
-
-For a business request containing multiple supported records in this task,
-use qualify_provider_task_composition_fsm as the default package workflow.
-Retain the complete requested scope in one ZIP without adding example rows or
-splitting components into separate imports. An explicitly selected standalone
-or bounded operation retains its declared scope; if the request exceeds that
-scope, return the conflict for clarification rather than dropping records.
-Task boundaries and Core Data Loader's approval lifecycle remain unchanged.
-
-This matrix summarizes existing resource contracts; it does not add execution
-authority or replace their staged checks. Every profile needs its declared current target/reference/schema qualification.
-Import profiles additionally need active Run Book preparation and Core Data
-Loader approval; read-only reviews do not require an import package or approval. A compiled graph or prepared package does not prove
-a live import. Acceptance for one bounded scope does not qualify another.
-Partner properties, accounts, locations, settings and routing belong to the
-[configuration task matrix](../manage-simplified-collaboration-messaging-configuration/SKILL.md#supported-operation-matrix).
-
-| Setup scope | Declared operation or preparation | Prerequisites and boundaries | Saved-state verification |
-|---|---|---|---|
-| New provider | Prepare Provider CSV ZIP | Exact-task create template; qualified type, identifier type, required/default fields and namespace absence. See [Provider CSV Input Collection](ora-resource/ora_input_validation.md#provider-csv-input-collection) and [Confirmed Assisted Provider ZIP Preparation](ora-resource/ora_input_validation.md#confirmed-assisted-provider-zip-preparation) | post_import_verify_provider; completed import and full before/after evidence |
-| Provider identifier correction | update_provider_identifier_fsm | existing_provider_identifier_fsm profile; change PartnerId on one existing customer-defined row only. No rename, clear, other edits or create. See [Existing Provider Identifier Update Inputs](ora-resource/ora_input_validation.md#existing-provider-identifier-update-inputs) | post_import_verify_provider_identifier_update |
-| Provider-owned delivery | ensure_delivery_method_setup or create_delivery_method | DM4 Email or DM5 standard File Export under a verified existing user-defined provider. Business Event user-defined creation is blocked: its DM6 attempt failed native FSM qualification with a predefined-type restriction. A live eligible lookup value is insufficient. Updates/clears, predefined-provider preparation and other transports remain outside these create profiles. See [Standalone Delivery Method Inputs](ora-resource/ora_input_validation.md#standalone-delivery-method-inputs), [File Export and Expanded Email Preparation](ora-resource/ora_input_validation.md#file-export-and-expanded-email-preparation) and [Business Event Qualification](ora-resource/ora_reference_lookups.md#business-event-native-qualification) | post_import_verify_delivery_method for supported profiles; failed Business Event processing cannot become a creation or OIC-delivery pass |
-| External message format | create_external_message_definition | native_fsm_external_definition; qualified document/standard/subtype, current native columns and unique name/identification tuple. Unrepresented requested fields block. See [Native FSM External Definition Inputs](ora-resource/ora_input_validation.md#native-fsm-external-definition-inputs) | post_import_verify_external_message_definition |
-| XSL message definition | create_message_definition or duplicate_message_definition | Qualified document-operation join, existing external format and literal XSL/sample mapping under [XSL Message Preparation](ora-resource/ora_input_validation.md#xsl-message-preparation). A new format is not an implied package-local parent | post_import_verify_message_definition with native_fsm_export for full CSV comparison |
-| Inbound or outbound connection | Prepare Connection CSV ZIP; ensure_connection_setup for reconciliation | Existing eligible message/provider; outbound primary delivery required. Active requests need the activation check. Mapping file remains gated until its runtime code and scoped request qualify. See [Connection Intake and Assisted ZIP Preparation](ora-resource/ora_input_validation.md#connection-intake-and-assisted-zip-preparation) | post_import_verify_connection or post_import_verify_connection_export under its selected evidence profile |
-| Four-component provider package | qualify_combined_provider_setup | Exactly one Generic user-defined Service provider, one standard File Export method and two inactive XSL connections (outbound supplier purchase order and inbound supplier invoice) with existing eligible delivered definitions. Use the supported bounded construction contract, including as a matching projection within the default composition. Current profile/reference checks and actual saved-state verification remain required; historical project receipts are not runtime prerequisites. See [Combined Provider Creation Qualification](ora-resource/ora_input_validation.md#combined-provider-creation-qualification) | post_import_verify_combined_provider_setup; four additions and all-six-object preservation |
-| Request-derived provider composition | qualify_provider_task_composition_fsm | One requested task ZIP with any supported selected rows across the six provider-task BOs; validate per-row field contracts and exact dependency graph. Existing parents use their supported component mappings and current reference checks. A matching bounded provider projection uses its supported contract; other intended package parents retain native qualification or exact task-rule exceptions. Example counts are not admission rules. See [Provider Task Composition](ora-resource/ora_input_validation.md#provider-task-composition) | verify_provider_task_composition_fsm; counts from approved intent, per-component outcomes and complete task preservation |
-| Existing provider review | review_provider_setup | Qualified public identity/type GET only; active Run Book and configured-origin checks. See [Read-Only Existing Provider Review](#read-only-existing-provider-review). No create or transport test | Current identity/type observation only; no import or full-setting acceptance |
-| Messaging acceptance test | customer_acceptance_prepare / customer_acceptance_execute | Separately requested test with the declared adapter, privileges, safe destination and exact-action approval. See [Customer Acceptance](#customer-acceptance-in-the-configured-environment) | Actual message status and separately observed destination receipt; no transactional PO creation or general setup acceptance |
-| Existing task-data migration | Shared task export and Core Data Loader task-CSV import | Complete supported package/relationships and All Object Package Validation. Configuration-package requests use their declared project/package workflow | Actual native result plus scoped saved-value/preservation checks; catalog flags alone are insufficient |
-
-For native export-based import verification, bind the original approved intent and immutable ZIP
-hash to the actual terminal native result and available per-object logs. Use
-fresh complete same-target before/after exports to compare every intended cell,
-identity and relationship, and preserve prior rows and unspecified cells across
-all six task objects. Missing, partial or differing evidence blocks a verified
-result; report actual saved effects separately and never infer rollback.
-
-Retained REST-write and operator-setup descriptions in the detailed resources
-do not override [Supported Execution Route](#supported-execution-route). A missing
-native mapping remains a blocker, not authority to select those descriptions.
-Offering and functional-area selection remain owned by the existing routing
-workflow; this task does not change the selected project context.
-
-**Evidence status:** a declared contract or ready graph is not a live pass.
-Apply [Reusable Component Relationship Contracts](ora-resource/ora_design_enforcement.md#reusable-component-relationship-contracts)
-and [Supported Same Package Custom XSL Relationships](ora-resource/ora_design_enforcement.md#supported-same-package-custom-xsl-relationships)
-before [Provider Composition Qualification](ora-resource/ora_design_enforcement.md#provider-composition-qualification).
-Existing supported mappings use current references without rediscovering
-historical customer evidence. Other package-new relationships remain subject
-to qualification or a governed experimental exception. Every actual execution
-still requires its own native result and saved-state comparison.
-
-Import completion and saved-setting verification do not prove activation,
-transaction processing, transformation execution, delivery or atomic rollback.
-The separately requested Customer Acceptance workflow covers its declared
-messaging-test scope; it does not create a transactional purchase order.
-
-### Common Resource Execution
+## Common Resource Execution
 
 Read the task's ora-resource rules through the compiled registry and the
 FusionApps task-node execution guide before evaluation. Task identity and FSM
 import mode are generated by pillar-skill-gen; all task-specific input, lookup,
 default, dependency, design and error rules belong to the standard ora-resource files.
 Do not create a second contract/configuration file or task-local processor.
-Run Books own business inputs and processing/payload preparation; shared export
-services own export mechanics and core.data-loader owns every import.
+Use [Shared Workflow Contracts](#shared-workflow-contracts) for preparation,
+export, import and project-record ownership.
 
 For create requests, use a completed exact-task header-only template and add
 only the requested new records. Preserve all template members, CSV headers and
@@ -469,17 +625,16 @@ The bounded operation does not establish support for other relationships.
    with --data and the repository's required export approval. A completed header-only
    export may seed the declared provider-create preparation route;
    it is not a populated baseline and must never be imported unchanged.
-5. Route the final immutable task ZIP through core.data-loader, its Task Hook
-   evaluation and its single import-approval lifecycle. The resource graph's
+5. Hand the final immutable task ZIP to the owning import contract in
+   [Shared Workflow Contracts](#shared-workflow-contracts). The resource graph's
    read-only success means ready for the next declared gate, not import success.
-6. Return the prescribed Data Loader result; use its status/ProcessLog workflow
-   when requested. Never replay an uncertain write or modify approved bytes.
+   Never replay an uncertain write or modify approved bytes.
 
-Persist sanitized runtime artifacts and skill-run/token records through the
-selected project's standard services. Never copy customer packages, protected
-row values or credentials into tracked repository files or project artifacts.
+Use the linked project services for permitted sanitized runtime records.
+Never copy customer packages, protected row values or credentials into tracked
+repository files or project artifacts.
 
-### Business Object Scope and Lookup Intake
+## Business Object Scope and Lookup Intake
 
 This task includes six FSM CSV BOs, not just providers. Recognize provider,
 delivery method, collaboration message definition, external message definition,

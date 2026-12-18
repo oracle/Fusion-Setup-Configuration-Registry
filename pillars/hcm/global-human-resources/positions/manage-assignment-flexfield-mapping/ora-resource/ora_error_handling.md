@@ -59,8 +59,10 @@ stop-before-retry behavior for Manage Assignment Flexfield Mapping.
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| AFM.ROUTE | decision | 8 | execution_gate | read->AFM.DONE_READ;cud_ready->AFM.LOADER_READY;mutation_blocked->AFM.ERROR | AFM.DESIGN | stop | Select read completion or the Core Data Loader handoff |
-| AFM.ERROR | step | 9 | error_handler | stopped->AFM.BLOCKED | none | stop | A prior node returns missing, invalid, ambiguous, blocked, failed, partial, timed-out, uncertain, stale, or unverified |
-| AFM.DONE_READ | terminal | 10 | terminal | none | AFM.ROUTE | continue | Read completed |
-| AFM.LOADER_READY | terminal | 11 | terminal | none | AFM.ROUTE | continue | CUD attributes are validated and ready for core.data-loader |
-| AFM.BLOCKED | terminal | 12 | terminal | none | none | stop | The request cannot safely continue without correction or reconciliation |
+| AFM.BEST_PRACTICE_DECISION_REQUIRED | terminal | 10 | terminal | none | AFM.BEST_PRACTICE_DECISION | stop | One or more applicable recommendation decisions are missing; return the evidence cards and safe resume context without treating the advisory as a failure or authorizing a mutation |
+| AFM.BEST_PRACTICE_RESTART_REQUIRED | terminal | 11 | terminal | none | AFM.BEST_PRACTICE_DECISION | continue | A recommendation changed the working request; return the exact changed business values and a new request fingerprint, then rerun this same task from its start node so all validation, dependency, lookup, defaulting, and design checks execute again before preview |
+| AFM.ROUTE | decision | 12 | execution_gate | read->AFM.DONE_READ;cud_ready->AFM.LOADER_READY;mutation_blocked->AFM.ERROR | AFM.DESIGN | stop | Select read completion or the Core Data Loader handoff |
+| AFM.ERROR | step | 13 | error_handler | stopped->AFM.BLOCKED | none | stop | A prior node returns missing, invalid, ambiguous, blocked, failed, partial, timed-out, uncertain, stale, or unverified |
+| AFM.DONE_READ | terminal | 14 | terminal | none | AFM.ROUTE | continue | Read completed |
+| AFM.LOADER_READY | terminal | 15 | terminal | none | AFM.ROUTE | continue | CUD attributes are validated and ready for core.data-loader |
+| AFM.BLOCKED | terminal | 16 | terminal | none | none | stop | The request cannot safely continue without correction or reconciliation |

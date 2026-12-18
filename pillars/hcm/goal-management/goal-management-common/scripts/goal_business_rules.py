@@ -61,3 +61,37 @@ def validate_library_goal_rules(values, variant):
         raise ValueError("Library Goal status must be I or A")
     if "StartDate" in values:
         date.fromisoformat(values["StartDate"])
+
+
+EDIT_PERMISSION = "AllowKeyAttrUpdateFlag"
+
+
+def resolve_goal_edit_permission(values):
+    """New HR plan-goal intent only; caller must establish create scope."""
+    value = values.get(EDIT_PERMISSION, False)
+    if type(value) is not bool:
+        raise ValueError("AllowKeyAttrUpdateFlag must be an explicit boolean or omitted")
+    return value
+
+
+def goal_edit_permission_mapping(context, object_name):
+    """Require verified transport metadata, never guess a native/FSCR slot."""
+    field = context.get("semanticFields", {}).get(object_name, {}).get(EDIT_PERMISSION)
+    metadata = context.get("fieldMetadata", {}).get(object_name, {}).get(field, {})
+    if not field or "create" not in metadata.get("operations", []):
+        raise ValueError("CATALOG_MAPPING_REQUIRED: create edit-permission mapping is required")
+    codes = {}
+    for desired in (False, True):
+        candidates = [code for code in metadata.get("allowedValues", [])
+                      if metadata.get("valueMap", {}).get(code) is desired]
+        if len(candidates) != 1:
+            raise ValueError("CATALOG_MAPPING_REQUIRED: unique boolean edit-permission codes required")
+        codes[desired] = candidates[0]
+    return field, codes
+
+
+def verify_goal_edit_permission(actual, approved):
+    """Call with freshly read semantic values before completion/assignment."""
+    expected = resolve_goal_edit_permission(approved)
+    if EDIT_PERMISSION not in actual or type(actual[EDIT_PERMISSION]) is not bool or actual[EDIT_PERMISSION] is not expected:
+        raise ValueError("Stored goal edit permission differs from the approved value")

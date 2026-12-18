@@ -57,6 +57,7 @@
     "ORA_MANAGE_MIN_MAX_CLASSIFICATION_GROUPS",
     "ORA_MANAGE_MIN_MAX_PLANNING_POLICY_PROFILES",
     "ORA_MANAGE_MIN_MAX_PLANNING_POLICY_PROFILE_ASSIGNMENTS",
+    "ORA_MANAGE_SHIPPING_DOCUMENT_JOB_SET_RULES",
     "ORA_MANAGE_SHIPPING_DOCUMENT_OUTPUT_PREFERENCES",
     "ORA_RCL_AUTO_PROCESSING_RULE",
     "ORA_RCL_MANAGE_BILLING_TYPES",
@@ -75,8 +76,8 @@
     "WSH_MANAGE_SHIP_CONFIRM_RULES",
     "WSH_MANAGE_TRANSPORTATION_SCHEDULES"
   ],
-  "count": 2558,
-  "totalResults": 2558,
+  "count": 2557,
+  "totalResults": 2557,
   "items": [
     {
       "TaskCode": "AP_DEFINE_AUTOMATED_INVOICE_PROCESSING_CONFIGURATION",
@@ -10945,14 +10946,6 @@
     {
       "TaskCode": "ORA_MANAGE_SERVICE_REQUEST_SIMILARITIES",
       "TaskName": "Configure AI for Service",
-      "AvailableFlag": "Y",
-      "ExportImportSupportedFlag": "N",
-      "CSVExportImportSupportedFlag": "N",
-      "scopeAvailable": "N"
-    },
-    {
-      "TaskCode": "ORA_MANAGE_SHIPPING_DOCUMENT_JOB_SET_RULES",
-      "TaskName": "Manage Shipping Document Job Set Rules",
       "AvailableFlag": "Y",
       "ExportImportSupportedFlag": "N",
       "CSVExportImportSupportedFlag": "N",

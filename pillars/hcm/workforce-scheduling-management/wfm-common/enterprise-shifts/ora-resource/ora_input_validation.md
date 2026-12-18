@@ -1,5 +1,7 @@
 # Enterprise Shifts Input Validation
 
+Source: user-provided authoring instruction, 19 October 2026: pass null when explicitly clearing or removing a field value. This changes field-value semantics only; existing operation scope and execution routes remain authoritative.
+
 ## Source Basis
 
 - Enterprise Shifts Rest Describe, Confluence page 21451526148, version 3
@@ -9,6 +11,8 @@
 - Enterprise Shift name, field-value precedence, and default-origin display rules, user-provided, received 19 August 2026
 - Boolean-field serialization policy, user-provided, received 10 September 2026
 - Explicit Enterprise Shift Name policy, user-provided, received 24 September 2026
+
+Source clarification, 2 November 2026: user requests #NULL string encoding for explicit field removal or clearing across Workforce Scheduling Data Loader DAT tasks. Applies to all supported editable fields; existing task-specific restrictions remain binding.
 
 ## Required Groups
 
@@ -52,6 +56,11 @@
 | REST time lexical format | Require a zero-padded 24-hour value matching HH:mm:ss+00:00 after nearest-minute rounding; send zero seconds and do not change the rounded wall-clock minute | StartTime or EndTime is supplied |  |
 | Time representation | Reject simultaneous time and offset representations until controlled target evidence proves their combined contract | Time and offset forms are both supplied |  |
 | Read-only fields | Reject CreatedBy, CreationDate, LastUpdateDate, and LastUpdatedBy from create or update input | Any audit field is supplied |  |
+| Explicit clear or remove-value intent | Normalize an explicit request to clear or remove an existing field value to an explicit null (semantic clear) for that named field. Retain the field in the requested change set. For the existing Data Loader DAT route, pass the exact string #NULL as that field's source value so the generated DAT contains #NULL, without quote characters around the marker. Do not pass a language-level null that becomes a blank cell; do not omit the field or replace the clear with empty text, a default, false, zero, or the text null. A blank cell alone is not clear intent. Preserve the distinction between an omitted field, an explicit clear, empty text, an empty selection, false, and zero. | An existing field value is explicitly cleared or removed | |
+| Clear marker validation | Treat #NULL as the transport encoding of an explicitly requested clear, not as a date, number, Boolean, lookup value, or ordinary replacement text. Apply required-field, conditional-required, editability, and scope checks to the semantic null before encoding. Use the marker only for explicitly cleared fields; do not insert it into omitted fields, ordinary updates, or record-deletion actions. This DAT encoding does not establish an encoding for another provider or authorize another route. | A Data Loader update explicitly clears a supported field | |
+| Required and read-only field clearing | Validate explicit null against the same field's existing required, conditional-required, type, and editability checks. Reject clearing a required or read-only field or an out-of-scope edit; this contract does not make a protected field optional or editable. | An explicit null is requested | |
+| Omitted update field | Retain the current value when a field is omitted from the requested update; never infer null from omission, a missing readback attribute, or a blank source cell without explicit clear intent. | An existing record is updated | |
+| Field clear versus record removal | Treat removal of a field value as null. Treat deletion of a parent, child row, or membership as a distinct operation subject to the task's existing delete and relationship rules; do not encode a record deletion as null. Preserve separately documented empty-selection behavior. | A request uses clear, remove, delete, or an empty selection | |
 
 ## Task Nodes
 

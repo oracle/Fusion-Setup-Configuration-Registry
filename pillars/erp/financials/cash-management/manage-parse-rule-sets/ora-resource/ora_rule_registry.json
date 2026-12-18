@@ -1,0 +1,185 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "CE_MANAGE_PARSE_RULE_SETS",
+      "task_name": "Manage Parse Rule Sets",
+      "start_node": "PRS.INPUT",
+      "nodes": [
+        {
+          "id": "PRS.INPUT",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PRS.DEPENDENCIES",
+            "missing": "RETURN_ISSUES",
+            "invalid": "RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every selected-task request",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 60
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PRS.DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PRS.DEFAULTS",
+            "missing": "RETURN_ISSUES",
+            "invalid": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PRS.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "After input validation",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 30
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PRS.DEFAULTS",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PRS.DESIGN",
+            "missing": "RETURN_ISSUES",
+            "invalid": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PRS.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Create defaults or unchanged update values",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 18
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PRS.DESIGN",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PRS.GATE",
+            "missing": "RETURN_ISSUES",
+            "invalid": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PRS.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "After dependency/default processing",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 37
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PRS.GATE",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "RETURN_SUCCESS",
+            "missing": "RETURN_ISSUES",
+            "invalid": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PRS.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Static preparation is valid; handoff only under current loader approval",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 29
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RETURN_SUCCESS",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Static preparation completed; no Fusion completion inferred",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "terminal-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 100,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Material missing input, invalid request or unqualified capability; clarify before proceeding",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "terminal-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

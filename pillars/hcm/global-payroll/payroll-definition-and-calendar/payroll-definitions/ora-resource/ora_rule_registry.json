@@ -24,7 +24,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 67
+            "line": 69
           },
           "readiness": {
             "status": "ready",
@@ -50,7 +50,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 48
+            "line": 50
           },
           "readiness": {
             "status": "ready",
@@ -76,7 +76,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 65
+            "line": 97
           },
           "readiness": {
             "status": "ready",
@@ -127,7 +127,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 60
+            "line": 61
           },
           "readiness": {
             "status": "ready",
@@ -154,7 +154,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 76
+            "line": 80
           },
           "readiness": {
             "status": "ready",
@@ -176,7 +176,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 77
+            "line": 81
           },
           "readiness": {
             "status": "ready",
@@ -198,7 +198,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 78
+            "line": 82
           },
           "readiness": {
             "status": "ready",
@@ -220,7 +220,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 79
+            "line": 83
           },
           "readiness": {
             "status": "ready",
@@ -242,7 +242,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 80
+            "line": 84
           },
           "readiness": {
             "status": "ready",
@@ -262,7 +262,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 81
+            "line": 85
           },
           "readiness": {
             "status": "ready",

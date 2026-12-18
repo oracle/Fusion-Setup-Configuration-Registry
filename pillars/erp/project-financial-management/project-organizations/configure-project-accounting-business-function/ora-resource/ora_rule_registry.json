@@ -148,7 +148,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 128
+            "line": 122
           },
           "readiness": {
             "status": "ready",
@@ -174,7 +174,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 129
+            "line": 123
           },
           "readiness": {
             "status": "ready",
@@ -200,7 +200,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 130
+            "line": 124
           },
           "readiness": {
             "status": "ready",
@@ -226,7 +226,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 131
+            "line": 125
           },
           "readiness": {
             "status": "ready",
@@ -240,8 +240,8 @@
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
-            "resolved": "BUFUNC.RESOLVE_PROJECT_START_ORGANIZATION",
-            "not_applicable": "BUFUNC.RESOLVE_PROJECT_START_ORGANIZATION",
+            "resolved": "BUFUNC.ROUTE_OPERATION",
+            "not_applicable": "BUFUNC.ROUTE_OPERATION",
             "failure": "BUFUNC.RETURN_ISSUES"
           },
           "prerequisites": [
@@ -252,59 +252,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 132
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "BUFUNC.RESOLVE_PROJECT_START_ORGANIZATION",
-          "node_type": "step",
-          "sequence": 11,
-          "action_type": "reference_lookup",
-          "execution_route": "fusion-rest",
-          "transitions": {
-            "resolved": "BUFUNC.RESOLVE_EXPENDITURE_START_ORGANIZATION",
-            "not_applicable": "BUFUNC.RESOLVE_EXPENDITURE_START_ORGANIZATION",
-            "failure": "BUFUNC.RETURN_ISSUES"
-          },
-          "prerequisites": [
-            "BUFUNC.VALIDATE_EXPENDITURE_TREE_VERSION"
-          ],
-          "on_failure": "stop",
-          "applies_when": "resolve_project_start_organization: validate ProjStartOrgName using exact fully paginated projectOrganizationsLOV results and PROJECTS; not_applicable only when the project hierarchy is omitted",
-          "source": {
-            "file": "ora_reference_lookups.md",
-            "anchor": "task-nodes",
-            "line": 133
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "BUFUNC.RESOLVE_EXPENDITURE_START_ORGANIZATION",
-          "node_type": "step",
-          "sequence": 12,
-          "action_type": "reference_lookup",
-          "execution_route": "fusion-rest",
-          "transitions": {
-            "resolved": "BUFUNC.ROUTE_OPERATION",
-            "not_applicable": "BUFUNC.ROUTE_OPERATION",
-            "failure": "BUFUNC.RETURN_ISSUES"
-          },
-          "prerequisites": [
-            "BUFUNC.RESOLVE_PROJECT_START_ORGANIZATION"
-          ],
-          "on_failure": "stop",
-          "applies_when": "resolve_expenditure_start_organization: validate ExpStartOrgName and EXPENDITURES; reuse a complete response only for identical names in the same target/effective date; not_applicable only when the expenditure hierarchy is omitted",
-          "source": {
-            "file": "ora_reference_lookups.md",
-            "anchor": "task-nodes",
-            "line": 134
+            "line": 126
           },
           "readiness": {
             "status": "ready",
@@ -323,7 +271,7 @@
             "invalid": "BUFUNC.RETURN_ISSUES"
           },
           "prerequisites": [
-            "BUFUNC.RESOLVE_EXPENDITURE_START_ORGANIZATION"
+            "BUFUNC.VALIDATE_EXPENDITURE_TREE_VERSION"
           ],
           "on_failure": "stop",
           "applies_when": "After business-unit, option, and applicable hierarchy REST resolution",
@@ -356,7 +304,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 43
+            "line": 41
           },
           "readiness": {
             "status": "ready",
@@ -382,7 +330,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 53
+            "line": 49
           },
           "readiness": {
             "status": "ready",
@@ -432,7 +380,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 58
+            "line": 55
           },
           "readiness": {
             "status": "ready",
@@ -454,7 +402,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 59
+            "line": 56
           },
           "readiness": {
             "status": "ready",
@@ -474,7 +422,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 60
+            "line": 57
           },
           "readiness": {
             "status": "ready",
@@ -494,7 +442,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 61
+            "line": 58
           },
           "readiness": {
             "status": "ready",

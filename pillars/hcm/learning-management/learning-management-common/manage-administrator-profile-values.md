@@ -58,8 +58,8 @@ Use this task metadata when invoking those skills:
 
 Use this metadata file when planning, sequencing, exporting, importing, or validating setup data for `Manage Administrator Profile Values` under `Learning Management Common`.
 
-Guidance migrated from the offering setup workflow and PM FDD version 7;
-source review dates and limits are retained in [taxonomy and sources](references/taxonomy-and-sources.md).
+Use the packaged decision guidance and [public Oracle sources](references/taxonomy-and-sources.md).
+Implementation recommendations are distinct from product defaults and tenant evidence.
 Use [Common workflow](references/workflow.md) for intake, proposal, approval and
 reconciliation. This is task-specific guidance within the Common skill, not a
 new nested skill or a new executor.
@@ -75,7 +75,10 @@ or that every change belongs at Site level.
 
 ### Entry paths and baseline-aware questions
 
-Apply the FDD's three entry paths without changing the execution contract:
+For a general explanation, use [setup guidance](references/setup-guidance.md)
+without reading tenant settings. The paths below apply to a tenant-specific
+assessment or change proposal, not an introductory setup question.
+Choose the entry path from the information supplied:
 
 | Input available | Next step |
 | --- | --- |
@@ -98,12 +101,12 @@ scheduled-process language prerequisite described below when applicable.
 
 ### Review categories
 
-Use the [Learning Setup Skill FDD](https://confluence.oraclecorp.com/confluence/pages/viewpage.action?pageId=21511838840)
-categories to keep the conversation focused:
+Use these implementation review categories to keep the conversation focused.
+They organize this skill's advice; they are not Oracle-mandated defaults:
 
-Apply the attachment-specific rules in [PM review guidance](#profile-attachment-interpretation).
-In particular, never use its prefilled "Current tenant setting" column as a
-live baseline, submit a placeholder, or copy its summary counts into a proposal.
+Apply the input-mapping rules in [profile attachment interpretation](#profile-attachment-interpretation).
+Never use a sample "Current tenant setting" column as a live baseline, submit
+a placeholder, or copy a source's summary counts into a proposal.
 
 | Category | Customer guidance |
 | --- | --- |
@@ -114,23 +117,23 @@ live baseline, submit a placeholder, or copy its summary counts into a proposal.
 
 ### Questions and proposed decisions
 
-The following starting points come from the FDD; they are recommendations,
+The following starting points are this skill's implementation recommendations,
 not unconditional Oracle defaults. Validate the actual value representation
 before mapping a business answer to a provider request.
 
 | Customer decision | Exact profile option code | Guideline |
 | --- | --- | --- |
 | BQ-01: Who needs calendar views: learners, administrators, both, or neither? | `ORA_WLF_ENABLE_SELF_SERVICE_LEARNING_CALENDAR`; `ORA_WLF_ENABLE_ADMIN_LEARNING_CATALOG_CALENDAR` | Propose Y for each selected audience, N for an explicit exclusion; defer an unresolved choice. |
-| BQ-02: Will you use Teams, Zoom, Adobe Connect, or no virtual provider? | `ORA_WLF_ENABLE_ADVANCED_MEETING_OPTIONS` | Recommend Y for the FDD's Teams enhancements. Do not enable solely because another virtual provider is used; retain unrelated current settings. Provider integration is separate. |
+| BQ-02: Will you use Teams, Zoom, Adobe Connect, or no virtual provider? | `ORA_WLF_ENABLE_ADVANCED_MEETING_OPTIONS` | Review advanced meeting features with the selected provider's current guidance. Recommend enablement only for an applicable supported feature; retain unrelated current settings. Provider integration is separate. |
 | BQ-03: Will Outlook calendar synchronization be used, and what should the default language be? | `FND_LANGUAGE` | If applicable and blank, require a supported Site-level language chosen by the customer. Preserve a valid populated setting. This is application-wide, so assess other consumers before changing it. |
 | BQ-04: Should learners receive observer-checklist completion notices? | `ORA_WLF_OBS_CHCKLST_LRNR_COMPL_NOTIFY` | Recommend Y; respect an explicit No. Defer when undecided. |
 | BQ-05: Should learner and instructor invitations be customized? | `ORA_WLF_CUSTOMIZE_CALENDAR_TEMPLATES` | Recommend Y when customization is wanted; propose N only for an explicit decision. Configure the templates separately. Do not derive this decision solely from whether Outlook is used. |
-| BQ-06: Which attendance confirmation experience is required? | `ORA_WLF_MARK_ATTENDANCE_REDWOOD_PAGES_ENABLED` | Inspect the supported choices first; explain them and validate the selected value. The FDD suggests Both, but its Boolean and Administrator examples are inconsistent. Do not send Y or infer an administrator/learner role mapping. |
-| BQ-07: How early should the Join action become available for virtual sessions? | `ORA_WLF_LEARN_ILT_ALLOW_JOIN_CONFERENCE_MINUTES_PRIOR` | Offer 15 minutes as an FDD starting point. Require a non-negative number and validate the supported representation and range with current metadata. If unset, Join always appears; blank is not equivalent to zero. |
+| BQ-06: Which attendance confirmation experience is required? | `ORA_WLF_MARK_ATTENDANCE_REDWOOD_PAGES_ENABLED` | Inspect the supported choices first; explain them and validate the selected value. Do not assume a Boolean value, send Y, or infer an administrator/learner role mapping from a display label. |
+| BQ-07: How early should the Join action become available for virtual sessions? | `ORA_WLF_LEARN_ILT_ALLOW_JOIN_CONFERENCE_MINUTES_PRIOR` | Offer 15 minutes as a discussion example, not an Oracle default. Require a non-negative number and validate the supported representation and range with current metadata. If unset, Join always appears; blank is not equivalent to zero. |
 | BQ-08: Will Grow recommendations be used with Learning? | `ORA_WLF_ENABLE_GROW_RECOMMENDATIONS` | Propose Y or N from that decision; keep it separate from Redwood enablement. |
 | BQ-09: Will analysis reports select learners for assignments? | `WLF_RBA_BI_FOLDER` | If needed and blank, agree a governed custom BI folder. Validate the existing path rather than replacing it with an example. |
 
-The BQ IDs retain FDD traceability, not a mandatory interview order. A skipped,
+The BQ IDs identify this task's questions, not a mandatory interview order. A skipped,
 blank or "don't know" optional answer is Deferred, not No, zero or approval of
 the recommendation. An explicit value of zero remains an actual value. If the
 business condition makes a prerequisite required, ask for the missing value
@@ -144,16 +147,17 @@ Outlook is not used; otherwise omit the irrelevant language question.
 
 The current [Microsoft integration guidance](https://docs.oracle.com/en/cloud/saas/talent-management/favcl/integrate-microsoft-outlook-calendar-and-teams-with-oracle-learning.html)
 supports calendar-template customization for both Outlook events and ICS
-files. This takes precedence over FDD sample dialogues that equate no Outlook
-with no template customization. For attendance, the
-[attendance feature reference](https://docs.oracle.com/en/cloud/saas/readiness/hcm/24d/lear-24d/24D-learning-wn-f34744.htm)
+files. No Outlook does not mean no template customization. For attendance, the
+[historical 24D attendance feature reference](https://docs.oracle.com/en/cloud/saas/readiness/hcm/24d/lear-24d/24D-learning-wn-f34744.htm)
 describes enrollment-details and attendance-form choices; use the current
 tenant definition to verify their availability and exact stored values.
 
 ### Redwood recommendation
 
-Discuss the FDD's seven-option bundle as one experience decision and recommend
-Y where supported and editable:
+Discuss these seven documented management options as one experience decision.
+Grouping them is this skill's implementation recommendation; it is not an
+Oracle requirement to change all seven. Recommend Y for the selected experience
+where supported and editable:
 
 | Experience | Exact profile option code |
 | --- | --- |
@@ -170,16 +174,16 @@ affected rows and any valid explicit exceptions. Explain the experience
 affected by an exception without silently replacing it. Some delivered flags
 can become noneditable; this is not a reason to recreate or force them.
 
-The FDD additionally lists `ORA_WLF_COMMUNITIES_REDWOOD_ENABLED`, although its
-bundle narrative says seven and the supplied current profile reference does
-not list that code. Treat it as a separate, release-dependent review item.
-Require current documentation and provider confirmation before including it
-in a change; do not silently add an eighth bundle member.
+If a customer separately supplies `ORA_WLF_COMMUNITIES_REDWOOD_ENABLED`,
+verify it before recommending any value: the current public profile reference
+does not list that code. Require current public documentation and provider
+confirmation before including it in a change; do not add it to the grouping
+or present it as a documented prerequisite.
 
 ### On-demand settings and operational cautions
 
 Use the current [profile reference](https://docs.oracle.com/en/cloud/saas/talent-management/famlc/profile-options-for-oracle-learning.html)
-and FDD when search, retakes, incident reporting, sync scheduling, analysis
+when search, retakes, incident reporting, sync scheduling, analysis
 timeouts, or content troubleshooting are explicitly in scope. Preserve
 unrelated settings rather than presenting every Learning flag for review.
 The [on-demand code map](#on-demand-profile-options)
@@ -198,7 +202,7 @@ distinguishes business-policy choices from Support-directed tuning.
   diagnostic scope and when to restore the prior setting; avoid broad logging.
   Y logs all launched SCORM/HACP content, N (default) disables logging, and a
   content number targets one item. Retrieve diagnostics through the BI report.
-- The FDD excludes `ORA_WLF_AUTO_LAUNCH_PDF_ACTIVITY` and
+- This guided review excludes `ORA_WLF_AUTO_LAUNCH_PDF_ACTIVITY` and
   `ORA_WLF_AUTO_LAUNCH_WEBLINK_ACTIVITY` from this guided setup. Current Oracle
   documentation still describes them for offering activities, not self-paced
   learning content; label them excluded from scope, not obsolete. A specific
@@ -206,45 +210,32 @@ distinguishes business-policy choices from Support-directed tuning.
 
 ## Profile attachment interpretation
 
-`oracle_learning_profile_options_triage.xlsx` (attachment 21940378693),
-`Profile options` sheet, contains these groups:
+Identify the supplied workbook's columns from its headers and the customer's
+instructions. Map the option code, any sample/current value, recommendation
+and intended value separately. Preserve file, sheet, row and field coordinates
+for that actual input; no particular workbook or column position is required.
 
-| Source rows | Review treatment |
-| --- | --- |
-| 6–16, 21–24 | Review recommended; use this task's business questions and seven-option Redwood bundle. |
-| 18–20, 27–36, 38 | On-demand review; use the code map below. |
-| 37, 39 | Conditional prerequisites: `WLF_RBA_BI_FOLDER` and `FND_LANGUAGE`. |
-| 25–26 | Excluded from guided changes: PDF and web-link auto-launch. |
-| 17 | `REDWOOD COMMUNITY PLACEHOLDER` is not a profile code. Never resolve or submit it as one. |
+A prefilled `Current tenant setting` cell or "already optimal" label is not
+verified tenant evidence. A recommendation is not a customer decision. A status
+such as "reviewed" is not an intended value. For example, if an input explicitly
+labels H as a sample, I as a recommendation and J as the decision, a blank J
+does not inherit H or I. Another source may use `Profile Value` instead.
 
-The workbook's prefilled `Current tenant setting` cells are examples, not
-evidence from the selected environment. The `Triage` sheet's "already optimal"
-label expressly does not verify tenant state. Do not reinterpret the `Oracle
-Recommended Value` column as a customer decision. Most display-name cells are
-empty; obtain actual names from the provider, keeping the exact code visible.
+Use the review categories and code maps in this task, not source-summary totals.
+Resolve display names from the provider, keeping exact codes visible. Reject
+placeholders such as `REDWOOD COMMUNITY PLACEHOLDER`; they are not profile codes.
+Group the Redwood recommendation and ask only applicable unanswered questions.
 
-For this attachment, column B identifies the option, H is the sample current
-setting, I is the recommendation, and J is the implementer's final decision.
-Only treat J as intended input when it actually contains an explicit decision
-or value; a status such as "reviewed" does not specify a value. A blank J does
-not inherit H or I as user input. Apply the guided question and review-category
-rules above: one Redwood bundle recommendation, only applicable unanswered
-questions, and no proactive on-demand or ignored-row interview.
+A blank value means no supplied decision, not a clear/reset instruction.
+Zero, N and an explicit clear request are distinct. Clearing requires a
+supported operation and explicit approval. Preserve valid out-of-guided-scope
+codes for a scope decision, rather than labelling them obsolete or submitting
+them silently.
 
-For another workbook, identify its actual intended-value column (for example,
-`Profile Value` in FDD scenario 1.3); do not impose this attachment's column
-positions on it. Keep raw input and mapping separate. A blank cell means no
-supplied value, not an instruction to clear the configured value. A clear or
-reset request needs an explicit decision and a supported provider operation.
-Unknown codes need correction; valid but out-of-guided-scope codes need a scope
-decision, not an invented obsolete classification or silent execution.
-
-Trim surrounding whitespace from identifier cells only after recording the
-raw source and normalization (for example, `FND_LANGUAGE ` in row 39). Do not
-silently normalize a proposed value or path: row 37's illustrative BI path
-contains a trailing period/space and must not be copied into a request. Ask
-for the actual governed folder when required. Unknown codes and conflicts
-need correction, not a fuzzy match or a new profile definition.
+Record raw identifiers before trimming surrounding whitespace, such as
+`FND_LANGUAGE `. Do not silently normalize proposed values or BI paths. Confirm
+the actual governed path if punctuation or whitespace is ambiguous. Unknown
+codes and conflicts require correction, not fuzzy matching or a new definition.
 
 ### On-demand profile options
 
@@ -261,27 +252,26 @@ option requires Oracle Support, and a documented default is not a readback.
 | Targeted playback diagnosis | `ORA_WLF_UPLOAD_PLAYER_LOGS` | Confirm user/content scope, duration and restoration. Do not enable broad logging as a setup default. |
 | Support-directed SCORM tuning | `WLF_SCORM_AUTO_COMMIT`, `WLF_SCORM_COMMIT_INTERVAL_CNT`, `WLF_SCORM_COMMIT_INTERVAL_SEC` | Review documented Y/50/60 defaults, current settings and the Support instruction; no blanket reset. |
 | Analysis timeouts | `ORA_WLF_ANALYSIS_FETCH_TIMEOUT_MINS` | Investigate the symptom and workload before changing the documented 16-minute starting point. |
-| Instructor-led synchronization schedule | `ORA_WLF_DISABLE_AUTO_SYNC_ILT` | Explain that disabling automatic submission requires an agreed scheduled-process plan. Do not change or submit a job just because the FDD lists N. |
+| Instructor-led synchronization schedule | `ORA_WLF_DISABLE_AUTO_SYNC_ILT` | Explain that disabling automatic submission requires an agreed scheduled-process plan. A sample value does not authorize a profile change or job submission. |
 
 This task's `ORA_WLF_ROLLUP_ON_COMPLETION` caution comes from product
 documentation, not an extra workbook review row. Communities is a separate
-release-dependent FDD row; do not substitute it silently for the placeholder.
+release-dependent verification item; do not substitute it silently for a placeholder.
 
 ## Source conflicts that affect decisions
 
 | Evidence | Maintained handling |
 | --- | --- |
-| FDD attendance recommendation varies between Y, Both and Administrator; workbook row 22 also uses Y. | No literal mapping until the current definition confirms supported values and behavior. An undecided answer is Deferred. |
-| FDD has seven Redwood bundle members plus a separate communities entry; workbook has a placeholder. | Keep the seven-option bundle stable; communities requires separate release/definition evidence. |
-| FDD example treats no Outlook as no calendar customization; workbook row 23 focuses on Outlook. | Ask about template customization independently; current product guidance includes ICS. |
-| FDD BQ-05 says keep Y, but the general rule retains current values for "not sure". | Retain current and mark Deferred for uncertainty; a recommendation is not consent. |
-| FDD BQ-02 maps other providers to N but says hide the Teams-specific option when not relevant. | Do not clear a configured value solely because another provider is mentioned. Explain any explicit requested disable and validate its impact. |
-| FDD scenario 1.1 says three changes but its table also changes join timing from 0 to 15. | Compute deltas and counts from validated current/proposed values, never sample narrative counts. |
-| Scenario 1.2 says attendance is undecided but its table places Both in Proposed and Administrator in Action. | Retain the verified current value and action Deferred; do not copy the malformed row. |
-| Scenario 1.3 says Outlook requires customized templates and accepts a workbook language as satisfying the dependency. | Confirm customization separately and validate the actual configured Site value. File input alone cannot establish a satisfied tenant dependency. |
-| Guided-input prose says retain a recommendation when supplied input fails validation. | Keep the recommendation visible as advice; preserve the invalid supplied value and correction needed. Never silently promote the recommendation into an executable replacement. |
-| Profile Triage summary says all already-optimal changes require Support, while detailed rows include business-policy choices. | Use the per-option on-demand rules; Support restrictions apply only to the documented tuning options. |
-| Workbook source values, blank names and overall category totals are incomplete as a live proposal. | Resolve names, levels, applicability and current state; report excluded/invalid rows independently. |
+| A sample supplies Y, Both or Administrator for attendance without value metadata. | No literal mapping until the current definition confirms supported values and behavior. An undecided answer is Deferred. |
+| A source includes a community placeholder or an undocumented additional option. | Keep the seven-option grouping stable; verify additional codes independently. |
+| A source equates no Outlook with no calendar customization. | Ask about customization independently; public guidance includes ICS. |
+| A recommendation conflicts with "not sure" or an unanswered decision. | Retain current and mark Deferred; a recommendation is not consent. |
+| A different virtual provider is selected. | Do not clear a configured advanced-meeting value implicitly. Validate an explicit requested disable and its impact. |
+| A narrative change count disagrees with its rows. | Compute deltas from validated current/proposed values, including an explicit change from zero. |
+| A workbook language is presented as an already satisfied prerequisite. | Validate the actual configured Site value; file input alone is insufficient. |
+| Supplied input fails validation while a recommendation remains available. | Preserve the invalid input and correction needed. Do not silently execute the recommendation instead. |
+| A source calls every operational setting Support-only. | Apply the per-option rules; ordinary business-policy choices remain separate. |
+| Names, applicability or baseline values are unknown. | Resolve them before preparing a live delta; report unverified, excluded and invalid rows separately. |
 
 Validate current provider metadata and applicable feature prerequisites before
 converting a recommendation into an executable value. Release/build remains

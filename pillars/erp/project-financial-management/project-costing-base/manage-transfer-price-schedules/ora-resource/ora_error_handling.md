@@ -26,7 +26,7 @@
 | Gate | What Must Be Shown |
 |---|---|
 | Preview | Exact target and task, create operation, new names, every header/line field, supplied versus defaulted values, excluded scope, preserved state, native package SHA-256 and declared route |
-| Submission | Design approval is separate from core.data-loader's runtime approval. Return ordered Task Hook findings through the same live process; use its in-memory preview and exact previewId approval. Never create, persist or reconstruct approval envelopes, captured payloads or loader plans. Preserve permitted sanitized acceptance identifiers and task-owned preparation references before any separately selected status check; session loss requires fresh validation and approval |
+| Submission | Design approval is separate from core.data-loader's runtime approval. Return ordered Task Hook findings through the installed Loader workflow for its exact final upload artifact, then use its prescribed preview and single artifact-specific approval. Let the Loader persist and verify its immutable artifact and preflight/Task Hook envelopes; do not create substitute approval evidence or require a retained process. Missing or changed protected artifacts or target/Run Book context require fresh validation and approval. Preserve permitted sanitized acceptance identifiers and task-owned preparation references before any separately selected status check |
 | Completion | Terminal status, actual localized diagnostics, every business identity and independent readback, baseline preservation and next action; accepted request or loaded-row count alone is not verified completion |
 
 ## Refusal Rules

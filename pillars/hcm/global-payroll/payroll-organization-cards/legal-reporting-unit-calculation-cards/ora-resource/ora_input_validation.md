@@ -126,4 +126,4 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| LRUC.VALIDATE | decision | 2 | validate_input | valid->LRUC.DEPENDENCY;invalid->LRUC.DONE_BLOCKED | LRUC.COLLECT | stop | After request collection |
+| LRUC.VALIDATE | decision | 4 | validate_input | valid->LRUC.DEPENDENCY;invalid->LRUC.DONE_BLOCKED | LRUC.COLLECT | stop | After request collection |

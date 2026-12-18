@@ -1,0 +1,207 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJO_MANAGE_SPREAD_CURVES",
+      "task_name": "Manage Spread Curves",
+      "start_node": "SC.INPUT",
+      "nodes": [
+        {
+          "id": "SC.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "SC.LOOKUPS",
+            "invalid": "SC.ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Task Hook evaluation of the exact Core-prepared immutable ZIP and verified SHA256; not initial collection/preparation",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SC.LOOKUPS",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "SC.DEPENDENCIES",
+            "unresolved": "SC.ISSUES"
+          },
+          "prerequisites": [
+            "SC.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Task Hook evaluation before preview: evaluate applicable evidence against the final immutable ZIP; record nonapplicable translation and unchanged-scale checks without invoking their readers",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SC.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "SC.DEFAULTS",
+            "blocked": "SC.ISSUES"
+          },
+          "prerequisites": [
+            "SC.LOOKUPS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Task Hook evaluation of the final ZIP before preview: verify evidence obtained through preparation/acquisition",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SC.DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "SC.DESIGN",
+            "invalid": "SC.ISSUES"
+          },
+          "prerequisites": [
+            "SC.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Task Hook evaluation before preview: verify values already prepared in the final ZIP; do not mutate its bytes",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 24
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SC.DESIGN",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "accepted": "SC.HANDOFF",
+            "blocked": "SC.ISSUES"
+          },
+          "prerequisites": [
+            "SC.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Task Hook evaluation before preview after final-archive, reference and default verification",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 55
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SC.HANDOFF",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "handoff": "SC.DONE",
+            "blocked": "SC.ISSUES"
+          },
+          "prerequisites": [
+            "SC.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Task Hook evaluation after prior rules passed with qualified evidence and task binding; pass evaluated ordered ruleResults and finalData.archiveSha256 to build-data-load-preview, then owning approval/archive verification",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 61
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SC.DONE",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "SC.HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return evaluated ordered ruleResults and final archive digest to public Task Hook preview creation; no write or business PASS implied",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 62
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SC.ISSUES",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Evaluated Task Hook runtime failure; collection and acquisition pending actions use their declared earlier phases",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 63
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

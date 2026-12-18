@@ -2,6 +2,12 @@
 
 Source: developer-provided EventAction-HDL.md, Error Responses and Troubleshooting, Validation Checklist, and Limitations. Diagnostic actions below do not supply literal Oracle error codes.
 
+## Minimum Release Error Situations
+
+| Situation | What Should Happen |
+|---|---|
+| Verified target release is below 11.13.27.01.0, or release verification is missing, invalid, or failed | Return EA.RELEASE_BLOCKED. For a verified lower release, classify as input_validation and report status unavailable with detected and required versions. Unknown or invalid evidence returns status blocked with input_validation; classify retrieval failures under their actual auth/authz, transport/environment, Fusion API, or timeout failure class. Stop before task-specific reads, metadata, sample generation, export, validation, preparation, preview, approval, or import; no waiver or alternate route may bypass eligibility. |
+
 ## Error Situations
 
 | Situation | What Should Happen |
@@ -51,6 +57,7 @@ Source: developer-provided EventAction-HDL.md, Error Responses and Troubleshooti
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
+| EA.RELEASE_BLOCKED | terminal | 120 | terminal | none | none | stop | Release eligibility failed; disclose unavailable with detected and required versions for a lower release, or blocked with the actual failure class for missing, invalid, or failed verification; no task-specific operation is authorized |
 | EA.EXECUTION_GATE | decision | 90 | execution_gate | ready->EA.RETURN_READY;blocked->EA.RETURN_ISSUES | EA.ENFORCE_DESIGN | stop | Check current target metadata, confirmed lookups, registered Event Action business object, exact immutable HDL artifact, approved core data-loader execution contract, and approval; writable route details are TBD |
 | EA.RETURN_READY | terminal | 100 | terminal | none | EA.EXECUTION_GATE | stop | Return validated readiness only; no Fusion mutation is performed by this registry |
 | EA.RETURN_ISSUES | terminal | 110 | terminal | none | none | stop | Return missing or failed validation, lookup, design, or execution-gate evidence |

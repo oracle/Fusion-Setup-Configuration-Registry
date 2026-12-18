@@ -5,25 +5,52 @@
     {
       "task_code": "ORA_HWM_MANAGE_TIME_DEVICE_EXPORT_DATA",
       "task_name": "Time Device Export Data",
-      "start_node": "TDEDEXPORT_VALIDATE_INPUT",
+      "start_node": "TDEDEXPORT_FEATURE_AVAILABILITY",
       "nodes": [
+        {
+          "id": "TDEDEXPORT_FEATURE_AVAILABILITY",
+          "node_type": "decision",
+          "sequence": 5,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "enabled": "TDEDEXPORT_VALIDATE_INPUT",
+            "not_enabled": "TDEDEXPORT_FEATURE_BLOCKED",
+            "unavailable": "TDEDEXPORT_FEATURE_BLOCKED",
+            "failed": "TDEDEXPORT_FEATURE_BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every request before definition search, usage lookup, validation, preview, approval, or provider handoff; run verify_time_profile_feature_enabled",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 96
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
         {
           "id": "TDEDEXPORT_VALIDATE_INPUT",
           "node_type": "step",
-          "sequence": 1,
+          "sequence": 10,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
             "valid": "TDEDEXPORT_SEARCH_EXPORT_DATA",
             "invalid": "TDEDEXPORT_INPUT_BLOCKED"
           },
-          "prerequisites": [],
+          "prerequisites": [
+            "TDEDEXPORT_FEATURE_AVAILABILITY"
+          ],
           "on_failure": "stop",
-          "applies_when": "Always",
+          "applies_when": "Search, read-only reuse, Create, or Update; Search and reuse require supported criteria only; Create and Update require an explicitly provided or confirmed Start Date and validate supplied period and batch values as positive whole numbers; supplied business flags must satisfy the true/false Boolean Value Contract",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 80
+            "line": 142
           },
           "readiness": {
             "status": "ready",
@@ -32,27 +59,111 @@
         },
         {
           "id": "TDEDEXPORT_SEARCH_EXPORT_DATA",
-          "node_type": "step",
-          "sequence": 2,
+          "node_type": "decision",
+          "sequence": 20,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
-            "selected": "TDEDEXPORT_APPLY_DEFAULTS",
-            "ready_for_create": "TDEDEXPORT_APPLY_DEFAULTS",
-            "multiple_matches": "TDEDEXPORT_SEARCH_MULTIPLE_MATCHES",
-            "no_matches": "TDEDEXPORT_SEARCH_NO_MATCHES",
-            "awaiting_create_choice": "TDEDEXPORT_AWAIT_DUPLICATE_CHOICE",
-            "blocked": "TDEDEXPORT_SEARCH_BLOCKED"
+            "search-single": "TDEDEXPORT_SEARCH_MATCH",
+            "search-multiple": "TDEDEXPORT_SEARCH_MULTIPLE_MATCHES",
+            "search-none": "TDEDEXPORT_SEARCH_NO_MATCHES",
+            "update-single": "TDEDEXPORT_CHECK_TIME_PROFILE_USAGE",
+            "update-multiple": "TDEDEXPORT_SEARCH_MULTIPLE_MATCHES",
+            "update-none": "TDEDEXPORT_SEARCH_NO_MATCHES",
+            "create-match": "TDEDEXPORT_AWAIT_DUPLICATE_CHOICE",
+            "create-none": "TDEDEXPORT_PREPARATION_GATE",
+            "create-new-confirmed": "TDEDEXPORT_PREPARATION_GATE",
+            "create-use-existing": "TDEDEXPORT_SEARCH_MATCH",
+            "unresolved": "TDEDEXPORT_SEARCH_BLOCKED"
           },
           "prerequisites": [
             "TDEDEXPORT_VALIDATE_INPUT"
           ],
           "on_failure": "stop",
-          "applies_when": "A criteria search, update, or create duplicate check is prepared",
+          "applies_when": "Search, read-only reuse, Create, or Update; use operation-specific outcomes and return a selected existing definition without mutation for reuse",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 28
+            "line": 97
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TDEDEXPORT_PREPARATION_GATE",
+          "node_type": "decision",
+          "sequence": 22,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "TDEDEXPORT_APPLY_DEFAULTS",
+            "awaiting_choice": "TDEDEXPORT_AWAIT_DUPLICATE_CHOICE",
+            "blocked": "TDEDEXPORT_PREPARATION_BLOCKED"
+          },
+          "prerequisites": [
+            "TDEDEXPORT_SEARCH_EXPORT_DATA"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Create only: complete paginated search and comparison evidence is bound to the current environment and proposed values; all matches or a no-match result have been displayed; any matching create candidate has an explicit create-new choice. Missing evidence blocks populated workbook or create-payload preparation.",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 158
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TDEDEXPORT_CHECK_TIME_PROFILE_USAGE",
+          "node_type": "step",
+          "sequence": 25,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "used": "TDEDEXPORT_CHECK_DEVICE_PROFILE_USAGE",
+            "unused": "TDEDEXPORT_CHECK_DEVICE_PROFILE_USAGE",
+            "not_applicable": "TDEDEXPORT_APPLY_DEFAULTS",
+            "blocked": "TDEDEXPORT_USAGE_BLOCKED"
+          },
+          "prerequisites": [
+            "TDEDEXPORT_SEARCH_EXPORT_DATA"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Update only: execute check_time_device_export_data_time_profile_usage with the selected persisted identity and current date; used or unused requires complete evidence. For read-only or use-existing without Update emit not_applicable.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 98
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TDEDEXPORT_CHECK_DEVICE_PROFILE_USAGE",
+          "node_type": "step",
+          "sequence": 26,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "used": "TDEDEXPORT_APPLY_DEFAULTS",
+            "unused": "TDEDEXPORT_APPLY_DEFAULTS",
+            "blocked": "TDEDEXPORT_USAGE_BLOCKED"
+          },
+          "prerequisites": [
+            "TDEDEXPORT_CHECK_TIME_PROFILE_USAGE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Update only: execute check_time_device_export_data_device_profile_usage with the same identity, environment and effective date; preserve both lookup results for combined usage review.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 99
           },
           "readiness": {
             "status": "ready",
@@ -62,7 +173,7 @@
         {
           "id": "TDEDEXPORT_APPLY_DEFAULTS",
           "node_type": "step",
-          "sequence": 3,
+          "sequence": 30,
           "action_type": "apply_default",
           "execution_route": "local",
           "transitions": {
@@ -74,11 +185,11 @@
             "TDEDEXPORT_SEARCH_EXPORT_DATA"
           ],
           "on_failure": "stop",
-          "applies_when": "A request passed input validation and the required criteria search",
+          "applies_when": "A request passed input validation and the required criteria search; for Create, TDEDEXPORT_PREPARATION_GATE must also have passed",
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 38
+            "line": 39
           },
           "readiness": {
             "status": "ready",
@@ -88,22 +199,48 @@
         {
           "id": "TDEDEXPORT_ENFORCE_SUMMARY",
           "node_type": "step",
-          "sequence": 4,
+          "sequence": 40,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
             "passed": "TDEDEXPORT_PROVIDER_APPROVAL",
+            "update_ready": "TDEDEXPORT_REVIEW_PROFILE_USAGE",
             "blocked": "TDEDEXPORT_SUMMARY_BLOCKED"
           },
           "prerequisites": [
             "TDEDEXPORT_APPLY_DEFAULTS"
           ],
           "on_failure": "stop",
-          "applies_when": "Validation, criteria search, lookup resolution, defaulting or preservation, and Complete Summary generation have completed",
+          "applies_when": "Validation, criteria search, lookup resolution, defaulting or preservation, and Complete Summary generation have completed; emit update_ready for Update only after both usage lookups completed, and passed for Create; enforce canonical true/false business flag values in prepared data and displayed summaries",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 69
+            "line": 156
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TDEDEXPORT_REVIEW_PROFILE_USAGE",
+          "node_type": "decision",
+          "sequence": 45,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "reviewed": "TDEDEXPORT_PROVIDER_APPROVAL",
+            "blocked": "TDEDEXPORT_USAGE_REVIEW_BLOCKED"
+          },
+          "prerequisites": [
+            "TDEDEXPORT_ENFORCE_SUMMARY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Update only: both usage results are complete and the combined typed usage, current and proposed values and shared impact are prepared for display with the final provider preview. reviewed means ready for disclosure and approval handoff, never permission to submit.",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 157
           },
           "readiness": {
             "status": "ready",
@@ -113,7 +250,7 @@
         {
           "id": "TDEDEXPORT_PROVIDER_APPROVAL",
           "node_type": "step",
-          "sequence": 5,
+          "sequence": 50,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -124,11 +261,11 @@
             "TDEDEXPORT_ENFORCE_SUMMARY"
           ],
           "on_failure": "stop",
-          "applies_when": "A valid business-only Complete Summary and Defaults Applied are displayed; provider execution and approval ownership remain unchanged",
+          "applies_when": "A valid business-only Complete Summary and Defaults Applied are displayed; provider execution and approval ownership remain unchanged. For Update require the combined usage review ready for display with the final preview. ready means handoff to the provider-owned approval process only; upload, submission and update still require its later contextual affirmative bound to the displayed review.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 31
+            "line": 67
           },
           "readiness": {
             "status": "ready",
@@ -138,7 +275,7 @@
         {
           "id": "TDEDEXPORT_READY",
           "node_type": "terminal",
-          "sequence": 6,
+          "sequence": 60,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -150,7 +287,29 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 32
+            "line": 68
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TDEDEXPORT_FEATURE_BLOCKED",
+          "node_type": "terminal",
+          "sequence": 65,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TDEDEXPORT_FEATURE_AVAILABILITY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Feature availability is not enabled, unavailable, or failed; return the availability failure guidance without continuing export-definition activity.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 66
           },
           "readiness": {
             "status": "ready",
@@ -160,7 +319,7 @@
         {
           "id": "TDEDEXPORT_INPUT_BLOCKED",
           "node_type": "terminal",
-          "sequence": 7,
+          "sequence": 70,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -172,7 +331,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 33
+            "line": 69
           },
           "readiness": {
             "status": "ready",
@@ -182,7 +341,7 @@
         {
           "id": "TDEDEXPORT_SEARCH_MULTIPLE_MATCHES",
           "node_type": "terminal",
-          "sequence": 8,
+          "sequence": 80,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -194,7 +353,29 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 34
+            "line": 70
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TDEDEXPORT_SEARCH_MATCH",
+          "node_type": "terminal",
+          "sequence": 85,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TDEDEXPORT_SEARCH_EXPORT_DATA"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Search or read-only reuse returns one definition, or Create uses exactly one selected existing candidate. Return the verified existing business values and end preparation without create, update, or provider approval.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 80
           },
           "readiness": {
             "status": "ready",
@@ -204,7 +385,7 @@
         {
           "id": "TDEDEXPORT_SEARCH_NO_MATCHES",
           "node_type": "terminal",
-          "sequence": 9,
+          "sequence": 90,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -216,7 +397,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 35
+            "line": 71
           },
           "readiness": {
             "status": "ready",
@@ -226,7 +407,7 @@
         {
           "id": "TDEDEXPORT_AWAIT_DUPLICATE_CHOICE",
           "node_type": "terminal",
-          "sequence": 10,
+          "sequence": 100,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -238,7 +419,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 36
+            "line": 72
           },
           "readiness": {
             "status": "ready",
@@ -248,7 +429,7 @@
         {
           "id": "TDEDEXPORT_SEARCH_BLOCKED",
           "node_type": "terminal",
-          "sequence": 11,
+          "sequence": 110,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -260,7 +441,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 37
+            "line": 73
           },
           "readiness": {
             "status": "ready",
@@ -270,7 +451,7 @@
         {
           "id": "TDEDEXPORT_DEFAULTS_BLOCKED",
           "node_type": "terminal",
-          "sequence": 12,
+          "sequence": 120,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -282,7 +463,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 38
+            "line": 74
           },
           "readiness": {
             "status": "ready",
@@ -292,7 +473,7 @@
         {
           "id": "TDEDEXPORT_SUMMARY_BLOCKED",
           "node_type": "terminal",
-          "sequence": 13,
+          "sequence": 130,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -304,7 +485,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 39
+            "line": 75
           },
           "readiness": {
             "status": "ready",
@@ -314,7 +495,7 @@
         {
           "id": "TDEDEXPORT_APPROVAL_BLOCKED",
           "node_type": "terminal",
-          "sequence": 14,
+          "sequence": 140,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -326,7 +507,73 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 40
+            "line": 76
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TDEDEXPORT_USAGE_BLOCKED",
+          "node_type": "terminal",
+          "sequence": 150,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TDEDEXPORT_SEARCH_EXPORT_DATA"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Either profile-type lookup failed, is incomplete or cannot verify the selected identity and current effective date; no update is permitted.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 77
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TDEDEXPORT_USAGE_REVIEW_BLOCKED",
+          "node_type": "terminal",
+          "sequence": 160,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TDEDEXPORT_ENFORCE_SUMMARY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Combined profile usage and proposed update disclosure is incomplete; complete the review before provider approval.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 78
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TDEDEXPORT_PREPARATION_BLOCKED",
+          "node_type": "terminal",
+          "sequence": 170,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TDEDEXPORT_PREPARATION_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Required search, disclosure, duplicate choice, or environment/input binding is incomplete; no populated create artifacts may be prepared.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 79
           },
           "readiness": {
             "status": "ready",

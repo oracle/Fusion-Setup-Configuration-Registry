@@ -1,0 +1,322 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "HRT_MANAGE_TALENT_NOTIFICATIONS",
+      "task_name": "Talent Notifications",
+      "start_node": "TRN.INPUT",
+      "nodes": [
+        {
+          "id": "TRN.INPUT",
+          "node_type": "decision",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "guidance": "TRN.GUIDANCE",
+            "valid": "TRN.DEPENDENCIES",
+            "invalid": "TRN.BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Classify request; validate intent and target context.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 28
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TRN.DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 2,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "TRN.INVENTORY",
+            "blocked": "TRN.BLOCKED"
+          },
+          "prerequisites": [
+            "TRN.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Complete mode-specific target/catalog/privilege and export gates.",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 19
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TRN.INVENTORY",
+          "node_type": "decision",
+          "sequence": 3,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "inspection": "TRN.INSPECTED",
+            "implementation": "TRN.DEFAULTS",
+            "continuation": "TRN.READBACK",
+            "blocked": "TRN.BLOCKED"
+          },
+          "prerequisites": [
+            "TRN.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve authoritative HRR identities/states; classify confirmed scope and any continuation result.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 20
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TRN.DEFAULTS",
+          "node_type": "step",
+          "sequence": 4,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "TRN.DESIGN",
+            "invalid": "TRN.BLOCKED"
+          },
+          "prerequisites": [
+            "TRN.INVENTORY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply HRR scope without inventing desired state, target identity or selection.",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 20
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TRN.DESIGN",
+          "node_type": "decision",
+          "sequence": 5,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "changed": "TRN.EXECUTION",
+            "no_change": "TRN.NO_CHANGE",
+            "blocked": "TRN.BLOCKED"
+          },
+          "prerequisites": [
+            "TRN.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Normalize explicit selection and prepare minimal immutable changed-row ZIP; no unsupported edits.",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 37
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TRN.EXECUTION",
+          "node_type": "decision",
+          "sequence": 6,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "completed": "TRN.READBACK",
+            "pending": "TRN.PENDING",
+            "blocked": "TRN.BLOCKED"
+          },
+          "prerequisites": [
+            "TRN.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Invoke selected core.data-loader FSM contract only after its authoritative validation, preview and approval; monitor existing request.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 52
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TRN.READBACK",
+          "node_type": "decision",
+          "sequence": 7,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "TRN.VERIFIED",
+            "pending": "TRN.PENDING",
+            "failed": "TRN.BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Only successful recorded import reaches approved fresh export verification; a still-running existing request returns pending without export or resubmission.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 21
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TRN.GUIDANCE",
+          "node_type": "terminal",
+          "sequence": 8,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TRN.INPUT"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Guidance-only request; no external calls.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 53
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TRN.INSPECTED",
+          "node_type": "terminal",
+          "sequence": 9,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TRN.INVENTORY"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Report inspected HRR current state, no import.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 54
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TRN.NO_CHANGE",
+          "node_type": "terminal",
+          "sequence": 10,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TRN.DESIGN"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Explicit selection already matches current state or contains no changes; no import.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 55
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TRN.PENDING",
+          "node_type": "terminal",
+          "sequence": 11,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "continue",
+          "applies_when": "Existing request not yet verified; persist pending_readback and status-check path.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 56
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TRN.VERIFIED",
+          "node_type": "terminal",
+          "sequence": 12,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TRN.READBACK"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Successful import plus independent same-key fresh-export verification.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 57
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TRN.BLOCKED",
+          "node_type": "terminal",
+          "sequence": 13,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "continue",
+          "applies_when": "Preserve classified failure/blocker and next action.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 58
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

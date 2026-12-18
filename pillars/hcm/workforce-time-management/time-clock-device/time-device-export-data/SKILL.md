@@ -19,7 +19,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "HCM workforce time management pillar team"
-version: "0.1.0"
+version: "0.1.3"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -90,6 +90,10 @@ required_privileges: []
 
 # Time Device Export Data Setup Task Guidance
 
+## Mandatory Restriction Gate
+
+Before task processing, read [Mandatory Restrictions](ora-resource/ora_design_enforcement.md) and its Restriction Sources. Apply that pre-execution gate to every requested update, field clear and deletion, including direct invocation, prepared-artifact handoff and resumed work. Recheck before preparation and execution when intent, target or evidence changes. Keep the existing graph, release-first order, declared evidence reads and provider approval ownership; passing this gate grants no additional operation or route. Follow its blocked-request disclosure without silently omitting any requested change.
+
 ## Purpose
 
 Provides task-specific setup planning, routing, export, import, and validation guidance for `Time Device Export Data` under `Time Clock Device`.
@@ -131,6 +135,50 @@ Use this workflow when `dataloader_import_mode: "REST"` and a Fusion Data Loader
 5. Use the generated editable workbook as the starting point for the later Data Loader preparation and approval workflow.
 
 ## Usage
+
+### Boolean values
+
+Use `true`/`false` for the five export-selection business flags in prepared data
+and user-facing summaries. Use native Booleans in JSON and lowercase text in
+plain-text workbook/loader cells; omitted optional flags remain omitted. Follow
+[the Boolean Value Contract](ora-resource/ora_input_validation.md#boolean-value-contract)
+and cancel/revalidate any pending load whose captured values use an older
+representation.
+
+### Populated create preparation gate
+
+For Create or Update, follow the creation intake and required Start
+Date rules in [input validation](ora-resource/ora_input_validation.md). A valid
+Name and explicit Start Date are required; period and batch values must be
+positive whole numbers. Never infer a Start Date.
+
+Before generating a populated workbook or preparing a create payload, complete
+the preparation gate in
+[design enforcement](ora-resource/ora_design_enforcement.md#populated-create-preparation-gate).
+The full paginated duplicate check follows
+[reference lookups](ora-resource/ora_reference_lookups.md): exact Name, partial
+Name, then every supplied non-Name business attribute together. Display all
+matches and obtain the user's use-existing/create-new choice before continuing.
+Do not treat sample-generation intent as that duplicate choice.
+
+Resolve this task's rule plan and follow its declared transitions. The
+`create-none` and `create-new-confirmed` search outcomes must pass
+`TDEDEXPORT_PREPARATION_GATE` before
+defaulting, populated workbook generation, or provider handoff. Missing search
+evidence, incomplete pagination, undisclosed matches, or a pending duplicate
+choice stop preparation. An unpopulated schema template does not satisfy this
+gate. Revalidate and repeat the search if proposed values or environment change.
+
+Use the same reuse/create decision pattern as Time Device Event Mappings:
+`create-match` pauses for a duplicate choice; `create-use-existing` returns one
+verified definition and ends the create path; `create-new-confirmed` continues
+new-record preparation. Search-only and read-only reuse do not require create
+fields or trigger an update. See
+[operation-specific outcomes](ora-resource/ora_reference_lookups.md#search-reuse-and-create-outcomes).
+
+This is a rules-and-guidance workflow gate within Workforce Time Management.
+It adds no executable scripts and changes no shared core service. The selected
+Data Loader provider still owns subsequent validation and live-load approval.
 
 Use this skill when planning, sequencing, exporting, importing, or validating setup data for `Time Device Export Data` under `Time Clock Device`.
 

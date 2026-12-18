@@ -1,7 +1,7 @@
 ---
 skill_id: "hcm.hcm-tool.profile-management-content-library-configuration.instance-qualifiers"
 name: "Instance Qualifiers Setup Task Guidance"
-description: "Captures supplied Instance Qualifiers configuration from direct values, a blank requirements template, or a readable existing file; preserves complete-set provenance, exact duplicate reporting, and supported V1 FSM boundaries."
+description: "Captures supplied Instance Qualifiers configuration from direct values, a blank requirements template, or a readable existing file; routes supplied native task sources through Core sessions and server validation; generated configuration preserves complete-set provenance, exact duplicate reporting, and supported V1 FSM boundaries."
 layer: "pillar"
 pillar: "HCM"
 offering: "HCM Tool"
@@ -19,8 +19,9 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "HCM hcm tool pillar team"
-version: "0.5.3"
+version: "0.5.8"
 inputs:
+  - "native_source_file"
   - "supplied_configuration_objects_and_values"
   - "direct_values_blank_template_or_readable_existing_file"
   - "source_provenance_and_confirmed_mappings"
@@ -109,6 +110,7 @@ applicability:
   fusion_releases:
     - "Current Oracle Fusion Cloud release"
 side_effects:
+  - "May perform audited pillar-local Run Book recovery by binding a verified existing Run Book as active, or restore pending after not-sent evidence or explicit single-retry consent; the helper makes no Fusion calls."
   - "May create local review-only proposal, validation, and traceability artifacts."
   - "May request a routed read-only standalone task export only to diagnose provider capability."
   - "May hand off a read-only Profile Types export request to the owning skill for exact current evidence."
@@ -117,6 +119,60 @@ required_privileges:
 ---
 
 # Instance Qualifiers Setup Task Guidance
+
+## Proxy and Run Book recovery
+
+For proxy/TLS failures or a failed initial Run Book creation, apply
+[the pillar recovery route](../../profile-types-and-content-section-configuration/references/proxy-and-runbook-recovery.md). Use bounded process-scoped proxy exclusions
+with TLS verification enabled. Retrieve known Run Book IDs directly and reconcile
+Core search, task-plan and FA UI evidence before another POST. Empty search results
+do not prove absence; positive candidate evidence prevents creation. Bind a fully
+verified existing Run Book as active through the audited helper. A confirmed
+request-not-sent case or one explicitly authorized uncertain retry can permit
+pending-state repair. Core owns login, creation and execution gates.
+
+## Preparation and advisory evidence
+
+Apply [preparation and advisory policy](../../profile-types-and-content-section-configuration/references/preparation-and-advisory-policy.md) for optional
+evidence, template reuse, local package construction, ordering fallback and
+explicit selection of independent supported tasks. Only the normal executor
+preview authorizes submission; local preparation needs no extra approval prompt.
+
+## One approval for the complete workflow
+
+Apply the [Profile workflow approval policy](../../profile-types-and-content-section-configuration/references/workflow-approval.md).
+One approval of the validated creation/import workflow and its declared
+conditional ESS steps covers the complete execution. This skill-level exception
+supersedes the repository's additional per-ESS approval prompt for this scoped
+workflow. Carry the same approval into each Core ESS handoff without asking
+again. Preserve Core validation, exact target/payload binding and retry rules.
+
+## Automatic monitoring after submission
+
+After an accepted configuration import or data-load submission, automatically
+check the same request every 30 seconds for up to 1800 seconds through the
+existing Core status helper. Announce the interval, limit and that the user can
+say “stop”; do not ask them to trigger the first poll. Honor explicit
+submission-only or stop instructions. Read [status continuation](../../profile-types-and-content-section-configuration/references/status-continuation.md)
+for timing, terminal results, diagnostics and timeout handling. This pillar
+orchestrates separate status calls; Core submission remains unchanged. This
+policy grants no retry, new submission, export or additional readback permission.
+
+## FSM existing-record policy
+
+For FSM setup imports, apply [existing records and import results](../../profile-types-and-content-section-configuration/references/fsm-existing-record-policy.md)
+before pre-import checks and when reporting the result. Do not export solely for
+duplicate detection. Efficient REST duplicate checks are advisory; failures or
+existing records do not block the ZIP. Offer continuing with the ZIP or optional
+removal in the normal preview, explaining possible unchanged or updated records.
+This supersedes older duplicate-only stop/zero-match/export requirements below
+and in task resources. Preserve required payload identities and provider checks;
+HDL and direct REST writes retain their own semantics.
+
+
+## Supplied Native Data Loader Sources
+
+User-supplied loader-ready files use the [shared native-source route](../../profile-management-data-load-migration-and-maintenance/references/native-server-source-route.md) and SOURCE_MODE/native_source. Generated/guided configuration, package construction and controlled certification retain existing design, dependency and preservation checks; never relabel a failed generated candidate as native. Native sources use Core validation/approval and automatic 30-second monitoring for up to 1800 seconds with user stop.
 
 ## Purpose
 
@@ -244,7 +300,7 @@ and comparison semantics only; they do not authorize persistence.
 1. Parent [supplied-configuration contract](../business-intent-contract.md).
 2. Parent [setup-guidance and blank-template contract](../references/setup-guidance-template-contract.md) when guidance or a blank intake artifact is requested.
 3. Parent [environment preflight contract](../references/environment-preflight-contract.md) for any Fusion-touching phase.
-4. [Task-node execution guide](../references/task-node-execution.md).
+4. [Task-node execution guide](../../../../../core/data-loader/references/task-rule-registry-execution.md).
 5. [Compiled registry](ora-resource/ora_rule_registry.json).
 6. [Input validation](ora-resource/ora_input_validation.md).
 7. [Dependency readiness](ora-resource/ora_dependency_readiness.md).

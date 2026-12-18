@@ -83,7 +83,7 @@ applicability:
   countries:
     - "All"
   fusion_releases:
-    - "Current Oracle Fusion Cloud release"
+    - "11.13.27.01.0 or later"
 side_effects: []
 required_privileges: []
 ---
@@ -108,6 +108,23 @@ Provides task-specific setup planning, routing, export, import, and validation g
 - csv_export_import_supported_flag: `Y`
 - source_catalog: `knowledge/setup-task-catalog/effective/setupTasksAll.json`
 
+## Minimum Release Availability
+
+This task requires the exact target environment's current release to be
+**11.13.27.01.0 or later**, inclusive. Before every task-specific operation,
+including table and reference reads, metadata requests, sample generation,
+export, validation, preparation, preview, or import, execute UDT.LOOKUP_RELEASE
+and UDT.CHECK_RELEASE from the compiled ora-resource graph. The lookup contract
+is owned by ora-resource/ora_reference_lookups.md; eligibility policy is owned
+by ora-resource/ora_design_enforcement.md.
+
+A lower release makes the task unavailable. Missing, invalid, or failed release
+verification blocks execution. Both paths stop at UDT.RETURN_ISSUES; no waiver,
+alternate route, or registry-readiness override may bypass eligibility.
+Informational help may explain availability without executing the task. This
+controls FSCR task availability and does not change Fusion server-side API
+permissions.
+
 ## Usage
 
 Use this skill when planning, sequencing, exporting, importing, or validating setup data for `User-Defined Tables` under `Payroll Tools`.
@@ -125,6 +142,8 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 
 `CSVExportImportSupportedFlag` is `Y` for this task, so route task setup data work through the relevant skills:
 
+First pass the Minimum Release Availability gate for the exact target environment.
+
 1. Export setup task data with `shared.setup-export.task-level-export`.
 2. Validate setup task data with `shared.validation.setup-data-validator`.
 3. Validate reference data with `shared.validation.reference-data-validator`.
@@ -137,6 +156,10 @@ Use this task metadata when invoking those skills:
 - Setup task name: `User-Defined Tables`
 - Setup task code: `PAY_MANAGE_USER-DEFINED_TABLES`
 
+
+## Source-System Values
+
+Never request, populate, modify, default, derive, generate, or copy `SourceSystemOwner` or `SourceSystemId` values. Both DAT header attributes are optional: either, both, or neither may be present. Keep editable cells blank when present and pass empty values for any included DAT columns. Missing columns or blank values must not block HDL generation or trigger a prompt. Reject supplied nonblank values without requesting replacements. Apply this to `UserDefinedTable`, `UserDefinedTableColumn`, `UserDefinedTableRow`, and `UserDefinedTableColumnInstance` within their supported operation contracts. Use supported business keys or freshly validated identifiers, never source-key-qualified parent references. Do not copy existing Fusion source keys into the DAT or separately modify them. Follow [Blank Source-System Values Policy](ora-resource/ora_input_validation.md#blank-source-system-values-policy).
 
 ## Inputs
 

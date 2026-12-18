@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "workflowName": "FinApInvoiceExceptions",
+  "files": [
+    {
+      "path": "enablement.md",
+      "sha256": "d69c67b4705e4fce8d951d888fed5125f680f05529f960945071e16095b15628",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-enterprise-context.md",
+      "sha256": "9cb49940c052b8a72a64df7e5808eb2dfb0db350957b737e1f500020d1689c81",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "flexfields/dff.md",
+      "sha256": "da6c518ee93554e7f3b6645e50aa89608cbbe63c37723294b18ef67729d356cf",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "flexfields/kff.md",
+      "sha256": "4103f28ddee143c23066980ec9e3f8d4a81889ec9d6978f8ca80466562434691",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/associations.md",
+      "sha256": "a86d91fad3d657710b41cf7e27fb49a3c68560f41c9dc60555c5cf54fc9d0604",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/attributes/src-invoice-header.md",
+      "sha256": "3273a1f1b25d52aaf195a58fdeeec4154e2155a98a32d9e251e7dc0e12350e31",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/attributes/src-invoice-interface-header.md",
+      "sha256": "aad0d1b0058c48a95bacdda4157736a71e2749febd7d82088bea945d577e8282",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/attributes/src-invoice-interface-line.md",
+      "sha256": "c99d545f113b8c1448dbfa9e6617b584a430d763177dd21755458d755d458df9",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/attributes/src-invoice-interface-rejection.md",
+      "sha256": "f5b1285a633699e1218d442aa967336d6fa2ee51d885ffdd6bf86f4120fa9451",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/attributes/src-invoice-line.md",
+      "sha256": "8840e934af30f8cd8b304d63ee509a58c18d7424a95f53486125bdd3d6691090",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/attributes/src-invoices-holds.md",
+      "sha256": "b89b18fb527adb2a6d3ca783033495b6ac8c24bffd4312adff727a7014235aab",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/objects.md",
+      "sha256": "a46e740307fb301595ec7c4da3a9edb4bfc4e3959d998c77a87859d73fea3c5d",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "template-contract.md",
+      "sha256": "3511def3907e8f45d2b105001180e795c373177be98e2202a74d9aacce08006e",
+      "authority": "Navigation and inspection evidence only; not runtime certification"
+    },
+    {
+      "path": "seeded-templates/QueueManagementRulesTemplate.xlsm",
+      "sha256": "5422cd99e66472da71b8036677bd0a18e3014752e9f7c13afa551b9de2f6d584",
+      "authority": "Bundled derivative with unresolved printer-driver data removed. Pre-cleanup workbook SHA-256 15ac7d523872e86b8a2d40739628953d415787397cdddbdfa8612ea6d6e0f8cc. Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "test-cases/acceptance-cases.md",
+      "sha256": "327e393a79b6f4b33f2801aed66fe8eecc73eb136905ba68e1e28eef5075b45b",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "policy-interpretation.md",
+      "sha256": "bc086926d067afd6aaf822dfedaf689ea7abff033d008c3540aaecb2782bd5b7",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "workflow-exceptions.md",
+      "sha256": "54ba92e137b6f850ccb5da9c8ea12a944d4906a7c451072d5735313f8c1cba8c",
+      "authority": "Navigation and inspection evidence only; not runtime certification"
+    }
+  ],
+  "pathBase": "workflow-directory"
+}

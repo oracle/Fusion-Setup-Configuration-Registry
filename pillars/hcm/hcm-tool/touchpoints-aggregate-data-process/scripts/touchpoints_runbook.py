@@ -13,6 +13,8 @@ from pathlib import Path
 from touchpoints_workflow import CONTEXT, evaluate, text, timestamp
 from touchpoints_task_plan import execution_checkpoints, dependent_tasks
 from touchpoints_feedback_profiles import KEY as FEEDBACK_PROFILES
+from touchpoints_pulse_surveys import QUESTIONNAIRE
+from touchpoints_enablement import KEY as ENABLEMENT
 
 
 KEYS = ("profiles", "checkins", "feedback", "surveys", "nudges", "readiness", "full", "daily")
@@ -83,7 +85,7 @@ def build(state, snapshot=None):
     """
     plan = evaluate(state)
     requirements = state.get("task_requirements", {})
-    allowed = set(KEYS) | set(dependent_tasks(state)) | {FEEDBACK_PROFILES}
+    allowed = set(KEYS) | set(dependent_tasks(state)) | {FEEDBACK_PROFILES, QUESTIONNAIRE, ENABLEMENT}
     if not isinstance(requirements, dict) or set(requirements) - allowed:
         raise ValueError("task_requirements must use selected baseline or owner prerequisite keys")
     runbook = state.get("runbook", {})
@@ -114,7 +116,12 @@ def build(state, snapshot=None):
         key = row["key"]
         if key == FEEDBACK_PROFILES and key in requirements:
             raise ValueError("Mandatory Feedback profile requirements cannot be overridden")
-        row["requirements"] = requirements.get(key, row.get("requirements", {}))
+        if key == QUESTIONNAIRE and key in requirements:
+            raise ValueError("Automatic survey questionnaire requirements cannot be overridden")
+        if key == ENABLEMENT and key in requirements:
+            raise ValueError("Automatic Touchpoints enablement requirements cannot be overridden")
+        if key != "surveys" or "requirements" not in row:
+            row["requirements"] = requirements.get(key, row.get("requirements", {}))
         binding = bindings.get(key)
         row["runbook_binding_status"] = "missing"
         if binding is None:

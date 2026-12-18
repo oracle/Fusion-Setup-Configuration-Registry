@@ -1,41 +1,50 @@
 # Service Types Reference Lookups
 
-## Native FSM reference authority
-
-For FSM use the selected project's fresh, terminal-successful exact-task data
-export through shared.setup-export.task-level-export. Resolve the fixed parent
-and exact codes from that complete original; compare Meaning uniqueness as
-well as code before preparation. Never infer absence from a failed export.
-Use the task-owned inspector/receipts to bind task, target, schema, run and
-hashes; independently verify the actual export workflow and current state.
-No external business references exist in this lookup contract. Fixed parent
-joins are derived from task scope, never copied from manual comparison data.
-Post-import verification requires another independent original native export.
-REST resolver tables below apply only to the REST route.
-
 ## Live Lookups
 
 | Resolver | Runs When | Source Values | Request Path or URL | Requested Fields | Match Rule | Values to Fill | If No Match or Many Matches |
 |---|---|---|---|---|---|---|---|
-| resolve_service_type_parent | Supported create/review after owning capability preflight | Fixed PJF_SERVICE_TYPE | GET /fscmRestApi/resources/11.13.18.05/standardLookups/PJF_SERVICE_TYPE | LookupType, Meaning, Description, CustomizationLevel, RestAccessSecured, links | Exact parent and extensible CustomizationLevel E; successful authenticated read; current identity has selected-operation privilege | Parent identity, access and canonical link | Missing, wrong type, auth failure or ambiguous response blocks changes; never create parent |
-| find_service_type_codes | Create or code/list review; also pre-submit and verification | Resolved parent; exact requested LookupCode set if supplied | GET /fscmRestApi/resources/11.13.18.05/standardLookups/PJF_SERVICE_TYPE/child/lookupCodes; follow returned next-page links through the same trusted core client until complete | LookupCode, Meaning, Description, EnabledFlag, StartDateActive, EndDateActive, DisplaySequence, links | Exact case-sensitive code match after complete pagination; complete collection for list review; reject duplicate exact identities | Per-code current row or confirmed absence; full-list completeness; canonical child links | Zero matches confirms absence only; REST mutation is retired; one permits comparison/review; multiple matches or incomplete/failed pagination blocks; never equate 401/403/404 collection failure with absence |
+| resolve_service_type_lookup | Before preview and independent readback | Selected authenticated Fusion target and fixed lookup type PJF_SERVICE_TYPE | Apps Common Standard Lookups GET /fscmRestApi/resources/11.13.18.05/standardLookups/PJF_SERVICE_TYPE | LookupType, Meaning, Description, CustomizationLevel, ModuleId, RestAccessSecured | Require exact lookup type with CustomizationLevel E. Capture protected controls and distinguish a missing field from null | Exact parent and preservation baseline | Hold on a missing, inaccessible, ambiguous or nonextensible parent |
+| read_service_type_codes | All code operations | Resolved parent, exact requested codes and Meanings | Apps Common Standard Lookups GET /fscmRestApi/resources/11.13.18.05/standardLookups/PJF_SERVICE_TYPE/child/lookupCodes. Read every page. Expand lookupsDFF when DFF is requested or needed for preservation. Use returned item self links for independent GETs | Exact code, Meaning, Description, EnabledFlag, StartDateActive, EndDateActive, DisplaySequence, Tag, returned item links and applicable lookupsDFF children | Match exact case-sensitive code under the selected parent. Compare complete collection and exact item evidence. Resolve one complete matching DFF child for an existing DFF target | Full code index, verified business values, remaining pages and safe returned links in runtime memory | Incomplete pages, ambiguous identities and mismatched evidence stop planning. Absence in a complete collection can support a create |
+| read_service_type_item | Standalone read of one saved service type code after the complete collection is resolved | Exact saved LookupCode and returned self link from read_service_type_codes | Apps Common Standard Lookups GET of the exact returned item. Apply the documented code item read steps below | LookupCode and standard code fields | Require the exact saved code under the fixed parent and any returned LookupType to match. A 404 from a returned link that double-encodes spaces or apostrophes in the exact code permits one read against the singly encoded item path | Verified base lookup-code fields. Keep the selected GET path in runtime memory | Stop on a missing or ambiguous code, unsafe link, differing item identity, or failed fallback |
+| read_service_type_dff_metadata | Any absent code or explicit DFF intent; refresh before each base POST and before the DFF continuation | Selected target and applicable requested, saved or deployed default context | Apps Common Standard Lookups GET /fscmRestApi/resources/11.13.18.05/standardLookups/describe. Resolve children.lookupCodes.children.lookupsDFF once for the initial batch. Follow the returned context describes and paginated context list for applicable contexts | API names, titles, writable flags, mandatory and FND_ACFF_IsRequired, concrete defaults, deployed types and lengths, value-set contract, enabled context codes | Resolve each requested field uniquely. Bind the metadata to the target and capture time. For each applicable context verify the exact enabled code and matching context describe | Applicable default and context describes, list of enabled contexts and explicit field mapping | Hold on missing, ambiguous, unsupported or incomplete deployed metadata. Preserve requested DFF intent |
 
 ## Lookup Execution Rules
 
 | Situation | What Happens |
 |---|---|
-| PJFST.PARENT | Invoke resolve_service_type_parent only |
-| PJFST.CODES | Invoke find_service_type_codes only; reuse one complete collection read for the request's codes |
-| Pagination | Follow trusted same-origin next links; repeated links, hasMore without a usable continuation, failed pages or incomplete results select failure; never infer absence from first page |
-| Specific review absent | Return a verified not-found result without proposing an implicit create |
-| Exact identifiers | Preserve case and punctuation; URL-encode resource identifiers, never interpolate untrusted text into query syntax |
-| Read failures | Stop; follow selected core bounded auth/transport handling, no alternate route |
-| Verification | Independently read complete current collection and exact-match each submitted code; compare submitted fields, distinguish an unknown outcome from absence |
-| Evidence | Keep sanitized identity, match count, completeness and values needed for comparison; never persist credentials or opaque links in customer-facing logs |
+| Route and evidence | Apps Common Lookups owns preflight and selects the shared client. Use REST-Framework-Version 9 for this Standard Lookup and DFF workflow and record the selected version with evidence. Apply the owning client policy if the configured target requires discovery. Bind reads to the selected environment, project, task and capture time |
+| Complete state | Page until hasMore=false. Treat empty nonterminal pages, repeated pages and duplicate identities as incomplete. Include explicit null fields in evidence when needed for comparison |
+| Returned links | Accept an exact returned self link on the configured HTTPS origin after checking resource and item identity. Follow the code read to the DFF child. Never guess a child key. Keep opaque URLs and ETags in runtime memory |
+| Reconciliation | Recheck state before each write. Compare independent item reads and the refreshed collection against requested changes and protected business values, including omitted fields and prior rows. Normalize saved dates and sequence only for comparison |
+| Parent-only operation | A lookup type text update requires the exact parent before preview and after PATCH. The planner only needs the parent. Read the code collection independently for preservation during live acceptance |
+
+## Code item read
+
+1. Bind the active Service Types task, configured HTTPS origin and complete lookup
+   snapshot. Run `scripts/plan_request.py --read-code '<exact saved code>'
+   --project-id <project> --environment <environment> --target-origin <origin>
+   --snapshot -`. Pass the snapshot as JSON on standard input. Use the planner's
+   `read_operation` through Apps Common Standard Lookups and the shared REST client.
+2. On HTTP 404 from the returned GET, add `failed_returned_get` to the same
+   snapshot with `method`, `endpoint` and numeric `http_status`. The planner
+   permits one fallback only when the returned item path matches the exact code
+   with double-encoded spaces (`%2520`), double-encoded apostrophes (`%2527`),
+   or both. It proposes the fixed lookup code collection path with the exact
+   code encoded once, including any leading or trailing spaces. Stop if the
+   fallback fails.
+3. Pass an HTTP 200 result back as `item_readback` with `method`, `endpoint`,
+   numeric `http_status` and the returned `item`. Retain `failed_returned_get`
+   for verification of a fallback response. Return the standard fields only
+   after `ITEM_READ_VERIFIED` and reuse the actually used GET path for this
+   read if Fusion repeats the double-encoded link. Persist sanitized status and
+   fields. Treat this evidence as read-only and retain the write workflows'
+   independent item and approval requirements.
 
 ## Task Nodes
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| PJFST.PARENT | step | 40 | reference_lookup | matched->PJFST.CODES;failure->PJFST.FAILED | PJFST.DEFAULTS | stop | Supported create/review; resolve_service_type_parent |
-| PJFST.CODES | step | 50 | reference_lookup | resolved->PJFST.DESIGN;failure->PJFST.FAILED | PJFST.PARENT | stop | Supported create/review; find_service_type_codes |
+| PJFST.PARENT | step | 30 | reference_lookup | resolved->PJFST.CODES;issues->PJFST.BLOCKED | PJFST.ROUTE | stop | Resolve the extant Standard Lookup using resolve_service_type_lookup |
+| PJFST.CODES | step | 40 | reference_lookup | resolved->PJFST.DFF;read_verified->PJFST.READ_VERIFIED;not_applicable->PJFST.DFF;issues->PJFST.BLOCKED | PJFST.PARENT | stop | Read code state through read_service_type_codes. For a standalone code read verify the item through read_service_type_item. Lookup type text updates use the parent only |
+| PJFST.DFF | step | 42 | reference_lookup | resolved->PJFST.DEPENDENCIES;not_applicable->PJFST.DEPENDENCIES;issues->PJFST.BLOCKED | PJFST.CODES | stop | Resolve applicable field and context evidence through read_service_type_dff_metadata for any absent code or explicit DFF intent |

@@ -1,7 +1,7 @@
 ---
 skill_id: "erp.project-financial-management.project-foundation.manage-source-applications"
 name: "Manage Source Applications Setup Task Guidance"
-description: "Manage Source Applications using FSM by default, REST for one record with DFF values, or FSM creation followed by REST DFF updates for multiple records."
+description: "Read and create Source Application codes, update their standard fields or DFF values, and update the Meaning and Description of the Source Applications lookup type through Apps Common Lookups REST."
 layer: "pillar"
 pillar: "ERP"
 offering: "Project Financial Management"
@@ -13,40 +13,35 @@ parent_skill_id: "erp.project-financial-management.project-foundation"
 available_flag: "Y"
 export_import_supported_flag: "Y"
 csv_export_import_supported_flag: "Y"
-dataloader_import_mode: "FSM"
-businessObject: ""
 source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "hybrid"
 owner_team: "ERP project financial management pillar team"
-version: "0.3.4"
+version: "0.3.11"
 inputs:
   - "project_context"
   - "target_environment"
   - "operation"
+  - "exact_lookup_code_for_read"
   - "records"
-  - "approved_spaced_codes_when_user_keeps_exact_codes_with_spaces"
-  - "native_template_and_populated_baseline"
+  - "lookup_type_text_for_lookup_type_update"
   - "complete_business_snapshot"
-  - "active_task_context_for_live_import"
+  - "active_task_context_for_live_setup"
   - "integration_mapping_agreement_when_applicable"
   - "deployed_dff_metadata_and_context_evidence_when_dff_requested"
 outputs:
   - "setup_task_plan"
   - "setup_data_routing"
   - "validation_checkpoints"
-  - "original_fsm_input_zip"
   - "execution_result"
   - "diagnostics"
   - "skill_run_record"
   - "token_usage_record"
 depends_on:
-  - "shared.setup-export.task-level-export"
   - "shared.validation.setup-data-validator"
   - "shared.validation.reference-data-validator"
   - "core.fusion-api.apps-common.lookups"
   - "core.fusion-api.rest-api-client"
-  - "core.data-loader"
 uses_core:
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
@@ -93,24 +88,25 @@ applicability:
   countries:
     - "All"
   fusion_releases:
-    - "Current Oracle Fusion Cloud release"
+    - "26.10 maintenance"
 side_effects:
-  - "Prepares an original native FSM CSV ZIP for one or many absent source-application codes."
-  - "Delegates approved FSM upload and import to the supported Data Loader session workflow."
-  - "For DFF-bearing requests, creates and verifies one base code through REST, then applies separately approved DFF updates through REST or updates explicitly requested DFF values through REST after approval."
+  - "Delegates standard Source Application code creation to Apps Common Lookups under one approval per create batch."
+  - "Delegates approved updates of standard fields on existing Source Application codes under PJF_PM_PRODUCT_CODE to Apps Common Lookups."
+  - "With one explicit approval, creates new base codes through REST, independently verifies each, then applies the approved DFF changes through REST. Standalone updates to existing codes have their own REST approval."
+  - "Delegates an approved PATCH of Meaning, Description, or both on the existing PJF_PM_PRODUCT_CODE lookup type to Apps Common Lookups."
 required_privileges:
   - "Authorized standard lookup/DFF read access and task-specific setup maintenance privileges for PJF_PM_PRODUCT_CODE and requested deployed DFF values."
-  - "Export Import Functional Setups User role and the privileges required by the owning Data Loader workflow, for FSM phases only."
 ---
 
 # Manage Source Applications Setup Task Guidance
 
 ## Purpose and scope
 
-Create one or many absent customer-defined source-application codes under the
-existing `PJF_PM_PRODUCT_CODE` lookup, validate a proposed batch, or return
+Read an existing source-application code under `PJF_PM_PRODUCT_CODE`, create
+one or many absent customer-defined codes, validate a proposed batch, or return
 exact existing-state no-ops. Explicitly requested deployed DFF values and an
 existing enabled context can also be set through the selected REST phase.
+The same task can update standard fields on existing codes and the lookup type's Meaning and Description.
 This task identifies originating applications;
 it does not configure integrations, credentials, transaction sources, projects,
 tasks or `SourceProjectReference`.
@@ -127,45 +123,79 @@ tasks or `SourceProjectReference`.
 - available_flag: `Y`
 - export_import_supported_flag: `Y`
 - csv_export_import_supported_flag: `Y`
-- dataloader_import_mode: `FSM`
-- businessObject: ``
 - source_catalog: `knowledge/setup-task-catalog/effective/setupTasksAll.json`
 
 ## Selected route and read order
 
-Choose the route from normalized business intent before exports or any write:
+Choose the Apps Common operation from the normalized business intent:
 
 | Requested intent | Route |
 |---|---|
-| No DFF or context change, any record count | Existing native FSM route |
-| DFF or context values on exactly one requested record | REST base create/save/verify, then separately approved REST DFF update |
-| DFF or context values anywhere in a multi-record request | FSM for absent records, then REST for requested DFF values |
+| Read an existing Source Application code | Read the exact code through Apps Common Standard Lookups |
+| Create codes without DFF or context changes, any record count | One approval for Apps Common Standard Lookups REST creates for absent codes |
+| Create with DFF or context values, any record count | One approval for REST base creates, independent save verification, then REST DFF updates |
+| Explicit standard-field update on existing codes | Apps Common Standard Lookup code PATCH for existing codes under PJF_PM_PRODUCT_CODE after exact approval, or exact no-op |
+| Explicit DFF or context update on existing codes | REST DFF updates after exact approval, or exact no-op |
+| Explicit lookup type Meaning or Description update | Apps Common Standard Lookup type PATCH for PJF_PM_PRODUCT_CODE after exact approval, or exact no-op |
+| New code contains spaces | Hold the request and ask for an underscore-separated replacement |
 
-Count the original validated records, including no-ops; do not change the route
-when only one row remains to create. A mention such as "leave DFF unchanged"
-is not DFF write intent. A named DFF value, context selection, or unresolved DFF
-change must never be discarded to obtain the FSM route. Resolve vague fields
-first. No silent fallback between routes after an error.
+Use the original validated request to choose the operation. Resolve which
+Description or Meaning the user intends if they do not identify the lookup type or a code. Keep DFF values
+unchanged when that is the requested intent. Resolve unclear DFF fields before
+preparation. A new code with spaces has no write route.
 
 Select `core.fusion-api.apps-common.lookups` and its standard-lookup workflow
 for the lookup REST phases; it uses `core.fusion-api.rest-api-client` for the
 declared calls. The task supplies the exact PJF parent/code scope, resolved
-metadata, preservation checks and separately approved phase proposals; the
+metadata, preservation checks and approval previews for the selected route; the
 owning Core workflow retains preflight, authentication, execution and retry
 controls. The DFF route,
 metadata evidence, supported field types, exact write contracts, approvals and
-partial-success recovery are defined in [DFF routing](references/dff-routing.md);
-load it whenever DFF intent is present. `scripts/plan_request.py` provides an
-offline proposal after deployed metadata resolution and before any native ZIP
-preparation. It splits FSM business inputs from retained DFF intent; it
-never calls Fusion or grants approval. Ordinary requests keep using
-`scripts/prepare_fsm_input.py` unchanged.
+partial-success recovery are defined in [DFF routing](references/dff-routing.md).
+Load it for any absent code or explicit DFF intent. `scripts/plan_request.py` validates
+target-bound inputs and prints an offline proposal. The export/import flags
+describe Fusion's catalog capabilities. Apps Common Lookups REST owns execution
+for this skill.
 
-Select `shared.setup-export.task-level-export` and `core.data-loader` only when
-an FSM phase has absent records to create. Native catalog metadata above remains
-FSM; this task-local branch does not change that catalog. DFF requests use no
-FSM DFF columns, modified metadata, APPLCORE endpoint, browser writes, arbitrary
-HTTP or private core adapters.
+### Read an existing Source Application code
+
+Use `read_source_application_code_item` in [Reference lookups](ora-resource/ora_reference_lookups.md)
+for a standalone read of a base lookup code. The resolver checks the complete
+collection and can retry the item GET with the exact code encoded once when
+Fusion's returned link double-encodes spaces or apostrophes and returns HTTP 404.
+Return the independently verified standard fields for the exact code. Keep the
+links and failure evidence in runtime memory for this request.
+
+### Ordinary REST create
+
+Read the exact extensible lookup parent and its complete code collection through
+Apps Common Lookups. When any code is absent, pass the target-bound deployed
+DFF metadata through `--dff-evidence` alongside the snapshot and request. Check
+each new code using [DFF routing](references/dff-routing.md). Use the ordinary
+create preview only when the validated request has no pending DFF changes.
+Resolve all batch conflicts before preview. If every row matches, report
+`ALREADY_CONFIGURED` without a write. For `validate`, report the proposal and stop.
+
+Present `ordinary_create_preview` with the selected environment, project,
+lookup type and the exact POST endpoint and body for every absent code.
+Through Apps Common Lookups, obtain one explicit approval for the complete
+batch immediately before execution. Retain the original preview and its
+`ordinary_create_preview_sha256` in the active approval context. Explain that
+completed saves can remain if later work stops.
+
+Before each POST, refresh the parent and complete code collection. Confirm the
+parent and protected baseline, account for earlier verified saves in the
+approved batch, and check that the next code is absent and its Meaning is unique.
+Rerun `operation=create` for the next approved record with the refreshed
+snapshot and deployed DFF metadata. Check the retained preview fingerprint.
+Require the same approved endpoint and body and an empty pending DFF list.
+Continue under the original approval while the scope matches. Keep upsert
+disabled. Submit once and independently verify the saved row and preserved
+state before continuing.
+
+Stop the batch if a conflict appears, the approval scope changes, or a save or
+readback fails or remains uncertain. Report verified results per code and
+reconcile through read-only checks before presenting any corrective proposal.
 
 Load the task-node execution guide returned by the planner, this manifest, the
 compiled registry and each reachable source anchor. `ora_input_validation.md`
@@ -173,54 +203,105 @@ owns request shape, `ora_defaulting_rules.md` defaults,
 `ora_reference_lookups.md` all lookup mechanics,
 `ora_dependency_readiness.md` dependencies, `ora_design_enforcement.md` policy
 and `ora_error_handling.md` failures and preview terminals. A ready validation
-plan is permission to prepare a preview, not proof that an import succeeded.
+plan supports preview preparation. Business completion requires saved-state verification.
+
+### Lookup type Meaning and Description update
+
+Use `update_lookup_type` for the top-level `PJF_PM_PRODUCT_CODE` lookup type.
+Read that parent through Apps Common Lookups. Pass a fresh
+`{environment, captured_at, parent}` snapshot through `--snapshot -` to the
+offline planner. Include `LookupType`, `CustomizationLevel`, `Meaning`,
+`Description`, `ModuleId` and `RestAccessSecured` in the parent read and
+readback. The code collection and DFF metadata are unnecessary for this operation.
+
+If the requested values already match, return `ALREADY_CONFIGURED` without
+approval or a write. Otherwise show the selected environment, exact parent,
+and current and proposed values. Apps Common Lookups owns preflight and obtains
+one explicit approval of the exact endpoint and body before submission. Confirm
+the parent still matches the preview baseline and request a fresh preview and
+approval if it changed. Send one PATCH through the standard lookup type
+workflow at
+`/fscmRestApi/resources/11.13.18.05/standardLookups/PJF_PM_PRODUCT_CODE`.
+Send only requested fields whose values differ. If Fusion returns a different
+item link, use it only after Apps Common confirms it resolves to this lookup type
+on the configured target and include the actual endpoint in the approval.
+
+Independently GET the parent and compare the saved text with the preview.
+Verify all other parent values read for the baseline, including any omitted
+text and the Module, configuration level and REST Access Secured settings.
+Report the observed values and the preservation result using the task's durable
+evidence workflow. A failed or uncertain PATCH stops the operation. Reconcile it
+through a fresh parent read before any newly approved correction.
+
+### Standard-field updates on existing codes
+
+Use `update_code` for one or more existing codes under
+`PJF_PM_PRODUCT_CODE`. Read the parent and complete code collection through
+Apps Common Lookups. Pass the fresh snapshot through `--snapshot -` and
+supply the configured HTTPS origin with `--target-origin`. Match each
+`LookupCode` exactly. The planner compares requested fields with saved values,
+checks the resulting effective dates and emits one PATCH proposal per changed
+code using the returned code self link.
+
+Read each exact returned item through Apps Common Lookups before approval.
+Confirm its code identity, current values and applicable maintenance privileges.
+Stop if the item cannot be read.
+Validate Enabled, Start Date and End Date against the standard field and
+effective date rules. Fusion enforces field editability on the selected row
+when processing the approved request. Show the exact endpoint, current values
+and changed body per code.
+Obtain explicit approval of the exact batch before submission. Recheck identity,
+baseline values and Meaning uniqueness before each approved PATCH. A change in
+scope or baseline requires reconciliation and a fresh preview and approval.
+
+Submit at most one PATCH per changed code through the Standard Lookups code
+workflow. Independently GET each saved item and verify the requested values,
+omitted standard fields, parent controls and prior code collection against the
+approved baseline. Report any already-matching code as a no-op. When every
+requested value matches, return `ALREADY_CONFIGURED` without approval or a
+write. Stop remaining writes on the first failed, uncertain or mismatched result.
 
 ## Business inputs
 
-Require the selected project/target, `operation=create|validate|update_dff` and a
+For a lookup type update, use
+`{"operation":"update_lookup_type","lookup_type":{"Meaning":"Source Application"}}`.
+The `lookup_type` object accepts one or both of `Meaning` and `Description`.
+Values are nonblank text without control characters, limited to 80 and 240
+characters respectively. The lookup type is fixed, and this operation accepts
+no code records or other fields. An omitted field is preserved.
+If a lookup type update includes Module or REST Access Secured, explain that
+the skill currently supports only Meaning and Description for PJF_PM_PRODUCT_CODE.
+Resolve the user's intended supported changes before proposing a write.
+
+For code requests, require the selected project/target, `operation=create|validate|update_code|update_dff` and a
 nonempty `records` list. For create/validate, require exact `LookupCode` and
 `Meaning`; optional
 fields are `Description`, `EnabledFlag`, `StartDateActive`, `EndDateActive`,
 `DisplaySequence` and `Tag`. For create/validate, each row may additionally
 contain a nonempty `dff` object with resolved writable segment API names, including
-`__FLEX_Context` when requested. For `update_dff`, require existing `LookupCode`
+`__FLEX_Context` when requested. For `update_code`, require an existing
+`LookupCode` and at least one of `Meaning`, `Description`, `EnabledFlag`
+(Y or N), `StartDateActive`, `EndDateActive`, `DisplaySequence`, or `Tag`.
+Use ISO dates, keep Meaning unique and preserve fields omitted by the user.
+Example: `{"operation":"update_code","records":[{"LookupCode":"EXAMPLE_SRC","EnabledFlag":"N"}]}`.
+For `update_dff`, require existing `LookupCode`
 and nonempty `dff`; supplied standard fields are equality assertions only,
 Meaning is optional, and omitted EnabledFlag is not defaulted. Tag is optional
 nonblank text of at most 150 characters; preserve its exact value without trimming or interpreting it. For
 integration use, obtain the originating system and owner agreement on the exact code mapping. No automatic identifier correction.
 
-Preserve lookup-code case and exact characters; uppercase is not required.
-For a code containing spaces, explain Oracle's recommendation to use underscores
-with a strong practical nudge and ask for confirmation of the underscore-separated
-replacement. Use this user-facing wording, substituting the actual code:
+Preserve lookup-code case and exact characters. When a proposed new code
+contains spaces, hold the whole request before any write and suggest an
+underscore-separated replacement. Use the actual code in the prompt:
 
-> **Strongly recommended:** Replace spaces with underscores and use
-> `MY_SOURCE_APP`. Spaces may cause API access or update problems. DFF and
-> Context Segment updates on spaced codes are unsupported by this skill.
->
-> Please confirm the revised code.
+> Use `MY_SOURCE_APP` for the new Source Application code. Please confirm
+> the revised code so I can continue. The Meaning can contain spaces.
 
-Keep testing/environment details out of this user-facing prompt. This is an
-advisory with a user decision, not a claim that Oracle universally rejects spaces.
-Do not offer keeping spaces in the initial nudge. If the user explicitly insists
-on retaining the exact spaced code, accept that decision for supported operations.
-Only after explicit approval to keep a code, include that exact string in the
-top-level `approved_spaced_codes` list and retain the user's decision in the
-project record. The helpers stop for the decision when it is missing. Do not
-silently trim, uppercase, replace spaces, or treat this acknowledgment as
-approval to submit data. Blank/overlength codes and control characters remain
-invalid. Revalidate the whole request after any user correction.
-
-DFF or Context Segment writes on a code containing spaces are currently
-unsupported by this skill. Keeping spaces does
-not waive this limitation.
-Before any base creation or batch submission, hold the whole request if it
-would write such values. For a new code ask for an underscore-separated
-replacement; never silently rename an existing code, discard DFF intent or
-create a partially configured batch. Approved spaced codes without DFF changes
-remain supported through FSM; matching existing DFF values may return a
-read-only no-op. This is a current skill capability limit, not an Oracle-wide
-prohibition. See [DFF routing](references/dff-routing.md).
+Wait for the user's confirmed replacement and revalidate the whole request.
+Legacy `approved_spaced_codes` entries grant no create or update permission.
+Existing codes with spaces can be matched by exact identity. A standard update
+requires a verified item read through Apps Common Lookups. A DFF change on an
+existing spaced code blocks the entire request. See [DFF routing](references/dff-routing.md).
 
 When a supplied Display Sequence is negative or fractional, ask the user for a
 positive whole number, such as 10 or 20, and wait for the corrected input before
@@ -234,8 +315,7 @@ Accept one operation for the whole batch. Reject duplicate request identities,
 conflicting codes and duplicate exact meanings across the request and current
 state. Existing codes matching every supplied/defaulted field are no-ops;
 omitted optionals impose no change. Any conflicting or invalid row blocks the
-whole request. Never reinterpret create as update. Standard-field updates, existing-code
-end-dating/disabling/rename/delete, audit inputs, parent/security changes,
+whole request. Never reinterpret create as update. Code rename/delete, audit inputs, other lookup type changes,
 translations and children other than the declared DFF route remain unsupported.
 Under create, differing existing DFF values are conflicts too. Only an explicit
 DFF-update intent may normalize to update_dff; this never permits standard-field
@@ -244,179 +324,73 @@ DFF value-set/type contracts block before any write.
 
 ## Preflight
 
-Before external work select the route and confirm the selected environment
-identity, exact task and lookup scope, authorized export/read/maintenance privileges, project paths and
-native catalog flags for an FSM phase. DFF routes additionally require fresh
-deployed metadata, context options, complete DFF state and the exact approved
-REST effects described in the reference. Active project Run Book/task identity
-is required for every live route; no configuration edits to force acceptance.
-Before package preparation check genuine export results
-and logs, compatible release/schema, complete current business reads, protected
-parent/rows, every input and the original-source mapping. Unknown or failed
-checks stop the affected step. Before upload require the routed active Run Book,
-exact task context and the owning Loader's completed validation and approval;
-an export, local receipt or design approval does not satisfy those checks.
-
-## Original exports and preparation
-
-This section applies only to the FSM phase. For a hybrid request, prevalidate
-all DFF intent first, retain it separately, and pass only the planner
-`fsm_request` to the unchanged FSM helper. It contains standard fields for absent
-rows only. Never pass DFF keys to native CSV preparation or Loader validation.
-
-1. Bind exact project, environment and task. Use the shared exporter to acquire
-   a fresh exact-task template and an authorized populated baseline. Store both
-   ZIPs and their available ProcessLogs under the current project's `exports/`.
-   Inspect process results and logs; a download or completion flag alone is not
-   a business-success result. Keep export ProcessId, metadata sentinel ProcessId
-   and underlying ESS request distinct. Do not invent or rewrite metadata.
-2. Execute the declared parent and fully paginated code GET resolvers. Retain
-   the complete protected business snapshot. FSM exports can omit seeded rows;
-   missing export rows do not establish absence. Require consistency between
-   native baseline rows and current business reads. Failed/incomplete reads
-   mean unknown. Require exactly one existing extensible parent. The proposed
-   package needs its native parent row unchanged; if that row is unavailable,
-   stop rather than manufacturing it or switching routes.
-3. Validate/default the whole request and classify no-ops. Prepare the original
-   ZIP with `scripts/prepare_fsm_input.py`. Its required CLI is `--template`,
-   `--baseline`, `--snapshot`, `--request`, `--environment`, `--project-id`,
-   `--output` and `--receipt`; `--dry-run` validates without writing files.
-   Template/baseline paths must be under this project's exports; snapshot and
-   request under artifacts/baselines; new ZIP/receipt under artifacts. Reject
-   unsafe paths, symlinks and overwrite conflicts. This helper is offline: it
-   cannot authenticate export provenance, assert fresh live reads, run rules
-   for the host or grant execution approval.
-4. Snapshot JSON contains `environment`, timezone-aware `captured_at`, the
-   actual `parent` GET object, combined `items` from every collection page and
-   `hasMore=false` only after verified pagination completion. The host owns
-   acquisition, source authority and fresh target binding. The business request
-   contains `operation`, `records`, optionally `approved_spaced_codes` for exact
-   user-approved space-containing identifiers, and optionally `integration_usage` with
-   `system` and `owner_agreement`. Never feed invented observations to the helper.
-5. Keep exactly the native members: `FND_APP_STANDARD_LOOKUP.csv`,
-   `ORA_FND_APP_STANDARD_LOOKUP_CODE.csv`, `ASM_SETUP_CSV_METADATA.xml`.
-   Preserve the baseline parent CSV and original template metadata bytes.
-   Output only absent requested child rows; derive their fixed parent join.
-   Do not change native headers or drop a member. Optional new-row fields use
-   empty CSV cells; map supplied Tag to the existing native Tag column without
-   changing headers or metadata. New audit cells remain empty and Fusion-managed.
-   Disclose explicit `EnabledFlag=Y` when omitted. Convert valid ISO dates to native
-   `YYYY/MM/DD`; preserve integer precision without floating-point conversion.
-6. All-no-op returns `ALREADY_CONFIGURED` without a ZIP/import. Validate returns
-   `VALIDATED_FOR_PREVIEW` without import or a prepared submission ZIP. Mixed
-   no-op/new requests report every row and package only new children. Local
-   preparation is not schema approval by Fusion or business completion.
-
-## Data Loader handoff
-
-For live work, the routed project workflow must have a genuine active Run Book
-and the exact task context/sequence. Resolve prerequisites through their owners;
-do not edit configuration or create a substitute Run Book to force acceptance.
-
-Delegate the original ZIP unchanged to the current `core.data-loader` workflow.
-Its documented entry point is `scripts/upload_and_initiate.py
---interactive-session` from that skill folder, with task context, exact task
-name and sequence. Do not pass a Data Loader business-object override for FSM.
-No task adapter may import core functions or reproduce its approval plumbing.
-
-The owning session captures source bytes once. Evaluate its captured records,
-nativeSources and taskValidation through every applicable task-rule node;
-compare against the independently verified business request, native originals
-and complete baseline in memory. Do not reread the ZIP or return a blanket Pass.
-Reconcile current state before the session's final preview; drift cancels the
-proposal. Original-input receipts cannot stand in for live checks.
-
-Display the owning Loader's business preview and obtain its contextual approval
-on the same retained process. Its own approval workflow is authoritative; do
-not add a second task approval for the same import. Do not persist or reconstruct
-Loader payloads, previews or approvals. After changes, expiry, lost handle or
-restart, use a fresh session and approval. Upload/initiate once; no automatic
-retry or direct-record REST fallback. Return accepted initiation as specified
-by Data Loader; acceptance is not completed source-application setup.
+Require an active project Run Book and the exact task identity. Confirm the
+selected environment, lookup scope, Apps Common read and maintenance
+privileges, project paths and complete applicable business snapshot. Any
+absent code or explicit DFF intent requires fresh deployed metadata and
+applicable context options. For DFF writes also require exact saved state and
+approved effects. Unknown or failed checks stop the affected step.
 
 ## Status, independent verification and recovery
 
-For a requested status/result check, use the owning Loader's status workflow
-and retrieve its errors and available FSM ProcessLog. Preserve partial results
-and external identifiers; do not poll automatically outside that workflow.
-For a new REST record, save and independently verify the base before planning or
-submitting any DFF PATCH. Never include DFFs in the initial POST. Retain pending
-DFF intent and report partial configuration until the second phase is verified.
-For REST results use independent item and complete collection/DFF GETs instead
-of a Loader status lookup. For a hybrid run, verified FSM creation is the
-prerequisite for the separate approved REST DFF phase; import acceptance is not
-that prerequisite. The task remains partially configured until all requested
-DFF values are verified.
-A separately authorized saved-state export may supplement the complete parent
-and lookup-code GET baseline. For an approved spaced code with no DFF change,
-a fresh successful FSM setup-data export plus complete parent/collection reads
-can independently verify standard fields when its returned item URL is unusable.
-Require the exact code once, matching requested/defaulted fields and preserved
-parent/prior rows; retain the export and ProcessLog. This does not verify DFFs
-or waive the temporary spaced-code DFF-write hold. Require every newly requested code exactly once,
+When a REST create preview has pending DFF values, ask once for explicit
+approval of the exact base creates and DFF values. Save and independently verify every new
+base before planning or submitting any DFF PATCH. Continue under the original
+approval only while the verified targets and changes match its scope. Send
+standard fields in each base POST. Retain pending DFF intent and report
+partial configuration until the DFF phase is verified.
+For code results use independent item and complete collection GETs. Include
+DFF child readback for DFF writes. Require every newly requested code exactly once,
 all requested/defaulted fields (including supplied Tag) matching, unchanged
 parent business controls and every pre-existing business row unchanged, except
-exact approved DFF changes for update_dff. Compare business values, not volatile
+exact approved standard changes for update_code or DFF changes for update_dff. Compare business values, not volatile
 links/audit timestamps. Report actual omitted optional values and availability.
 Do not claim end-to-end integration or project import success.
 
-Timeout, response/receipt loss, partial import or persistence failure stops
+Timeout, response loss or persistence failure stops
 writes. Classify uncertain results `UNKNOWN`, retain known identifiers and
 reconcile the original request through supported reads/status. Never blindly
 replay, assume rollback, delete fixtures or use another execution route.
-Any corrective FSM write needs a new supported session and its normal approval.
 Any corrective REST write needs a new exact preview and approval; never replay
 the parent create after a DFF-only failure.
 
 ## Controlled acceptance gate
 
-Before production rollout, verify native parent presence, omitted-field behavior,
-both rows of a two-record create, repeat no-op and preservation in an isolated
-sandbox through this route. Use unique synthetic codes and obtain the owning
-Loader approval for live submission. If observations differ, stop rollout and
-revise the affected design before another write. A checksum-only test, local
-unit pass, ready graph or accepted job does not satisfy saved-state acceptance.
-Include supplied and omitted Tag, exact repeat no-op, and changed-Tag conflict
-in task-local regression checks. A controlled native FSM test on 2026-11-10
-saved supplied Tag values on both new test rows, confirmed by complete collection
-readback; all 21 existing records remained unchanged. Its appended context
-column did not persist, so this evidence expands only Tag support. This observation
-does not claim a new full acceptance campaign or UI parity. Independent UI/export
-parity and current merge audit remain separate developer acceptance gates.
-The controlled acceptance gate also applies to staged REST base-create/save/verify
-then DFF update, context-specific value writes and the combined multi-record
-FSM/REST workflow. Assess applicable completed acceptance evidence against the
-supported scope; offline tests and metadata support alone do not satisfy this gate.
+Before production rollout, verify single and bulk REST creates, supplied and
+omitted fields including Tag, exact repeat no-op, changed-field conflicts, and
+preservation using independent item and complete collection reads. Include
+staged creates with DFF under one approval, and context-specific writes when in
+scope. Use unique synthetic codes in an isolated sandbox with exact approval
+and verify that a new spaced code is blocked before a write. Record actual
+results and assess them against the supported scope.
+For lookup type updates, verify a single-field change, a two-field change,
+an exact repeat and independent readback of the protected parent values.
+For standard code updates, verify an explicit Y/N change, an effective date
+change, a multi-field payload, exact repeat and preservation of omitted values.
 
 ## Durable outputs and result
 
 Use the manifest's project artifact locations for original input/mapping,
-validation, diagnostics and run records. Exports stay under the current
-project's exports directory. Register artifacts and update the relevant project
-state through the declared project services. Track token usage. Keep sensitive
-setup data untracked; credentials and token caches remain outside the repository.
-Original workflow input artifacts are distinct from Loader's private in-memory
-submission material.
+validation, diagnostics and run records. Register artifacts and update the relevant
+project state through the declared project services. Track token usage.
+Keep sensitive setup data untracked and authentication material outside
+the repository.
 
-Return JSON with task_code, environment, status, per_code_outcomes,
-requested_values, observed_values, availability, original_input_ref,
-verification_status, preservation_status, artifact_refs and next_action.
+Return JSON with task_code, environment, status, requested_values,
+observed_values, original_input_ref, verification_status, preservation_status,
+artifact_refs and next_action. For lookup type updates include LookupType and
+prior parent values. For code requests include per_code_outcomes and availability.
 Include selected_route and separate base_state, dff_state and pending_dff per
 code; never mark the whole task complete from base creation alone.
-Use CREATED / UPDATED_DFF / PARTIALLY_CONFIGURED / ALREADY_CONFIGURED / VALIDATED_FOR_PREVIEW / BLOCKED / FAILED /
+Use CREATED / UPDATED_CODE / UPDATED_DFF / UPDATED_LOOKUP_TYPE / PARTIALLY_CONFIGURED / ALREADY_CONFIGURED / VALIDATED_FOR_PREVIEW / BLOCKED / FAILED /
 UNKNOWN / VERIFICATION_PENDING as observed. Diagnostics carry stage,
-failure_class, redacted message, known external IDs and errors array. Separate
-accepted initiation, terminal process status, business verification and Run Book
-state; never complete the business task from a proposal or acceptance alone.
+failure_class, redacted message, known external IDs and errors array. Verify
+business results through saved-state reads.
 
 Owner/reviewers: PPM Pillar Lead/SME, FSCR core owner and QA/automation reviewer.
 
 ## Public product guidance
 
 Use the latest available public
-[Applications Common documentation](https://docs.oracle.com/en/cloud/saas/applications-common/),
-[native CSV package rules](https://docs.oracle.com/en/cloud/saas/applications-common/26d/oafsm/export-and-import-csv-file-packages.html)
-and [task import process/results](https://docs.oracle.com/en/cloud/saas/applications-common/26d/farca/Task_CSV_Import.html).
-Public Applications Common documentation currently resolves to 26D; a target
-reporting a later native release needs independent target tests. Public generic
-import documentation does not establish same-task matching or omission parity.
+[Applications Common documentation](https://docs.oracle.com/en/cloud/saas/applications-common/).
+Use the target's deployed metadata for DFF capabilities and independent saved-state checks.

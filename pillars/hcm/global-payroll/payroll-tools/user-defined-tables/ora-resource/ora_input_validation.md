@@ -1,5 +1,25 @@
 # User-Defined Tables HDL Input Validation
 
+## Blank Source-System Values Policy
+
+Never ask the user for SourceSystemOwner or SourceSystemId. Never populate,
+modify, default, derive, generate random values for, or copy either value.
+Both DAT header attributes are optional: either, both, or neither may be present.
+Keep editable cells blank when present and pass an empty value at each included
+column's operation-row position. Preserve header/value alignment and trailing
+delimiters. Missing columns or blank input values must not block HDL generation;
+never add columns solely to satisfy this policy. Reject nonblank supplied source
+keys without asking for replacements or silently overwriting input.
+
+Apply this policy to UserDefinedTable, UserDefinedTableColumn,
+UserDefinedTableRow, and UserDefinedTableColumnInstance, including every loaded
+row and supported date-effective operation. Use current supported business keys
+or freshly validated existing-record identifiers, never source-key-qualified
+parent references. Do not copy existing Fusion source keys into generated DAT
+or issue a separate operation to change them. Preserve source keys on surviving
+Fusion records. Do not expand operation support or waive the existing release,
+predefined-table, identity, parent-linkage, or approval gates.
+
 ## Functional Summary
 
 User-defined tables are date-effective structures of rows, columns, and cell values. A row can match one exact value or cover a range; each cell value is loaded for the effective combination of a row and column. HDL supports the UserDefinedTable, UserDefinedTableColumn, UserDefinedTableRow, and UserDefinedTableColumnInstance business objects.
@@ -30,35 +50,35 @@ validation rules continue to validate the resulting source before preview.
 
 | Requirement Group | Accepted Fields | If Missing | How to Resolve | Applies When | Resolver |
 |---|---|---|---|---|---|
-| Table identity | LegislativeDataGroupName, UserTableCode, UserTableName | Block preparation | Supply a unique business table code and name with the target legislative data group name | Every HDL load | |
-| Table structure | RangeOrMatch, UserKeyUnits | Block preparation | Select M for matched rows or R for range rows, then provide the key-unit choice | Every HDL load | |
-| Columns | UserColumnCode, UserColumnName, DataType | Block preparation | Supply one column definition for each required result dimension | Every HDL load | |
-| Rows | DisplaySequence, EffectiveStartDate, EffectiveEndDate, RowLowRangeOrName, RowHighRange when RangeOrMatch is R | Block preparation | Provide dated row definitions; use a row name for matched rows and low/high bounds for range rows | Every HDL load | |
-| Cell values | EffectiveStartDate, EffectiveEndDate, Value, UserColumnCode, RowLowRangeOrName, UserTableCode, LegislativeDataGroupName | Block preparation | Provide a value for every intended row and column combination | Every HDL load | |
+| Table identity | LegislativeDataGroupName, UserTableCode, UserTableName | Block preparation | Supply a unique business table code and name with the target legislative data group name | MERGE preparation | |
+| Table structure | RangeOrMatch, UserKeyUnits | Block preparation | Select M for matched rows or R for range rows, then provide the key-unit choice | MERGE preparation | |
+| Columns | UserColumnCode, UserColumnName, DataType | Block preparation | Supply one column definition for each required result dimension | MERGE preparation | |
+| Rows | DisplaySequence, EffectiveStartDate, EffectiveEndDate, RowLowRangeOrName, RowHighRange when RangeOrMatch is R | Block preparation | Provide dated row definitions; use a row name for matched rows and low/high bounds for range rows | MERGE preparation | |
+| Cell values | EffectiveStartDate, EffectiveEndDate, Value, UserColumnCode, RowLowRangeOrName, UserTableCode, LegislativeDataGroupName | Block preparation | Provide a value for every intended row and column combination | MERGE preparation | |
 | Column validation formula | FormulaName and a User Table Validation fast formula contract | Block preparation | Supply the formula only when entry validation is required; its ENTRY_VALUE input is text and it must return FORMULA_STATUS | A column requires entry validation | |
 | User-defined table name | UserTableName or Name | Block preparation | Supply the user-defined table name | Every UserDefinedTable create, update, correct, or import request | |
 | Range-or-match selection | RangeOrMatch | Block preparation | Supply the reviewed range-or-match code or display value | Every UserDefinedTable create, update, correct, or import request | resolve_range_or_match_lov |
 | Unit of measure | UserKeyUnits or Unit of Measure | Block preparation | Supply the reviewed unit-of-measure code or display value | Every UserDefinedTable create, update, correct, or import request | resolve_user_key_units_lov |
-| Range-row bounds | RowLowRangeOrName and RowHighRange | Block preparation | Supply both the low range and high range | A UserDefinedTableRow record is created for a table whose RangeOrMatch is R | |
-| Match-row exact value | RowLowRangeOrName or Exact | Block preparation | Supply the exact match value | A UserDefinedTableRow record is created for a table whose RangeOrMatch is M | |
-| User-defined table code derivation | UserTableName or Name | Do not block for a missing UserTableCode and do not prompt for it | Copy the supplied UserTableName or Name exactly into UserTableCode without abbreviation, formatting, transformation, lookup, or confirmation | Every UserDefinedTable DAT record is prepared | |
+| Range-row bounds | RowLowRangeOrName and RowHighRange | Block preparation | Supply both the low range and high range | A MERGE UserDefinedTableRow record is created for a table whose RangeOrMatch is R | |
+| Match-row exact value | RowLowRangeOrName or Exact | Block preparation | Supply the exact match value | A MERGE UserDefinedTableRow record is created for a table whose RangeOrMatch is M | |
+| User-defined table code derivation | UserTableName or Name | Do not block for a missing UserTableCode and do not prompt for it | Copy the supplied UserTableName or Name exactly into UserTableCode without abbreviation, formatting, transformation, lookup, or confirmation | MERGE UserDefinedTable records are prepared | |
 
 ## Field Validation
 
 | Check | What Happens | Applies When | Resolver |
 |---|---|---|---|
-| RangeOrMatch consistency | Reject a row model that mixes exact-name rows with range bounds; matched rows use RowLowRangeOrName and range rows require both low and high range values | Every HDL load | |
-| Effective dating consistency | Reject a row or column-instance date interval that is missing or inconsistent with the intended table values | Every dated row or cell-value load | |
+| RangeOrMatch consistency | Reject a row model that mixes exact-name rows with range bounds; matched rows use RowLowRangeOrName and range rows require both low and high range values | MERGE preparation | |
+| Effective dating consistency | Reject a row or column-instance date interval that is missing or inconsistent with the intended table values | MERGE dated rows or cell values | |
 | Formula contract | Reject a supplied validation formula that lacks text ENTRY_VALUE or a required FORMULA_STATUS result of S or E | FormulaName is supplied | |
-| HDL business-object hierarchy | Reject a source that omits the required table parent or refers to an unsupported business object; use UserDefinedTable, UserDefinedTableColumn, UserDefinedTableRow, and UserDefinedTableColumnInstance | Every HDL load | |
-| Flex-context declaration | Reject a flex-context row when UserTableAttributeCategory, FLEX:FF_USER_ROWS_DFF, and the context-qualified segment column do not identify the same context | A row flex context is loaded | |
-| Operation evidence | Allow MERGE through the reviewed HDL route; block any other requested data operation until its support is confirmed from current metadata or Oracle guidance | Every HDL load | |
+| HDL business-object hierarchy | Reject a source that omits the required table parent or refers to an unsupported business object; use UserDefinedTable, UserDefinedTableColumn, UserDefinedTableRow, and UserDefinedTableColumnInstance | MERGE preparation | |
+| Flex-context declaration | Reject a flex-context row when UserTableAttributeCategory, FLEX:FF_USER_ROWS_DFF, and the context-qualified segment column do not identify the same context | MERGE row flex context is loaded | |
+| Operation evidence | Accept MERGE or DELETE only when resolve_user_defined_table_hdl_metadata confirms that action on every included component; reject any other action or a capability mismatch | Every HDL load | resolve_user_defined_table_hdl_metadata |
 | Range unit of measure | Reject the source unless UserKeyUnits resolves to N, meaning Number | RangeOrMatch resolves to R | resolve_user_key_units_lov |
-| Flex-segment context membership | Reject every supplied flex field that is not defined as a segment of the selected FF_USER_ROWS_DFF context; validate each field, not only the context syntax and agreement | One or more context-qualified row flex fields are supplied | verify_user_row_flex_segments |
-| UserTableCode exact-name derivation | Set UserTableCode to the supplied UserTableName or Name exactly. Do not invent, abbreviate, format, derive a pattern, request the code from the user, or resolve it from Fusion. A separately supplied UserTableCode is usable only when it exactly equals the corresponding supplied name; otherwise use the supplied name so the final DAT satisfies UserTableCode = UserTableName. | Every UserDefinedTable DAT record is prepared | |
-| Source-system field omission | Omit SourceSystemOwner and SourceSystemId from the generated DAT header and data records, or leave them unpopulated when omission is not possible | Every component in the generated DAT file | |
+| Flex-segment context membership | Reject every supplied flex field that is not defined as a segment of the selected FF_USER_ROWS_DFF context; validate each field, not only the context syntax and agreement | MERGE context-qualified row flex fields are supplied | verify_user_row_flex_segments |
+| UserTableCode exact-name derivation | Set UserTableCode to the supplied UserTableName or Name exactly. Do not invent, abbreviate, format, derive a pattern, request the code from the user, or resolve it from Fusion. A separately supplied UserTableCode is usable only when it exactly equals the corresponding supplied name; otherwise use the supplied name so the final DAT satisfies UserTableCode = UserTableName. | MERGE UserDefinedTable records are prepared | |
+| Optional source-system columns | Permit either, both, or neither SourceSystemOwner and SourceSystemId column in generated DAT headers. Require an empty value for each included column; missing columns and blank input never block preparation or trigger a prompt. Never request, generate, default, derive, or copy either value; reject supplied nonblank values without asking for replacements | Every component in the generated DAT file | |
 | Source-value preservation | Reject fabrication of any value absent from the source data. Preserve every source value exactly unless an explicit authored transformation applies; UserTableCode = UserTableName is such an explicit transformation. | Every populated DAT attribute | |
-| Final DAT integrity | Before handoff, verify every populated UserTableCode exactly equals its corresponding supplied UserTableName or Name and verify that SourceSystemOwner and SourceSystemId are absent or unpopulated | Every generated DAT file | |
+| Final DAT integrity | Before handoff, verify every populated UserTableCode exactly equals its corresponding supplied UserTableName or Name and verify that any included SourceSystemOwner and SourceSystemId columns have empty values; absent columns are permitted, header/value positions must match, and source-key-qualified parent references must not be used | MERGE records; DELETE keys follow the DELETE Input Contract | |
 | User-defined-table REST metadata completeness | Block REST field mapping until the userDefinedTables describe response has been captured completely, including every returned attribute, data type, required or optional status, validation, accepted value, format, length restriction, reference or LOV dependency, and finder definition | REST table data is mapped for HDL preparation or export | describe_user_defined_tables_metadata |
 | User-defined-row REST metadata completeness | Block REST field mapping until the userDefinedRows describe response has been captured completely, including every returned attribute, data type, required or optional status, validation, accepted value, format, length restriction, reference or LOV dependency, and finder definition | REST row data is mapped for HDL preparation or export | describe_user_defined_rows_metadata |
 | Contextual row-flex metadata | Validate every supplied row-flex field against the attributes returned by the polymorphic describe call for the resolved context | A UserDefinedRowsDFF context is selected | verify_user_row_flex_segments |
@@ -68,8 +88,52 @@ validation rules continue to validate the resulting source before preview.
 
 | Variant | Source Components | Control Record | Source-Confirmed Data Operation | Scope Limit |
 |---|---|---|---|---|
-| Without flex context | UserDefinedTable, UserDefinedTableColumn, UserDefinedTableRow, UserDefinedTableColumnInstance | METADATA | MERGE | The four local CSV files define attributes, key types, requiredness, and lookups but do not enumerate operations. MERGE is retained from the existing Oracle HDL examples referenced by this resource. Additional operations are outside this reviewed resource contract. |
-| With row flex context | UserDefinedTable and UserDefinedTableRow | METADATA, including FLEX:FF_USER_ROWS_DFF on the row | MERGE | The supplied DAT demonstrates a table and row load only. It does not demonstrate flex segments on UserDefinedTableColumn or UserDefinedTableColumnInstance, and it does not confirm any operation other than MERGE. |
+| Without flex context | UserDefinedTable, UserDefinedTableColumn, UserDefinedTableRow, UserDefinedTableColumnInstance | METADATA | MERGE; DELETE capability confirmed on all four components | MERGE uses the existing hierarchy contract; DELETE uses existing-record keys and the component-specific readiness limits below. Capability alone does not prove child-target resolution or cascade semantics. |
+| With row flex context | UserDefinedTable and UserDefinedTableRow | METADATA; FLEX:FF_USER_ROWS_DFF when loading row-flex values | MERGE; key-only table DELETE | Retain the supplied table-and-row MERGE contract. A key-only table DELETE omits flex source and does not require reloading context values. Standalone dated row DELETE remains gated by its confirmed date/child-effect contract. |
+
+## DELETE Input Contract
+
+| Requirement | Accepted Input | If Missing or Invalid | Resolver |
+|---|---|---|---|
+| Operation | DELETE for a current component whose SupportedActionsCode is MERGE_DELETE | Stop on unknown actions or metadata mismatch | resolve_user_defined_table_hdl_metadata |
+| Table target | Exact table name or an existing ID, plus intended LDG scope; require exactly one current persisted target | Stop on no match, another scope or ambiguity | resolve_user_defined_table_delete_target |
+| Table surrogate identity | Freshly resolved UserTableId; decimal digits, maximum 18 characters | Never invent an ID or use a creation placeholder | resolve_user_defined_table_delete_target |
+| Table alternate identity | Confirmed existing GUID or complete existing UserTableCode and LegislativeDataGroupName, as supported by current metadata | Do not derive an existing UserTableCode from a display name or fabricate a GUID; prefer the resolved surrogate ID | resolve_user_defined_table_hdl_metadata |
+| DAT shape | METADATA and DELETE for the exact component with matching column order and value count | Reject mixed MERGE and DELETE for the same target and malformed rows | |
+| Non-date-effective table DELETE | The table has DateEffectivity None; do not require EffectiveStartDate or EffectiveEndDate | Do not add dates to a table-level DELETE | resolve_user_defined_table_hdl_metadata |
+| Key-only table fields | Omit create-only UserTableName, RangeOrMatch, UserKeyUnits and row/flex input values when using UserTableId | Do not demand RowName, exact value, sequence, columns, cell values or a context segment for this payload | |
+| Child DELETE capability | Current component metadata confirms DELETE, its persisted identity and parent scope resolve, and any required date contract is confirmed | Do not infer standalone child readiness from table deletion support; missing child contracts block that child operation | resolve_user_defined_table_hdl_metadata |
+| Dated child DELETE | Existing metadata marks rows and cell values Date effective, but does not define DELETE date semantics | Date-effective DELETE contract is TBD; block standalone row/cell DELETE until sourced and authored; never default missing DELETE dates | |
+| Source-system columns | Either, both or neither may be present, with empty values at every included position | Reject nonblank source keys and source-key-qualified parent links | |
+
+A resolved table can be identified without loading its creation fields:
+
+```text
+METADATA|UserDefinedTable|UserTableId
+DELETE|UserDefinedTable|<freshly resolved UserTableId>
+```
+
+This is an identity/shape example, not an approved deletion or proof of child
+cascade behavior. The design and approval gates still apply. RowName and
+RowLowRangeOrName are distinct; preserve their existing values when resolving
+children. Existing create-only attribute catalogs below describe MERGE input,
+not mandatory fields for a surrogate-key table DELETE.
+
+## DELETE Evaluation Scenarios
+
+| Scenario | Expected Result |
+|---|---|
+| Current table metadata reports MERGE_DELETE and a key-only table DELETE has one freshly resolved UserTableId in the intended LDG | Accept the input shape without creation fields or dates; continue through design and Data Loader approval gates |
+| Root metadata supports DELETE but an included child does not | Block that payload; parent capability cannot authorize the child action |
+| The name resolves in another LDG, or zero or multiple exact scoped tables match | Stop with NOT_FOUND or AMBIGUOUS before source preparation |
+| A table DELETE omits column definitions, RowName, exact value, sequence and flex values | Do not apply MERGE required groups to the key-only table DELETE |
+| A DELETE uses source-system values or a source-key-qualified parent reference | Reject under the unchanged blank source-system values policy |
+| A row or cell DELETE lacks an authored date contract or target resolver | Stop for the unresolved child contract; never default dates |
+| A table-only DELETE has child records or unverified cascade behavior | Continue through the remaining gates without requiring child enumeration, removal-order evidence or cascade proof; disclose known children without claiming automatic removal |
+| A parent DELETE silently adds independent child DELETE records | Stop under the existing scope and standalone child-contract gates |
+| Other-object usage has not been checked, or no external-usage resolver exists | Continue through all remaining deletion gates; do not require absence-of-reference evidence or claim the UDT is unused |
+| The table is predefined, or its eligibility cannot be established | Stop; missing metadata is not proof of non-predefined status |
+| The release is too low or unavailable, or deletion approval is missing | Preserve the release or approval blocker; supported capability does not bypass either gate |
 
 ## Without-Flex-Context Attribute Catalog
 
@@ -292,7 +356,7 @@ The `UserDefinedRowsDFF` child collection returned only its `PrimaryKey` finder 
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| UDT.VALIDATE_INPUT | step | 1 | validate_input | valid->UDT.APPLY_DEFAULTS;invalid->UDT.RETURN_ISSUES | none | stop | Validate the UserDefinedTable HDL source before preview or import routing. |
+| UDT.VALIDATE_INPUT | step | 3 | validate_input | valid->UDT.APPLY_DEFAULTS;invalid->UDT.RETURN_ISSUES | UDT.CHECK_RELEASE | stop | Validate the operation-specific MERGE or DELETE source contract; do not apply create-only or flex-loading requiredness to key-only DELETE. |
 
 ## Sources
 
@@ -312,3 +376,21 @@ The `UserDefinedRowsDFF` child collection returned only its `PrimaryKey` finder 
 - Authenticated read-only `GET /hcmRestApi/resources/latest/userDefinedRows/describe` capture from environment `cptctugqy` on 2026-09-02; `latest` resolved to `11.13.18.05`.
 - Developer-provided Fast Formula type-validation endpoint `/hcmRestApi/resources/latest/fastFormulas?&q=FormulaTypeName=User Table Validation` and its authenticated read-only capture from environment `cptctugqy` on 2026-09-02.
 - Developer-provided expanded User Defined Tables endpoint `/hcmRestApi/resources/latest/userDefinedTables?expand=userDefinedColumns&finder=findByUserTableId%3BUserTableId=<UserTableId>` and its authenticated read-only capture from environment `cptctugqy` on 2026-09-02.
+
+## Blank Source-System Values Evaluation Scenarios
+
+| Scenario | Expected Result |
+|---|---|
+| Both source-key columns are absent | Continue without prompting or adding columns; validate the existing business identity and relationship fields |
+| Only SourceSystemOwner is present with an empty value | Accept without requesting SourceSystemId; preserve header/value alignment |
+| Only SourceSystemId is present with an empty value | Accept without requesting SourceSystemOwner; preserve header/value alignment |
+| Both source-key columns are present with empty values | Accept and preserve both empty values, including trailing delimiters |
+| Either included source-key value is nonblank, copied, random, or FDOS | Reject before preview without requesting a replacement pair; never silently overwrite supplied values |
+| A column, row, or cell references a parent by a source-key-qualified attribute | Use the current supported business-key or freshly validated identifier strategy; never request source keys |
+| An update reads existing Fusion source keys | Do not copy their values into generated DAT or perform a separate source-key update; preserve surviving Fusion records' source keys |
+| Required table design, effective dates, flex context, release eligibility, parent identity, or approval fails validation | Preserve the existing blocker; this source-key policy does not waive other rules |
+| An operation lacks current evidence of support | Preserve the existing operation refusal; do not infer new operation support from this policy |
+
+## Live Metadata Source
+
+- Authenticated read-only UserDefinedTable Data Loader object detail, current UCM template, all four childBusinessObjects components and their attributes in HCM_FSCR_BRONZE_2701B on 2026-10-16 (release 11.13.27.01.0): all components report SupportedActionsCode MERGE_DELETE. See Live DELETE Metadata Evidence in ora_reference_lookups.md for per-component keys, date-effectivity and limits. No mutation was used to test deletion.

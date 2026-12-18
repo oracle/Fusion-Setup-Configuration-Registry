@@ -10,7 +10,7 @@ functional_area_code: "ORA_REQUESTED_FEEDBACK_TEMPLATE"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "HCM performance management pillar team"
-version: "0.1.10"
+version: "0.1.11"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -124,6 +124,19 @@ Use this functional-area skill after Performance Management scope is confirmed a
 1. `Manage Administrator Profile Values` (`FND_MANAGE_ADMINISTRATOR_PROFILE_VALUES`) when either mandatory Request Feedback SITE profile is not verified as `Y`
 2. [Feedback Templates](feedback-templates/SKILL.md) (`ORA_HRA_FEEDBACK_TEMPLATES`)
 
+## Related skills — reference only
+
+These references are informational, not new execution dependencies. Listing a
+reference does not invoke it, make it a prerequisite, or authorize a change.
+Existing conditional workflows and approval gates remain authoritative.
+Reference coverage does not establish implementation readiness.
+
+| Skill ID or supplied reference label (reference only) | Repository-local skill or unresolved reference |
+| --- | --- |
+| `core/fusion-api/apps-common/references/reference-data-sets` | No skill exists at the supplied path. Related local task: [Manage Reference Data Sets](../performance-management-common/manage-reference-data-sets/SKILL.md); equivalence is unconfirmed. |
+| `hcm.hcm-tool.alert-foundation` | [Alert Foundation](../../hcm-tool/alert-foundation/SKILL.md); delegate separately when alert or notification configuration is explicitly in scope. |
+| `hcm.hcm-tool.questionnaire` | [Questionnaire](../../hcm-tool/questionnaire/SKILL.md); the existing General Feedback creation flow delegates to its Questionnaires task. |
+
 ## Mandatory Request Feedback Profile Prerequisites
 
 Every Run Book created through this functional-area skill must evaluate these
@@ -173,7 +186,7 @@ Run `feedback-templates/scripts/run_feedback_workflow.py` with
 contract in `feedback-templates/ora-resource/ora_rest_execution.md`.
 For conversational creation intake, always pass `requested_channel` and
 `business_values` (an empty object when no values are known). Classify explicit
-CSV/FSM import/export or HDL/HSDL requests as unsupported execution channels;
+CSV/FSM migration or HSDL requests as unsupported execution channels;
 show the returned explanation, supported alternatives and follow-up question.
 Do not silently convert them to REST. A CSV or BRD can supply requirements for
 a separately requested REST plan. On `clarification_required`, ask the returned
@@ -197,8 +210,9 @@ or `ORA_PERF_GOAL` and resolve its association requirements using
 Use `feedback-templates/scripts/run_feedback_workflow.py` with action
 `questionnaire_handoff` at `before_questionnaire_creation` for every
 questionnaire/template-type pair. It resolves the type-specific selection and
-invokes the compatibility validator itself. Only `handoff_ready` permits the dependent
-Questionnaire provider preview or submission. A generic active/latest HRA
+invokes the compatibility validator itself. Only `handoff_ready` with an available same-checkout provider permits the dependent
+Questionnaire provider preview or submission. An absent provider returns blocked
+with `PROVIDER_SKILL_UNAVAILABLE`, preserving the reviewed design. A generic active/latest HRA
 questionnaire or a goal-like name does not establish goal-feedback eligibility.
 Do not default a goal dependency to a basic template or infer custom-creation
 support from one accepted delivered questionnaire. Pass the verified subscriber,
@@ -291,7 +305,10 @@ template work.
 For association after creation, carry `questionnaire_intent=create` and the
 target-bound `provider_outcome` into the wrapper. A failed, partial, blocked or
 unverified provider result stops association. A verified provider result still
-requires the separate association compatibility and content readback gates.
+requires the separate association compatibility and content readback gates
+before either HDL or REST preview. Bind the completion and content receipts
+to the reviewed `provider_specification` digest and resolved questionnaire ID;
+a result for another design or identity cannot resume this request.
 
 ## Inputs
 
@@ -386,8 +403,9 @@ Use this intake flow when a consultant supplies a Requested Feedback Template
 implementation source pack. It turns supported source evidence into a reviewed
 task mapping, configuration plan, and runbook readiness summary for later Run
 Book creation. This intake flow never creates, updates, deletes, uploads, submits, or verifies Fusion data.
-General and Performance Goal Feedback Template configuration is REST-only.
-FSM/CSV import/export and HDL/HSDL are unsupported for those templates.
+General and Performance Goal Feedback Template configuration uses HDL Data Loader first.
+FSM/CSV migration and HSDL are unsupported for those templates.
+Use the task-local loader contract for all template writes and shared validation; REST is read-only.
 Profile options, questionnaires, and other objects retain their own provider routes.
 
 The resources in this functional-area skill's `ora-resource` folder own intake,
@@ -432,11 +450,11 @@ these ownership boundaries:
 | Performance Goal Feedback activation effect | Feedback Templates plus dependency validation |
 | Runtime feedback, participant feedback, anytime feedback, performance documents, check-ins, roles, templates, or process flows | Owning Performance Management task; separate route and approval scope |
 
-Use only the Feedback Templates task-declared REST contract for template setup.
-CSV/workbooks are requirements input, not import artifacts. Reject requests to
-execute template CSV/FSM import/export or HDL/HSDL; do not silently convert them
+Use the Feedback Templates task-declared HDL-first workflow for template setup.
+CSV/workbooks are requirements input unless Core validates them as registered HDL sources. Reject requests to
+execute template CSV/FSM migration or HSDL; do not silently convert them
 to REST writes. Record the task contract's external catalog discrepancy in
-readiness and stop any handoff that requires unsupported FSM/Data Loader execution.
+readiness and stop any handoff that requires unsupported FSM execution.
 
 Before a Run Book is created, present the identified tasks and their source
 references, each operation intent, prerequisite validation steps, real blockers
@@ -457,3 +475,22 @@ not configuration-plan or runbook preparation.
 General Feedback custom creation uses the declared HRA eligible-subscriber policy plus current target-bound Questionnaire provider validation. The agent collects subscriber, strict live schema, reference, design, lifecycle and create-identity checks and records a `provider_validation` receipt bound to the complete provider specification. The resolver derives policy provenance from that receipt; do not request ordinary evidence from the user or require an ID/association for a not-yet-created questionnaire. Resolve subscriber/template restrictions and contrary evidence before handoff. This does not waive provider validation, import approval or post-creation content/association readback. Performance Goal Feedback retains its seeded-only rule.
 
 Manager selection All maps to `ShareWithManagers=ALL`; it is not a lookup code and must not be expanded into a snapshot of specific types. Specific selections use the declared commonLookupsLOV lookup for PER_SUPERVISOR_TYPE, complete pagination and exact code/meaning resolution. Keep enabled/effective checks where required. Supply `manager_selection` to the wrapper; it validates the outgoing value without silently changing the payload.
+
+## Template transport handoff
+
+Default create/update selects HDL Data Loader through the Feedback Templates
+task and its `ora_loader_execution.md`. Preserve existing questionnaire policies
+and all business rules. A loader limitation blocks the write; explicit REST
+requests and prior REST approvals cannot bypass Core Data Loader. A missing Questionnaire provider blocks new creation
+with `PROVIDER_SKILL_UNAVAILABLE`; preserve the reviewed handoff and continue
+independent existing-questionnaire scope.
+
+## Feedback load summary and continuation
+
+At project-level entry, apply the Feedback Templates task's
+[summary and project monitoring contract](feedback-templates/ora-resource/ora_loader_execution.md#project-monitoring-and-continuation)
+before the first load preview. Honor an existing instruction for the same project,
+environment, Run Book and approved scope rather than asking per load. Keep
+Questionnaire prerequisites under their owning provider; advance dependent tasks
+only after verified business completion. Preserve each submission's approval and
+the existing final review and Run Book gates.

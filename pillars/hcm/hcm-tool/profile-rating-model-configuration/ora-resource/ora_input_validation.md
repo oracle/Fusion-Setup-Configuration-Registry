@@ -39,5 +39,16 @@
 
 | Task Code | Task Name | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|---|---|
-| HRT_MANAGE_PROFILE_RATING_MODELS | Profile Rating Models | PRM.INTENT | decision | 1 | validate_input | sufficient->PRM.DISCOVER;needs_business_input->PRM.ERROR;unsupported->PRM.ERROR | none | stop | Validate one business outcome, workforce or process context, effective date, and one-model V1 scope before read-only discovery; do not require technical completeness |
-| HRT_MANAGE_PROFILE_RATING_MODELS | Profile Rating Models | PRM.INPUT | decision | 5 | validate_input | valid->PRM.EXISTING;invalid->PRM.ERROR | PRM.PROPOSAL | stop | Validate the confirmed normalized technical request and all resolved-consumer rules after proposal review |
+| HRT_MANAGE_PROFILE_RATING_MODELS | Profile Rating Models | PRM.INTENT | decision | 2 | validate_input | sufficient->PRM.DISCOVER;needs_business_input->PRM.ERROR;unsupported->PRM.ERROR | none | stop | Validate one business outcome, workforce or process context, effective date, and one-model V1 scope before read-only discovery; do not require technical completeness |
+| HRT_MANAGE_PROFILE_RATING_MODELS | Profile Rating Models | PRM.INPUT | decision | 6 | validate_input | valid->PRM.EXISTING;invalid->PRM.ERROR | PRM.PROPOSAL | stop | Validate the confirmed normalized technical request and all resolved-consumer rules after proposal review |
+
+## Supplied Native Sources
+
+The [shared native-source route](../../profile-management-data-load-migration-and-maintenance/references/native-server-source-route.md) governs user-supplied loader-ready sources. Generated proposals/packages keep the existing task-specific checks; do not relabel a generated candidate to bypass them. Evaluate only Core-captured records and native members. Mark inactive generator branches not_applicable with source-mode evidence. Native imports use current server support rather than this builder's finite coverage.
+
+## Native Source Task Nodes
+
+| Task Code | Task Name | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
+|---|---|---|---|---|---|---|---|---|---|
+| HRT_MANAGE_PROFILE_RATING_MODELS | Profile Rating Models | HRT_MANAGE_PROFILE_RATING_MODELS.SOURCE_MODE | decision | 1 | evaluate_result | generated_configuration->PRM.INTENT;native_source->HRT_MANAGE_PROFILE_RATING_MODELS.NATIVE.VALIDATE | none | stop | Classify from trusted request and confirmed native FSM task ZIP format only; requirements/guided workbooks and pillar-generated packages follow generated_configuration |
+| HRT_MANAGE_PROFILE_RATING_MODELS | Profile Rating Models | HRT_MANAGE_PROFILE_RATING_MODELS.NATIVE.VALIDATE | step | 23 | validate_input | valid->HRT_MANAGE_PROFILE_RATING_MODELS.NATIVE.GATE;invalid->HRT_MANAGE_PROFILE_RATING_MODELS.NATIVE.BLOCKED | HRT_MANAGE_PROFILE_RATING_MODELS.SOURCE_MODE | stop | Supplied native FSM task ZIP only; validate current Core event with native_profile_source.py; retain all server-confirmed sections/columns and reject unauthorized DELETE or conflicting task metadata |

@@ -23,7 +23,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 44
+            "line": 46
           },
           "readiness": {
             "status": "ready",
@@ -123,7 +123,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 50
+            "line": 51
           },
           "readiness": {
             "status": "ready",
@@ -145,7 +145,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 51
+            "line": 52
           },
           "readiness": {
             "status": "ready",
@@ -163,11 +163,11 @@
             "BEN_PLAN_COPY.EXECUTION_GATE"
           ],
           "on_failure": "stop",
-          "applies_when": "The immutable preview is ready but a later standalone approve message has not been supplied.",
+          "applies_when": "The immutable preview is ready but approval with the current preview ID on the retained session has not been supplied.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 52
+            "line": 53
           },
           "readiness": {
             "status": "ready",
@@ -187,7 +187,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 53
+            "line": 54
           },
           "readiness": {
             "status": "ready",

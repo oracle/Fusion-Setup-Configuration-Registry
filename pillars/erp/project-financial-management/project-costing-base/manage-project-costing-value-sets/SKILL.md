@@ -210,8 +210,11 @@ DFF impact scan. Relevant flexfield tasks own assignment and deployment.
 
 The native export/template inspection establishes structure, not create-required
 fields, identifier/audit treatment, clearing semantics or every supported update.
-Unresolved execution facts remain blocking fields in the resource tables. Do not
-ask a customer to supply internal IDs or invent these technical rules.
+Unresolved execution facts remain blocking fields in the resource tables. For a
+new TABLE definition with an explicit API Name, use the
+[controlled native qualification](ora-resource/ora_input_validation.md#explicit-api-name-on-a-new-table-validated-definition)
+and require the independent native export comparison before reporting success.
+Do not ask a customer to supply internal IDs or invent technical rules.
 
 Use the synthetic scenarios in
 [input validation](ora-resource/ora_input_validation.md#review-scenarios) for review.

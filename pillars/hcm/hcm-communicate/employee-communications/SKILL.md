@@ -124,6 +124,12 @@ Use this functional-area skill after HCM Communicate scope is confirmed and the 
 8. [Manage Communicate Lookups](manage-communicate-lookups/SKILL.md) (`ORA_IRC_COMMUNICATE_LOOKUPS`)
 9. [Manage Predefined Audience Criteria](manage-predefined-audience-criteria/SKILL.md) (`ORA_IRC_EMP_CAMP_ELIGIBILITY_PROFILE`)
 
+For Communicate eligibility profile listing, plain-language creation, workbook preparation, and approved
+Plan Copy import, use Manage Predefined Audience Criteria. It reuses the Benefits
+Eligibility Profiles parent with Employee Communications usage
+(`ORA_EMP_COMMUNICATION`) and Specific assignment (`APS`), through the task's
+native Data Loader session.
+
 ## Inputs
 
 - `implementation_objective`

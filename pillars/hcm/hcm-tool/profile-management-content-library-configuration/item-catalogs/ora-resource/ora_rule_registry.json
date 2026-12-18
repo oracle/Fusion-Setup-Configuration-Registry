@@ -5,12 +5,35 @@
     {
       "task_code": "ORA_MANAGE_PROFILE_ITEM_CATALOG",
       "task_name": "Item Catalogs",
-      "start_node": "IC.CAPTURE_CONFIGURATION",
+      "start_node": "ORA_MANAGE_PROFILE_ITEM_CATALOG.SOURCE_MODE",
       "nodes": [
+        {
+          "id": "ORA_MANAGE_PROFILE_ITEM_CATALOG.SOURCE_MODE",
+          "node_type": "decision",
+          "sequence": 1,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "generated_configuration": "IC.CAPTURE_CONFIGURATION",
+            "native_source": "ORA_MANAGE_PROFILE_ITEM_CATALOG.NATIVE.VALIDATE"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Select source mode from trusted request and confirmed native format; guided requirements and pillar-generated candidates retain generated_configuration",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "native-source-task-nodes",
+            "line": 68
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
         {
           "id": "IC.CAPTURE_CONFIGURATION",
           "node_type": "decision",
-          "sequence": 1,
+          "sequence": 2,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -25,7 +48,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 46
+            "line": 49
           },
           "readiness": {
             "status": "ready",
@@ -35,7 +58,7 @@
         {
           "id": "IC.CHECK_DEPENDENCIES",
           "node_type": "decision",
-          "sequence": 2,
+          "sequence": 3,
           "action_type": "resolve_dependency",
           "execution_route": "local",
           "transitions": {
@@ -55,7 +78,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 44
+            "line": 47
           },
           "readiness": {
             "status": "ready",
@@ -65,24 +88,24 @@
         {
           "id": "IC.CHECK_EXACT_EXISTING",
           "node_type": "decision",
-          "sequence": 3,
+          "sequence": 4,
           "action_type": "evaluate_result",
           "execution_route": "local",
           "transitions": {
-            "exact": "IC.RETURN_EXACT_DUPLICATE",
+            "exact": "IC.ENFORCE_DESIGN",
             "not_found": "IC.ENFORCE_DESIGN",
-            "multiple_exact": "IC.RETURN_BLOCKED",
+            "multiple_exact": "IC.ENFORCE_DESIGN",
             "evidence_unavailable": "IC.ENFORCE_DESIGN"
           },
           "prerequisites": [
             "IC.CHECK_DEPENDENCIES"
           ],
           "on_failure": "stop",
-          "applies_when": "Proposed catalog-create identities are evaluated, not unchanged parent anchors in child-create routes; those route through verify_item_catalog_fsm_import_contract. Unavailable optional export continues only where the selected capability permits it.",
+          "applies_when": "FSM duplicate-only check is advisory, including existing, ambiguous or unavailable evidence; no export is required solely for this check. Non-FSM routes retain their own identity gates.",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 30
+            "line": 33
           },
           "readiness": {
             "status": "ready",
@@ -92,7 +115,7 @@
         {
           "id": "IC.ENFORCE_DESIGN",
           "node_type": "decision",
-          "sequence": 4,
+          "sequence": 5,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -107,7 +130,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 40
+            "line": 43
           },
           "readiness": {
             "status": "ready",
@@ -117,7 +140,7 @@
         {
           "id": "IC.BUILD_REVIEW_PROPOSAL",
           "node_type": "decision",
-          "sequence": 5,
+          "sequence": 6,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -133,7 +156,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 63
+            "line": 66
           },
           "readiness": {
             "status": "ready",
@@ -143,7 +166,7 @@
         {
           "id": "IC.RETURN_PROPOSAL",
           "node_type": "terminal",
-          "sequence": 6,
+          "sequence": 7,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -155,29 +178,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 64
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "IC.RETURN_EXACT_DUPLICATE",
-          "node_type": "terminal",
-          "sequence": 7,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [
-            "IC.CHECK_EXACT_EXISTING"
-          ],
-          "on_failure": "stop",
-          "applies_when": "An exact existing catalog identifier is displayed; creation is blocked even when supplied values are equal",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 65
+            "line": 67
           },
           "readiness": {
             "status": "ready",
@@ -187,7 +188,7 @@
         {
           "id": "IC.RETURN_QUESTION",
           "node_type": "terminal",
-          "sequence": 8,
+          "sequence": 9,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -199,7 +200,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 66
+            "line": 68
           },
           "readiness": {
             "status": "ready",
@@ -209,7 +210,7 @@
         {
           "id": "IC.RETURN_BLOCKED",
           "node_type": "terminal",
-          "sequence": 9,
+          "sequence": 10,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -219,7 +220,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 67
+            "line": 69
           },
           "readiness": {
             "status": "ready",
@@ -229,7 +230,7 @@
         {
           "id": "IC.RETURN_UNSUPPORTED",
           "node_type": "terminal",
-          "sequence": 10,
+          "sequence": 11,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -239,7 +240,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 68
+            "line": 70
           },
           "readiness": {
             "status": "ready",
@@ -249,7 +250,7 @@
         {
           "id": "IC.VALIDATE_FSM_IMPORT",
           "node_type": "decision",
-          "sequence": 11,
+          "sequence": 12,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -265,7 +266,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 47
+            "line": 50
           },
           "readiness": {
             "status": "ready",
@@ -275,7 +276,7 @@
         {
           "id": "IC.ENFORCE_FSM_IMPORT",
           "node_type": "decision",
-          "sequence": 12,
+          "sequence": 13,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -290,7 +291,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 41
+            "line": 44
           },
           "readiness": {
             "status": "ready",
@@ -300,7 +301,7 @@
         {
           "id": "IC.RETURN_IMPORT_READY",
           "node_type": "terminal",
-          "sequence": 13,
+          "sequence": 14,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -312,7 +313,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 69
+            "line": 71
           },
           "readiness": {
             "status": "ready",
@@ -322,7 +323,7 @@
         {
           "id": "IC.RETURN_IMPORT_BLOCKED",
           "node_type": "terminal",
-          "sequence": 14,
+          "sequence": 15,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -332,7 +333,99 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 70
+            "line": 72
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ORA_MANAGE_PROFILE_ITEM_CATALOG.NATIVE.VALIDATE",
+          "node_type": "step",
+          "sequence": 24,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "ORA_MANAGE_PROFILE_ITEM_CATALOG.NATIVE.GATE",
+            "invalid": "ORA_MANAGE_PROFILE_ITEM_CATALOG.NATIVE.BLOCKED"
+          },
+          "prerequisites": [
+            "ORA_MANAGE_PROFILE_ITEM_CATALOG.SOURCE_MODE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Supplied native source only; validate the current Core event with native_profile_source.py, preserve all data and reject unauthorized DELETE or mismatched task metadata",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "native-source-task-nodes",
+            "line": 69
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ORA_MANAGE_PROFILE_ITEM_CATALOG.NATIVE.GATE",
+          "node_type": "step",
+          "sequence": 25,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "ORA_MANAGE_PROFILE_ITEM_CATALOG.NATIVE.READY",
+            "blocked": "ORA_MANAGE_PROFILE_ITEM_CATALOG.NATIVE.BLOCKED"
+          },
+          "prerequisites": [
+            "ORA_MANAGE_PROFILE_ITEM_CATALOG.NATIVE.VALIDATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Supplied native source only; resolve actual required checks/user conditions and known negative task capability before the same Core session approval",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "native-source-task-nodes",
+            "line": 89
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ORA_MANAGE_PROFILE_ITEM_CATALOG.NATIVE.READY",
+          "node_type": "terminal",
+          "sequence": 26,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "ORA_MANAGE_PROFILE_ITEM_CATALOG.NATIVE.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return native-rule findings to Core; this terminal grants no submission authority",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "native-source-task-nodes",
+            "line": 90
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ORA_MANAGE_PROFILE_ITEM_CATALOG.NATIVE.BLOCKED",
+          "node_type": "terminal",
+          "sequence": 27,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Report the actual native validation failure without submission, fallback or automatic retry",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "native-source-task-nodes",
+            "line": 91
           },
           "readiness": {
             "status": "ready",

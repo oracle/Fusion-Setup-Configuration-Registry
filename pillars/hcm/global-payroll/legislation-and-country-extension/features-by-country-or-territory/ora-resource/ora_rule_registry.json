@@ -5,8 +5,57 @@
     {
       "task_code": "ORA_PAY_MANAGE_PAYROLL_PRODUCT_USAGES",
       "task_name": "Features by Country or Territory",
-      "start_node": "FBCT.VALIDATE_INPUT",
+      "start_node": "FBCT.LOOKUP_RELEASE",
       "nodes": [
+        {
+          "id": "FBCT.LOOKUP_RELEASE",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "FBCT.CHECK_RELEASE",
+            "blocked": "FBCT.RELEASE_BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every task operation; execute only find_target_environment_release, not task-specific legislation, metadata, or reference lookups",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 135
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "FBCT.CHECK_RELEASE",
+          "node_type": "decision",
+          "sequence": 2,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "supported": "FBCT.VALIDATE_INPUT",
+            "unsupported": "FBCT.RELEASE_BLOCKED",
+            "blocked": "FBCT.RELEASE_BLOCKED"
+          },
+          "prerequisites": [
+            "FBCT.LOOKUP_RELEASE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every task operation; evaluate only minimum-release eligibility, not later legislation design rules",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 149
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
         {
           "id": "FBCT.VALIDATE_INPUT",
           "node_type": "step",
@@ -17,13 +66,15 @@
             "valid": "FBCT.RESOLVE_REFERENCES",
             "invalid": "FBCT.HANDLE_ISSUES"
           },
-          "prerequisites": [],
+          "prerequisites": [
+            "FBCT.CHECK_RELEASE"
+          ],
           "on_failure": "stop",
           "applies_when": "Every invocation by the routed runbook; check supplied shape and resolver-input availability for preparation, final pre-approval validation, or verification; returned-data requirements apply after the declared read",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 77
+            "line": 90
           },
           "readiness": {
             "status": "ready",
@@ -44,34 +95,15 @@
             "FBCT.VALIDATE_INPUT"
           ],
           "on_failure": "stop",
-          "applies_when": "Authorized runbook selects Search, named-target/value preparation, available-for-Create enumeration, final pre-approval read-only validation, or post-verification; execute only that phase's applicable resolver subset and retain unresolved contracts as readiness blockers",
+          "applies_when": "Authorized runbook selects Search, named-target/value preparation, available-for-Create enumeration or separate post-verification; perform only applicable reads. Final pre-approval validation consumes the original preparation evidence without repeating record or LOV checks",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 102
+            "line": 136
           },
           "readiness": {
-            "status": "incomplete",
-            "blocking_reasons": [
-              {
-                "file": "ora_reference_lookups.md",
-                "line": 14,
-                "column": "Match Rule",
-                "message": "Value is TBD"
-              },
-              {
-                "file": "ora_reference_lookups.md",
-                "line": 17,
-                "column": "Match Rule",
-                "message": "Value is TBD"
-              },
-              {
-                "file": "ora_reference_lookups.md",
-                "line": 17,
-                "column": "Values to Fill",
-                "message": "Value is TBD"
-              }
-            ]
+            "status": "ready",
+            "blocking_reasons": []
           }
         },
         {
@@ -92,7 +124,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 89
+            "line": 92
           },
           "readiness": {
             "status": "ready",
@@ -113,22 +145,15 @@
             "FBCT.RESOLVE_DEPENDENCIES"
           ],
           "on_failure": "stop",
-          "applies_when": "Preparation applies only eligible Create defaults; preserve explicit requested and existing values; other phases pass through without defaulting",
+          "applies_when": "Preparation applies eligible Create defaults and explicitly requested Address Style defaults; preserve explicit overrides and omitted existing values; other phases pass through without defaulting",
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 42
+            "line": 45
           },
           "readiness": {
-            "status": "incomplete",
-            "blocking_reasons": [
-              {
-                "file": "ora_defaulting_rules.md",
-                "line": 33,
-                "column": "Default Value",
-                "message": "Value is TBD"
-              }
-            ]
+            "status": "ready",
+            "blocking_reasons": []
           }
         },
         {
@@ -149,108 +174,11 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 109
+            "line": 150
           },
           "readiness": {
-            "status": "incomplete",
-            "blocking_reasons": [
-              {
-                "file": "ora_design_enforcement.md",
-                "line": 51,
-                "column": "Required Lookup",
-                "message": "Value is TBD"
-              },
-              {
-                "file": "ora_design_enforcement.md",
-                "line": 52,
-                "column": "Required Lookup",
-                "message": "Value is TBD"
-              },
-              {
-                "file": "ora_design_enforcement.md",
-                "line": 53,
-                "column": "Required Lookup",
-                "message": "Value is TBD"
-              },
-              {
-                "file": "ora_design_enforcement.md",
-                "line": 54,
-                "column": "Required Lookup",
-                "message": "Value is TBD"
-              },
-              {
-                "file": "ora_design_enforcement.md",
-                "line": 56,
-                "column": "Required Lookup",
-                "message": "Value is TBD"
-              },
-              {
-                "file": "ora_design_enforcement.md",
-                "line": 61,
-                "column": "Required Lookup",
-                "message": "Value is TBD"
-              },
-              {
-                "file": "ora_design_enforcement.md",
-                "line": 64,
-                "column": "Required Lookup",
-                "message": "Value is TBD"
-              },
-              {
-                "file": "ora_design_enforcement.md",
-                "line": 65,
-                "column": "Required Lookup",
-                "message": "Value is TBD"
-              },
-              {
-                "file": "ora_design_enforcement.md",
-                "line": 51,
-                "column": "Required Lookup",
-                "message": "Required Lookup is TBD"
-              },
-              {
-                "file": "ora_design_enforcement.md",
-                "line": 52,
-                "column": "Required Lookup",
-                "message": "Required Lookup is TBD"
-              },
-              {
-                "file": "ora_design_enforcement.md",
-                "line": 53,
-                "column": "Required Lookup",
-                "message": "Required Lookup is TBD"
-              },
-              {
-                "file": "ora_design_enforcement.md",
-                "line": 54,
-                "column": "Required Lookup",
-                "message": "Required Lookup is TBD"
-              },
-              {
-                "file": "ora_design_enforcement.md",
-                "line": 56,
-                "column": "Required Lookup",
-                "message": "Required Lookup is TBD"
-              },
-              {
-                "file": "ora_design_enforcement.md",
-                "line": 61,
-                "column": "Required Lookup",
-                "message": "Required Lookup is TBD"
-              },
-              {
-                "file": "ora_design_enforcement.md",
-                "line": 64,
-                "column": "Required Lookup",
-                "message": "Required Lookup is TBD"
-              },
-              {
-                "file": "ora_design_enforcement.md",
-                "line": 65,
-                "column": "Required Lookup",
-                "message": "Required Lookup is TBD"
-              }
-            ]
+            "status": "ready",
+            "blocking_reasons": []
           }
         },
         {
@@ -271,7 +199,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 141
+            "line": 155
           },
           "readiness": {
             "status": "ready",
@@ -293,7 +221,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 142
+            "line": 156
           },
           "readiness": {
             "status": "ready",
@@ -315,7 +243,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 143
+            "line": 157
           },
           "readiness": {
             "status": "ready",
@@ -335,7 +263,27 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 144
+            "line": 158
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "FBCT.RELEASE_BLOCKED",
+          "node_type": "terminal",
+          "sequence": 100,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Release eligibility failed; disclose unavailable with detected and required versions for a lower release, or blocked with the actual failure class for missing, invalid, or failed verification; no task-specific operation is authorized",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 154
           },
           "readiness": {
             "status": "ready",
@@ -344,149 +292,8 @@
         }
       ],
       "readiness": {
-        "status": "incomplete",
-        "blocking_reasons": [
-          {
-            "node_id": "FBCT.RESOLVE_REFERENCES",
-            "file": "ora_reference_lookups.md",
-            "line": 14,
-            "column": "Match Rule",
-            "message": "Value is TBD"
-          },
-          {
-            "node_id": "FBCT.RESOLVE_REFERENCES",
-            "file": "ora_reference_lookups.md",
-            "line": 17,
-            "column": "Match Rule",
-            "message": "Value is TBD"
-          },
-          {
-            "node_id": "FBCT.RESOLVE_REFERENCES",
-            "file": "ora_reference_lookups.md",
-            "line": 17,
-            "column": "Values to Fill",
-            "message": "Value is TBD"
-          },
-          {
-            "node_id": "FBCT.APPLY_DEFAULTS",
-            "file": "ora_defaulting_rules.md",
-            "line": 33,
-            "column": "Default Value",
-            "message": "Value is TBD"
-          },
-          {
-            "node_id": "FBCT.ENFORCE_DESIGN",
-            "file": "ora_design_enforcement.md",
-            "line": 51,
-            "column": "Required Lookup",
-            "message": "Value is TBD"
-          },
-          {
-            "node_id": "FBCT.ENFORCE_DESIGN",
-            "file": "ora_design_enforcement.md",
-            "line": 52,
-            "column": "Required Lookup",
-            "message": "Value is TBD"
-          },
-          {
-            "node_id": "FBCT.ENFORCE_DESIGN",
-            "file": "ora_design_enforcement.md",
-            "line": 53,
-            "column": "Required Lookup",
-            "message": "Value is TBD"
-          },
-          {
-            "node_id": "FBCT.ENFORCE_DESIGN",
-            "file": "ora_design_enforcement.md",
-            "line": 54,
-            "column": "Required Lookup",
-            "message": "Value is TBD"
-          },
-          {
-            "node_id": "FBCT.ENFORCE_DESIGN",
-            "file": "ora_design_enforcement.md",
-            "line": 56,
-            "column": "Required Lookup",
-            "message": "Value is TBD"
-          },
-          {
-            "node_id": "FBCT.ENFORCE_DESIGN",
-            "file": "ora_design_enforcement.md",
-            "line": 61,
-            "column": "Required Lookup",
-            "message": "Value is TBD"
-          },
-          {
-            "node_id": "FBCT.ENFORCE_DESIGN",
-            "file": "ora_design_enforcement.md",
-            "line": 64,
-            "column": "Required Lookup",
-            "message": "Value is TBD"
-          },
-          {
-            "node_id": "FBCT.ENFORCE_DESIGN",
-            "file": "ora_design_enforcement.md",
-            "line": 65,
-            "column": "Required Lookup",
-            "message": "Value is TBD"
-          },
-          {
-            "node_id": "FBCT.ENFORCE_DESIGN",
-            "file": "ora_design_enforcement.md",
-            "line": 51,
-            "column": "Required Lookup",
-            "message": "Required Lookup is TBD"
-          },
-          {
-            "node_id": "FBCT.ENFORCE_DESIGN",
-            "file": "ora_design_enforcement.md",
-            "line": 52,
-            "column": "Required Lookup",
-            "message": "Required Lookup is TBD"
-          },
-          {
-            "node_id": "FBCT.ENFORCE_DESIGN",
-            "file": "ora_design_enforcement.md",
-            "line": 53,
-            "column": "Required Lookup",
-            "message": "Required Lookup is TBD"
-          },
-          {
-            "node_id": "FBCT.ENFORCE_DESIGN",
-            "file": "ora_design_enforcement.md",
-            "line": 54,
-            "column": "Required Lookup",
-            "message": "Required Lookup is TBD"
-          },
-          {
-            "node_id": "FBCT.ENFORCE_DESIGN",
-            "file": "ora_design_enforcement.md",
-            "line": 56,
-            "column": "Required Lookup",
-            "message": "Required Lookup is TBD"
-          },
-          {
-            "node_id": "FBCT.ENFORCE_DESIGN",
-            "file": "ora_design_enforcement.md",
-            "line": 61,
-            "column": "Required Lookup",
-            "message": "Required Lookup is TBD"
-          },
-          {
-            "node_id": "FBCT.ENFORCE_DESIGN",
-            "file": "ora_design_enforcement.md",
-            "line": 64,
-            "column": "Required Lookup",
-            "message": "Required Lookup is TBD"
-          },
-          {
-            "node_id": "FBCT.ENFORCE_DESIGN",
-            "file": "ora_design_enforcement.md",
-            "line": 65,
-            "column": "Required Lookup",
-            "message": "Required Lookup is TBD"
-          }
-        ]
+        "status": "ready",
+        "blocking_reasons": []
       }
     }
   ]

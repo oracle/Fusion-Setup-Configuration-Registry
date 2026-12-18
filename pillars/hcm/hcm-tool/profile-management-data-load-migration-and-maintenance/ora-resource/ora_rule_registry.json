@@ -1,0 +1,713 @@
+{
+  "schema_version": "3.0",
+  "representation": "flat",
+  "tasks": [
+    {
+      "task_code": "CUSTOM_CONTENT_ITEM",
+      "task_name": "Content Item",
+      "start_node": "CUSTOM_CONTENT_ITEM.VALIDATE_COMPLETE_SET",
+      "nodes": [
+        {
+          "id": "CUSTOM_CONTENT_ITEM.VALIDATE_COMPLETE_SET",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "CUSTOM_CONTENT_ITEM.EXECUTION_BOUNDARY",
+            "invalid": "CUSTOM_CONTENT_ITEM.BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate captured rows; check supplied profile keys for explicit complete creation without a section whitelist after Core live schema validation",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 27
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CUSTOM_CONTENT_ITEM.EXECUTION_BOUNDARY",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "CUSTOM_CONTENT_ITEM.READY",
+            "blocked": "CUSTOM_CONTENT_ITEM.BLOCKED"
+          },
+          "prerequisites": [
+            "CUSTOM_CONTENT_ITEM.VALIDATE_COMPLETE_SET"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Retain complete source and Core session approval; resolve explicit user conditions and actual required dependency failures before preview",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 29
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CUSTOM_CONTENT_ITEM.READY",
+          "node_type": "terminal",
+          "sequence": 3,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CUSTOM_CONTENT_ITEM.EXECUTION_BOUNDARY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return passed rule findings to the same Core session; this node does not authorize submission",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 30
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CUSTOM_CONTENT_ITEM.BLOCKED",
+          "node_type": "terminal",
+          "sequence": 4,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Report actionable validation findings without submission or automatic retry",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 31
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    },
+    {
+      "task_code": "CUSTOM_CONTENT_ITEM_RATING_DESCRIPTION_TRANSLATION",
+      "task_name": "Content Item Rating Description Translation",
+      "start_node": "CUSTOM_CONTENT_ITEM_RATING_DESCRIPTION_TRANSLATION.VALIDATE_COMPLETE_SET",
+      "nodes": [
+        {
+          "id": "CUSTOM_CONTENT_ITEM_RATING_DESCRIPTION_TRANSLATION.VALIDATE_COMPLETE_SET",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "CUSTOM_CONTENT_ITEM_RATING_DESCRIPTION_TRANSLATION.EXECUTION_BOUNDARY",
+            "invalid": "CUSTOM_CONTENT_ITEM_RATING_DESCRIPTION_TRANSLATION.BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate captured rows; check supplied profile keys for explicit complete creation without a section whitelist after Core live schema validation",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 29
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CUSTOM_CONTENT_ITEM_RATING_DESCRIPTION_TRANSLATION.EXECUTION_BOUNDARY",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "CUSTOM_CONTENT_ITEM_RATING_DESCRIPTION_TRANSLATION.READY",
+            "blocked": "CUSTOM_CONTENT_ITEM_RATING_DESCRIPTION_TRANSLATION.BLOCKED"
+          },
+          "prerequisites": [
+            "CUSTOM_CONTENT_ITEM_RATING_DESCRIPTION_TRANSLATION.VALIDATE_COMPLETE_SET"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Retain complete source and Core session approval; resolve explicit user conditions and actual required dependency failures before preview",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CUSTOM_CONTENT_ITEM_RATING_DESCRIPTION_TRANSLATION.READY",
+          "node_type": "terminal",
+          "sequence": 3,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CUSTOM_CONTENT_ITEM_RATING_DESCRIPTION_TRANSLATION.EXECUTION_BOUNDARY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return passed rule findings to the same Core session; this node does not authorize submission",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CUSTOM_CONTENT_ITEM_RATING_DESCRIPTION_TRANSLATION.BLOCKED",
+          "node_type": "terminal",
+          "sequence": 4,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Report actionable validation findings without submission or automatic retry",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 37
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    },
+    {
+      "task_code": "CUSTOM_CONTENT_ITEM_RELATIONSHIP",
+      "task_name": "Content Item Relationship",
+      "start_node": "CUSTOM_CONTENT_ITEM_RELATIONSHIP.VALIDATE_COMPLETE_SET",
+      "nodes": [
+        {
+          "id": "CUSTOM_CONTENT_ITEM_RELATIONSHIP.VALIDATE_COMPLETE_SET",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "CUSTOM_CONTENT_ITEM_RELATIONSHIP.EXECUTION_BOUNDARY",
+            "invalid": "CUSTOM_CONTENT_ITEM_RELATIONSHIP.BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate captured rows; check supplied profile keys for explicit complete creation without a section whitelist after Core live schema validation",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 30
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CUSTOM_CONTENT_ITEM_RELATIONSHIP.EXECUTION_BOUNDARY",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "CUSTOM_CONTENT_ITEM_RELATIONSHIP.READY",
+            "blocked": "CUSTOM_CONTENT_ITEM_RELATIONSHIP.BLOCKED"
+          },
+          "prerequisites": [
+            "CUSTOM_CONTENT_ITEM_RELATIONSHIP.VALIDATE_COMPLETE_SET"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Retain complete source and Core session approval; resolve explicit user conditions and actual required dependency failures before preview",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 38
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CUSTOM_CONTENT_ITEM_RELATIONSHIP.READY",
+          "node_type": "terminal",
+          "sequence": 3,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CUSTOM_CONTENT_ITEM_RELATIONSHIP.EXECUTION_BOUNDARY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return passed rule findings to the same Core session; this node does not authorize submission",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CUSTOM_CONTENT_ITEM_RELATIONSHIP.BLOCKED",
+          "node_type": "terminal",
+          "sequence": 4,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Report actionable validation findings without submission or automatic retry",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    },
+    {
+      "task_code": "CUSTOM_CONTENT_ITEM_TRANSLATION",
+      "task_name": "Content Item Translation",
+      "start_node": "CUSTOM_CONTENT_ITEM_TRANSLATION.VALIDATE_COMPLETE_SET",
+      "nodes": [
+        {
+          "id": "CUSTOM_CONTENT_ITEM_TRANSLATION.VALIDATE_COMPLETE_SET",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "CUSTOM_CONTENT_ITEM_TRANSLATION.EXECUTION_BOUNDARY",
+            "invalid": "CUSTOM_CONTENT_ITEM_TRANSLATION.BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate captured rows; check supplied profile keys for explicit complete creation without a section whitelist after Core live schema validation",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 28
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CUSTOM_CONTENT_ITEM_TRANSLATION.EXECUTION_BOUNDARY",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "CUSTOM_CONTENT_ITEM_TRANSLATION.READY",
+            "blocked": "CUSTOM_CONTENT_ITEM_TRANSLATION.BLOCKED"
+          },
+          "prerequisites": [
+            "CUSTOM_CONTENT_ITEM_TRANSLATION.VALIDATE_COMPLETE_SET"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Retain complete source and Core session approval; resolve explicit user conditions and actual required dependency failures before preview",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 32
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CUSTOM_CONTENT_ITEM_TRANSLATION.READY",
+          "node_type": "terminal",
+          "sequence": 3,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CUSTOM_CONTENT_ITEM_TRANSLATION.EXECUTION_BOUNDARY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return passed rule findings to the same Core session; this node does not authorize submission",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 33
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CUSTOM_CONTENT_ITEM_TRANSLATION.BLOCKED",
+          "node_type": "terminal",
+          "sequence": 4,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Report actionable validation findings without submission or automatic retry",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    },
+    {
+      "task_code": "CUSTOM_TALENT_MODEL_PROFILE_EXTRA_INFORMATION_TRANSLATION",
+      "task_name": "Talent Model Profile Extra Information Translation",
+      "start_node": "CUSTOM_TALENT_MODEL_PROFILE_EXTRA_INFORMATION_TRANSLATION.VALIDATE_COMPLETE_SET",
+      "nodes": [
+        {
+          "id": "CUSTOM_TALENT_MODEL_PROFILE_EXTRA_INFORMATION_TRANSLATION.VALIDATE_COMPLETE_SET",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "CUSTOM_TALENT_MODEL_PROFILE_EXTRA_INFORMATION_TRANSLATION.EXECUTION_BOUNDARY",
+            "invalid": "CUSTOM_TALENT_MODEL_PROFILE_EXTRA_INFORMATION_TRANSLATION.BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate captured rows; check supplied profile keys for explicit complete creation without a section whitelist after Core live schema validation",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 32
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CUSTOM_TALENT_MODEL_PROFILE_EXTRA_INFORMATION_TRANSLATION.EXECUTION_BOUNDARY",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "CUSTOM_TALENT_MODEL_PROFILE_EXTRA_INFORMATION_TRANSLATION.READY",
+            "blocked": "CUSTOM_TALENT_MODEL_PROFILE_EXTRA_INFORMATION_TRANSLATION.BLOCKED"
+          },
+          "prerequisites": [
+            "CUSTOM_TALENT_MODEL_PROFILE_EXTRA_INFORMATION_TRANSLATION.VALIDATE_COMPLETE_SET"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Retain complete source and Core session approval; resolve explicit user conditions and actual required dependency failures before preview",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CUSTOM_TALENT_MODEL_PROFILE_EXTRA_INFORMATION_TRANSLATION.READY",
+          "node_type": "terminal",
+          "sequence": 3,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CUSTOM_TALENT_MODEL_PROFILE_EXTRA_INFORMATION_TRANSLATION.EXECUTION_BOUNDARY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return passed rule findings to the same Core session; this node does not authorize submission",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 45
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CUSTOM_TALENT_MODEL_PROFILE_EXTRA_INFORMATION_TRANSLATION.BLOCKED",
+          "node_type": "terminal",
+          "sequence": 4,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Report actionable validation findings without submission or automatic retry",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 46
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    },
+    {
+      "task_code": "CUSTOM_TALENT_PROFILE",
+      "task_name": "Talent Profile",
+      "start_node": "TP.VALIDATE_COMPLETE_SET",
+      "nodes": [
+        {
+          "id": "TP.VALIDATE_COMPLETE_SET",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "TP.EXECUTION_BOUNDARY",
+            "invalid": "TP.BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate captured rows; check supplied profile keys for explicit complete creation without a section whitelist after Core live schema validation",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 26
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TP.EXECUTION_BOUNDARY",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "TP.READY",
+            "blocked": "TP.BLOCKED"
+          },
+          "prerequisites": [
+            "TP.VALIDATE_COMPLETE_SET"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Retain complete source and Core session approval; resolve explicit user conditions and actual required dependency failures before preview",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 26
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TP.READY",
+          "node_type": "terminal",
+          "sequence": 3,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TP.EXECUTION_BOUNDARY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return passed rule findings to the same Core session; this node does not authorize submission",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 27
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TP.BLOCKED",
+          "node_type": "terminal",
+          "sequence": 4,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Report actionable validation findings without submission or automatic retry",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 28
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    },
+    {
+      "task_code": "CUSTOM_TALENT_PROFILE_TRANSLATION",
+      "task_name": "Talent Profile Translation",
+      "start_node": "CUSTOM_TALENT_PROFILE_TRANSLATION.VALIDATE_COMPLETE_SET",
+      "nodes": [
+        {
+          "id": "CUSTOM_TALENT_PROFILE_TRANSLATION.VALIDATE_COMPLETE_SET",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "CUSTOM_TALENT_PROFILE_TRANSLATION.EXECUTION_BOUNDARY",
+            "invalid": "CUSTOM_TALENT_PROFILE_TRANSLATION.BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate captured rows; check supplied profile keys for explicit complete creation without a section whitelist after Core live schema validation",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 31
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CUSTOM_TALENT_PROFILE_TRANSLATION.EXECUTION_BOUNDARY",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "CUSTOM_TALENT_PROFILE_TRANSLATION.READY",
+            "blocked": "CUSTOM_TALENT_PROFILE_TRANSLATION.BLOCKED"
+          },
+          "prerequisites": [
+            "CUSTOM_TALENT_PROFILE_TRANSLATION.VALIDATE_COMPLETE_SET"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Retain complete source and Core session approval; resolve explicit user conditions and actual required dependency failures before preview",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 41
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CUSTOM_TALENT_PROFILE_TRANSLATION.READY",
+          "node_type": "terminal",
+          "sequence": 3,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CUSTOM_TALENT_PROFILE_TRANSLATION.EXECUTION_BOUNDARY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return passed rule findings to the same Core session; this node does not authorize submission",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 42
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CUSTOM_TALENT_PROFILE_TRANSLATION.BLOCKED",
+          "node_type": "terminal",
+          "sequence": 4,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Report actionable validation findings without submission or automatic retry",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 43
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

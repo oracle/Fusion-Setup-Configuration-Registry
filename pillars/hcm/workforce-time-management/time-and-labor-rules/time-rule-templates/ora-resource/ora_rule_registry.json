@@ -5,25 +5,296 @@
     {
       "task_code": "ORA_HWM_MANAGE_RULE_TEMPLATES",
       "task_name": "Time Rule Templates",
-      "start_node": "TIMETMPLT.VALIDATE_REQUIREMENTS",
+      "start_node": "TIMETMPLT.SEARCH_CANDIDATES",
       "nodes": [
+        {
+          "id": "TIMETMPLT.SEARCH_CANDIDATES",
+          "node_type": "decision",
+          "sequence": 1,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "candidates": "TIMETMPLT.VERIFY_CANDIDATE_FORMULAS",
+            "no_candidates": "TIMETMPLT.FORMULA_FALLBACK",
+            "needs_details": "TIMETMPLT.DISCOVERY_INPUT_REQUIRED",
+            "failed": "TIMETMPLT.DISCOVERY_ERROR",
+            "not_applicable": "TIMETMPLT.VALIDATE_REQUIREMENTS"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "New requests use find_template_formula_candidates first, including explicit formula requests; skip only explicit updates or unchanged approved continuations",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 121
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMETMPLT.VERIFY_CANDIDATE_FORMULAS",
+          "node_type": "decision",
+          "sequence": 2,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified_candidates": "TIMETMPLT.CHOOSE_DISCOVERY",
+            "no_suitable": "TIMETMPLT.FORMULA_FALLBACK",
+            "needs_details": "TIMETMPLT.DISCOVERY_INPUT_REQUIRED",
+            "dependency_not_ready": "TIMETMPLT.FORMULA_HANDOFF_REQUIRED",
+            "lookup_failure": "TIMETMPLT.FORMULA_LOOKUP_ERROR"
+          },
+          "prerequisites": [
+            "TIMETMPLT.SEARCH_CANDIDATES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Candidate formulas require verify_template_formula_candidates before recommending saved-template reuse or formula reuse",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 122
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMETMPLT.CHOOSE_DISCOVERY",
+          "node_type": "decision",
+          "sequence": 3,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "reuse": "TIMETMPLT.VERIFY_DISCOVERED_TEMPLATE",
+            "create_new": "TIMETMPLT.VALIDATE_REQUIREMENTS",
+            "awaiting_choice": "TIMETMPLT.DISCOVERY_CHOICE_REQUIRED"
+          },
+          "prerequisites": [
+            "TIMETMPLT.VERIFY_CANDIDATE_FORMULAS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "When compatible templates exist, disclose fit and differences, recommend reuse where appropriate, and require a reuse/create decision confirmed after disclosure; retain that recorded choice without asking again",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 210
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMETMPLT.VERIFY_DISCOVERED_TEMPLATE",
+          "node_type": "decision",
+          "sequence": 4,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "TIMETMPLT.DISCOVERED_REUSE_READY",
+            "needs_details": "TIMETMPLT.DISCOVERY_INPUT_REQUIRED",
+            "incompatible": "TIMETMPLT.DISCOVERY_CHOICE_REQUIRED",
+            "failed": "TIMETMPLT.DISCOVERY_ERROR"
+          },
+          "prerequisites": [
+            "TIMETMPLT.CHOOSE_DISCOVERY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "A specific saved template was selected for verify_discovered_template_reuse without mutation",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 123
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMETMPLT.FORMULA_FALLBACK",
+          "node_type": "decision",
+          "sequence": 5,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "supplied": "TIMETMPLT.VALIDATE_REQUIREMENTS",
+            "missing": "TIMETMPLT.FORMULA_SELECTION_REQUIRED",
+            "recovery_requested": "TIMETMPLT.FORMULA_HANDOFF_REQUIRED"
+          },
+          "prerequisites": [
+            "TIMETMPLT.SEARCH_CANDIDATES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Successful no-candidate or verified no-suitable result; preserve and directly verify the supplied formula, otherwise ask for a formula or offer its owning workflow",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 211
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
         {
           "id": "TIMETMPLT.VALIDATE_REQUIREMENTS",
           "node_type": "decision",
-          "sequence": 1,
+          "sequence": 6,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
-            "valid": "TIMETMPLT.FIND_MATCH",
+            "valid": "TIMETMPLT.RESOLVE_FORMULA",
             "invalid": "TIMETMPLT.INPUT_ERROR"
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Always",
+          "applies_when": "After confirmed discovery creation or direct-formula fallback, explicit update, or unchanged approved continuation",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 65
+            "line": 138
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMETMPLT.RESOLVE_FORMULA",
+          "node_type": "decision",
+          "sequence": 7,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "TIMETMPLT.LOAD_FORMULA_CONTRACT",
+            "immutable_change": "TIMETMPLT.FIELD_VALIDATION_ERROR",
+            "needs_identity": "TIMETMPLT.FORMULA_SELECTION_REQUIRED",
+            "missing": "TIMETMPLT.FORMULA_HANDOFF_REQUIRED",
+            "ambiguous": "TIMETMPLT.FORMULA_SELECTION_REQUIRED",
+            "incompatible": "TIMETMPLT.FORMULA_INCOMPATIBLE",
+            "uncompiled": "TIMETMPLT.FORMULA_HANDOFF_REQUIRED",
+            "lookup_failure": "TIMETMPLT.FORMULA_LOOKUP_ERROR"
+          },
+          "prerequisites": [
+            "TIMETMPLT.VALIDATE_REQUIREMENTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every create or update needs resolve_template_fast_formula before configuration or compatibility matching",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 124
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMETMPLT.LOAD_FORMULA_CONTRACT",
+          "node_type": "decision",
+          "sequence": 8,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "ready": "TIMETMPLT.SUGGEST_FIELD_VALUES",
+            "contract_error": "TIMETMPLT.FORMULA_CONTRACT_ERROR",
+            "dependency_not_ready": "TIMETMPLT.FORMULA_HANDOFF_REQUIRED",
+            "lookup_failure": "TIMETMPLT.FORMULA_LOOKUP_ERROR"
+          },
+          "prerequisites": [
+            "TIMETMPLT.RESOLVE_FORMULA"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Verified dependency is ready for inspect_template_formula_contract",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 125
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMETMPLT.SUGGEST_FIELD_VALUES",
+          "node_type": "decision",
+          "sequence": 9,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "TIMETMPLT.VALIDATE_FORMULA_VALUES",
+            "ambiguous": "TIMETMPLT.RESOLVE_FIELD_CHOICES",
+            "unsupported": "TIMETMPLT.FIELD_VALIDATION_ERROR",
+            "stale": "TIMETMPLT.FIELD_RESOLUTION_STALE"
+          },
+          "prerequisites": [
+            "TIMETMPLT.LOAD_FORMULA_CONTRACT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Formula contract is ready; resolve supported settings with provenance, reasons and UI applicability",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 212
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMETMPLT.RESOLVE_FIELD_CHOICES",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "confirmed": "TIMETMPLT.VALIDATE_FORMULA_VALUES",
+            "pending": "TIMETMPLT.FIELD_SELECTION_REQUIRED",
+            "invalid": "TIMETMPLT.FIELD_VALIDATION_ERROR",
+            "stale": "TIMETMPLT.FIELD_RESOLUTION_STALE"
+          },
+          "prerequisites": [
+            "TIMETMPLT.SUGGEST_FIELD_VALUES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Materially different supported options remain; record focused fingerprint-bound decisions",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 213
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMETMPLT.VALIDATE_FORMULA_VALUES",
+          "node_type": "decision",
+          "sequence": 11,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "TIMETMPLT.FIND_MATCH",
+            "invalid": "TIMETMPLT.FIELD_VALIDATION_ERROR",
+            "stale": "TIMETMPLT.FIELD_RESOLUTION_STALE"
+          },
+          "prerequisites": [
+            "TIMETMPLT.SUGGEST_FIELD_VALUES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate formula-driven configuration and any applicable confirmed choice before matching or package generation",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 139
           },
           "readiness": {
             "status": "ready",
@@ -33,7 +304,7 @@
         {
           "id": "TIMETMPLT.FIND_MATCH",
           "node_type": "decision",
-          "sequence": 2,
+          "sequence": 12,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -46,14 +317,14 @@
             "lookup_failure": "TIMETMPLT.LOOKUP_ERROR"
           },
           "prerequisites": [
-            "TIMETMPLT.VALIDATE_REQUIREMENTS"
+            "TIMETMPLT.VALIDATE_FORMULA_VALUES"
           ],
           "on_failure": "stop",
-          "applies_when": "After normalized create or update input is valid",
+          "applies_when": "Formula dependency and field-level configuration are verified before compatibility matching",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 37
+            "line": 126
           },
           "readiness": {
             "status": "ready",
@@ -63,7 +334,7 @@
         {
           "id": "TIMETMPLT.PROPOSAL_GATE",
           "node_type": "decision",
-          "sequence": 3,
+          "sequence": 13,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -78,7 +349,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 100
+            "line": 214
           },
           "readiness": {
             "status": "ready",
@@ -88,7 +359,7 @@
         {
           "id": "TIMETMPLT.CREATE_DEPENDENCY",
           "node_type": "step",
-          "sequence": 4,
+          "sequence": 14,
           "action_type": "resolve_dependency",
           "execution_route": "local",
           "transitions": {
@@ -103,7 +374,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 50
+            "line": 90
           },
           "readiness": {
             "status": "ready",
@@ -113,7 +384,7 @@
         {
           "id": "TIMETMPLT.COMPLETE_SUMMARY",
           "node_type": "step",
-          "sequence": 5,
+          "sequence": 15,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -124,11 +395,11 @@
             "TIMETMPLT.CREATE_DEPENDENCY"
           ],
           "on_failure": "stop",
-          "applies_when": "The validated configuration must be shown in a business-only Complete Summary and Defaults Applied section before package linking or approval",
+          "applies_when": "The validated configuration must be shown in a business-only Complete Summary including reconciled Rule Templates Input and Rule Templates Output tables, and Defaults Applied, before package linking or approval",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 101
+            "line": 215
           },
           "readiness": {
             "status": "ready",
@@ -138,7 +409,7 @@
         {
           "id": "TIMETMPLT.PRESENT_VALIDATED_PACKAGE",
           "node_type": "step",
-          "sequence": 6,
+          "sequence": 16,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -153,7 +424,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 102
+            "line": 216
           },
           "readiness": {
             "status": "ready",
@@ -163,7 +434,7 @@
         {
           "id": "TIMETMPLT.APPROVAL_GATE",
           "node_type": "decision",
-          "sequence": 7,
+          "sequence": 17,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -180,7 +451,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 93
+            "line": 134
           },
           "readiness": {
             "status": "ready",
@@ -190,7 +461,7 @@
         {
           "id": "TIMETMPLT.IMPORT_HANDOFF_READY",
           "node_type": "terminal",
-          "sequence": 8,
+          "sequence": 18,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -202,7 +473,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 96
+            "line": 135
           },
           "readiness": {
             "status": "ready",
@@ -212,7 +483,7 @@
         {
           "id": "TIMETMPLT.INPUT_ERROR",
           "node_type": "terminal",
-          "sequence": 9,
+          "sequence": 19,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -224,7 +495,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 97
+            "line": 136
           },
           "readiness": {
             "status": "ready",
@@ -234,7 +505,7 @@
         {
           "id": "TIMETMPLT.LOOKUP_ERROR",
           "node_type": "terminal",
-          "sequence": 10,
+          "sequence": 20,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -246,7 +517,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 98
+            "line": 137
           },
           "readiness": {
             "status": "ready",
@@ -256,7 +527,7 @@
         {
           "id": "TIMETMPLT.PROPOSAL_ERROR",
           "node_type": "terminal",
-          "sequence": 11,
+          "sequence": 21,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -268,7 +539,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 99
+            "line": 138
           },
           "readiness": {
             "status": "ready",
@@ -278,7 +549,7 @@
         {
           "id": "TIMETMPLT.APPROVAL_REQUIRED",
           "node_type": "terminal",
-          "sequence": 12,
+          "sequence": 22,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -290,7 +561,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 100
+            "line": 139
           },
           "readiness": {
             "status": "ready",
@@ -300,7 +571,7 @@
         {
           "id": "TIMETMPLT.APPROVAL_DECLINED",
           "node_type": "terminal",
-          "sequence": 13,
+          "sequence": 23,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -312,7 +583,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 101
+            "line": 140
           },
           "readiness": {
             "status": "ready",
@@ -322,7 +593,7 @@
         {
           "id": "TIMETMPLT.APPROVAL_STALE",
           "node_type": "terminal",
-          "sequence": 14,
+          "sequence": 24,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -334,7 +605,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 102
+            "line": 141
           },
           "readiness": {
             "status": "ready",
@@ -344,7 +615,7 @@
         {
           "id": "TIMETMPLT.DEPENDENCY_ERROR",
           "node_type": "terminal",
-          "sequence": 15,
+          "sequence": 25,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -356,7 +627,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 103
+            "line": 142
           },
           "readiness": {
             "status": "ready",
@@ -366,11 +637,12 @@
         {
           "id": "TIMETMPLT.EXPORT_MONITOR",
           "node_type": "step",
-          "sequence": 16,
+          "sequence": 26,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
             "zip_validated": "TIMETMPLT.EXPORT_READY",
+            "usable_with_omissions": "TIMETMPLT.EXPORT_READY",
             "failed": "TIMETMPLT.EXPORT_ERROR",
             "timed_out": "TIMETMPLT.EXPORT_ERROR",
             "missing_result": "TIMETMPLT.EXPORT_ERROR",
@@ -384,7 +656,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 38
+            "line": 127
           },
           "readiness": {
             "status": "ready",
@@ -394,7 +666,7 @@
         {
           "id": "TIMETMPLT.EXPORT_READY",
           "node_type": "terminal",
-          "sequence": 17,
+          "sequence": 27,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -402,11 +674,11 @@
             "TIMETMPLT.EXPORT_MONITOR"
           ],
           "on_failure": "stop",
-          "applies_when": "Terminal export success, persisted result ZIP, and ZIP validation all passed",
+          "applies_when": "Terminal export result and ZIP integrity passed; export is complete or diagnosed isolated omissions have a verified usable remainder",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 104
+            "line": 143
           },
           "readiness": {
             "status": "ready",
@@ -416,17 +688,17 @@
         {
           "id": "TIMETMPLT.EXPORT_ERROR",
           "node_type": "terminal",
-          "sequence": 18,
+          "sequence": 28,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Export monitoring reached failure, timeout, missing result, unusable ZIP, partial status, or uncertainty",
+          "applies_when": "Export monitoring reached failure, timeout, missing result, unusable ZIP, unexplained partial status, or uncertain coverage",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 105
+            "line": 144
           },
           "readiness": {
             "status": "ready",
@@ -436,7 +708,7 @@
         {
           "id": "TIMETMPLT.FINAL_COMPLETION",
           "node_type": "step",
-          "sequence": 19,
+          "sequence": 29,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -457,7 +729,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 39
+            "line": 128
           },
           "readiness": {
             "status": "ready",
@@ -467,7 +739,7 @@
         {
           "id": "TIMETMPLT.FINAL_COMPLETION_ERROR",
           "node_type": "terminal",
-          "sequence": 20,
+          "sequence": 30,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -477,7 +749,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 106
+            "line": 145
           },
           "readiness": {
             "status": "ready",
@@ -487,7 +759,7 @@
         {
           "id": "TIMETMPLT.FINAL_COMPLETION_SUCCESS",
           "node_type": "terminal",
-          "sequence": 21,
+          "sequence": 31,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -499,7 +771,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 107
+            "line": 146
           },
           "readiness": {
             "status": "ready",
@@ -509,7 +781,7 @@
         {
           "id": "TIMETMPLT.FINAL_COMPLETION_PARENT_RESUME",
           "node_type": "terminal",
-          "sequence": 22,
+          "sequence": 32,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -521,7 +793,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 108
+            "line": 147
           },
           "readiness": {
             "status": "ready",
@@ -531,7 +803,7 @@
         {
           "id": "TIMETMPLT.PARENT_CONTEXT_REQUIRED",
           "node_type": "terminal",
-          "sequence": 23,
+          "sequence": 33,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -543,7 +815,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 109
+            "line": 148
           },
           "readiness": {
             "status": "ready",
@@ -553,7 +825,7 @@
         {
           "id": "TIMETMPLT.EXISTING_READY",
           "node_type": "terminal",
-          "sequence": 24,
+          "sequence": 34,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -565,7 +837,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 94
+            "line": 149
           },
           "readiness": {
             "status": "ready",
@@ -575,7 +847,7 @@
         {
           "id": "TIMETMPLT.SELECTION_REQUIRED",
           "node_type": "terminal",
-          "sequence": 25,
+          "sequence": 35,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -585,7 +857,249 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 95
+            "line": 150
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMETMPLT.FORMULA_HANDOFF_REQUIRED",
+          "node_type": "terminal",
+          "sequence": 36,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Missing or invalid formula or called dependency; offer the owning Fast Formulas workflow and retain the template request without executing another task",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 151
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMETMPLT.FORMULA_SELECTION_REQUIRED",
+          "node_type": "terminal",
+          "sequence": 37,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Multiple effective formula identities require a focused scope or identity choice",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 152
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMETMPLT.FORMULA_INCOMPATIBLE",
+          "node_type": "terminal",
+          "sequence": 38,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Formula type or dates cannot support the requested template",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 153
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMETMPLT.FORMULA_LOOKUP_ERROR",
+          "node_type": "terminal",
+          "sequence": 39,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Formula/provider lookup failed; never treat failure as missing",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 154
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMETMPLT.FORMULA_CONTRACT_ERROR",
+          "node_type": "terminal",
+          "sequence": 40,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Formula source or supported field identity cannot be established",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 155
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMETMPLT.FIELD_SELECTION_REQUIRED",
+          "node_type": "terminal",
+          "sequence": 41,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Configuration choices remain pending; preserve candidates",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 156
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMETMPLT.FIELD_VALIDATION_ERROR",
+          "node_type": "terminal",
+          "sequence": 42,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Configuration or value-set/output semantics invalid",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 157
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMETMPLT.FIELD_RESOLUTION_STALE",
+          "node_type": "terminal",
+          "sequence": 43,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Relevant fingerprints changed; restart dependency resolution on a fresh run",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 158
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMETMPLT.DISCOVERED_REUSE_READY",
+          "node_type": "terminal",
+          "sequence": 44,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TIMETMPLT.VERIFY_DISCOVERED_TEMPLATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Saved-template suitability verified; return read-only reuse without generating or submitting a package",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 159
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMETMPLT.DISCOVERY_INPUT_REQUIRED",
+          "node_type": "terminal",
+          "sequence": 45,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Meaningful discovery or suitability facts missing; retain evidence and ask one focused question",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 160
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMETMPLT.DISCOVERY_CHOICE_REQUIRED",
+          "node_type": "terminal",
+          "sequence": 46,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Candidate, saved-template reuse or formula choice unresolved; initial creation wording or supplied name does not confirm the decision; retain candidate disclosure and any post-disclosure choice",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 161
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMETMPLT.DISCOVERY_ERROR",
+          "node_type": "terminal",
+          "sequence": 47,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Export, candidate graph or saved-template lookup failed; preserve evidence and do not activate no-match fallback",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 162
           },
           "readiness": {
             "status": "ready",

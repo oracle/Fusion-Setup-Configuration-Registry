@@ -91,6 +91,10 @@ required_privileges: []
 
 # Custom Time Attributes Setup Task Guidance
 
+## Mandatory Restriction Gate
+
+Before task processing, read [Mandatory Restrictions](ora-resource/ora_design_enforcement.md) and its Restriction Sources. Apply that pre-execution gate to every requested update, field clear and deletion, including direct invocation, prepared-artifact handoff and resumed work. Recheck before preparation and execution when intent, target or evidence changes. Keep the existing graph, release-first order, declared evidence reads and provider approval ownership; passing this gate grants no additional operation or route. Follow its blocked-request disclosure without silently omitting any requested change.
+
 ## Purpose
 
 Provides task-specific setup planning, routing, export, import, and validation guidance for `Custom Time Attributes` under `Time and Labor Additional`.

@@ -11,6 +11,8 @@ import hashlib
 import json
 from typing import Any, Iterable, Optional, Sequence
 
+from goal_task_completion import TASK_CODES, assess_completion
+
 
 class GuidedPlanError(ValueError):
     """The guided implementation state is invalid."""
@@ -160,6 +162,44 @@ def resolve_controlled_next_task(
         task["status"] = _normalized_status(task)
         normalized.append(task)
     normalized.sort(key=lambda task: task["sequence"])
+
+    # Fusion COM is an observed backend status, not business-completion proof.
+    # This local postcondition consumes the workflow's existing task plan; it
+    # does not rewrite remote status or introduce another workflow instance.
+    for task in normalized:
+        if task["status"] in _NOT_APPLICABLE_STATUSES:
+            continue
+        if task["status"] not in _COMPLETED_STATUSES:
+            break
+        if task["task_code"] not in TASK_CODES:
+            continue
+        completion = assess_completion(task, configuration_plan_fingerprint)
+        if completion["complete"]:
+            continue
+        if (isinstance(requested_task, dict)
+                and requested_task.get("sequence") == task["sequence"]
+                and _task_identity(requested_task) == _task_identity(task)):
+            control = {
+                "plan_fingerprint": configuration_plan_fingerprint,
+                "task": {key: task[key] for key in (
+                    "sequence", "task_code", "offering", "functional_area", "skill_path"
+                )},
+                "completion_evidence_required": True,
+            }
+            return {
+                "status": "allowed", "allowed": True,
+                "code": "CURRENT_TASK_VERIFICATION_REQUIRED",
+                "next_task": task, "completion_check": completion,
+                "execution_control": control,
+                "execution_control_fingerprint": _control_fingerprint(control),
+                "action": "Continue owner verification of this task; pending writes require exact operation evidence.",
+            }
+        return {
+            "status": "blocked", "allowed": False,
+            "code": "TASK_COMPLETION_UNVERIFIED", "next_task": task,
+            "completion_check": completion,
+            "action": "Verify all approved outcomes and confirm this task's completion before advancing.",
+        }
 
     pending = [
         task

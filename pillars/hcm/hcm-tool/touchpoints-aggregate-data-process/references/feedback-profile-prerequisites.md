@@ -4,6 +4,10 @@ This contract applies to full Touchpoints implementation and any selected scope
 containing Feedback. It implements the existing Requested Feedback Template
 parent baseline through `core.fusion-api.apps-common.profile-options`.
 
+[Common Touchpoints enablement](touchpoints-enablement.md) is checked first for
+all setup tasks. The two profiles below are additional Feedback-only gates;
+common enablement does not replace them or prove template write permission.
+
 ## Required SITE values
 
 - `HRA_REQUEST_FEEDBACK_ENABLED = Y`

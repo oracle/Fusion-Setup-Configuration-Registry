@@ -18,7 +18,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "hybrid"
 owner_team: "ERP risk and security pillar team"
-version: "0.1.0"
+version: "0.1.3"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -30,11 +30,10 @@ outputs:
   - "validation_checkpoints"
   - "skill_run_record"
   - "token_usage_record"
-  - "runbook_task_completion"
+  - "runbook_lifecycle_result"
 uses_core:
   - "core.fusion-api.rest-api-client"
   - "core.auth.fusion-oauth-authentication"
-  - "core.runbook"
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
   - "core.project-mgmt.project-state-manager"
@@ -85,7 +84,7 @@ applicability:
 side_effects:
   - "Reads Data Integrator connector definitions through the approved Fusion BOSS REST client for exact post-registration verification."
   - "After explicit approval, can POST a validated connector-definition payload through the approved Risk Cloud REST client."
-  - "After the final connector-definition result is verified successful, can complete the linked Add Other Data Sources Run Book task through core.runbook when the originating request includes configuration or task completion."
+  - "After the exact registered connector is verified ready, returns evidence and a lifecycle result to the offering; the offering alone delegates any linked Run Book status update to core.runbook when the originating request includes connector configuration or task completion."
 required_privileges:
   - "BOSS read access for Data Integrator connector definitions"
   - "Risk Cloud REST access to create connector definitions"
@@ -161,8 +160,8 @@ target as a fallback.
 6. Before execution, require `restBaseUrl` in the supplied properties file to
    equal the approval-bound target after URL normalization. The runner fails
    closed on mismatch before it writes a request body or sends the POST.
-7. Before Run Book completion, confirm the exact registered connector is
-   `COMPLETED` and `ACTIVE`, the project task context resolves the exact task
+7. Before returning a completion handoff, confirm the exact registered connector
+   is `COMPLETED` and `ACTIVE`, the project task context resolves the exact task
    code, and the originating request includes configuration or task completion.
 
 ## Failure Handling and Redaction
@@ -172,10 +171,10 @@ Classify every failure using the task-local
 input, catalog, target-binding, privilege, payload, or approval failure, stop
 before the POST, retain only sanitized diagnostic metadata, and report the next
 safe action. Refresh a cached token at most once for a recoverable 401/403
-read-only check; never retry a connector-definition POST or an indeterminate
-Run Book PATCH without fresh approval or an idempotency guarantee. On an
-uncertain POST, use the declared read-only BOSS verification path before any
-new preview.
+read-only check; never retry a connector-definition POST without fresh approval
+or an idempotency guarantee. The offering owns any Run Book update and follows
+Core's authorization and no-automatic-retry contract. On an uncertain POST,
+use the declared read-only BOSS verification path before any new preview.
 
 Redact and never print or persist credentials, `authenticationDetails`, client
 secrets, bearer or refresh tokens, private keys, complete authorization
@@ -206,12 +205,13 @@ a Data Loader business object or Data Loader upload/initiation.
    Operations` contract from the validated OpenAPI JSON. Keep both contracts
    in memory until preview creates the approval-bound payload artifact.
 4. Convert the extracted operations into connector extraction objects and
-   source endpoints, then build the connector-definition payload:
+   source endpoints. Like EPM, the formatter returns JSON on standard output;
+   capture it in memory without file redirection. Preview builds the
+   connector-definition payload from the extracted operations:
 
    ```bash
    python3 scripts/run_connector_definition.py format \
-     --operations <rest-operations.json> \
-     --output <formatted-operations.json>
+     --operations <rest-operations.json>
    ```
 
 5. Validate the complete credential-free payload, target environment, and
@@ -293,8 +293,33 @@ it can return an unrelated ready connector and it excludes unfinished records.
 Never use its result to authorize recreation or Run Book completion.
 
 After an uncertain POST or a user-requested post-setup status check, use the
-approved BOSS client for a separate GET collection read filtered only by the
-centrally resolved source type. Include unfinished records:
+approved BOSS client for a separate GET collection read. When the registration
+returned a connector ID, validate that the retained ID is a nonempty digits-only
+string and filter by that exact ID and the centrally resolved source type.
+Include unfinished records; do not filter by completion or active status:
+
+```bash
+python3 core/fusion-api/rest-api-client/scripts/boss-rest_client.py \
+  /api/boss/data/objects/ora/riskMgmtRisk/dataIntegration/v1/connectorDefinitions \
+  --method GET \
+  --query "\$filter=id='${connector_id}' and sourceTypeName='${source_type_name}'" \
+  --query '$includeTotalItems=true' \
+  --query '$limit=2' \
+  --query '$fields=id,name,sourceTypeName,creationStatus,connectorStatus' \
+  --properties <boss-properties-file> \
+  --output <connector-verification-response.json>
+```
+
+This exact-ID read avoids unrelated connectors exhausting the collection
+limit. Require exactly one record matching the retained ID, approved name and
+source type, with explicit Boolean `hasMore=false`. A missing or malformed
+retained ID, mismatched identity, malformed response, multiple records or
+`hasMore=true` blocks verification. An empty result leaves the registration
+unresolved. Do not broaden a failed exact-ID lookup to a source-only or name
+lookup, recreate the connector, or replay the POST.
+
+Only when the registration ID was never returned, use the source-only recovery
+read below and match the exact approved connector name locally:
 
 ```bash
 python3 core/fusion-api/rest-api-client/scripts/boss-rest_client.py \
@@ -303,15 +328,15 @@ python3 core/fusion-api/rest-api-client/scripts/boss-rest_client.py \
   --query "\$filter=sourceTypeName='${source_type_name}'" \
   --query '$includeTotalItems=true' \
   --query '$limit=100' \
-  --query '$fields=id,name,creationStatus,connectorStatus' \
+  --query '$fields=id,name,sourceTypeName,creationStatus,connectorStatus' \
   --properties <boss-properties-file> \
   --output <connector-verification-response.json>
 ```
 
 The BOSS resource does not support `name` in its server-side filter; perform
-name matching locally. Match the retained registration ID when available; otherwise select an exact
-approved connector-name match locally. Require valid records and explicit
-Boolean `hasMore=false` before deciding from this collection. Missing identity,
+name matching locally only for recovery without a registration ID. Require
+valid records and explicit Boolean `hasMore=false` before deciding from the
+source-only collection. Missing identity,
 malformed results, `hasMore=true`, or multiple exact matches block recovery;
 do not select arbitrarily or replay the POST. If the required read contract is
 rejected by the service, report the contract gap and stop without a fallback.
@@ -322,8 +347,8 @@ rejected by the service, report the contract gap and stop without a fallback.
 - One exact match not both `COMPLETED` and `ACTIVE`: present the existing
   connector's setup URL, keep the task open, and wait for setup and a later
   user-requested status check. Do not submit another registration.
-- One exact match both `COMPLETED` and `ACTIVE`: verification succeeds; continue
-  to Run Book completion only when the originating request includes it.
+- One exact match both `COMPLETED` and `ACTIVE`: verification succeeds; return
+  the completion handoff only when the originating request includes it.
 
 Persist only the exact connector ID, status fields, HTTP status, target and next
 safe action. Any subsequent creation requires independent reconciliation of the
@@ -331,23 +356,44 @@ original attempt and fresh approval; neither query authorizes an automatic retry
 
 ### Run Book Completion Handoff
 
-After the final REST workflow result is verified successful, invoke
-`core.runbook` to complete the linked `Add Other Data Sources` task. This step
-applies when the originating request asks to configure or complete the task;
-preview-only, readiness-only, and contract-only requests stop after their
-declared result.
+Follow the offering's [Run Book task lifecycle](../../SKILL.md#run-book-task-lifecycle).
+The offering owns task resolution and status changes through `core.runbook`.
+This child returns `runbook_lifecycle_result` and evidence to that caller; it
+does not update Run Book status, percentage, or comments. The registration
+runner remains responsible only for its existing connector artifacts and
+sanitized registration result; the agent supplies this lifecycle handoff.
 
-Resolve the active Run Book and the exact task code
-`ORA_GTG_ADD_OTHER_DATA_SOURCES` from the initialized project's task context.
-Set the task status to `completed` and completion percentage to `100`, then
-persist the refreshed task detail and the update result in the skill-run
-record. A successful HTTP response alone is not sufficient when the connector
-registration result is uncertain or the required verification artifact is
-missing.
+| Result | Return condition | Offering action |
+| --- | --- | --- |
+| `active` | Preparation, approval, UI setup, or a later requested verification remains pending; or the request is preview-only, readiness-only, contract-only, or status-only | Leave the task In Progress; a limited request ends after its requested result without completing the task |
+| `completed_verified` | The originating request includes configuring or completing this task, and the exact registered connector is verified `COMPLETED` and `ACTIVE` with successfully persisted evidence for the same project and environment | Complete the exact linked task through the offering's Core flow and verify refreshed task detail |
+| `deferred` | The consultant explicitly defers this task and switches to another task | Persist outstanding work and return control; leave the task In Progress |
+| `blocked` | A required preflight fails, approval is withheld or mismatched, registration identity or verification is ambiguous or indeterminate, or evidence persistence fails | Stop; leave the task In Progress and return one safe next action |
 
-If the Run Book PATCH fails or is indeterminate, preserve the successful REST
-result, record that the Run Book task was not updated, and do not retry the
-PATCH automatically.
+Do not return `completed_deferred`: this task defines no completion-by-skipping
+path. An explicit deferral is `deferred`, not successful connector setup.
+A later status check may finish an existing configure/complete workflow only
+when its persisted originating scope and exact connector identity are
+available; a standalone status-only request does not authorize completion.
+Use only the exact registration verification and recovery contract above to
+establish readiness. A predefined-source existence check or a successful
+registration response alone cannot establish completion.
+
+Before returning, record the lifecycle value, task code
+`ORA_GTG_ADD_OTHER_DATA_SOURCES`, verified project/environment, exact connector
+ID when known, sanitized connector statuses, verification artifact references,
+and any outstanding work or redacted failure diagnostic in the existing
+skill-run record. Preserve registration and verification evidence when
+deferring or blocking; do not replace a successful connector result with a
+Run Book failure. Never include credentials or raw sensitive responses.
+
+Only the offering resolves the active Run Book and exact persisted task mapping,
+submits its status update through `core.runbook`, and retains refreshed task
+detail. If that update fails or is indeterminate, preserve this child's
+verified connector result and record the separate Run Book failure or unknown
+outcome. Do not claim the remote task is unchanged without confirmation, replay
+connector registration, or retry the task update automatically. Resume the
+offering's Core flow using retained evidence and its applicable authorization.
 
 The generic reference procedures are in `references/`: OpenAPI generation,
 operation extraction, connector authentication configuration, mapping, and
@@ -371,6 +417,7 @@ request a second Data Loader approval or upload a loader artifact.
 - `validation_checkpoints`
 - `skill_run_record`
 - `token_usage_record`
+- `runbook_lifecycle_result`
 
 ## Implementation Notes
 
@@ -405,12 +452,28 @@ an earlier approval, or authorize replay of a submitted operation.
 
 ### Artifact path and overwrite protection
 
+On Windows, normal local-drive artifact directories are allowed. The shared
+helper traverses from the drive root using retained directory handles, rejects
+symlinks and reparse points (including junctions), and denies delete sharing on
+those handles while writing. Directory creation, exclusive file creation, and
+current-pointer replacement use handle-relative native operations. No write
+reopens an absolute artifact path. UNC/device paths and unsupported native
+operations fail closed; there is no path-based fallback.
+
+Execution reopens the saved approval through the same no-reparse directory
+handles, including paths longer than the legacy Windows path limit. Keep the
+approval's contents, digest, and displayed path unchanged. Only the generated
+payload path passed to the REST client uses Windows extended-length spelling
+for that client's file read; this spelling is not part of the approval envelope.
+
 Both connector runners use the functional-area `../scripts/connector_artifacts.py`
 helper. Preview and execution artifacts must remain inside the selected initialized
 project workspace. Symlinked artifact directories, approval files, payload files,
 and current pointers are rejected, including links that point inside the workspace.
-Directories are opened without following symlinks, and artifact files are created
-exclusively with mode `0600`. Only the regular current pointer is replaced atomically.
+On POSIX, directories are opened without following symlinks, and artifact files
+are created exclusively with mode `0600`. Windows creates files exclusively
+through held handles and inherits the selected directory's Windows ACLs. Only
+the regular current pointer is replaced atomically.
 
 Execution creates the derived `.payload.json` beside the approved versioned JSON.
 If that destination already exists, execution stops before dispatch and preserves

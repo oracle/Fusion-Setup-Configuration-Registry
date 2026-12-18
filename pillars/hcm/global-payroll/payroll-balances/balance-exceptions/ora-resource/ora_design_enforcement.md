@@ -14,6 +14,7 @@
 | Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
 |---|---|---|---|---|---|
 | Always | Error |  | Exactly one BalanceGroupId or DefinedBalanceId is not selected | Supply one source selection and a compatible dimension | Yes |
+| Create/import source is evaluated | Error |  | BE.VALIDATE_INPUT import scope check is missing or any captured parent row contains LegislationCode together with an LDG name or ID | Apply the scope gate in ora_input_validation.md; require a passing row-level result before declaring design passed or requesting load approval | Yes |
 | VarianceType is formula | Error | resolve_formula_id | Formula does not meet the Balance Exception Formula Type return contract | Select or create a qualifying formula through its own approved workflow | No |
 | VarianceType is balance | Error | resolve_target_defined_balance_id | Target balance or target dimension is missing, comparison type is not permitted, or the configured-only target LOV contract has not been verified live | Correct the target configuration and comparison choice, then verify the target LOV contract | Yes |
 | Export or import is requested | Error | verify_balance_exception_fsm_template | Current template ZIP/layout, hash, environment identity, or catalog evidence is unavailable | Capture and validate the template/process evidence before preparing or submitting an artifact | No |

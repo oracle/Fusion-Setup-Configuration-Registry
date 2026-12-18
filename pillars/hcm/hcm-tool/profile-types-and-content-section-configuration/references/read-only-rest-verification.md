@@ -39,15 +39,24 @@ transient IDs. The helper does not write response files.
 
 Property and content-item assignment comparison need a supported Profile Types
 metadata provider and are rejected before the client is constructed. When
-`expected_subscribers` supplies exact subscriber codes, the helper reads the
+`expected_subscribers` supplies exact subscriber codes for Person, the helper reads the
 public subscriber LOV to establish catalog presence only; it records the
-per-section assignment as `unverifiable`. Unknown fields, write methods,
+per-section assignment as `unverifiable`. Model profiles do not support
+subscribers: nonempty `expected_subscribers` is rejected before authentication;
+omitted or empty expectations perform no subscriber lookup. Unknown fields, write methods,
 bodies, action paths, or unsupported comparisons are rejected before the client
 is constructed. The helper supports the section
 LOV's documented Person, Job, Position, Organization, Requisition, and
 Prerequisite identities; Template and Guide are not automated targets. It does not
 automate model-parent or subscriber synchronization-flag comparison; do not
 claim those are covered, or silently discard a request for them.
+
+For a saved-settings check after an approved import, offer the separate
+[FSM Saved-Settings Readback](fsm-saved-settings-readback.md) workflow. It
+compares against a separately approved current-data export, not an empty
+template. This is a user-selected route with its own export approval, never an
+automatic fallback from a failed GET or permission to broaden this helper's
+allowlist. Without that evidence, retain `unverifiable` for unsupported fields.
 
 The helper uses the shared core OAuth cache reader and REST client, but does not
 initiate login or refresh tokens. Missing/expired credentials or HTTP 401/403
@@ -161,11 +170,14 @@ Run only the GETs needed for the requested comparison. Use bounded `fields`,
 |---|---|---|
 | Primary section search and seeded identity | `/hcmRestApi/resources/11.13.18.05/profileTypeSectionsLOV` with `finder=findByProfileTypeId;ProfileTypeId={ProfileTypeId}` | Validate the exact requested ID/key against the documented enum; require returned ProfileTypeId to match. Page fully, then compare SectionContext or Name plus ContentTypeId and requested exposed flags. |
 | Predefined template | `/hcmRestApi/resources/11.13.18.05/profileTypeSectionsLOV` with `finder=findTemplateSections` | Follow every page and match exact template `Name` and `ContentTypeId`. Preserve the returned `SectionId` as template identity only. The returned runtime catalog, not a hardcoded screenshot list, is authoritative for that environment. |
-| Subscriber catalog | `/hcmRestApi/resources/11.13.18.05/talentProfileSectionSubscribersLOV` | For every requested exact `SourceCode`, fully paginate and require zero or one matching catalog row. Report `matches` only when every code resolves once; catalog presence does not prove assignment to the section, which remains `unverifiable`. |
+| Person subscriber catalog | `/hcmRestApi/resources/11.13.18.05/talentProfileSectionSubscribersLOV` | Person only: for every requested exact `SourceCode`, fully paginate and require zero or one matching catalog row. Report `matches` only when every code resolves once; catalog presence does not prove assignment to the section, which remains `unverifiable`. Do not call this for model profiles. |
 
 The helper deliberately does not use a supplied HAR or browser traffic as a
 provider contract. Absence of a public configuration resource is `blocked`, not
-evidence that defaults or a header-only owner row are safe.
+evidence that defaults or blank cells in a populated owner row are safe. The
+separate candidate builder requires one owning-profile row resolved from the
+exact GET, approved answers and documented defaults; this diagnostic does not
+validate that package or authorize an import.
 
 ## Pagination and Exact Matching
 
@@ -188,7 +200,7 @@ Section existence states are:
 
 When the section exists, compare requested related configuration independently.
 Use `matches`, `differs`, `unverifiable`, or `not_requested` for each component.
-Key property rows by the tuple `FieldName`, `ColumnName`,
+For a future independently supported REST comparison, key property rows by the tuple `FieldName`, `ColumnName`,
 `SourceProfileTypeCode`, and `SourceCode`, preserving null as a distinct key
 value. Compare requested values such as display mode, label/custom label,
 display order, required/search/default values, input type, and value-set
@@ -196,9 +208,9 @@ reference. Do not expect a create payload and readback to have the same row
 count because Fusion can normalize or omit submitted nested rows.
 
 For a model section, `exists` does not by itself prove correct inheritance.
-Compare the target `ParentSectionId` or returned parent context to exactly one
-eligible Person section. The HAR validates this pattern only for Job; other
-model types remain runtime-capability-gated.
+This helper has no implemented parent comparison. Parent eligibility still
+requires the separately declared exact active Person lookup; neither a LOV
+match nor an offline package comparison proves current parent eligibility.
 
 ## Result Contract
 

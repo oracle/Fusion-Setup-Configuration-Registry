@@ -10,6 +10,7 @@
 | ORA_SVC_MANAGE_OMNI_CHANNEL_PROFILE_OPTS | Manage Omnichannel Profile Options | 10 | Confirm user experience policy | Redwood users must not be enabled for Digital Engagement Channels with Live Window unless an exception is approved |
 | ORA_MANAGE_MCA_PROFILE_OPTIONS | Manage MCA Profile Options | 10 | Protect support-only timing settings | Runtime dispatch retry and timing settings must not be changed unless Oracle Support instructed it |
 | ORA_SVC_INTERACTION_PROFILE_OPTIONS | Manage Interaction Profile Options | 10 | Confirm retention impact | Interaction retention must meet business retention policy before Purge Interactions relies on it |
+| ORA_SVC_MANAGE_SERVICE_ZONES | Manage Service Regions | 10 | Protect the confirmed zone-type change set | Resolve the exact type and compatible template, preserve its key/name and boundary mode on update, and review the type/language/allowed-level row delta before preview |
 
 ## Design Rules
 
@@ -26,6 +27,7 @@
 | ORA_MANAGE_MCA_PROFILE_OPTIONS | Manage MCA Profile Options | Runtime event dispatch timing profile changes | Error | get_profile_option_definition | Requested change lacks Oracle Support instruction | Keep timing defaults and stop for Support guidance | No |
 | ORA_MANAGE_MCA_PROFILE_OPTIONS | Manage MCA Profile Options | Sales for Redwood MCA settings | Error | get_profile_option_definition | SVC_MCA_DISABLE_OUTBOUND_WRAP_UP is not enabled or SVC_MCA_RECORD_ACTIVITIES_YN is not disabled for Sales for Redwood | Apply the documented Sales for Redwood settings before approval | Yes |
 | ORA_SVC_INTERACTION_PROFILE_OPTIONS | Manage Interaction Profile Options | SVC_INTERACTION_RETENTION_DAYS change | Error | get_profile_option_definition | Retention days is blank or less than 1 | Provide a retention value of 1 or greater that matches the retention policy | Yes |
+| ORA_SVC_MANAGE_SERVICE_ZONES | Manage Service Regions | Create or update a service-region zone type | Error | resolve_service_region_from_export | Create code already exists in the selected scope; update target is ambiguous; reference/template evidence is missing; or the requested change renames identities/names, switches existing boundary mode, removes relationships, touches individual zones or edits unrelated rows | Require an absent create key or one existing type. Map the supplied UI choices only through the confirmed type/translation/relationship contract. Preserve existing identities and unchanged values. Reject disabled-level requests that would require an undocumented removal; row omission does not delete a relationship. Validate the exact delta and template provenance before approval. | No |
 
 ## Design Lookup Requirements
 
@@ -42,6 +44,7 @@
 | ORA_SVC_MANAGE_OMNI_CHANNEL_PROFILE_OPTS | Manage Omnichannel Profile Options | get_profile_option_definition | Profile option value preview | Definition, enabled levels, and updatable flags | ora_reference_lookups.md |
 | ORA_MANAGE_MCA_PROFILE_OPTIONS | Manage MCA Profile Options | get_profile_option_definition | Profile option value preview | Definition, enabled levels, and updatable flags | ora_reference_lookups.md |
 | ORA_SVC_INTERACTION_PROFILE_OPTIONS | Manage Interaction Profile Options | get_profile_option_definition | Profile option value preview | Definition, enabled levels, and updatable flags | ora_reference_lookups.md |
+| ORA_SVC_MANAGE_SERVICE_ZONES | Manage Service Regions | resolve_service_region_from_export | Before a zone-type create or changed update preview | Exact GeographyType/GeographyUse identity; current type/translation/allowed-level rows; approved compatible creation template; confirmed PostalCodeRangeFlag encoding and selected same-environment boundary tuple; complete before/after row delta | ora_reference_lookups.md |
 
 ## Task Nodes
 
@@ -53,3 +56,4 @@
 | ORA_SVC_MANAGE_OMNI_CHANNEL_PROFILE_OPTS | Manage Omnichannel Profile Options | OMNI.DESIGN | step | 30 | design_enforcement | pass->OMNI.APPROVAL_GATE;blocked->RETURN_ISSUES | OMNI.LOOKUP | stop | Omnichannel profile option design gates must be checked |
 | ORA_MANAGE_MCA_PROFILE_OPTIONS | Manage MCA Profile Options | MCA.DESIGN | step | 30 | design_enforcement | pass->MCA.APPROVAL_GATE;blocked->RETURN_ISSUES | MCA.LOOKUP | stop | MCA profile option design gates must be checked |
 | ORA_SVC_INTERACTION_PROFILE_OPTIONS | Manage Interaction Profile Options | INTERACT.DESIGN | step | 30 | design_enforcement | pass->INTERACT.APPROVAL_GATE;blocked->RETURN_ISSUES | INTERACT.LOOKUP | stop | Interaction profile option design gates must be checked |
+| ORA_SVC_MANAGE_SERVICE_ZONES | Manage Service Regions | ZONE.DESIGN | step | 30 | design_enforcement | pass->ZONE.APPROVAL_GATE;blocked->RETURN_ISSUES | ZONE.LOOKUP | stop | A zone-type create or changed update requires mapped type/translation/allowed-level package and change-scope checks |

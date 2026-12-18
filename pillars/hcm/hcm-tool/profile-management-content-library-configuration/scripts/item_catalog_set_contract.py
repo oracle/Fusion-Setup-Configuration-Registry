@@ -141,13 +141,14 @@ def preview(proposal, *, existing_skill=False):
     return {"schema_version": "1.0", "status": "catalog_set_package_preview",
             "capability_id": EXISTING_SKILL_CAPABILITY if existing_skill else CAPABILITY, "catalog_set_fingerprint": digest,
             "proposal": json.loads(json.dumps(proposal)), "creation_authorized": False,
-            "requested_approval": ("PREPARE EXISTING SKILL CANARY " if existing_skill else "PREPARE CATALOG SET ") + digest,
-            "next_action": "Review every row and mapping; this approval permits local package preparation only."}
+            "requested_approval": None,
+            "next_action": "Prepare locally under the implementation request; retain the fingerprint. Core Data Loader owns final immutable submission approval."}
 
 
-def require_approval(proposal, statement, *, existing_skill=False):
+def require_approval(proposal, statement=None, *, existing_skill=False):
+    """Validate local binding, accepting optional legacy approval receipts."""
     digest = validate_binding(proposal, existing_skill=existing_skill)
     prefix = "PREPARE EXISTING SKILL CANARY " if existing_skill else "PREPARE CATALOG SET "
-    if statement != prefix + digest:
+    if statement is not None and statement != prefix + digest:
         raise ValueError("exact complete-set package-preparation approval is missing or stale")
     return digest

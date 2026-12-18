@@ -13,7 +13,9 @@ import csv
 import hashlib
 import io
 import json
+import os
 import re
+import stat
 import sys
 import tempfile
 import zipfile
@@ -32,6 +34,11 @@ MAX_COMPRESSION_RATIO = 100
 SUCCESS_STATUS = re.compile(r"COMPLETE|SUCCESS|SUCCEED", re.IGNORECASE)
 SOURCE_DATE_FORMATS = ("%Y-%m-%d", "%Y/%m/%d")
 CANDIDATE_DATE_FORMAT = "%Y-%m-%d"
+ACCOUNT_ENTITY = "AR_RECEIPT_METHOD_ACCOUNT"
+MANDATORY_ACCOUNT_FIELDS = (
+    "CashCcidSegments", "OnAccountCcidSegments",
+    "UnappliedCcidSegments", "UnidentifiedCcidSegments",
+)
 
 # Task-specific clarification policy retained across the no-ship descriptor
 # split.  The shipping descriptor remains schema-pure; this offline runtime
@@ -62,7 +69,7 @@ TASK_CREATE_REQUIREMENTS = {
     },
     "AR_RECEIPT_METHOD_ACCOUNT": {
         "group": "Remittance bank account",
-        "valueFields": ["PrimaryFlag", "OverrideRemitAccountFlag"],
+        "valueFields": ["PrimaryFlag", "OverrideRemitAccountFlag", *MANDATORY_ACCOUNT_FIELDS],
         "evidenceFields": [
             "BuName",
             "BankAccountName",
@@ -72,12 +79,15 @@ TASK_CREATE_REQUIREMENTS = {
         "labels": {
             "PrimaryFlag": "primary-account choice",
             "OverrideRemitAccountFlag": "remittance-account override behavior",
+            "CashCcidSegments": "cash account",
+            "OnAccountCcidSegments": "on-account receipts account",
+            "UnappliedCcidSegments": "unapplied receipts account",
+            "UnidentifiedCcidSegments": "unidentified receipts account",
             "BuName": "target-valid active business unit evidence",
             "BankAccountName": "eligible bank, branch, and bank-account evidence",
             "CurrencyCode": "supported currency evidence",
             "AccountingCombinations": (
-                "applicable accounting combinations or an evidence-backed "
-                "not-applicable decision"
+                "applicable accounting combinations with operation-bound target validation"
             ),
         },
     },
@@ -88,12 +98,75 @@ class AdapterError(ValueError):
     """A safe, user-correctable adapter failure."""
 
 
+def safe_local_path(path: Path, *, root: Path | None = None) -> Path:
+    """Check an explicitly selected local artifact/helper; never follow links.
+
+    The caller selects the authorized file/directory. Parent directories must
+    remain owned/trusted by that caller during use; this is not an OS sandbox.
+    """
+    path = Path(path)
+    if ".." in path.parts:
+        raise AdapterError("Artifact paths must not contain parent traversal.")
+    path = Path(os.path.abspath(path))
+    if sys.platform == "darwin":
+        for alias in ("/tmp", "/var"):
+            if str(path) == alias or str(path).startswith(alias + "/"):
+                path = Path("/private" + str(path))
+                break
+    for part in (*reversed(path.parents), path):
+        try:
+            info = part.lstat()
+        except FileNotFoundError:
+            continue
+        if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400:
+            raise AdapterError("Linked/reparse artifact or helper paths are not permitted.")
+    if root is not None:
+        authorized = safe_local_path(root)
+        if not path.resolve().is_relative_to(authorized.resolve()):
+            raise AdapterError("Artifact/helper path escapes the selected root.")
+    return path
+
+
+def trusted_repository_path(relative: str) -> Path:
+    """Resolve a fixed repository helper without searching CWD or linked trees."""
+    script = safe_local_path(Path(__file__))
+    repo = script.parents[6]
+    relative_path = Path(relative)
+    if relative_path.is_absolute():
+        raise AdapterError("A repository helper must use a relative path.")
+    helper = safe_local_path(repo / relative_path, root=repo)
+    if not helper.is_file() or helper.stat().st_nlink != 1:
+        raise AdapterError("Expected a single-link regular repository helper.")
+    return helper
+
+
+def write_artifact_once(path: Path, content: bytes) -> None:
+    """Publish one offline task artifact; preserve existing different bytes."""
+    path = safe_local_path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path = safe_local_path(path)
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+    try:
+        fd = os.open(path, flags, 0o600)
+    except FileExistsError:
+        info = path.lstat()
+        if (stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+                and not getattr(info, "st_file_attributes", 0) & 0x400
+                and path.read_bytes() == content):
+            return
+        raise AdapterError("Artifact already exists with different/unsafe content; use a fresh attempt path.") from None
+    with os.fdopen(fd, "wb") as handle:
+        handle.write(content)
+        handle.flush()
+        os.fsync(handle.fileno())
+
+
 def _sha256_bytes(value: bytes) -> str:
     return hashlib.sha256(value).hexdigest()
 
 
 def _sha256_path(path: Path) -> str:
-    return _sha256_bytes(path.read_bytes())
+    return _sha256_bytes(safe_local_path(path).read_bytes())
 
 
 def _canonical_bytes(value: Any) -> bytes:
@@ -104,17 +177,13 @@ def _canonical_bytes(value: Any) -> bytes:
 
 def _read_json(path: Path) -> Any:
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        return json.loads(safe_local_path(path).read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise AdapterError(f"Cannot read valid JSON from {path}: {exc}") from exc
 
 
 def _write_json(path: Path, value: Any) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps(value, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
+    write_artifact_once(path, (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=False) + "\n").encode("utf-8"))
 
 
 def _default_contract_path() -> Path:
@@ -388,6 +457,7 @@ def _metadata_object_contracts(root: ElementTree.Element) -> dict[str, dict[str,
 
 def _read_package(path: Path, contract: dict[str, Any]) -> PackageData:
     try:
+        path = safe_local_path(path)
         archive_bytes = path.read_bytes()
         with zipfile.ZipFile(io.BytesIO(archive_bytes), "r") as archive:
             infos = archive.infolist()
@@ -618,6 +688,9 @@ def _field_values_equal(
     """Compare source values without treating harmless CSV formatting as a change."""
     if field.endswith("CcidSegments"):
         try:
+            if all("\n" in str(value) or "\r" in str(value) for value in (left, right)):
+                # A hyphen inside a segment must not alias two native layouts.
+                return _canonical_account_segment_vector(left, context=field) == _canonical_account_segment_vector(right, context=field)
             return _account_segment_display(left) == _account_segment_display(right)
         except AdapterError:
             return False
@@ -749,10 +822,7 @@ def _validate_clarification_requirements(
 
     evidenced: set[tuple[str, str]] = set()
     for item in blueprint.get("prerequisites", []):
-        if not isinstance(item, dict) or item.get("status") not in {
-            "satisfied",
-            "not_applicable",
-        }:
+        if not isinstance(item, dict) or item.get("status") != "satisfied":
             continue
         entity = str(item.get("entity", ""))
         field = str(item.get("field", ""))
@@ -841,6 +911,41 @@ def _validate_create_parents(
                     f"Operation {parent_operation['id']} must precede child operation "
                     f"{operation['id']} to preserve candidate dependency order."
                 )
+
+
+def _validate_account_create_identity(
+    blueprint: dict[str, Any],
+    baseline_indexes: dict[str, dict[tuple[str, ...], dict[str, str]]],
+    entities: dict[str, dict[str, Any]],
+) -> None:
+    """A new effective date does not create a separate FSM bank assignment."""
+    entity = entities.get(ACCOUNT_ENTITY)
+    if entity is None:
+        return
+    fields = [field for field in entity["keyFields"] if field != "StartDate"]
+
+    def identity(row: dict[str, Any]) -> tuple[str, ...]:
+        return tuple(_normalized_key_component(entity, field, row.get(field, "")) for field in fields)
+
+    existing = {
+        identity(row) for row in baseline_indexes.get(ACCOUNT_ENTITY, {}).values()
+    }
+    operations: dict[tuple[str, ...], list[dict[str, Any]]] = {}
+    for operation in blueprint["operations"]:
+        if operation["entity"] == ACCOUNT_ENTITY:
+            operations.setdefault(identity(operation["targetKey"]), []).append(operation)
+    for key, group in operations.items():
+        if not any(operation["action"] == "create" for operation in group):
+            continue
+        if key in existing or len(group) > 1:
+            raise AdapterError(
+                "FOLLOW_UP_REQUIRED: This receipt method already has the same bank "
+                "assignment in the fresh export or current request. A different "
+                "start date does not create a separate assignment, even when the "
+                "existing assignment is end-dated. Ask whether to update the exact "
+                "existing assignment or select a different eligible bank/method. "
+                "Do not silently convert create to update or generate a partial ZIP."
+            )
 
 
 def _normalized_blueprint(
@@ -1011,7 +1116,7 @@ def plan_flow(contract: dict[str, Any], design_path: Path) -> dict[str, Any]:
     for operation in blueprint["operations"]:
         proposed = current + [operation]
         try:
-            _validate_blueprint(contract, _phase_blueprint(blueprint, proposed))
+            _validate_blueprint(contract, _phase_blueprint(blueprint, proposed), topology_only=True)
             current = proposed
         except AdapterError:
             if current:
@@ -1019,7 +1124,7 @@ def plan_flow(contract: dict[str, Any], design_path: Path) -> dict[str, Any]:
             current = [operation]
             # Re-run for the singleton so semantic errors are reported rather
             # than being mistaken for a batch-shape boundary.
-            _validate_blueprint(contract, _phase_blueprint(blueprint, current))
+            _validate_blueprint(contract, _phase_blueprint(blueprint, current), topology_only=True)
     if current:
         phase_operations.append(current)
 
@@ -1052,6 +1157,7 @@ def plan_flow(contract: dict[str, Any], design_path: Path) -> dict[str, Any]:
         "phaseCount": len(phases),
         "phases": phases,
         "executionPolicy": {
+            "accountingValidation": "required against each phase's fresh export before normalize/build",
             "interaction": "one consolidated clarification and design confirmation",
             "liveMutationConcurrency": 1,
             "candidateApprovalOwner": "core.data-loader",
@@ -1065,6 +1171,8 @@ def _validate_blueprint(
     contract: dict[str, Any],
     blueprint: dict[str, Any],
     baseline: PackageData | None = None,
+    *,
+    topology_only: bool = False,
 ) -> None:
     task = blueprint.get("task")
     if task != {"name": contract["task"]["name"], "code": contract["task"]["code"]}:
@@ -1169,11 +1277,16 @@ def _validate_blueprint(
                     f"Operation {operation_id} is a no-op: every requested value already "
                     "matches the fresh current export. No candidate ZIP is needed."
                 )
+    _validate_account_create_identity(blueprint, baseline_indexes, entities)
     if baseline is not None:
         _validate_create_parents(
             contract, blueprint, baseline_indexes, entities
         )
     _validate_clarification_requirements(contract, blueprint)
+    # Planning phase dependencies does not authorize a preview or candidate.
+    # Normalize/build/validate always require the then-current evidence binding.
+    if not topology_only:
+        _accounting_resolutions(contract, blueprint, baseline)
 
 
 def _requirements(
@@ -1408,15 +1521,16 @@ def _write_candidate(
     contract: dict[str, Any],
     rows: dict[str, list[dict[str, str]]],
     output_path: Path,
+    blueprint: dict[str, Any] | None = None,
 ) -> None:
-    rows = _canonicalize_candidate_account_segments(contract, baseline, rows)
+    rows = _canonicalize_candidate_account_segments(contract, baseline, rows, blueprint)
     rows = _canonicalize_candidate_dates(contract, rows)
     entity_by_member = {
         entity["member"]: entity for entity in contract["package"]["entities"]
     }
     metadata_member = contract["package"]["metadataMember"]
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(output_path, "w") as archive:
+    content_buffer = io.BytesIO()
+    with zipfile.ZipFile(content_buffer, "w") as archive:
         for member in template.member_names:
             if member in entity_by_member:
                 entity = entity_by_member[member]
@@ -1429,6 +1543,7 @@ def _write_candidate(
                 content = template.member_bytes[member]
                 member_info = template.member_infos[member]
             archive.writestr(member_info, content)
+    write_artifact_once(output_path, content_buffer.getvalue())
 
 
 def _canonical_account_segment_vector(value: Any, *, context: str) -> str:
@@ -1476,36 +1591,21 @@ def _canonicalize_candidate_account_segments(
     contract: dict[str, Any],
     baseline: PackageData,
     rows: dict[str, list[dict[str, str]]],
+    blueprint: dict[str, Any] | None = None,
 ) -> dict[str, list[dict[str, str]]]:
-    """Resolve display accounts to exact target-native vectors before ZIP creation.
-
-    Business input commonly uses a concatenated display value such as
-    ``01-000-1110-0000-000``. The task CSV does not accept that representation:
-    it requires 30 LF-delimited slots with a terminal LF. Only combinations
-    already observed in the fresh target export are eligible for conversion.
-    """
-    native_by_display: dict[str, set[str]] = {}
-    for entity in contract["package"]["entities"]:
-        entity_name = entity["name"]
-        for row_number, row in enumerate(baseline.rows[entity_name], start=2):
-            for field in entity["headers"]:
-                if not field.endswith("CcidSegments") or not row.get(field):
-                    continue
-                canonical = _canonical_account_segment_vector(
-                    row[field],
-                    context=f"Baseline {entity_name} row {row_number} field {field}",
-                )
-                native_by_display.setdefault(
-                    _account_segment_display(canonical), set()
-                ).add(canonical)
+    """Serialize verified role values, never infer eligibility from another row."""
+    resolutions = _accounting_resolutions(contract, blueprint, baseline) if blueprint else {}
 
     normalized: dict[str, list[dict[str, str]]] = {}
     entities = _entity_map(contract)
     for entity_name, source_rows in rows.items():
         entity = entities[entity_name]
+        baseline_rows = _row_index(baseline, entity)
         normalized_rows = []
         for row_number, source_row in enumerate(source_rows, start=2):
             row = dict(source_row)
+            key = _row_key(entity, row)
+            before = baseline_rows.get(key, {})
             for field in entity["headers"]:
                 if not field.endswith("CcidSegments"):
                     continue
@@ -1514,28 +1614,132 @@ def _canonicalize_candidate_account_segments(
                     row[field] = ""
                     continue
                 context = f"Candidate {entity_name} row {row_number} field {field}"
-                text = str(value).replace("\r\n", "\n").replace("\r", "\n")
-                if "\n" in text:
+                resolved = resolutions.get((key, field))
+                if resolved is not None and _account_value_matches(value, resolved):
+                    row[field] = resolved
+                elif before.get(field) and _account_value_matches(
+                    value, _canonical_account_segment_vector(before[field], context=context)
+                ):
+                    # Omitted update values are preserved from this exact row only.
                     row[field] = _canonical_account_segment_vector(
-                        text, context=context
+                        before[field], context=context
                     )
-                    continue
-                display = text.strip()
-                matches = native_by_display.get(display, set())
-                if not matches:
+                else:
                     raise AdapterError(
-                        f"{context} value {display!r} has no exact target-native "
-                        "account vector in the fresh current export."
+                        f"FOLLOW_UP_REQUIRED: {context} has no exact target-native "
+                        "account vector validated for this operation and target scope."
                     )
-                if len(matches) != 1:
-                    raise AdapterError(
-                        f"{context} value {display!r} maps to multiple target-native "
-                        "account vectors."
-                    )
-                row[field] = next(iter(matches))
             normalized_rows.append(row)
         normalized[entity_name] = normalized_rows
     return normalized
+
+
+def _account_value_matches(value: Any, native: str) -> bool:
+    """Native input must match slots exactly, not only its lossy display form."""
+    text = "" if value is None else str(value)
+    if "\n" in text or "\r" in text:
+        return _canonical_account_segment_vector(text, context="Account input") == native
+    return bool(text.strip()) and text.strip() == _account_segment_display(native)
+
+
+def _accounting_resolutions(
+    contract: dict[str, Any],
+    blueprint: dict[str, Any],
+    baseline: PackageData | None,
+) -> dict[tuple[tuple[str, ...], str], str]:
+    """Validate task-owned bindings of a governed target accounting lookup.
+
+    This offline adapter does not query GL or authenticate a resolver. The
+    routed reference-validation step owns that lookup and retains the cited
+    artifact. A generic declaration or a receipt-method export cannot replace
+    it. See ora_reference_lookups.md for the evidence contract.
+    """
+    entity = _entity_map(contract)[ACCOUNT_ENTITY]
+    fields = {field for field in entity["headers"] if field.endswith("CcidSegments")}
+    baseline_rows = _row_index(baseline, entity) if baseline is not None else {}
+    resolutions: dict[tuple[tuple[str, ...], str], str] = {}
+    findings: list[str] = []
+    for operation in blueprint["operations"]:
+        if operation["entity"] != ACCOUNT_ENTITY:
+            continue
+        key = _target_tuple(entity, operation["targetKey"])
+        before = baseline_rows.get(key, {})
+        row = {**before, **operation["targetKey"], **operation["values"]}
+        missing = [field for field in MANDATORY_ACCOUNT_FIELDS if not str(row.get(field) or "").strip()]
+        if missing:
+            findings.append(f"{operation['id']}: missing mandatory accounts {', '.join(missing)}")
+        changed = fields & set(operation["values"])
+        if operation["action"] == "update":
+            changed = {field for field in changed if not _field_values_equal(
+                entity, field, row.get(field, ""), before.get(field, "")
+            )}
+        else:
+            changed = fields  # A create needs an applicability inventory, including optional roles.
+        if not changed:
+            continue
+        try:
+            matches = [item for item in blueprint.get("prerequisites", [])
+                       if isinstance(item, dict) and item.get("entity") == ACCOUNT_ENTITY
+                       and item.get("field") == "AccountingCombinations"
+                       and item.get("operationId") == operation["id"]]
+            if len(matches) != 1 or matches[0].get("status") != "satisfied":
+                raise AdapterError("requires exactly one satisfied operation-bound AccountingCombinations report")
+            evidence = matches[0].get("evidence")
+            if not isinstance(evidence, dict):
+                raise AdapterError("accounting evidence must be a structured target-validation report")
+            if baseline is None:
+                raise AdapterError("fresh current export is required to bind accounting validation")
+            bindings = {
+                "environment": baseline.metadata["ProcessEnv"],
+                "release": baseline.metadata["ProcessRelease"],
+                "baselineSha256": baseline.archive_sha256,
+                "targetKey": operation["targetKey"],
+            }
+            for name, expected in bindings.items():
+                if not expected or evidence.get(name) != expected:
+                    raise AdapterError(f"accounting evidence {name} differs from the current operation/export")
+            source = evidence.get("source")
+            if (not isinstance(source, dict) or not isinstance(source.get("reference"), str)
+                    or not source["reference"].strip()
+                    or not re.fullmatch(r"[0-9a-f]{64}", str(source.get("sha256", "")))
+                    or source.get("kind") != "target-accounting-validation"):
+                raise AdapterError("accounting evidence needs a retained target-accounting-validation artifact reference and SHA-256")
+            for name in ("ledgerId", "chartOfAccountsId"):
+                if not re.fullmatch(r"[1-9][0-9]*", str(evidence.get(name, ""))):
+                    raise AdapterError(f"accounting evidence lacks target {name}")
+            roles = evidence.get("roles")
+            if not isinstance(roles, dict) or set(roles) - fields or changed - set(roles):
+                raise AdapterError("accounting role inventory is incomplete or contains unknown roles")
+            for field in sorted(changed):
+                role = roles[field]
+                if not isinstance(role, dict):
+                    raise AdapterError(f"{field}: missing role validation")
+                value = row.get(field, "")
+                if not str(value or "").strip():
+                    if (field in MANDATORY_ACCOUNT_FIELDS or role.get("status") != "not_applicable"
+                            or not str(role.get("reason", "")).strip()):
+                        raise AdapterError(f"{field}: cannot waive a mandatory/applicable account")
+                    continue
+                if (role.get("status") != "valid" or role.get("enabled") is not True
+                        or role.get("detailPostingAllowed") is not True or role.get("summary") is not False
+                        or not re.fullmatch(r"[1-9][0-9]*", str(role.get("codeCombinationId", "")))):
+                    raise AdapterError(f"{field}: one enabled, posting-allowed, non-summary target combination is required")
+                if any(str(role.get(name, "")) != str(evidence[name]) for name in ("ledgerId", "chartOfAccountsId")):
+                    raise AdapterError(f"{field}: ledger/chart scope differs from target validation")
+                if role.get("validForStartDate") != row["StartDate"] or role.get("validForEndDate", "") != row.get("EndDate", ""):
+                    raise AdapterError(f"{field}: validation does not cover the requested effective dates")
+                native = _canonical_account_segment_vector(role.get("nativeValue"), context=field)
+                if not native or not _account_value_matches(value, native):
+                    raise AdapterError(f"{field}: input differs from the validated target-native account vector")
+                resolutions[(key, field)] = native
+        except AdapterError as exc:
+            findings.append(f"{operation['id']}: {exc}")
+    if findings:
+        raise AdapterError(
+            "FOLLOW_UP_REQUIRED: Resolve the following remittance-account choices/evidence "
+            "in one business-language follow-up; do not create a partial ZIP. " + " | ".join(findings)
+        )
+    return resolutions
 
 
 def _canonicalize_candidate_dates(
@@ -1580,6 +1784,11 @@ def _semantic_issues(
 ) -> list[dict[str, str]]:
     issues: list[dict[str, str]] = []
     entities = _entity_map(contract)
+    try:
+        resolutions = _accounting_resolutions(contract, blueprint, baseline)
+    except AdapterError as exc:
+        issues.append({"code": "ACCOUNTING_EVIDENCE", "message": str(exc)})
+        resolutions = {}
     for entity in contract["package"]["entities"]:
         for row_number, row in enumerate(candidate.rows[entity["name"]], start=2):
             for field in entity["headers"]:
@@ -1644,6 +1853,13 @@ def _semantic_issues(
             )
             continue
         before = baseline_rows.get(key, {header: "" for header in entity["headers"]})
+        if entity["name"] == ACCOUNT_ENTITY:
+            for field in MANDATORY_ACCOUNT_FIELDS:
+                if not str(row.get(field) or "").strip():
+                    issues.append({"code": "MISSING_ACCOUNT_ROLE", "message": f"{operation['id']}: {field} is required."})
+            for (resolved_key, field), native in resolutions.items():
+                if resolved_key == key and row.get(field) != native:
+                    issues.append({"code": "ACCOUNT_RESOLUTION_MISMATCH", "message": f"{operation['id']}: {field} differs from the validated native vector."})
         for field, value in operation["values"].items():
             if not _field_values_equal(entity, field, row[field], value):
                 issues.append(
@@ -1800,7 +2016,7 @@ def build_candidate(
         raise AdapterError("Requirements file must contain a JSON array.")
     _requirement_contract(contract, blueprint, requirements)
     rows = _candidate_rows(contract, baseline, blueprint)
-    _write_candidate(template, baseline, contract, rows, output_path)
+    _write_candidate(template, baseline, contract, rows, output_path, blueprint)
     result = validate_candidate(
         contract,
         template_path,
@@ -2266,7 +2482,10 @@ def main(argv: list[str] | None = None) -> int:
             "errors": [{"code": "ADAPTER_ERROR", "message": str(exc)}],
         }
         if getattr(args, "report", None):
-            _write_json(args.report, failure)
+            try:
+                _write_json(args.report, failure)
+            except (AdapterError, OSError) as report_error:
+                failure["reportNotWritten"] = str(report_error)
         print(json.dumps(failure, indent=2, sort_keys=True), file=sys.stderr)
         return 2
 

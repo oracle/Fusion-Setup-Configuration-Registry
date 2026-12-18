@@ -8,19 +8,15 @@ Defines the conditional references required by Manage Grades. This task never cr
 
 | Sequence | Dependency | What Must Happen |
 |---|---|---|
-| 1 | Grade identity | Resolve the target or confirm create availability |
-| 2 | Delete history | Resolve the retained start and inclusive deletion end against complete Grade history for delete with mode effective-split |
-| 3 | Reference-data set | Resolve one Set for create |
-| 4 | Action Reason | Resolve a supplied Action Reason |
+| 1 | Reference-data set | Resolve the explicit Set, or the declared COMMON default when omitted, before any Grade identity or duplicate-name lookup |
+| 2 | Action Reason | Resolve a supplied Action Reason |
 
 ## Dependency Rules
 
 | Dependency ID | Dependency | Mandatory | Applies When | Status | Value Source | Resolver | Why | User Guidance | Values to Fill |
 |---|---|---|---|---|---|---|---|---|---|
-| grade_identity | Existing Grade or create-availability evidence | Conditional | Read, edit, inactivate, delete, or create duplicate check | Lookup | Grade resource | find_manage_grades | Prevents ambiguity and duplicates | Provide one exact Grade selector | Grade identity and current values |
-| grade_set | Reference-data Set | Yes | create | Verify | Reference-data validator | resolve_grade_set | Places the Grade in one valid Set | Provide one exact Set | SetId and SetCode |
+| grade_set | Effective reference-data Set | Yes | create | Verify | Explicit Set input or declared COMMON default, then Reference-data validator | resolve_grade_set | Places the Grade in one verified Set before uniqueness checks | Provide one exact Set, or omit both Set fields to use the verified COMMON default | SetId and SetCode |
 | action_reason | Action Reason | Conditional | A mutation supplies ActionReasonCode | Verify | Current loader contract | resolve_grade_action_reason | Preserves one supported reason | Provide one exact code | ActionReasonCode |
-| grade_split_deletion_range | Complete Grade history | Conditional | delete with mode effective-split | Lookup | hcmDateEffectiveObjectHistory | resolve_grade_split_deletion_range | Prevents logical-record deletion or an unintended history range | Provide one exact non-first EffectiveStartDate | Confirmed retained start and deletion end |
 
 ## Dependency Classification
 
@@ -37,4 +33,4 @@ Defines the conditional references required by Manage Grades. This task never cr
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| GRD.DEPENDENCIES | decision | 4 | resolve_dependency | ready->GRD.DEFAULTS;not_required->GRD.DEFAULTS;needs_input->GRD.ERROR;unresolved->GRD.ERROR | GRD.HISTORY | stop | After target and delete-history resolution and before defaulting |
+| GRD.DEPENDENCIES | decision | 2 | resolve_dependency | ready->GRD.READ;not_required->GRD.READ;needs_input->GRD.ERROR;unresolved->GRD.ERROR | GRD.VALIDATE | stop | After input validation and before every Grade identity, availability, duplicate-name, or history lookup; for create, resolve and retain the exact SetId and SetCode from the explicit Set or the declared COMMON default first |

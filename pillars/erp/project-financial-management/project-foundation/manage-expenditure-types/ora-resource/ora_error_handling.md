@@ -7,6 +7,7 @@
 | Missing, invalid or held input | Return exact fields/record and corrective action; build no submission artifact for a held branch |
 | Failed/incomplete target read | Report target, declared resource or owning export, scope, status and missing evidence. Do not report absence, invent data or use an arbitrary fallback |
 | Existing exact identity | Hold create; preserve current data and reconcile the record or obtain an explicitly chosen new name |
+| Update identity conflict or set-code replacement | Hold the update with the exact reason before creating a submission artifact. Report a no-op when all requested values already match |
 | Reference or native schema mismatch | Stop the affected preparation and show the exact field/header/key, supplied value and expected target evidence; refresh only through its owning workflow |
 | Import validation failure | Retain task/target, immutable digest, external IDs, row-level messages and logs; identify the failing parent/child and hold completion |
 | Timeout or lost response/receipt | Report last known state and reconcile/poll the same operation before another submission; do not replay a write |
@@ -52,3 +53,6 @@
 | ETYPE.DONE | terminal | 90 | terminal | none | ETYPE.HANDOFF | continue | Preparation is complete; this terminal does not claim a Fusion submission or runtime success |
 | ETYPE.ISSUES | terminal | 100 | terminal | none | none | continue | Return actionable validation/read/dependency/evidence issues without a write |
 | ETYPE.REFUSAL | terminal | 110 | terminal | none | none | continue | Held operation, identity conflict, failed design gate or declined execution |
+| ETYPE.UPDATE_HANDOFF | decision | 84 | execution_gate | prepared->ETYPE.UPDATE_DONE;not_ready->ETYPE.ISSUES;declined->ETYPE.REFUSAL | ETYPE.UPDATE_DESIGN | stop | Return the exact update package and before/after preview to the existing validators and core Data Loader approval workflow |
+| ETYPE.UPDATE_DONE | terminal | 92 | terminal | none | ETYPE.UPDATE_HANDOFF | continue | Update preparation complete; no import or readback is claimed |
+| ETYPE.UPDATE_NOOP | terminal | 94 | terminal | none | ETYPE.UPDATE_DESIGN | continue | All requested update values already match; no package or loader call |

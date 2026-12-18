@@ -21,6 +21,14 @@ Sources: Performance Roles REST contract and Performance Roles Frontend Validati
 
 ## Dependency Classification
 
+Existing role identity is a reference dependency. A name lookup or missing
+update/delete target does not authorize creating a role. This task is the
+owner when a new Performance Role is explicitly requested by the user or an
+invoking consumer; the normal approved creation route applies. Return a
+verified role reference, not a claim that the consumer association exists.
+Authorization is a caller prerequisite, not security-role provisioning.
+No external creation/configuration or profile-option dependency is declared.
+
 | Result Category | When Used | Can Run Lookup/Create? |
 |---|---|---|
 | Lookup | An existing role or its in-use state must be resolved. | Yes, read-only lookup only. |

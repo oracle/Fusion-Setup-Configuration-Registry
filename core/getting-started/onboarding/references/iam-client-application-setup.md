@@ -95,6 +95,7 @@ of the FSCR implementation. Field Service and CX Unity also need their own base 
 | **Risk Cloud** | `rmc_scope` |
 | **spectra-knowledge-management** | `km_scope` |
 | **Oracle CPQ Applications Cloud (Spectra)** | `cpq_scope` |
+| **ERP** | `erp_scope` |
 | **Field Service** | `fs_scope`, `fs_restBaseUrl` |
 | **CDP App** | `cdp_scope`, `cdp_restBaseUrl` |
 
@@ -192,6 +193,7 @@ fusion_common_scope=YOUR_FUSION_COMMON_SCOPE
 km_scope=
 rmc_scope=
 cpq_scope=
+erp_scope=
 fs_restBaseUrl=
 fs_scope=
 cdp_restBaseUrl=

@@ -10,7 +10,7 @@ functional_area_code: "CUSTOM_QUESTIONNAIRE"
 type: "orchestration"
 execution_mode: "hybrid"
 owner_team: "HCM hcm tool pillar team"
-version: "0.5.1"
+version: "0.7.2"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -200,16 +200,20 @@ values:
 | Task | Portable collection and root attributes | Child mapping |
 |---|---|---|
 | `question-library` | `data.questions[]`; `question` becomes `attributes` | `answers[]` and `contexts[]` each become wrappers with `attributes` |
-| `questionnaire-templates` | `data.templates[]`; `template` becomes `attributes` | `sections[].section` becomes section `attributes`; `sections[].questions[].placement` becomes question `attributes`; answers use wrappers with `attributes` |
+| `questionnaire-templates` | `data.templates[]`; `template` becomes `attributes` | `sections[].section` becomes section `attributes`; `sections[].questions[].placement` becomes reusable-question placement `attributes`; embedded/direct question definitions, Answer rows, and TemplateAttachment rows are unsupported |
 | `questionnaires` | `data.questionnaires[]`; `questionnaire` becomes `attributes` | `sections[].section` becomes section `attributes`; `sections[].questions[].placement` becomes question `attributes`; answers use wrappers with `attributes` |
 
-For a template or questionnaire placement, carry `mode` only when it is
-provided and require it to be `reference`. Do not convert attachments,
-embedded questions, copied identifiers, source-reference fields, nulls,
-delimiter-bearing values, or implicit sequences into a DAT. Preserve every
-explicit section, placement, and answer sequence. Forward translations only in
-the canonical translation shape; retain the existing template-translation
-blocker.
+For a template placement, carry `mode` only when it is provided and require it
+to be `reference`; the template task never creates an embedded/direct Question
+or emits an Answer row. A questionnaire placement may use the separately
+documented `reference` or supported `direct` route. Do not convert attachment
+components or content, copied identifiers, source-reference fields, nulls,
+delimiter-bearing values, or implicit sequences into a DAT. `AttachmentAllowed`
+is a scalar Question attribute and may be retained only where the selected live
+contract supports it; it never authorizes an attachment component or content
+mutation. Preserve every explicit supported section, placement, and answer
+sequence. Forward translations only in the canonical translation shape; retain
+the existing template-translation blocker.
 
 After mapping, calculate `validation_evidence.evidence_bundle_sha256` from the
 complete canonical request using the canonical UTF-8 JSON and SHA-256 procedure
@@ -262,7 +266,9 @@ existing candidate, but validation never repairs or rewrites it.
 1. Use the approved business specification as the source of intended values and current target readback as the source of existing values for an update.
 2. Resolve the exact target business object, current UCM template, components, attributes, user keys, mandatory indicators, and registered operations before rendering any DAT. Follow [HDL Metadata Discovery](references/hdl-metadata-discovery.md): pillar discovery uses the declared read-only REST client without a product-area predicate; unchanged shared-loader validation must resolve the same exact registration and complete contract.
 3. Resolve target subscribers, categories, response types, owners, questions, answers, templates, languages, rating models, and Recruiting contexts with exact read-only target evidence. Zero or multiple exact matches block generation.
-   When an eligible user-entered reference has zero exact matches, read [Approval-Bound Reference Value Suggestions](references/reference-value-suggestions.md) and use only the task-declared candidate catalog. A suggestion remains pending until explicitly approved and then passes the original exact resolver again.
+   When `OwnerPersonNumber` is absent but the user supplied an owner display name, work email, or supported assignment detail, follow the owner identity-discovery contract in [Approval-Bound Reference Value Suggestions](references/reference-value-suggestions.md). Never run an unfiltered worker-directory query. One returned candidate may supply the canonical person number only after the task's exact owner resolver passes; two or more candidates must all be shown and the user must choose one before exact revalidation. The exact active worker match proves the owner reference. Do not invent a second subscriber-specific permission gate when the task declares no concrete resolver for it; the authenticated operator's authorization remains a separate Fusion execution check.
+   When another eligible user-entered reference has zero exact matches, read the same reference and use only the task-declared candidate catalog. A suggestion remains pending until explicitly approved and then passes the original exact resolver again.
+   For an explicitly allowlisted HDL Yes/No attribute, treat selected current-target attribute metadata declaring `HRC_YES_NO` or `YES_NO` as the value-domain evidence and accept only exact `Y` or `N`. Do not call `commonLookupsLOV` for those lookup names or block because that generic LOV returns no rows. Missing or different attribute metadata still blocks, and an attribute name ending in `Flag` never establishes the domain. All other coded and enumerated fields retain their declared complete live-catalog requirements.
 4. Build each task's normalized `hdl_dat_build_specification` and render only the exact filename, sections, attributes, hierarchy, and operation validated for the target. FSM CSV exports may be used as read-only baseline evidence, never as the current mutation artifact or as proof of HDL display values.
 5. Produce local `evidence_bound_hdl_dat_candidates` and an `immutable_data_loader_handoff` containing file identities and hashes. The task builder performs no live write, labels caller evidence as an attestation rather than proven provenance, and marks every result as awaiting `core.data-loader` live revalidation.
 6. If a live import is separately requested, follow

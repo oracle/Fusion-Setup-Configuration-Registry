@@ -1,0 +1,233 @@
+{
+  "contract": "fscr.community.workbook",
+  "version": 4,
+  "version_cell": {
+    "sheet": "Start Here",
+    "cell": "A1",
+    "value": "FSCR Communities v4"
+  },
+  "sheets": {
+    "Start Here": {
+      "role": "instructions"
+    },
+    "Communities": {
+      "role": "input",
+      "headers": [
+        "Community Ref",
+        "Action",
+        "Community Type",
+        "Find Existing By",
+        "Existing Community",
+        "Name / New Name",
+        "Description",
+        "Visibility",
+        "Allow Member Contributions",
+        "Feature Start Date",
+        "Feature End Date"
+      ],
+      "choices": {
+        "Action": [
+          "Create",
+          "Update"
+        ],
+        "Community Type": [
+          "Official",
+          "Topic",
+          "Category"
+        ],
+        "Find Existing By": [
+          "Name",
+          "Number"
+        ],
+        "Visibility": [
+          "Open",
+          "Closed"
+        ],
+        "Allow Member Contributions": [
+          "Yes",
+          "No"
+        ]
+      }
+    },
+    "Content Links": {
+      "role": "input",
+      "headers": [
+        "Link Ref",
+        "Action",
+        "Parent Community Ref",
+        "Parent Community Type",
+        "Find Parent By",
+        "Existing Parent",
+        "Content Type",
+        "Find Content By",
+        "Existing Content",
+        "Feature Start Date",
+        "Feature End Date"
+      ],
+      "choices": {
+        "Action": [
+          "Add",
+          "Remove",
+          "Feature"
+        ],
+        "Parent Community Type": [
+          "Official",
+          "Topic",
+          "Category"
+        ],
+        "Find Parent By": [
+          "Name",
+          "Number"
+        ],
+        "Content Type": [
+          "Learning Item",
+          "Course",
+          "Self-paced Learning",
+          "Learning Path",
+          "Specialization",
+          "Topic",
+          "Official Community",
+          "Self-service Community"
+        ],
+        "Find Content By": [
+          "Name",
+          "Number"
+        ]
+      }
+    },
+    "Examples": {
+      "role": "ignored_examples"
+    },
+    "Members": {
+      "role": "input",
+      "headers": [
+        "Member Ref",
+        "Action",
+        "Parent Community Ref",
+        "Parent Community Type",
+        "Find Parent By",
+        "Existing Parent",
+        "Find Person By",
+        "Person",
+        "Role"
+      ],
+      "choices": {
+        "Action": [
+          "Add"
+        ],
+        "Parent Community Type": [
+          "Official",
+          "Topic",
+          "Category"
+        ],
+        "Find Parent By": [
+          "Name",
+          "Number"
+        ],
+        "Find Person By": [
+          "Full Name",
+          "Person Number",
+          "Email",
+          "Username",
+          "Person ID"
+        ],
+        "Role": [
+          "Required",
+          "Voluntary",
+          "Manager"
+        ]
+      }
+    },
+    "Member Groups": {
+      "role": "input",
+      "headers": [
+        "Group Link Ref",
+        "Action",
+        "Parent Community Ref",
+        "Parent Community Type",
+        "Find Parent By",
+        "Existing Parent",
+        "Find User Group By",
+        "User Group",
+        "Role",
+        "Evaluation",
+        "Remove Members Who Leave Group"
+      ],
+      "choices": {
+        "Action": [
+          "Add"
+        ],
+        "Parent Community Type": [
+          "Official",
+          "Topic",
+          "Category"
+        ],
+        "Find Parent By": [
+          "Name",
+          "Number"
+        ],
+        "Find User Group By": [
+          "Name",
+          "Number"
+        ],
+        "Role": [
+          "Required",
+          "Voluntary",
+          "Manager"
+        ],
+        "Evaluation": [
+          "Once",
+          "Continuous"
+        ],
+        "Remove Members Who Leave Group": [
+          "Yes",
+          "No"
+        ]
+      }
+    }
+  },
+  "limits": {
+    "populated_rows_per_input_sheet": 100,
+    "physical_rows": 1001,
+    "serialized_cells": 20000,
+    "compressed_bytes": 10485760,
+    "expanded_bytes": 52428800,
+    "archive_parts": 128,
+    "additions_per_load": 20,
+    "expanded_content_links": 100
+  },
+  "blank_update": "preserve",
+  "blank_description": "no_generation_or_clear",
+  "all_input_values": "literal_text",
+  "preview_only": true,
+  "private_intake_storage": "enforced_outside_repository_and_project",
+  "template_delivery": "atomic_private_copy_with_offline_dry_run",
+  "project_visibility_choices": "current_authorized_lookup_active_supported_meanings",
+  "approval_owner": "core.data-loader",
+  "association_execution_route": "data_loader",
+  "supported_versions": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "featuring": {
+    "date_format": "YYYY-MM-DD literal text",
+    "blank": "preserve",
+    "clearing": "unsupported",
+    "child_requires": "Feature: existing association; Add with dates: new parent Community Ref",
+    "combined_creation_dates": "staged: create parent, verify, add children without dates, verify, feature children; date-free combined creation unchanged"
+  },
+  "consultant_workbook": {
+    "format": "Category and topic bulk upload",
+    "headers_row": 5,
+    "unsupported_selection_methods": "explicit errors, never converted to individual people"
+  },
+  "group_membership": {
+    "source": "existing processed User Group",
+    "route": "separate group criterion session",
+    "once": "source-backed default requires qualification when processingRule is absent",
+    "continuous": "requires registered processingRule and withdrawOnProcessing; initial and ongoing behavior require qualification",
+    "manager": "individual only"
+  }
+}

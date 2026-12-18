@@ -145,6 +145,15 @@ FSM export. A new issuer can be omitted from that export because it has no compa
 account. Independent readback, not an invented export row, closes target checks.
 Missing after-export evidence leaves preservation UNVERIFIED.
 
+Preservation excludes `EXM_CC_COMPANY_ACCOUNT.SysDate` only: this is a
+nonpersistent, nonupdateable field whose transient expression returns
+`new Date(DBTransaction.currentDbTime.time)`. It can change between exports at
+database midnight without a setup change. Source: `CardCompanyAccountEO.xml`,
+lines 666–670, package `oracle.apps.financials.expenses.creditCard.shared.publicModel.entity`,
+source snapshot `FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64`,
+reviewed 30-Nov-2026. Keep all business dates, other non-audit values and duplicate
+row multiplicity protected; do not remove the field from source artifacts.
+
 Per-target states are VERIFIED, MISSING or CONFLICT. No state authorizes automatic
 resubmission. Review terminal job status/logs and any party-only/site-only partial
 state through core. Preserve successful rows; prepare a fresh absent-target-only

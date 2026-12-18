@@ -183,6 +183,21 @@ qualifier writes receive a scope finding; they are not a PJC prerequisite or
 an implemented qualifier-maintenance branch. This authoring inspection does
 not introduce a browser fallback into task execution.
 
+## Native API Name Readback
+
+Use this read for the explicit API Name TABLE create qualification. After the
+approved import reaches terminal success, obtain a separate completed
+`ORA_PJC_MANAGE_VALUE_SETS` data export from the same target through the
+existing task export workflow. Retain the process ID and archive hash and
+inspect `FND_APP_FLEX_VALUE_SET.csv` in the original archive. Select exactly one
+row by the requested `ValueSetCode`. Require a single `ValueSetIdentifier`
+header and compare the stored cell with the exact requested value, including
+case. Retain the standard REST confirmation of the definition and TABLE
+settings separately. A blank, missing, duplicate or mismatched export row or
+column leaves API Name unverified. The upload ZIP, native template and numeric
+REST ID do not verify the saved API Name. Reconcile a failed or uncertain
+readback before considering another submission.
+
 ## Generic Export Evidence Boundary
 
 The developer-requested 2026-10-28 generic Manage Value Sets export used

@@ -60,8 +60,10 @@ Defines task-specific failure classification, disclosure, reconciliation, and re
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| ACT.ROUTE | decision | 7 | execution_gate | read->ACT.DONE;create_or_edit_or_delete_ready->ACT.LOADER_READY;mutation_blocked->ACT.ERROR | ACT.ENFORCE | stop | Select read completion or the Core Data Loader handoff |
-| ACT.ERROR | step | 8 | error_handler | stopped->ACT.BLOCKED | none | stop | A prior node returns invalid, missing, ambiguous, blocked, failed, partial, timed-out, uncertain, stale, or unverified |
-| ACT.DONE | terminal | 9 | terminal | none | ACT.ROUTE | continue | Read completed |
-| ACT.LOADER_READY | terminal | 10 | terminal | none | ACT.ROUTE | continue | Mutation rules passed; invoke Core Data Loader and follow it through immutable ZIP preview |
-| ACT.BLOCKED | terminal | 11 | terminal | none | none | stop | The request cannot safely continue without correction or reconciliation |
+| ACT.BEST_PRACTICE_DECISION_REQUIRED | terminal | 9 | terminal | none | ACT.BEST_PRACTICE_DECISION | stop | One or more applicable recommendation decisions are missing; return the evidence cards and safe resume context without treating the advisory as a failure or authorizing a mutation |
+| ACT.BEST_PRACTICE_RESTART_REQUIRED | terminal | 10 | terminal | none | ACT.BEST_PRACTICE_DECISION | continue | A recommendation changed the working request; return the exact changed business values and a new request fingerprint, then rerun this same task from its start node so all validation, dependency, lookup, defaulting, and design checks execute again before preview |
+| ACT.ROUTE | decision | 11 | execution_gate | read->ACT.DONE;create_or_edit_or_delete_ready->ACT.LOADER_READY;mutation_blocked->ACT.ERROR | ACT.ENFORCE | stop | Select read completion or the Core Data Loader handoff |
+| ACT.ERROR | step | 12 | error_handler | stopped->ACT.BLOCKED | none | stop | A prior node returns invalid, missing, ambiguous, blocked, failed, partial, timed-out, uncertain, stale, or unverified |
+| ACT.DONE | terminal | 13 | terminal | none | ACT.ROUTE | continue | Read completed |
+| ACT.LOADER_READY | terminal | 14 | terminal | none | ACT.ROUTE | continue | Mutation rules passed; invoke Core Data Loader and follow it through immutable ZIP preview |
+| ACT.BLOCKED | terminal | 15 | terminal | none | none | stop | The request cannot safely continue without correction or reconciliation |

@@ -1,26 +1,130 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Standalone instructor intake (local convention, not Fusion payload)",
-  "type": "object", "additionalProperties": false,
-  "required": ["operation", "rows"],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "operation",
+    "rows"
+  ],
   "properties": {
-    "operation": {"const": "create"},
+    "operation": {
+      "const": "create"
+    },
     "rows": {
-      "type": "array", "minItems": 1, "maxItems": 20,
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
       "items": {
-        "type": "object", "additionalProperties": false,
-        "required": ["row_id", "person", "provenance"],
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "row_id",
+          "person",
+          "provenance"
+        ],
         "properties": {
-          "row_id": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,40}$"},
-          "provenance": {"const": "user_supplied"},
+          "row_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,40}$"
+          },
+          "provenance": {
+            "const": "user_supplied"
+          },
           "person": {
-            "type": "object", "additionalProperties": false,
-            "required": ["kind", "value"],
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "value"
+            ],
             "properties": {
-              "kind": {"enum": ["person_number", "person_id", "full_name", "partial_name", "email"]},
-              "value": {"type": "string", "minLength": 1}
+              "kind": {
+                "enum": [
+                  "person_number",
+                  "person_id",
+                  "full_name",
+                  "partial_name",
+                  "email"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              }
             }
+          },
+          "trainingSupplier": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "value"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "supplier_id",
+                  "supplier_number",
+                  "full_name"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "setId": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "set": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "value"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "set_id",
+                  "set_code",
+                  "set_name",
+                  "name_or_code"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "set_id"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "value": {
+                      "pattern": "^[0-9]+$"
+                    }
+                  }
+                }
+              }
+            ]
           }
+        },
+        "not": {
+          "required": [
+            "set",
+            "setId"
+          ]
         }
       }
     }

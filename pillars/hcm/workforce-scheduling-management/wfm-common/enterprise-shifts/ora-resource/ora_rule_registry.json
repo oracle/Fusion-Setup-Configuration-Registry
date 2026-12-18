@@ -23,7 +23,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 60
+            "line": 69
           },
           "readiness": {
             "status": "ready",
@@ -48,7 +48,7 @@
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 37
+            "line": 38
           },
           "readiness": {
             "status": "ready",
@@ -74,7 +74,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 47
+            "line": 50
           },
           "readiness": {
             "status": "ready",
@@ -120,11 +120,11 @@
             "ES.CHECK_DEPENDENCIES"
           ],
           "on_failure": "stop",
-          "applies_when": "Before interpreting a generated sample for a business decision, any mutation handoff, or any all-good result; generate the Complete Summary before provider-owned approval",
+          "applies_when": "Before interpreting a generated sample for a business decision, any mutation handoff, or any all-good result; generate the Complete Summary before provider-owned approval; enforce Mandatory Restrictions, including Execution Approval Is Not a Restriction Waiver, and block failed, skipped, unevaluated, or overridden product update/deletion checks",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 125
+            "line": 130
           },
           "readiness": {
             "status": "ready",
@@ -145,11 +145,11 @@
             "ES.ENFORCE_DESIGN"
           ],
           "on_failure": "stop",
-          "applies_when": "Before handing validated facts to a separate writable runbook and automatic final-completion verification",
+          "applies_when": "Before handing validated facts to a separate writable runbook and automatic final-completion verification; require Mandatory Restrictions (including Execution Approval Is Not a Restriction Waiver) in ora_design_enforcement.md to pass on the requested operation and provider-captured records, never overridden",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 88
+            "line": 100
           },
           "readiness": {
             "status": "ready",
@@ -176,7 +176,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 48
+            "line": 51
           },
           "readiness": {
             "status": "ready",
@@ -190,15 +190,41 @@
           "action_type": "error_handler",
           "execution_route": "local",
           "transitions": {
-            "handled": "ES.RETURN_ISSUES"
+            "handled": "ES.FETCH_LOAD_DIAGNOSTICS"
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Any validation, lookup, dependency, default, design, or handoff failure",
+          "applies_when": "Any validation, lookup, dependency, default, design, or handoff failure. Classify and retain the failure context, then collect applicable Data Loader diagnostics before terminal disclosure.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 89
+            "line": 101
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ES.FETCH_LOAD_DIAGNOSTICS",
+          "node_type": "step",
+          "sequence": 75,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "complete": "ES.RETURN_ISSUES",
+            "unavailable": "ES.RETURN_ISSUES",
+            "not_applicable": "ES.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "ES.HANDLE_ERROR"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Execute retrieve_failed_enterprise_shift_load_diagnostics for a failed Data Loader status before final disclosure; use not_applicable without external calls for non-load failures; retrieval gaps take unavailable and retain partial evidence",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 52
           },
           "readiness": {
             "status": "ready",
@@ -214,11 +240,11 @@
           "transitions": {},
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "A blocking issue was classified and disclosed",
+          "applies_when": "A blocking issue was classified and disclosed. For a failed load, disclose the matched error details and log links under Error Situations before returning.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 90
+            "line": 102
           },
           "readiness": {
             "status": "ready",
@@ -240,7 +266,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 91
+            "line": 103
           },
           "readiness": {
             "status": "ready",

@@ -1,7 +1,7 @@
 ---
 skill_id: "hcm.hcm-tool.profile-management-content-library-configuration.content-types"
 name: "Content Types Setup Task Guidance"
-description: "Captures supplied Content Types configuration from direct values, a blank requirements template, or a readable existing file; preserves complete-set provenance, exact duplicate reporting, and supported V1 FSM boundaries."
+description: "Captures supplied Content Types configuration from direct values, a blank requirements template, or a readable existing file; routes supplied native task sources through Core sessions and server validation; generated configuration preserves complete-set provenance, exact duplicate reporting, and supported V1 FSM boundaries."
 layer: "pillar"
 pillar: "HCM"
 offering: "HCM Tool"
@@ -19,8 +19,9 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "import"
 execution_mode: "hybrid"
 owner_team: "HCM hcm tool pillar team"
-version: "0.8.3"
+version: "0.8.8"
 inputs:
+  - "native_source_file"
   - "supplied_configuration_objects_and_values"
   - "direct_values_blank_template_or_readable_existing_file"
   - "source_provenance_and_confirmed_mappings"
@@ -117,10 +118,11 @@ applicability:
   fusion_releases:
     - "Current Oracle Fusion Cloud release"
 side_effects:
+  - "May perform audited pillar-local Run Book recovery by binding a verified existing Run Book as active, or restore pending after not-sent evidence or explicit single-retry consent; the helper makes no Fusion calls."
   - "May create local review-only proposal, validation, and traceability artifacts."
   - "May request a routed read-only FSM task export for exact current evidence."
   - "May read an explicitly supplied local Content Types FSM export for sanitized schema and exact-comparison evidence."
-  - "May create one project-local create-only Content Types FSM ZIP and sanitized readiness receipt after a separate package-preparation request."
+  - "May create one project-local create-only Content Types FSM ZIP and sanitized readiness receipt under an implementation or package-preparation request."
   - "May route the exact package through core.data-loader after Task Hook validation; upload and initiation require the loader's separate immutable-preview approval."
 required_privileges:
   - "View access to Content Types when live read-only evidence is requested."
@@ -129,11 +131,65 @@ required_privileges:
 
 # Content Types Setup Task Guidance
 
+## Proxy and Run Book recovery
+
+For proxy/TLS failures or a failed initial Run Book creation, apply
+[the pillar recovery route](../../profile-types-and-content-section-configuration/references/proxy-and-runbook-recovery.md). Use bounded process-scoped proxy exclusions
+with TLS verification enabled. Retrieve known Run Book IDs directly and reconcile
+Core search, task-plan and FA UI evidence before another POST. Empty search results
+do not prove absence; positive candidate evidence prevents creation. Bind a fully
+verified existing Run Book as active through the audited helper. A confirmed
+request-not-sent case or one explicitly authorized uncertain retry can permit
+pending-state repair. Core owns login, creation and execution gates.
+
+## Preparation and advisory evidence
+
+Apply [preparation and advisory policy](../../profile-types-and-content-section-configuration/references/preparation-and-advisory-policy.md) for optional
+evidence, template reuse, local package construction, ordering fallback and
+explicit selection of independent supported tasks. Only the normal executor
+preview authorizes submission; local preparation needs no extra approval prompt.
+
+## One approval for the complete workflow
+
+Apply the [Profile workflow approval policy](../../profile-types-and-content-section-configuration/references/workflow-approval.md).
+One approval of the validated creation/import workflow and its declared
+conditional ESS steps covers the complete execution. This skill-level exception
+supersedes the repository's additional per-ESS approval prompt for this scoped
+workflow. Carry the same approval into each Core ESS handoff without asking
+again. Preserve Core validation, exact target/payload binding and retry rules.
+
+## Automatic monitoring after submission
+
+After an accepted configuration import or data-load submission, automatically
+check the same request every 30 seconds for up to 1800 seconds through the
+existing Core status helper. Announce the interval, limit and that the user can
+say “stop”; do not ask them to trigger the first poll. Honor explicit
+submission-only or stop instructions. Read [status continuation](../../profile-types-and-content-section-configuration/references/status-continuation.md)
+for timing, terminal results, diagnostics and timeout handling. This pillar
+orchestrates separate status calls; Core submission remains unchanged. This
+policy grants no retry, new submission, export or additional readback permission.
+
+## FSM existing-record policy
+
+For FSM setup imports, apply [existing records and import results](../../profile-types-and-content-section-configuration/references/fsm-existing-record-policy.md)
+before pre-import checks and when reporting the result. Do not export solely for
+duplicate detection. Efficient REST duplicate checks are advisory; failures or
+existing records do not block the ZIP. Offer continuing with the ZIP or optional
+removal in the normal preview, explaining possible unchanged or updated records.
+This supersedes older duplicate-only stop/zero-match/export requirements below
+and in task resources. Preserve required payload identities and provider checks;
+HDL and direct REST writes retain their own semantics.
+
+
+## Supplied Native Data Loader Sources
+
+User-supplied loader-ready files use the [shared native-source route](../../profile-management-data-load-migration-and-maintenance/references/native-server-source-route.md) and SOURCE_MODE/native_source. Generated/guided configuration, package construction and controlled certification retain existing design, dependency and preservation checks; never relabel a failed generated candidate as native. Native sources use Core validation/approval and automatic 30-second monitoring for up to 1800 seconds with user stop.
+
 ## Purpose
 
 Capture supplied content type identities, properties, and relationships. Accept direct values, the blank requirements template, or a readable existing file; use the spreadsheet by default for repeating rows. Preserve every parent, child and relationship with exact source provenance and confirmed mappings. Do not discover business purpose, downstream consumers or workforce design, invent values, or infer omitted optional fields. Review remains non-executable.
 
-Current GROW-8154 V1 permits only the independently supported create-only FSM shape through the authoritative Core Data Loader route. Catalog flags and source graphs are not live acceptance proof.
+Current Profile Content Library V1 permits only the independently supported create-only FSM shape through the authoritative Core Data Loader route. Catalog flags and source graphs are not live acceptance proof.
 
 ## Setup Task Skill Contract
 
@@ -184,7 +240,7 @@ current target evidence. This does not enable an unsupported execution route.
 
 ## Catalog Support and Import Route
 
-`CSVExportImportSupportedFlag` is `Y` and `dataloader_import_mode` is generated as `FSM`. These are catalog facts, not GROW-8154 execution authorization.
+`CSVExportImportSupportedFlag` is `Y` and `dataloader_import_mode` is generated as `FSM`. These are catalog facts, not Profile Content Library execution authorization.
 
 1. Export current task data read-only with `shared.setup-export.task-level-export`.
 2. Validate supplied or exported data with `shared.validation.setup-data-validator`.
@@ -215,7 +271,7 @@ Do not own content items, catalog membership, qualifier sets, schools, Rating Mo
 1. Parent [supplied-configuration contract](../business-intent-contract.md).
 2. Parent [setup-guidance and blank-template contract](../references/setup-guidance-template-contract.md) when guidance or a blank intake artifact is requested.
 3. Parent [environment preflight contract](../references/environment-preflight-contract.md) for any Fusion-touching phase.
-4. [Task-node execution guide](../references/task-node-execution.md) when selecting or executing task nodes.
+4. [Task-node execution guide](../../../../../core/data-loader/references/task-rule-registry-execution.md) when selecting or executing task nodes.
 5. [Compiled registry](ora-resource/ora_rule_registry.json): select the requested phase, its nodes and reachable source anchors only.
 6. Read the selected anchors in [input validation](ora-resource/ora_input_validation.md), [dependency readiness](ora-resource/ora_dependency_readiness.md), [reference lookups](ora-resource/ora_reference_lookups.md), [design enforcement](ora-resource/ora_design_enforcement.md), and [error handling](ora-resource/ora_error_handling.md) when reached by that phase. These are anchor sources, not an instruction to read every resource for template-only work.
 7. Parent [create-only FSM import contract](../references/fsm-import-contract.md) when package preparation or import is requested.
@@ -228,7 +284,7 @@ Exact classification additionally requires complete fresh structured same-target
 
 A live phase uses the parent operation-scoped preflight: the owning FSM export or Core Data Loader workflow supplies its task-specific checks; only registered Content Items REST reads require the bounded REST capability receipt. Unknown quarterly metadata does not block local review or eligible evidence acquisition. Release labels never gate classification, availability, packaging or execution; preserve actual provider/schema checks and never replace target evidence with screenshots or attestations.
 
-Package preparation additionally requires a separately approved complete proposal, exact provider-row fingerprint, fresh same-task baseline, all declared exact dependencies, target bindings and safe project-local output paths. Unsupported rows remain in the review set with blockers; never trim the set to make an executable package appear complete.
+Package preparation requires a complete proposal with confirmed business mappings, captured provider-row fingerprint, validated same-task baseline, all declared exact dependencies, target bindings and safe project-local output paths. Preserve unsupported rows. Offer an explicit dependency-reviewed independent supported subset or wait for the complete set; a selected subset requires a new contract and preview.
 
 ## Proposal Workflow
 

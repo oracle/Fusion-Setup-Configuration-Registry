@@ -1,0 +1,207 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJR_MANAGE_TARGET_UTILIZATION_PERCENTAGES",
+      "task_name": "Manage Target Utilization Percentages",
+      "start_node": "TUP.INPUT",
+      "nodes": [
+        {
+          "id": "TUP.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "TUP.LOOKUPS",
+            "invalid": "TUP.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every target-utilization request",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TUP.LOOKUPS",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "TUP.DEPENDENCIES",
+            "issues": "TUP.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "TUP.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Supported job identity/date lookup when needed by the request",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TUP.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "TUP.DEFAULTS",
+            "issues": "TUP.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "TUP.LOOKUPS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Applicable concrete job reference and native source requirements",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TUP.DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "TUP.DESIGN",
+            "issues": "TUP.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "TUP.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Preserve explicit values and already supplied existing-state context",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TUP.DESIGN",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "allowed": "TUP.GATE",
+            "issues": "TUP.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "TUP.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Before the task's reviewed source handoff",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TUP.GATE",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "prepared": "TUP.RETURN_PREPARED",
+            "issues": "TUP.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "TUP.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Preparation and owning-workflow handoff; no task-local submission",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TUP.RETURN_PREPARED",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TUP.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return prepared without claiming business success",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 8
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TUP.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return established input/reference/route issues with owner and next action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 9
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

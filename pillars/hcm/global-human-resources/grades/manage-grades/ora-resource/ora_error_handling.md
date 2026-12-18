@@ -15,7 +15,10 @@ Defines task-specific failure classification, disclosure, reconciliation, and re
 | GRD-02 | Read, edit, inactivate, or delete returns zero or multiple exact targets | Input validation | Stop and request one precise business selector |
 | GRD-02D | A Grade parent delete does not distinguish zap from effective-split deletion | Input validation | Stop before authoring and require one explicit delete mode; do not infer purge scope |
 | GRD-02E | Effective-split history is incomplete, the selected row is first or ambiguous, or its predecessor and end boundary cannot be derived exactly | Input validation | Stop before authoring; refresh every GradeHistoryDef page and select one exact non-first split |
-| GRD-03 | Create finds an exact existing Grade | Input validation | Stop the duplicate create |
+| GRD-03 | Create or an Apply replacement finds an existing GradeCode in the resolved Set | Input validation | Stop the code collision; correct the identifying code and rerun the declared checks. Duplicate names alone do not trigger this error |
+| GRD-03A | A required name-warning or code-identity check is incomplete or unavailable | Input validation | Stop preparation and report the unverified uniqueness check; do not assume the Grade is available |
+| GRD-03C | Apply on the final duplicate-name warning requests a distinct replacement | Input validation | Record the requested revision, collect the exact replacement, and restart validation; the user may instead explicitly keep the duplicate name |
+| GRD-03B | A best-practice decision is missing or not Apply, Keep as configured, or Skip | Input validation | Retain the recommendation and resume at GRD.BEST_PRACTICE_DECISION or GRD.FINAL_NAME_WARNING, whichever displayed the pending warning, for one valid decision; do not mutate or claim approval |
 | GRD-04 | No registered Core Data Loader business object supports the requested mutation | Catalog mismatch | Stop and report the unsupported operation without substituting a REST write |
 | GRD-05 | Core Data Loader cannot produce or preserve the reviewed source | Artifact persistence | Stop and follow the Core Data Loader correction |
 | GRD-06 | A date-effective split deletion lacks an exact retained start, aligned deletion end, or safe predecessor row | Input validation | Stop; re-read Grade history and rebuild the bounded `MERGE` range with `SET PURGE_FUTURE_CHANGES Y` |
@@ -69,8 +72,10 @@ Defines task-specific failure classification, disclosure, reconciliation, and re
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| GRD.ROUTE | decision | 7 | execution_gate | read->GRD.DONE;create_or_edit_or_inactivate_or_split_delete_ready->GRD.LOADER_READY;mutation_blocked->GRD.ERROR | GRD.DESIGN | stop | Select read completion or the Core Data Loader handoff |
-| GRD.ERROR | step | 8 | error_handler | stopped->GRD.BLOCKED | none | stop | A prior node returns invalid, missing, ambiguous, first-row, blocked, failed, partial, timed-out, uncertain, stale, unverified, or unsupported |
-| GRD.DONE | terminal | 9 | terminal | none | GRD.ROUTE | continue | Read completed |
-| GRD.LOADER_READY | terminal | 10 | terminal | none | GRD.ROUTE | continue | Mutation rules passed; invoke core.data-loader and follow it through immutable ZIP preview |
-| GRD.BLOCKED | terminal | 11 | terminal | none | none | stop | The request cannot safely continue without correction or reconciliation |
+| GRD.BEST_PRACTICE_DECISION_REQUIRED | terminal | 9 | terminal | none | GRD.BEST_PRACTICE_DECISION | stop | One or more applicable recommendation decisions are missing; return the evidence cards and safe resume context without treating the advisory as a failure or authorizing a mutation |
+| GRD.BEST_PRACTICE_RESTART_REQUIRED | terminal | 10 | terminal | none | GRD.BEST_PRACTICE_DECISION | continue | A recommendation changed the working request; return the exact changed business values and a new request fingerprint, then rerun this same task from its start node so all validation, dependency, lookup, defaulting, and design checks execute again before preview |
+| GRD.ROUTE | decision | 16 | execution_gate | read->GRD.DONE;create_or_edit_or_inactivate_or_split_delete_ready->GRD.LOADER_READY;mutation_blocked->GRD.ERROR | GRD.DESIGN | stop | Select read completion or the Core Data Loader handoff |
+| GRD.ERROR | step | 17 | error_handler | stopped->GRD.BLOCKED | none | stop | A prior node returns invalid, missing, ambiguous, first-row, blocked, failed, partial, timed-out, uncertain, stale, unverified, or unsupported |
+| GRD.DONE | terminal | 18 | terminal | none | GRD.ROUTE | continue | Read completed |
+| GRD.LOADER_READY | terminal | 19 | terminal | none | GRD.ROUTE | continue | Mutation rules passed; invoke core.data-loader and follow it through immutable ZIP preview |
+| GRD.BLOCKED | terminal | 20 | terminal | none | none | stop | The request cannot safely continue without correction or reconciliation |

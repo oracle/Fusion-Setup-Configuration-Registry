@@ -1,0 +1,2098 @@
+{
+  "schemaVersion": 1,
+  "taskCode": "ZX_MANAGE_CONFIGURATION_OWNER_TAX_OPTIONS",
+  "entity": "ZX_CONFIGURATION_OWNER_TAX_OPTIONS",
+  "csvMember": "ZX_CONFIGURATION_OWNER_TAX_OPTIONS.csv",
+  "metadataMember": "ASM_SETUP_CSV_METADATA.xml",
+  "nodePath": "/ApplicationEventClassTaxOptionsVO/ApplicationEventClassTaxOptionsVORow",
+  "nodeSequence": 1,
+  "headers": [
+    "ApplicationId",
+    "EntityCode",
+    "EventClassCode",
+    "EffectiveFrom",
+    "EnabledFlag",
+    "IndirectTaxOrWhtFlag",
+    "PartyTypeCode",
+    "PartyName",
+    "AllowExemptionsFlag",
+    "AllowManualLinRecalcFlag",
+    "AllowManualLinesFlag",
+    "AllowOffsetTaxCalcFlag",
+    "AllowOverrideFlag",
+    "CreatedBy",
+    "CreationDate",
+    "CtrlEffOvrdCalcLinesFlag",
+    "DefIntrcmpTrxBizCategory",
+    "DefaultRoundingLevelCode",
+    "DetFactorTemplCode",
+    "EffectiveTo",
+    "EnforceTaxFromAcctFlag",
+    "EnforceTaxFromRefDocFlag",
+    "EnterOvrdInclTaxLinesFlag",
+    "ExmptnPtyBasisHier1Code",
+    "ExmptnPtyBasisHier2Code",
+    "LastUpdateDate",
+    "LastUpdateLogin",
+    "LastUpdatedBy",
+    "OffsetTaxBasisCode",
+    "PerfAddnlApplForImprtFlag",
+    "ProcessForApplicabilityFlag",
+    "RecordTypeCode",
+    "RoundingLevelHier1Code",
+    "RoundingLevelHier2Code",
+    "RoundingLevelHier3Code",
+    "RoundingLevelHier4Code",
+    "TaxTolAmtRange",
+    "TaxTolerance",
+    "ApplicationShortName",
+    "ApplicationId1",
+    "AllowTaxParamExtnFlag",
+    "AllowUserApiExtnFlag",
+    "DefTaxPointBasis",
+    "TaxVarianceCalcFlag",
+    "AllowRecCnsgnRcptFlag",
+    "WhtCalcPointFlag",
+    "TaxAuthInvCreationPoint",
+    "WhtCashDiscountApplFlag",
+    "TrxTaxWhtApplicabilityFlag",
+    "AcctRepTreatmentCode",
+    "InclusiveTreatmentCode",
+    "CalcVarianceFlag",
+    "EnableInclTaxCalcFlag",
+    "SrvcPrvdrName",
+    "ServiceProviderName",
+    "UseRoundedAmtForConvFlag"
+  ],
+  "keyFields": [
+    "ApplicationId",
+    "EntityCode",
+    "EventClassCode",
+    "EffectiveFrom",
+    "EnabledFlag",
+    "IndirectTaxOrWhtFlag",
+    "PartyTypeCode",
+    "PartyName"
+  ],
+  "auditFields": [
+    "CreatedBy",
+    "CreationDate",
+    "LastUpdateDate",
+    "LastUpdateLogin",
+    "LastUpdatedBy"
+  ],
+  "fields": [
+    {
+      "name": "ApplicationId",
+      "position": 1,
+      "label": "ApplicationId",
+      "alternateKey": true,
+      "templateRequired": true,
+      "type": "int",
+      "maxLength": null,
+      "role": "identity",
+      "createContract": "supported",
+      "updateContract": "identity-only",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "ApplicationId",
+        "EntityUsage": "ZxEvntClsOptions"
+      },
+      "nativeEntityMetadata": {
+        "IsNotNull": "true",
+        "ColumnName": "APPLICATION_ID"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "EntityCode",
+      "position": 2,
+      "label": "EntityCode",
+      "alternateKey": true,
+      "templateRequired": true,
+      "type": "string",
+      "maxLength": 30,
+      "role": "identity",
+      "createContract": "supported",
+      "updateContract": "identity-only",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "EntityCode",
+        "EntityUsage": "ZxEvntClsOptions"
+      },
+      "nativeEntityMetadata": {
+        "IsNotNull": "true",
+        "Precision": "30",
+        "ColumnName": "ENTITY_CODE"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "EventClassCode",
+      "position": 3,
+      "label": "Event Class",
+      "alternateKey": true,
+      "templateRequired": true,
+      "type": "string",
+      "maxLength": 30,
+      "role": "identity",
+      "createContract": "supported",
+      "updateContract": "identity-only",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "EventClassCode",
+        "EntityUsage": "ZxEvntClsOptions"
+      },
+      "nativeEntityMetadata": {
+        "IsNotNull": "true",
+        "Precision": "30",
+        "ColumnName": "EVENT_CLASS_CODE"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "EffectiveFrom",
+      "position": 4,
+      "label": "Start Date",
+      "alternateKey": true,
+      "templateRequired": true,
+      "type": "date",
+      "maxLength": null,
+      "role": "identity",
+      "createContract": "supported",
+      "updateContract": "identity-only",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "EffectiveFrom",
+        "EntityUsage": "ZxEvntClsOptions",
+        "IsNotNull": "true"
+      },
+      "nativeEntityMetadata": {
+        "IsNotNull": "true",
+        "ColumnName": "EFFECTIVE_FROM"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "EnabledFlag",
+      "position": 5,
+      "label": "Enabled",
+      "alternateKey": true,
+      "templateRequired": true,
+      "type": "string",
+      "maxLength": 1,
+      "role": "identity",
+      "createContract": "supported",
+      "updateContract": "identity-only",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "EnabledFlag",
+        "EntityUsage": "ZxEvntClsOptions",
+        "IsNotNull": "true"
+      },
+      "nativeEntityMetadata": {
+        "IsNotNull": "true",
+        "Precision": "1",
+        "ColumnName": "ENABLED_FLAG"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "IndirectTaxOrWhtFlag",
+      "position": 6,
+      "label": "IndirectTaxOrWhtFlag",
+      "alternateKey": true,
+      "templateRequired": false,
+      "type": "string",
+      "maxLength": 1,
+      "role": "identity",
+      "createContract": "supported",
+      "updateContract": "identity-only",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "IndirectTaxOrWhtFlag",
+        "EntityUsage": "ZxEvntClsOptions"
+      },
+      "nativeEntityMetadata": {
+        "Precision": "1",
+        "ColumnName": "INDIRECT_TAX_OR_WHT_FLAG"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "PartyTypeCode",
+      "position": 7,
+      "label": "PartyTypeCode",
+      "alternateKey": true,
+      "templateRequired": true,
+      "type": "string",
+      "maxLength": 30,
+      "role": "identity",
+      "createContract": "supported",
+      "updateContract": "identity-only",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "IsUpdateable": "false",
+        "IsPersistent": "false",
+        "IsNotNull": "true"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO"
+      ],
+      "serviceRole": "import-resolved-owner-reference",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "PartyName",
+      "position": 8,
+      "label": "PartyName",
+      "alternateKey": true,
+      "templateRequired": false,
+      "type": "string",
+      "maxLength": 240,
+      "role": "identity",
+      "createContract": "supported",
+      "updateContract": "identity-only",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "IsUpdateable": "false",
+        "IsPersistent": "false"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO"
+      ],
+      "serviceRole": "import-resolved-owner-reference",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "AllowExemptionsFlag",
+      "position": 9,
+      "label": "Allow exemptions",
+      "alternateKey": false,
+      "templateRequired": false,
+      "type": "string",
+      "maxLength": 1,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "AllowExemptionsFlag",
+        "EntityUsage": "ZxEvntClsOptions"
+      },
+      "nativeEntityMetadata": {
+        "Precision": "1",
+        "ColumnName": "ALLOW_EXEMPTIONS_FLAG"
+      },
+      "uiOnlyDefault": "N",
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "AllowManualLinRecalcFlag",
+      "position": 10,
+      "label": "Allow recalculation of manual tax lines",
+      "alternateKey": false,
+      "templateRequired": true,
+      "type": "string",
+      "maxLength": 1,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "AllowManualLinRecalcFlag",
+        "EntityUsage": "ZxEvntClsOptions",
+        "IsNotNull": "true"
+      },
+      "nativeEntityMetadata": {
+        "IsNotNull": "true",
+        "Precision": "1",
+        "ColumnName": "ALLOW_MANUAL_LIN_RECALC_FLAG"
+      },
+      "uiOnlyDefault": "N",
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "AllowManualLinesFlag",
+      "position": 11,
+      "label": "Allow entry of manual tax lines",
+      "alternateKey": false,
+      "templateRequired": true,
+      "type": "string",
+      "maxLength": 1,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "AllowManualLinesFlag",
+        "EntityUsage": "ZxEvntClsOptions",
+        "IsNotNull": "true"
+      },
+      "nativeEntityMetadata": {
+        "IsNotNull": "true",
+        "Precision": "1",
+        "ColumnName": "ALLOW_MANUAL_LINES_FLAG"
+      },
+      "uiOnlyDefault": "N",
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "AllowOffsetTaxCalcFlag",
+      "position": 12,
+      "label": "Allow offset tax calculation",
+      "alternateKey": false,
+      "templateRequired": true,
+      "type": "string",
+      "maxLength": 1,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "AllowOffsetTaxCalcFlag",
+        "EntityUsage": "ZxEvntClsOptions",
+        "IsNotNull": "true"
+      },
+      "nativeEntityMetadata": {
+        "IsNotNull": "true",
+        "Precision": "1",
+        "ColumnName": "ALLOW_OFFSET_TAX_CALC_FLAG"
+      },
+      "uiOnlyDefault": "N",
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "AllowOverrideFlag",
+      "position": 13,
+      "label": "Allow override of calculated tax lines",
+      "alternateKey": false,
+      "templateRequired": true,
+      "type": "string",
+      "maxLength": 1,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "AllowOverrideFlag",
+        "EntityUsage": "ZxEvntClsOptions",
+        "IsNotNull": "true"
+      },
+      "nativeEntityMetadata": {
+        "IsNotNull": "true",
+        "Precision": "1",
+        "ColumnName": "ALLOW_OVERRIDE_FLAG"
+      },
+      "uiOnlyDefault": "N",
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "CreatedBy",
+      "position": 14,
+      "label": "CreatedBy",
+      "alternateKey": false,
+      "templateRequired": true,
+      "type": "string",
+      "maxLength": 64,
+      "role": "system-managed audit",
+      "createContract": "unsupported",
+      "updateContract": "not-user-writable",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "CreatedBy",
+        "EntityUsage": "ZxEvntClsOptions",
+        "IsUpdateable": "false",
+        "IsNotNull": "true"
+      },
+      "nativeEntityMetadata": {
+        "IsUpdateable": "while_insert",
+        "IsNotNull": "true",
+        "Precision": "64",
+        "ColumnName": "CREATED_BY"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "system-managed-read-only",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "CreationDate",
+      "position": 15,
+      "label": "CreationDate",
+      "alternateKey": false,
+      "templateRequired": true,
+      "type": "dateTime",
+      "maxLength": null,
+      "role": "system-managed audit",
+      "createContract": "unsupported",
+      "updateContract": "not-user-writable",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "CreationDate",
+        "EntityUsage": "ZxEvntClsOptions",
+        "IsUpdateable": "false",
+        "IsNotNull": "true"
+      },
+      "nativeEntityMetadata": {
+        "IsUpdateable": "while_insert",
+        "IsNotNull": "true",
+        "ColumnName": "CREATION_DATE"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "system-managed-read-only",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "CtrlEffOvrdCalcLinesFlag",
+      "position": 16,
+      "label": "Tax line override impacts other tax lines",
+      "alternateKey": false,
+      "templateRequired": true,
+      "type": "string",
+      "maxLength": 1,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "CtrlEffOvrdCalcLinesFlag",
+        "EntityUsage": "ZxEvntClsOptions",
+        "IsNotNull": "true"
+      },
+      "nativeEntityMetadata": {
+        "IsNotNull": "true",
+        "Precision": "1",
+        "DefaultValue": "Y",
+        "ColumnName": "CTRL_EFF_OVRD_CALC_LINES_FLAG"
+      },
+      "uiOnlyDefault": "Y",
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "DefIntrcmpTrxBizCategory",
+      "position": 17,
+      "label": "DefIntrcmpTrxBizCategory",
+      "alternateKey": false,
+      "templateRequired": false,
+      "type": "string",
+      "maxLength": 240,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "DefIntrcmpTrxBizCategory",
+        "EntityUsage": "ZxEvntClsOptions"
+      },
+      "nativeEntityMetadata": {
+        "Precision": "240",
+        "ColumnName": "DEF_INTRCMP_TRX_BIZ_CATEGORY"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "DefaultRoundingLevelCode",
+      "position": 18,
+      "label": "Rounding Level",
+      "alternateKey": false,
+      "templateRequired": true,
+      "type": "string",
+      "maxLength": 30,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "DefaultRoundingLevelCode",
+        "EntityUsage": "ZxEvntClsOptions",
+        "IsNotNull": "true"
+      },
+      "nativeEntityMetadata": {
+        "IsNotNull": "true",
+        "Precision": "30",
+        "ColumnName": "DEFAULT_ROUNDING_LEVEL_CODE"
+      },
+      "uiOnlyDefault": "HEADER",
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "DetFactorTemplCode",
+      "position": 19,
+      "label": "Regime Determination Set",
+      "alternateKey": false,
+      "templateRequired": true,
+      "type": "string",
+      "maxLength": 30,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "DetFactorTemplCode",
+        "EntityUsage": "ZxEvntClsOptions",
+        "IsNotNull": "true"
+      },
+      "nativeEntityMetadata": {
+        "IsNotNull": "true",
+        "Precision": "30",
+        "ColumnName": "DET_FACTOR_TEMPL_CODE"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "EffectiveTo",
+      "position": 20,
+      "label": "End Date",
+      "alternateKey": false,
+      "templateRequired": false,
+      "type": "date",
+      "maxLength": null,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT",
+        "SRC-USER-COTO-END-DATE-LOCK"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "EffectiveTo",
+        "EntityUsage": "ZxEvntClsOptions"
+      },
+      "nativeEntityMetadata": {
+        "ColumnName": "EFFECTIVE_TO"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence.",
+      "updateRestriction": {
+        "ruleId": "COTO_END_DATE_LOCKED",
+        "condition": "baseline EffectiveTo is populated",
+        "behavior": "Reject changing or clearing; omission or semantically identical date preserves existing native value.",
+        "sourceIds": [
+          "SRC-USER-COTO-END-DATE-LOCK"
+        ]
+      }
+    },
+    {
+      "name": "EnforceTaxFromAcctFlag",
+      "position": 21,
+      "label": "Enforce tax from account",
+      "alternateKey": false,
+      "templateRequired": true,
+      "type": "string",
+      "maxLength": 1,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "EnforceTaxFromAcctFlag",
+        "EntityUsage": "ZxEvntClsOptions",
+        "IsNotNull": "true"
+      },
+      "nativeEntityMetadata": {
+        "IsNotNull": "true",
+        "Precision": "1",
+        "ColumnName": "ENFORCE_TAX_FROM_ACCT_FLAG"
+      },
+      "uiOnlyDefault": "N",
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "EnforceTaxFromRefDocFlag",
+      "position": 22,
+      "label": "Enforce tax from reference document",
+      "alternateKey": false,
+      "templateRequired": true,
+      "type": "string",
+      "maxLength": 1,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "EnforceTaxFromRefDocFlag",
+        "EntityUsage": "ZxEvntClsOptions",
+        "IsNotNull": "true"
+      },
+      "nativeEntityMetadata": {
+        "IsNotNull": "true",
+        "Precision": "1",
+        "ColumnName": "ENFORCE_TAX_FROM_REF_DOC_FLAG"
+      },
+      "uiOnlyDefault": "N",
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "EnterOvrdInclTaxLinesFlag",
+      "position": 23,
+      "label": "Allow override and entry of inclusive tax lines",
+      "alternateKey": false,
+      "templateRequired": true,
+      "type": "string",
+      "maxLength": 1,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "EnterOvrdInclTaxLinesFlag",
+        "EntityUsage": "ZxEvntClsOptions",
+        "IsNotNull": "true"
+      },
+      "nativeEntityMetadata": {
+        "IsNotNull": "true",
+        "Precision": "1",
+        "ColumnName": "ENTER_OVRD_INCL_TAX_LINES_FLAG"
+      },
+      "uiOnlyDefault": "N",
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "ExmptnPtyBasisHier1Code",
+      "position": 24,
+      "label": "Exemptions Party Basis 1",
+      "alternateKey": false,
+      "templateRequired": false,
+      "type": "string",
+      "maxLength": 30,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "ExmptnPtyBasisHier1Code",
+        "EntityUsage": "ZxEvntClsOptions"
+      },
+      "nativeEntityMetadata": {
+        "Precision": "30",
+        "ColumnName": "EXMPTN_PTY_BASIS_HIER_1_CODE"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "ExmptnPtyBasisHier2Code",
+      "position": 25,
+      "label": "Exemptions Party Basis 2",
+      "alternateKey": false,
+      "templateRequired": false,
+      "type": "string",
+      "maxLength": 30,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "ExmptnPtyBasisHier2Code",
+        "EntityUsage": "ZxEvntClsOptions"
+      },
+      "nativeEntityMetadata": {
+        "Precision": "30",
+        "ColumnName": "EXMPTN_PTY_BASIS_HIER_2_CODE"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "LastUpdateDate",
+      "position": 26,
+      "label": "LastUpdateDate",
+      "alternateKey": false,
+      "templateRequired": true,
+      "type": "dateTime",
+      "maxLength": null,
+      "role": "system-managed audit",
+      "createContract": "unsupported",
+      "updateContract": "not-user-writable",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "LastUpdateDate",
+        "EntityUsage": "ZxEvntClsOptions",
+        "IsUpdateable": "false",
+        "IsNotNull": "true"
+      },
+      "nativeEntityMetadata": {
+        "IsNotNull": "true",
+        "ColumnName": "LAST_UPDATE_DATE"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "system-managed-read-only",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "LastUpdateLogin",
+      "position": 27,
+      "label": "LastUpdateLogin",
+      "alternateKey": false,
+      "templateRequired": false,
+      "type": "string",
+      "maxLength": 32,
+      "role": "system-managed audit",
+      "createContract": "unsupported",
+      "updateContract": "not-user-writable",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "LastUpdateLogin",
+        "EntityUsage": "ZxEvntClsOptions",
+        "IsUpdateable": "false"
+      },
+      "nativeEntityMetadata": {
+        "Precision": "32",
+        "ColumnName": "LAST_UPDATE_LOGIN"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "system-managed-read-only",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "LastUpdatedBy",
+      "position": 28,
+      "label": "LastUpdatedBy",
+      "alternateKey": false,
+      "templateRequired": true,
+      "type": "string",
+      "maxLength": 64,
+      "role": "system-managed audit",
+      "createContract": "unsupported",
+      "updateContract": "not-user-writable",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "LastUpdatedBy",
+        "EntityUsage": "ZxEvntClsOptions",
+        "IsUpdateable": "false",
+        "IsNotNull": "true"
+      },
+      "nativeEntityMetadata": {
+        "IsNotNull": "true",
+        "Precision": "64",
+        "ColumnName": "LAST_UPDATED_BY"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "system-managed-read-only",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "OffsetTaxBasisCode",
+      "position": 29,
+      "label": "Offset Tax Basis",
+      "alternateKey": false,
+      "templateRequired": false,
+      "type": "string",
+      "maxLength": 30,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "OffsetTaxBasisCode",
+        "EntityUsage": "ZxEvntClsOptions"
+      },
+      "nativeEntityMetadata": {
+        "Precision": "30",
+        "ColumnName": "OFFSET_TAX_BASIS_CODE"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "PerfAddnlApplForImprtFlag",
+      "position": 30,
+      "label": "Perform additional applicability for imported documents",
+      "alternateKey": false,
+      "templateRequired": true,
+      "type": "string",
+      "maxLength": 1,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "PerfAddnlApplForImprtFlag",
+        "EntityUsage": "ZxEvntClsOptions",
+        "IsNotNull": "true"
+      },
+      "nativeEntityMetadata": {
+        "IsNotNull": "true",
+        "Precision": "1",
+        "ColumnName": "PERF_ADDNL_APPL_FOR_IMPRT_FLAG"
+      },
+      "uiOnlyDefault": "N",
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "ProcessForApplicabilityFlag",
+      "position": 31,
+      "label": "Allow tax applicability",
+      "alternateKey": false,
+      "templateRequired": true,
+      "type": "string",
+      "maxLength": 1,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "ProcessForApplicabilityFlag",
+        "EntityUsage": "ZxEvntClsOptions",
+        "IsNotNull": "true"
+      },
+      "nativeEntityMetadata": {
+        "IsNotNull": "true",
+        "Precision": "1",
+        "ColumnName": "PROCESS_FOR_APPLICABILITY_FLAG"
+      },
+      "uiOnlyDefault": "N",
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "RecordTypeCode",
+      "position": 32,
+      "label": "RecordTypeCode",
+      "alternateKey": false,
+      "templateRequired": true,
+      "type": "string",
+      "maxLength": 30,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "RecordTypeCode",
+        "EntityUsage": "ZxEvntClsOptions",
+        "IsNotNull": "true"
+      },
+      "nativeEntityMetadata": {
+        "IsNotNull": "true",
+        "Precision": "30",
+        "ColumnName": "RECORD_TYPE_CODE"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "RoundingLevelHier1Code",
+      "position": 33,
+      "label": "Rounding Precedence 1",
+      "alternateKey": false,
+      "templateRequired": false,
+      "type": "string",
+      "maxLength": 30,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "RoundingLevelHier1Code",
+        "EntityUsage": "ZxEvntClsOptions"
+      },
+      "nativeEntityMetadata": {
+        "Precision": "30",
+        "ColumnName": "ROUNDING_LEVEL_HIER_1_CODE"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "RoundingLevelHier2Code",
+      "position": 34,
+      "label": "Rounding Precedence 2",
+      "alternateKey": false,
+      "templateRequired": false,
+      "type": "string",
+      "maxLength": 30,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "RoundingLevelHier2Code",
+        "EntityUsage": "ZxEvntClsOptions"
+      },
+      "nativeEntityMetadata": {
+        "Precision": "30",
+        "ColumnName": "ROUNDING_LEVEL_HIER_2_CODE"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "RoundingLevelHier3Code",
+      "position": 35,
+      "label": "Rounding Precedence 3",
+      "alternateKey": false,
+      "templateRequired": false,
+      "type": "string",
+      "maxLength": 30,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "RoundingLevelHier3Code",
+        "EntityUsage": "ZxEvntClsOptions"
+      },
+      "nativeEntityMetadata": {
+        "Precision": "30",
+        "ColumnName": "ROUNDING_LEVEL_HIER_3_CODE"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "RoundingLevelHier4Code",
+      "position": 36,
+      "label": "Rounding Precedence 4",
+      "alternateKey": false,
+      "templateRequired": false,
+      "type": "string",
+      "maxLength": 30,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "RoundingLevelHier4Code",
+        "EntityUsage": "ZxEvntClsOptions"
+      },
+      "nativeEntityMetadata": {
+        "Precision": "30",
+        "ColumnName": "ROUNDING_LEVEL_HIER_4_CODE"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "TaxTolAmtRange",
+      "position": 37,
+      "label": "Tolerance Range Amount",
+      "alternateKey": false,
+      "templateRequired": false,
+      "type": "decimal",
+      "maxLength": null,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "TaxTolAmtRange",
+        "EntityUsage": "ZxEvntClsOptions"
+      },
+      "nativeEntityMetadata": {
+        "ColumnName": "TAX_TOL_AMT_RANGE"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "TaxTolerance",
+      "position": 38,
+      "label": "Tolerance Percentage",
+      "alternateKey": false,
+      "templateRequired": false,
+      "type": "int",
+      "maxLength": null,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "TaxTolerance",
+        "EntityUsage": "ZxEvntClsOptions"
+      },
+      "nativeEntityMetadata": {
+        "ColumnName": "TAX_TOLERANCE"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "ApplicationShortName",
+      "position": 39,
+      "label": "ApplicationShortName",
+      "alternateKey": false,
+      "templateRequired": false,
+      "type": "string",
+      "maxLength": 50,
+      "role": "derived reference",
+      "createContract": "supported",
+      "updateContract": "not-user-writable",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT",
+        "SRC-COTO-APPLICATION-TARGET-MAPPING"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "ApplicationShortName",
+        "EntityUsage": "ApplicationPEO",
+        "IsNotNull": "true"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO"
+      ],
+      "serviceRole": "read-only-application-reference",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence.",
+      "applicationMappingRestriction": {
+        "sourceId": "SRC-COTO-APPLICATION-TARGET-MAPPING",
+        "rule": "Any supplied short name must match the unique populated native target join, with matching numeric primary/alias IDs, selected environment and bound baseline. Unknown, contradictory or ambiguous evidence blocks.",
+        "update": "joined alias writes remain unsupported"
+      }
+    },
+    {
+      "name": "ApplicationId1",
+      "position": 40,
+      "label": "ApplicationId1",
+      "alternateKey": false,
+      "templateRequired": false,
+      "type": "long",
+      "maxLength": null,
+      "role": "derived reference",
+      "createContract": "supported",
+      "updateContract": "not-user-writable",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT",
+        "SRC-COTO-APPLICATION-TARGET-MAPPING"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "ApplicationId",
+        "EntityUsage": "ApplicationPEO",
+        "IsNotNull": "true"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO"
+      ],
+      "serviceRole": "read-only-application-reference",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence.",
+      "applicationMappingRestriction": {
+        "sourceId": "SRC-COTO-APPLICATION-TARGET-MAPPING",
+        "rule": "Any supplied short name must match the unique populated native target join, with matching numeric primary/alias IDs, selected environment and bound baseline. Unknown, contradictory or ambiguous evidence blocks.",
+        "update": "joined alias writes remain unsupported"
+      }
+    },
+    {
+      "name": "AllowTaxParamExtnFlag",
+      "position": 41,
+      "label": "AllowTaxParamExtnFlag",
+      "alternateKey": false,
+      "templateRequired": false,
+      "type": "string",
+      "maxLength": 1,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "AllowTaxParamExtnFlag",
+        "EntityUsage": "ZxEvntClsOptions"
+      },
+      "nativeEntityMetadata": {
+        "Precision": "1",
+        "DefaultValue": "N",
+        "ColumnName": "ALLOW_TAX_PARAM_EXTN_FLAG"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "AllowUserApiExtnFlag",
+      "position": 42,
+      "label": "AllowUserApiExtnFlag",
+      "alternateKey": false,
+      "templateRequired": false,
+      "type": "string",
+      "maxLength": 1,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "AllowUserApiExtnFlag",
+        "EntityUsage": "ZxEvntClsOptions"
+      },
+      "nativeEntityMetadata": {
+        "Precision": "1",
+        "DefaultValue": "N",
+        "ColumnName": "ALLOW_USER_API_EXTN_FLAG"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "DefTaxPointBasis",
+      "position": 43,
+      "label": "Default Tax Point Basis",
+      "alternateKey": false,
+      "templateRequired": false,
+      "type": "string",
+      "maxLength": 30,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "DefTaxPointBasis",
+        "EntityUsage": "ZxEvntClsOptions"
+      },
+      "nativeEntityMetadata": {
+        "Precision": "30",
+        "ColumnName": "DEF_TAX_POINT_BASIS"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "TaxVarianceCalcFlag",
+      "position": 44,
+      "label": "Allow supplier tax variance calculation",
+      "alternateKey": false,
+      "templateRequired": false,
+      "type": "string",
+      "maxLength": 1,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "TaxVarianceCalcFlag",
+        "EntityUsage": "ZxEvntClsOptions"
+      },
+      "nativeEntityMetadata": {
+        "Precision": "1",
+        "ColumnName": "TAX_VARIANCE_CALC_FLAG"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "AllowRecCnsgnRcptFlag",
+      "position": 45,
+      "label": "AllowRecCnsgnRcptFlag",
+      "alternateKey": false,
+      "templateRequired": false,
+      "type": "string",
+      "maxLength": 1,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "AllowRecCnsgnRcptFlag",
+        "EntityUsage": "ZxEvntClsOptions"
+      },
+      "nativeEntityMetadata": {
+        "Precision": "1",
+        "ColumnName": "ALLOW_REC_CNSGN_RCPT_FLAG"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "WhtCalcPointFlag",
+      "position": 46,
+      "label": "WhtCalcPointFlag",
+      "alternateKey": false,
+      "templateRequired": false,
+      "type": "string",
+      "maxLength": 1,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "WhtCalcPointFlag",
+        "EntityUsage": "ZxEvntClsOptions"
+      },
+      "nativeEntityMetadata": {
+        "Precision": "1",
+        "ColumnName": "WHT_CALC_POINT_FLAG"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "TaxAuthInvCreationPoint",
+      "position": 47,
+      "label": "TaxAuthInvCreationPoint",
+      "alternateKey": false,
+      "templateRequired": false,
+      "type": "string",
+      "maxLength": 30,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "TaxAuthInvCreationPoint",
+        "EntityUsage": "ZxEvntClsOptions"
+      },
+      "nativeEntityMetadata": {
+        "Precision": "30",
+        "ColumnName": "TAX_AUTH_INV_CREATION_POINT"
+      },
+      "uiOnlyDefault": "INVOICE",
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "WhtCashDiscountApplFlag",
+      "position": 48,
+      "label": "WhtCashDiscountApplFlag",
+      "alternateKey": false,
+      "templateRequired": false,
+      "type": "string",
+      "maxLength": 1,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "WhtCashDiscountApplFlag",
+        "EntityUsage": "ZxEvntClsOptions"
+      },
+      "nativeEntityMetadata": {
+        "Precision": "1",
+        "ColumnName": "WHT_CASH_DISCOUNT_APPL_FLAG"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "TrxTaxWhtApplicabilityFlag",
+      "position": 49,
+      "label": "TrxTaxWhtApplicabilityFlag",
+      "alternateKey": false,
+      "templateRequired": false,
+      "type": "string",
+      "maxLength": 1,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "TrxTaxWhtApplicabilityFlag",
+        "EntityUsage": "ZxEvntClsOptions"
+      },
+      "nativeEntityMetadata": {
+        "Precision": "1",
+        "ColumnName": "TRX_TAX_WHT_APPLICABILITY_FLAG"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "AcctRepTreatmentCode",
+      "position": 50,
+      "label": "Create accounting",
+      "alternateKey": false,
+      "templateRequired": false,
+      "type": "string",
+      "maxLength": 30,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "AcctRepTreatmentCode",
+        "EntityUsage": "ZxEvntClsOptions"
+      },
+      "nativeEntityMetadata": {
+        "Precision": "30",
+        "ColumnName": "ACCT_REP_TREATMENT_CODE"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "InclusiveTreatmentCode",
+      "position": 51,
+      "label": "Inclusive Treatment for Calculated Tax",
+      "alternateKey": false,
+      "templateRequired": false,
+      "type": "string",
+      "maxLength": 30,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "InclusiveTreatmentCode",
+        "EntityUsage": "ZxEvntClsOptions"
+      },
+      "nativeEntityMetadata": {
+        "Precision": "30",
+        "ColumnName": "INCLUSIVE_TREATMENT_CODE"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "CalcVarianceFlag",
+      "position": 52,
+      "label": "CalcVarianceFlag",
+      "alternateKey": false,
+      "templateRequired": false,
+      "type": "string",
+      "maxLength": 80,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "CalcVarianceFlag",
+        "EntityUsage": "ZxEvntClsOptions"
+      },
+      "nativeEntityMetadata": {
+        "Precision": "80",
+        "ColumnName": "CALC_VARIANCE_FLAG"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "EnableInclTaxCalcFlag",
+      "position": 53,
+      "label": "Inclusive Treatment for Calculated Tax",
+      "alternateKey": false,
+      "templateRequired": false,
+      "type": "string",
+      "maxLength": 1,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "EnableInclTaxCalcFlag",
+        "EntityUsage": "ZxEvntClsOptions",
+        "SDOHidden": "true"
+      },
+      "nativeEntityMetadata": {
+        "Precision": "1",
+        "ColumnName": "ENABLE_INCL_TAX_CALC_FLAG"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "SrvcPrvdrName",
+      "position": 54,
+      "label": "SrvcPrvdrName",
+      "alternateKey": false,
+      "templateRequired": false,
+      "type": "string",
+      "maxLength": 360,
+      "role": "derived reference",
+      "createContract": "supported",
+      "updateContract": "not-user-writable",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "IsPersistent": "false"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO"
+      ],
+      "serviceRole": "import-transformed-service-provider-reference",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "ServiceProviderName",
+      "position": 55,
+      "label": "ServiceProviderName",
+      "alternateKey": false,
+      "templateRequired": false,
+      "type": "string",
+      "maxLength": 4000,
+      "role": "derived reference",
+      "createContract": "supported",
+      "updateContract": "not-user-writable",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "ServiceProviderName",
+        "EntityUsage": "ZxEvntClsOptions",
+        "IsPersistent": "false"
+      },
+      "nativeEntityMetadata": {
+        "IsPersistent": "false",
+        "ColumnName": "$none$"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "transient-service-provider-input",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    },
+    {
+      "name": "UseRoundedAmtForConvFlag",
+      "position": 56,
+      "label": "UseRoundedAmtForConvFlag",
+      "alternateKey": false,
+      "templateRequired": false,
+      "type": "string",
+      "maxLength": 1,
+      "role": "business option",
+      "createContract": "supported",
+      "updateContract": "supported",
+      "default": null,
+      "sourceIds": [
+        "SRC-FSM-TEMPLATE",
+        "SRC-FSM-METADATA",
+        "SRC-COTO-FPH-EO",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT"
+      ],
+      "nativeServiceMapping": {
+        "EntityAttrName": "UseRoundedAmtForConvFlag",
+        "EntityUsage": "ZxEvntClsOptions"
+      },
+      "nativeEntityMetadata": {
+        "Precision": "1",
+        "ColumnName": "USE_ROUNDED_AMT_FOR_CONV_FLAG"
+      },
+      "nativeSourceIds": [
+        "SRC-SERVICE-VO",
+        "SRC-ENTITY-XML"
+      ],
+      "serviceRole": "entity-backed-service-field",
+      "migrationBoundary": "Service/entity mapping verified; field-specific create serialization and blank/default behavior still require matching FSM execution evidence."
+    }
+  ],
+  "boundaries": [
+    "Template requiredness is not proof of business intake requiredness or a create default.",
+    "Alternate-key columns are FSM matching evidence, not proof of database natural uniqueness.",
+    "A writable create/update allowlist and import defaults need current import-VO/EO/hook or controlled evidence.",
+    "Retain all 56 headers, including blank and system-managed cells; do not copy audit values from an unrelated row."
+  ],
+  "nativeSourceRelease": "11.13.27.01.0",
+  "nativeEntityAlternateKey": [
+    "ApplicationId",
+    "EntityCode",
+    "EventClassCode",
+    "FirstPtyOrgId",
+    "EffectiveFrom",
+    "EnabledFlag",
+    "IndirectTaxOrWhtFlag"
+  ],
+  "nativeRegisteredRules": {
+    "noRoundingGaps": "ZX_ROUNDG_PRECEDNCE_GAP",
+    "overrideTolerance": "ZX_TOLERANCE_VALUE_NOT_ALLOWED",
+    "dateOrder": "ZX_DATE_RANGE_INVALID",
+    "withholdingCombination": "ZX_INV_CREATE_POINT_ERROR",
+    "overlap": "ZX_OVERLAP_DATE",
+    "taxPartnerApplication": "ZX_TAX_PARTNER_NOT_ALLOWED"
+  },
+  "createRequiredFields": [
+    "ApplicationId",
+    "EntityCode",
+    "EventClassCode",
+    "EffectiveFrom",
+    "EnabledFlag",
+    "PartyTypeCode",
+    "PartyName",
+    "AllowManualLinRecalcFlag",
+    "AllowManualLinesFlag",
+    "AllowOffsetTaxCalcFlag",
+    "AllowOverrideFlag",
+    "CtrlEffOvrdCalcLinesFlag",
+    "DefaultRoundingLevelCode",
+    "DetFactorTemplCode",
+    "EnforceTaxFromAcctFlag",
+    "EnforceTaxFromRefDocFlag",
+    "EnterOvrdInclTaxLinesFlag",
+    "PerfAddnlApplForImprtFlag",
+    "ProcessForApplicabilityFlag",
+    "RecordTypeCode"
+  ],
+  "entityDefaults": {
+    "CtrlEffOvrdCalcLinesFlag": "Y",
+    "AllowTaxParamExtnFlag": "N",
+    "AllowUserApiExtnFlag": "N"
+  }
+}

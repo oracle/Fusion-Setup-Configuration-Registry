@@ -5,8 +5,33 @@
     {
       "task_code": "ORA_ANC_MANAGE_ABSENCE_CERTIFICATIONS",
       "task_name": "Absence Certifications",
-      "start_node": "ANC_CERT.VALIDATE_INPUT",
+      "start_node": "ANC_CERT.CHECK_REDWOOD_PROFILE",
       "nodes": [
+        {
+          "id": "ANC_CERT.CHECK_REDWOOD_PROFILE",
+          "node_type": "decision",
+          "sequence": 5,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "enabled": "ANC_CERT.VALIDATE_INPUT",
+            "not_enabled": "ANC_CERT.STOP_EXECUTION",
+            "unresolved": "ANC_CERT.STOP_EXECUTION",
+            "lookup_failed": "ANC_CERT.STOP_EXECUTION"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every invocation uses resolve_absence_redwood_site_profile before business reads, source preparation, execution or DFF delegation; only the exact configured Site Y result permits the selected task to continue",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 181
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
         {
           "id": "ANC_CERT.VALIDATE_INPUT",
           "node_type": "step",
@@ -17,7 +42,9 @@
             "valid": "ANC_CERT.NORMALIZE_EFFECTIVE_OF",
             "invalid": "ANC_CERT.STOP_EXECUTION"
           },
-          "prerequisites": [],
+          "prerequisites": [
+            "ANC_CERT.CHECK_REDWOOD_PROFILE"
+          ],
           "on_failure": "stop",
           "applies_when": "A create, update, correction, end-date, delete-changes, or ZAP request is supplied; validate Update data-record fields, exact-row evidence, and conditional date/reason/entitlement input completeness",
           "source": {
@@ -74,7 +101,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 177
+            "line": 182
           },
           "readiness": {
             "status": "ready",
@@ -101,7 +128,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 178
+            "line": 183
           },
           "readiness": {
             "status": "ready",
@@ -151,7 +178,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 112
+            "line": 122
           },
           "readiness": {
             "status": "ready",
@@ -176,7 +203,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 80
+            "line": 82
           },
           "readiness": {
             "status": "ready",
@@ -198,7 +225,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 81
+            "line": 83
           },
           "readiness": {
             "status": "ready",
@@ -218,7 +245,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 82
+            "line": 84
           },
           "readiness": {
             "status": "ready",

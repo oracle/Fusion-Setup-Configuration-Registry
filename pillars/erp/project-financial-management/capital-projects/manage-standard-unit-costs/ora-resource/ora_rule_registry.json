@@ -1,0 +1,156 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJC_MANAGE_STANDARD_UNIT_COSTS",
+      "task_name": "Manage Standard Unit Costs",
+      "start_node": "SUC.INPUT",
+      "nodes": [
+        {
+          "id": "SUC.INPUT",
+          "node_type": "decision",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "SUC.DEPENDENCIES",
+            "invalid": "SUC.HOLD"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every local proposal",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 17
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SUC.DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 2,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "verified": "SUC.DEFAULTS",
+            "unresolved": "SUC.HOLD"
+          },
+          "prerequisites": [
+            "SUC.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Check target, prerequisite and existing object evidence supplied to the plan",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 13
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SUC.DEFAULTS",
+          "node_type": "step",
+          "sequence": 3,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "recorded": "SUC.DESIGN"
+          },
+          "prerequisites": [
+            "SUC.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Record only the applicable proposal defaults and preserved existing values",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 17
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SUC.DESIGN",
+          "node_type": "decision",
+          "sequence": 4,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "planned": "SUC.PROPOSAL",
+            "blocked": "SUC.HOLD"
+          },
+          "prerequisites": [
+            "SUC.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Check exact identities, intended changes, preserved state and applicable side effects",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 19
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SUC.PROPOSAL",
+          "node_type": "terminal",
+          "sequence": 5,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "SUC.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return an evidence-backed local proposal or no-change outcome",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 21
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SUC.HOLD",
+          "node_type": "terminal",
+          "sequence": 6,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return consolidated blockers and mark dependent checks not assessed",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 22
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

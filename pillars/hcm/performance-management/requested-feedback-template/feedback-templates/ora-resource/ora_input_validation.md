@@ -2,8 +2,8 @@
 
 Source: Oracle Fusion Cloud Talent Management, Feedback Templates.
 
-General and Performance Goal Feedback Templates are REST-only. Reject FSM/CSV
-import/export and HDL/HSDL with `UNSUPPORTED_EXECUTION_CHANNEL`. CSV/workbooks
+General and Performance Goal Feedback Templates use HDL Data Loader first.
+Apply all rules to either transport. Reject FSM/CSV migration and HSDL with `UNSUPPORTED_EXECUTION_CHANNEL`. CSV/workbooks
 may supply requirements only. This boundary does not apply to other objects.
 
 ## Required Groups
@@ -13,7 +13,7 @@ may supply requirements only. This boundary does not apply to other objects.
 | Create configuration | Name, template type, Status, Specific Manager Types, Questionnaire | Stop planning | Provide every required field; do not infer a default. | Creating a feedback template | |
 | Existing-template identity | One stable ID or exact template name | Stop planning | Resolve exactly one current template; partial-name and multiple matches fail closed. | Updating, deleting, or identity-sensitive review | |
 | Questionnaire readiness | One eligible questionnaire | Stop before the dependent preview or execution step, not before source-backed plan/runbook creation | Validate it through the questionnaire provider using exact target-tenant evidence. | Creating a template or changing its questionnaire | resolve_questionnaire_readiness |
-| Tenant-specific REST route | Target identity, one declared capability evidence alternative, fresh compatible collection GET, and owner confirmation only when policy explicitly requires it | Exhaust declared alternatives before stopping the dependent preview or execution | Follow ora_reference_lookups.md and retain the evidence basis; do not reuse another environment's route UUID. | Task-declared REST create or update | resolve_feedback_templates_route_supportability |
+| Standard REST resource capability | Target identity, one declared capability evidence alternative, fresh compatible collection GET, and owner confirmation only when policy explicitly requires it | Exhaust declared alternatives before stopping the dependent preview or execution | Follow ora_reference_lookups.md and retain the evidence basis; use the declared standard resource path; never copy a runtime UUID route. | Read-only REST resource validation | resolve_feedback_templates_route_supportability |
 
 ## Dependency-Aware Validation
 
@@ -57,7 +57,7 @@ retains the provider validation flow.
 | Template-type compatibility | Require eligible output from the local compatibility validator with matching target, type, stage and candidate evidence; unknown is not success. | New dependent questionnaire, template creation, or questionnaire/type-changing PATCH | resolve_questionnaire_association_compatibility |
 | Runtime readiness | Require evidence for only the profile, page, role, TDS, VBS, or notification behavior in scope. | Runtime-dependent guidance or activation planning | resolve_tenant_runtime_readiness |
 | Goal activation impact | Require an impact summary before previewing activation of a Performance Goal Feedback template. | Activation or replacement is requested | resolve_goal_activation_impact |
-| REST approval integrity | Require the JCS SHA-256 digest, exact payload, target environment alias, operation, and relative path in the immutable preview. | REST POST or PATCH is proposed | |
+| Data Loader approval integrity | Require Core captured-source validation, task rules, immutable live preview and contextual approval in the same session. Direct REST writes are unsupported. | Create or update is proposed | |
 
 
 ## Task Nodes

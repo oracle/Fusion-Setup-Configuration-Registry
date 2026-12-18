@@ -1,0 +1,137 @@
+{
+  "profile_version": "1.0",
+  "task_code": "PJF_MANAGE_ACTION_CONTROLS",
+  "csv_file": "PJF_CONTROL_ACTION_RULES.csv",
+  "metadata_file": "ASM_SETUP_CSV_METADATA.xml",
+  "xml_node_path": "/ControlActionRuleVO/ControlActionRuleVORow",
+  "native_date_format": "%Y/%m/%d",
+  "header": [
+    "PmProductCode",
+    "StartDateActive",
+    "Action",
+    "EndDateActive",
+    "Description",
+    "FieldValueAllowedFlag",
+    "ApprovedCostPlanTypeFlag",
+    "ApprovedRevPlanTypeFlag",
+    "AutoApproveFlag",
+    "AutoSubmitForAppr",
+    "DefaultFinPlanTypeFlag",
+    "Description1",
+    "EnableWfFlag",
+    "EndDate",
+    "Name",
+    "PlanClassCode",
+    "PlanInMultiCurrFlag",
+    "PlanOptionCode",
+    "PlanTypeCode",
+    "PrimaryCostForecastFlag",
+    "PrimaryRevForecastFlag",
+    "ReportQuantityFromCode",
+    "StartDate"
+  ],
+  "date_columns": [
+    "StartDateActive",
+    "EndDateActive",
+    "StartDate",
+    "EndDate"
+  ],
+  "writable_columns": [
+    "PmProductCode",
+    "StartDateActive",
+    "Action",
+    "EndDateActive"
+  ],
+  "new_reference_values": {
+    "Description": "resolved delivered action description",
+    "FieldValueAllowedFlag": "N"
+  },
+  "new_plan_reference_columns": [
+    "ApprovedCostPlanTypeFlag",
+    "ApprovedRevPlanTypeFlag",
+    "AutoApproveFlag",
+    "AutoSubmitForAppr",
+    "DefaultFinPlanTypeFlag",
+    "Description1",
+    "EnableWfFlag",
+    "EndDate",
+    "Name",
+    "PlanClassCode",
+    "PlanInMultiCurrFlag",
+    "PlanOptionCode",
+    "PlanTypeCode",
+    "PrimaryCostForecastFlag",
+    "PrimaryRevForecastFlag",
+    "ReportQuantityFromCode",
+    "StartDate"
+  ],
+  "actions": [
+    {
+      "code": "ADD_TASK",
+      "description": "Add Financial Task",
+      "field_value_allowed": "N"
+    },
+    {
+      "code": "DELETE_TASK",
+      "description": "Delete Financial Task",
+      "field_value_allowed": "N"
+    },
+    {
+      "code": "UPDATE_PROJECT_NUMBER",
+      "description": "Update Project Number",
+      "field_value_allowed": "N"
+    },
+    {
+      "code": "UPDATE_PROJECT_NAME",
+      "description": "Update Project Name",
+      "field_value_allowed": "N"
+    },
+    {
+      "code": "UPDATE_PROJECT_DESCRIPTION",
+      "description": "Update Project Description",
+      "field_value_allowed": "N"
+    },
+    {
+      "code": "UPDATE_PROJECT_DATES",
+      "description": "Update Project Dates",
+      "field_value_allowed": "N"
+    },
+    {
+      "code": "UPDATE_PROJECT_STATUS",
+      "description": "Update Project Status",
+      "field_value_allowed": "N"
+    },
+    {
+      "code": "UPDATE_PROJECT_ORGANIZATION",
+      "description": "Update Project Organization",
+      "field_value_allowed": "N"
+    },
+    {
+      "code": "UPDATE_TASK_NUMBER",
+      "description": "Update Financial Task Number",
+      "field_value_allowed": "N"
+    },
+    {
+      "code": "UPDATE_TASK_NAME",
+      "description": "Update Financial Task Name",
+      "field_value_allowed": "N"
+    },
+    {
+      "code": "UPDATE_TASK_DATES",
+      "description": "Update Financial Task Dates",
+      "field_value_allowed": "N"
+    },
+    {
+      "code": "UPDATE_TASK_DESCRIPTION",
+      "description": "Update Financial Task Description",
+      "field_value_allowed": "N"
+    },
+    {
+      "code": "UPDATE_TASK_ORGANIZATION",
+      "description": "Update Financial Task Organization",
+      "field_value_allowed": "N"
+    }
+  ],
+  "action_identity_owner": "native FSM delivered-action alternate-key resolution; local profile supplies supported codes, not target surrogate IDs",
+  "release_policy": "Current template and complete baseline must match selected target, task, release and exact structural profile; do not rewrite metadata or transplant packages across environments."
+}

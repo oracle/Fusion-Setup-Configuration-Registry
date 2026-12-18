@@ -6,7 +6,7 @@
 | `languages.SiteLanguage` | One row per selected unique active initial language. The set must include `DefaultLang` exactly once; never hard-code `US`. |
 | `TemplateNumber` | `minimal` |
 | `StatusCode` | `ORA_INACTIVE` |
-| `SequenceNumber` | Approved resolver result plus one. |
+| `SequenceNumber` | `1` when a successful, complete Career Sites collection lookup confirms no sites exist; otherwise the highest existing numeric sequence plus one. Do not infer an empty environment from a failed, incomplete, or malformed lookup. |
 | Parent `SiteId`, `SiteNumber` | Fusion-generated; blank in the combined parent row. |
 | Combined-child `SiteCode` | Exact requested parent Site Code whenever the live child header contains `SiteCode`; used only for Data Loader routing and excluded from the REST payload. |
 | Cookie Consent `CookieId`, `SiteId`, `SiteNumber` | Fusion-generated/routing values; blank in the combined default row. |

@@ -1,15 +1,18 @@
 # Post-import eligibility evaluation
 
 Use this optional workflow only after the Plan Copy import has reached verified
-terminal `SUCCESS`. It evaluates every participant eligibility profile named in
-the imported `benefits_eligibility.zip`, one profile per evaluator request.
+terminal `SUCCESS`. It evaluates every participant eligibility profile in the
+verified import inventory, one profile per evaluator request. For an older saved
+ZIP, its validated package inventory supplies the names.
 
 ## Conversation and approval flow
 
 1. Offer evaluation after a successful import and ask for the person's display
    name when the user accepts.
-2. Run the `evaluate` subcommand without `--approve-evaluation`. This performs
-   only GET requests, resolves the imported profile names and the person's
+2. Run the `evaluate` subcommand without `--approve-evaluation`. Pass each name
+   from the verified native `importResult.setupInventory.eligibilityProfiles`
+   with `--profile-name`, or supply an existing saved package with `--zip`.
+   This performs only GET requests, resolves the imported profile names and the person's
    primary assignment, and emits `evaluation_preview_ready`.
 3. Show the target, person, primary assignment, effective date, and profile
    names. Ask for explicit approval immediately before evaluation.
@@ -23,6 +26,23 @@ success response, verify the request and its `ExecutionStatus` with read-only
 GETs. After fixing the response contract, add `--completed-profile` for each
 profile proven successful, preview the remaining profiles, and obtain new
 approval. Never duplicate the verified request merely to simplify recovery.
+
+For a native session that retained the ZIP only in memory, use the verified
+import result's profile names. Do not reconstruct names from a workbook or a
+previous import. Repeat `--profile-name` once per imported profile:
+
+```bash
+/usr/bin/python3.11 \
+  pillars/hcm/benefits-configuration/benefits-eligibility/eligibility-profiles/scripts/eligibility.py \
+  evaluate \
+  --profile-name "<exact name from verified import result>" \
+  --person-name "<exact display name>" \
+  --effective-date "<YYYY-MM-DD>" \
+  --properties "core/auth/fusionEnv.properties" \
+  --token-cache auto
+```
+
+For an older saved package, use:
 
 ```bash
 /usr/bin/python3.11 \

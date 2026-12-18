@@ -1,4 +1,4 @@
-"""Validate and reconcile the supported Wage Basis Rules HDL contract offline.
+"""Build, validate and reconcile the Wage Basis Rules HDL contract offline.
 
 Canonical policy lives in ../ora-resource. Inputs are supplied by the governed
 caller, not discovered here. The helper validates an immutable TaxabilityRule
@@ -52,8 +52,9 @@ def parse_date(value, separator="-"):
     pattern = rf"[0-9]{{4}}{separator}[0-9]{{2}}{separator}[0-9]{{2}}"
     require(re.fullmatch(pattern, value) is not None, "DATE_FORMAT")
     try:
-        return date.fromisoformat(value.replace(separator, "-"))
-    except ValueError:
+        year, month, day = (int(part) for part in value.split(separator))
+        return date(year, month, day)
+    except (TypeError, ValueError):
         raise ContractError("DATE_INVALID") from None
 
 
@@ -129,6 +130,81 @@ def validate_dat(text, operation, expected_rows):
             "scope": "offline_contract_only"}
 
 
+def build_dat(operation, expected_rows):
+    """Render one resolved maintenance operation as native text.
+
+    Like CVD's native builder, this does not use workbook row serialization.
+    The expectation must come from the governed lookups, not the DAT being
+    checked. Current schema and task validation remain mandatory in core.
+    """
+    require(operation in ("update", "correct", "delete_record_and_history"),
+            "OPERATION_UNSUPPORTED")
+    deleting = operation == "delete_record_and_history"
+    fields = EXISTING + (() if deleting else ("UsageType",))
+    require(isinstance(expected_rows, list) and len(expected_rows) == 1,
+            "ONE_LOGICAL_TARGET_REQUIRED")
+    row = expected_rows[0]
+    require(isinstance(row, dict) and set(row) == set(fields), "EXPECTED_ROWS_SHAPE")
+    require(all(isinstance(value, str) and not any(
+        char in value for char in "|\x00\r\n\v\f\x1c\x1d\x1e\x85\u2028\u2029\ufeff")
+        for value in row.values()), "DAT_VALUE_INVALID")
+    control = "" if deleting else "SET PURGE_FUTURE_CHANGES N\n"
+    instruction = "DELETE" if deleting else "MERGE"
+    text = (control
+            + "METADATA|TaxabilityRule|" + "|".join(fields) + "\n"
+            + instruction + "|TaxabilityRule|"
+            + "|".join(row[field] for field in fields) + "\n")
+    validate_dat(text, operation, expected_rows)
+    return text
+
+
+def prepare_maintenance(contract):
+    """Derive one native row from supplied complete, date-revalidated evidence.
+
+    validated_request is the scope retained by the governed eligibility checks;
+    equality detects a changed request, not the authenticity of a live lookup.
+    context_keys contains independently resolved HDL keys, never REST codes.
+    Return all expectations for binding into the core session's task plan.
+    No file, archive, approval or external operation is performed here.
+    """
+    require(isinstance(contract, dict) and set(contract) == {
+        "operation", "before", "change", "history_complete", "validated_request",
+        "context_keys"}, "PREPARATION_SHAPE")
+    operation, change = contract["operation"], contract["change"]
+    require(operation in ("update", "correct", "delete_record_and_history"),
+            "OPERATION_UNSUPPORTED")
+    require(contract["history_complete"] is True, "INCOMPLETE_HISTORY")
+    require(contract["validated_request"] == {"operation": operation, "change": change},
+            "ELIGIBILITY_REVALIDATION_REQUIRED")
+    before = normalize_history(contract["before"])
+    after = expected_history(operation, before, change)
+    target = identifier(change["target_id"])
+    if operation == "delete_record_and_history":
+        # The anchor dates serialize one verified physical identity only; they
+        # do not limit the destructive effect. With no selected version in the
+        # Delete contract, use the latest slice from the complete history.
+        target_history = [row for row in before if row["TaxabilityRulesId"] == target]
+        selected = ([max(target_history, key=lambda row: row["EffectiveStartDate"])]
+                    if target_history else [])
+    else:
+        start = change["date" if operation == "update" else "start"]
+        selected = [row for row in after if row["TaxabilityRulesId"] == target
+                    and row["EffectiveStartDate"] == start]
+    require(len(selected) == 1, "TARGET_NOT_FOUND")
+    keys = contract["context_keys"]
+    require(isinstance(keys, dict) and set(keys) == set(CONTEXT), "CONTEXT_KEYS_MISSING")
+    row = {field: selected[0][field] for field in ("TaxabilityRulesId", *DATES, *FOREIGN_IDS)}
+    row.update({field: "/".join(row[field].split("-")) for field in DATES})
+    row.update(keys)
+    if operation != "delete_record_and_history":
+        row["UsageType"] = change["usage"]
+    rows = [row]
+    return {"operation": operation, "change": dict(change), "before": before,
+            "expectedAfter": after, "expectedRows": rows,
+            "validatedRequest": {"operation": operation, "change": dict(change)},
+            "dat": build_dat(operation, rows)}
+
+
 # REST history normalization and expected effects -----------------------------
 
 def normalize_slice(row, new=False):
@@ -199,12 +275,12 @@ def expected_history(operation, before, change):
     target = identifier(change["target_id"])
     selected = [row for row in before if row["TaxabilityRulesId"] == target]
     require(bool(selected), "TARGET_NOT_FOUND")
-    others = [row.copy() for row in before if row["TaxabilityRulesId"] != target]
+    others = [{**row} for row in before if row["TaxabilityRulesId"] != target]
     if operation == "delete_record_and_history":
         require(change["whole_history"] is True, "WHOLE_HISTORY_INTENT_REQUIRED")
         return others
     require(change["usage"] in ("P", "N"), "USAGE_INVALID")
-    selected = sorted((row.copy() for row in selected), key=lambda row: row[DATES[0]])
+    selected = sorted(({**row} for row in selected), key=lambda row: row[DATES[0]])
     if operation == "update":
         # Only the last open-ended slice can be split by the verified Update
         # contract. Existing future changes require a different proven shape.
@@ -213,7 +289,7 @@ def expected_history(operation, before, change):
         require(last[DATES[1]] == OPEN_END, "UPDATE_SHAPE_PENDING")
         require(parse_date(last[DATES[0]]) < boundary <= parse_date(OPEN_END), "UPDATE_BOUNDARY")
         require(last["UsageType"] != change["usage"], "NO_CHANGE")
-        new = last.copy()
+        new = {**last}
         last[DATES[1]] = (boundary - timedelta(days=1)).isoformat()
         new[DATES[0]], new["UsageType"] = boundary.isoformat(), change["usage"]
         selected.append(new)
@@ -244,12 +320,12 @@ def reconcile(evidence):
                         for row in after), "CREATE_ID_REUSED")
 
     def signature(row):
-        copy = row.copy()
+        snapshot = {**row}
         if evidence["operation"] == "create" and logical_key(row) not in old_keys:
             # New IDs are server assigned, so a Create match is based on the
             # full business identity, dates, contexts, and inclusion instead.
-            copy.pop("TaxabilityRulesId", None)
-        return tuple(sorted(copy.items()))
+            snapshot.pop("TaxabilityRulesId", None)
+        return tuple(sorted(snapshot.items()))
 
     matched = Counter(map(signature, expected)) == Counter(map(signature, after))
     return {"status": "PASS" if matched else "CONTRACT_INCOMPLETE",

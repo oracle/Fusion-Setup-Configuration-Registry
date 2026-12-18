@@ -44,7 +44,7 @@ project/environment/task context and their actual outputs through
 verify_pjf_task_context. A flag invented by this task cannot prove a framework
 guard, authentication, privilege, execution or saved-state result.
 
-For Data Loader, use its documented live interactive-session workflow after
+For Data Loader, use the installed core/data-loader/SKILL.md workflow after
 normal source validation. Evaluate the taskValidation plan and ordered
 ruleResources returned by its Task Hook handoff, following
 core/data-loader/references/task-rule-registry-execution.md. The framework

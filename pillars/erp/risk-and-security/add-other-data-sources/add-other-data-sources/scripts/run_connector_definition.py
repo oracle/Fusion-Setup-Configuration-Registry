@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 from openapi_response_schema_validator import validate_openapi_response_schemas
 from connector_artifacts import (
     artifact_path, new_preview_directory, publish_current_pointer, write_new_text,
+    read_artifact_text, artifact_client_path,
 )
 
 
@@ -227,7 +228,6 @@ def main() -> int:
     sub = parser.add_subparsers(dest="mode", required=True)
     format_parser = sub.add_parser("format")
     format_parser.add_argument("--operations", type=Path, required=True)
-    format_parser.add_argument("--output", type=Path, required=True)
     preview = sub.add_parser("preview")
     preview.add_argument("--operations", type=Path, required=True)
     preview.add_argument("--openapi-spec", type=Path, required=True)
@@ -245,9 +245,8 @@ def main() -> int:
     try:
         if args.mode == "format":
             formatted = convert_to_extraction_objects(load_json(args.operations))
-            args.output.parent.mkdir(parents=True, exist_ok=True)
-            args.output.write_text(json.dumps(formatted, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            print(json.dumps({"output": str(args.output.resolve())}, indent=2))
+            json.dump(formatted, sys.stdout, ensure_ascii=False, indent=2)
+            sys.stdout.write("\n")
             return 0
         if args.mode == "preview":
             payload = build_payload(
@@ -260,7 +259,7 @@ def main() -> int:
             print(json.dumps(write_preview(payload, args.project_root, args.target_url), indent=2))
             return 0
         args.approval_state = artifact_path(args.project_root, args.approval_state)
-        state = load_json(args.approval_state)
+        state = json.loads(read_artifact_text(args.approval_state, args.project_root))
         verify_approval(state, args.approve_digest, str(args.project_root))
         require_approved_rest_target(args.properties, state["target"])
         body_path = args.approval_state.with_suffix(".payload.json")
@@ -277,7 +276,7 @@ def main() -> int:
             "--header",
             "REST-Framework-Version=9",
             "--body-file",
-            str(body_path),
+            artifact_client_path(body_path, args.project_root),
             "--properties",
             str(args.properties),
             "--output",

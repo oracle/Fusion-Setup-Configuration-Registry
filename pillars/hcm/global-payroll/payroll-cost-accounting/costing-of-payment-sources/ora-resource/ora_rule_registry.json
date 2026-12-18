@@ -5,12 +5,61 @@
     {
       "task_code": "PAY_MANAGE_PAYMENT_SOURCE_COSTING",
       "task_name": "Costing of Payment Sources",
-      "start_node": "CPS.SEARCH.VALIDATE_INPUT",
+      "start_node": "CPS.LOOKUP_RELEASE",
       "nodes": [
+        {
+          "id": "CPS.LOOKUP_RELEASE",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "CPS.CHECK_RELEASE",
+            "blocked": "CPS.RELEASE_BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every task operation; execute only find_target_environment_release, not task-specific costing, metadata, or reference lookups",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 377
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPS.CHECK_RELEASE",
+          "node_type": "decision",
+          "sequence": 2,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "supported": "CPS.SEARCH.VALIDATE_INPUT",
+            "unsupported": "CPS.RELEASE_BLOCKED",
+            "blocked": "CPS.RELEASE_BLOCKED"
+          },
+          "prerequisites": [
+            "CPS.LOOKUP_RELEASE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every task operation; evaluate only minimum-release eligibility, not later costing design rules",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 80
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
         {
           "id": "CPS.SEARCH.VALIDATE_INPUT",
           "node_type": "decision",
-          "sequence": 1,
+          "sequence": 3,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -21,7 +70,9 @@
             "needs_input": "CPS.SEARCH.NEEDS_INPUT",
             "invalid": "CPS.HDL.HANDLE_ERROR"
           },
-          "prerequisites": [],
+          "prerequisites": [
+            "CPS.CHECK_RELEASE"
+          ],
           "on_failure": "stop",
           "applies_when": "Entry for Search and Create/Update/End Date/Zap. End Date first validates its separate source/LDG/start/end inputs; missing inputs yield needs_input before GETs. Apply only the requirements for the selected phase; discover display-name identities before enforcing HDL-only fields",
           "source": {
@@ -37,7 +88,7 @@
         {
           "id": "CPS.SEARCH.APPLY_DEFAULTS",
           "node_type": "decision",
-          "sequence": 2,
+          "sequence": 4,
           "action_type": "apply_default",
           "execution_route": "local",
           "transitions": {
@@ -63,7 +114,7 @@
         {
           "id": "CPS.SEARCH.RESOLVE_LDG",
           "node_type": "decision",
-          "sequence": 3,
+          "sequence": 5,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -80,7 +131,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 359
+            "line": 378
           },
           "readiness": {
             "status": "ready",
@@ -90,7 +141,7 @@
         {
           "id": "CPS.SEARCH.FIND_SOURCES",
           "node_type": "decision",
-          "sequence": 4,
+          "sequence": 6,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -101,11 +152,11 @@
             "CPS.SEARCH.RESOLVE_LDG"
           ],
           "on_failure": "stop",
-          "applies_when": "Run only search_payment_sources after resolved or skipped LDG lookup; retain the full response for selection",
+          "applies_when": "Run only search_payment_sources after resolved or skipped LDG lookup. Validate all twenty requested key/value pairs, including PaymentSourceCode, under Response Mapping; retain row-bound source-code evidence for selection. A malformed projection returns failed without reverting to an older projection",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 360
+            "line": 379
           },
           "readiness": {
             "status": "ready",
@@ -115,7 +166,7 @@
         {
           "id": "CPS.SEARCH.SELECT_RESULT",
           "node_type": "decision",
-          "sequence": 5,
+          "sequence": 7,
           "action_type": "evaluate_result",
           "execution_route": "local",
           "transitions": {
@@ -136,7 +187,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 361
+            "line": 380
           },
           "readiness": {
             "status": "ready",
@@ -146,7 +197,7 @@
         {
           "id": "CPS.SEARCH.RESOLVE_ORG_METHOD",
           "node_type": "decision",
-          "sequence": 6,
+          "sequence": 8,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -164,7 +215,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 362
+            "line": 381
           },
           "readiness": {
             "status": "ready",
@@ -174,7 +225,7 @@
         {
           "id": "CPS.ZAP.VALIDATE_TARGET",
           "node_type": "decision",
-          "sequence": 7,
+          "sequence": 9,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -199,7 +250,7 @@
         {
           "id": "CPS.ZAP.HISTORY",
           "node_type": "decision",
-          "sequence": 8,
+          "sequence": 10,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -215,7 +266,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 363
+            "line": 382
           },
           "readiness": {
             "status": "ready",
@@ -225,7 +276,7 @@
         {
           "id": "CPS.ZAP.DETAILS",
           "node_type": "decision",
-          "sequence": 9,
+          "sequence": 11,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -241,7 +292,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 364
+            "line": 383
           },
           "readiness": {
             "status": "ready",
@@ -251,7 +302,7 @@
         {
           "id": "CPS.HDL.VALIDATE_INPUT",
           "node_type": "decision",
-          "sequence": 10,
+          "sequence": 12,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -276,7 +327,7 @@
         {
           "id": "CPS.ZAP.VALIDATE_SOURCE",
           "node_type": "decision",
-          "sequence": 11,
+          "sequence": 13,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -301,7 +352,7 @@
         {
           "id": "CPS.UPDATE.RESOLVE_STATE",
           "node_type": "decision",
-          "sequence": 12,
+          "sequence": 14,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -318,7 +369,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 365
+            "line": 384
           },
           "readiness": {
             "status": "ready",
@@ -328,7 +379,7 @@
         {
           "id": "CPS.UPDATE.VALIDATE_STATE",
           "node_type": "decision",
-          "sequence": 13,
+          "sequence": 15,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -353,7 +404,7 @@
         {
           "id": "CPS.END_DATE.VALIDATE_TARGET",
           "node_type": "decision",
-          "sequence": 14,
+          "sequence": 16,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -364,7 +415,7 @@
             "CPS.SEARCH.VALIDATE_INPUT"
           ],
           "on_failure": "stop",
-          "applies_when": "Apply End Date required selectors, distinct date roles, PM HDL identity and automatic parent binding; no account or flag input. Missing source base code is a business-key gap, never a display-name substitution",
+          "applies_when": "Apply End Date required selectors, distinct date roles, resolved PM HDL identity and automatic parent binding; no account or flag input. Missing resolved source code blocks identity validation, never permits a display-name substitution",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
@@ -378,7 +429,7 @@
         {
           "id": "CPS.HDL.APPLY_DEFAULTS",
           "node_type": "decision",
-          "sequence": 15,
+          "sequence": 17,
           "action_type": "apply_default",
           "execution_route": "local",
           "transitions": {
@@ -404,7 +455,7 @@
         {
           "id": "CPS.HDL.RESOLVE_KFF_LDG",
           "node_type": "decision",
-          "sequence": 16,
+          "sequence": 18,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -421,7 +472,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 366
+            "line": 385
           },
           "readiness": {
             "status": "ready",
@@ -431,7 +482,7 @@
         {
           "id": "CPS.HDL.RESOLVE_FULL_KFF",
           "node_type": "decision",
-          "sequence": 17,
+          "sequence": 19,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -448,7 +499,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 367
+            "line": 386
           },
           "readiness": {
             "status": "ready",
@@ -458,7 +509,7 @@
         {
           "id": "CPS.HDL.VALIDATE_FULL_KFF",
           "node_type": "decision",
-          "sequence": 18,
+          "sequence": 20,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -475,7 +526,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 368
+            "line": 387
           },
           "readiness": {
             "status": "ready",
@@ -485,7 +536,7 @@
         {
           "id": "CPS.END_DATE.RESOLVE_STATE",
           "node_type": "decision",
-          "sequence": 19,
+          "sequence": 21,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -501,7 +552,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 373
+            "line": 392
           },
           "readiness": {
             "status": "ready",
@@ -511,7 +562,7 @@
         {
           "id": "CPS.HDL.CHECK_DEPENDENCIES",
           "node_type": "decision",
-          "sequence": 20,
+          "sequence": 22,
           "action_type": "resolve_dependency",
           "execution_route": "local",
           "transitions": {
@@ -536,7 +587,7 @@
         {
           "id": "CPS.ZAP.CHECK_DEPENDENCIES",
           "node_type": "decision",
-          "sequence": 21,
+          "sequence": 23,
           "action_type": "resolve_dependency",
           "execution_route": "local",
           "transitions": {
@@ -561,7 +612,7 @@
         {
           "id": "CPS.END_DATE.VALIDATE_STATE",
           "node_type": "decision",
-          "sequence": 22,
+          "sequence": 24,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -586,7 +637,7 @@
         {
           "id": "CPS.END_DATE.APPLY_DEFAULTS",
           "node_type": "decision",
-          "sequence": 23,
+          "sequence": 25,
           "action_type": "apply_default",
           "execution_route": "local",
           "transitions": {
@@ -612,7 +663,7 @@
         {
           "id": "CPS.END_DATE.CHECK_DEPENDENCIES",
           "node_type": "decision",
-          "sequence": 24,
+          "sequence": 26,
           "action_type": "resolve_dependency",
           "execution_route": "local",
           "transitions": {
@@ -637,7 +688,7 @@
         {
           "id": "CPS.HDL.ENFORCE_ROUTE",
           "node_type": "decision",
-          "sequence": 30,
+          "sequence": 32,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -654,7 +705,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 67
+            "line": 81
           },
           "readiness": {
             "status": "ready",
@@ -664,7 +715,7 @@
         {
           "id": "CPS.ZAP.ENFORCE",
           "node_type": "decision",
-          "sequence": 31,
+          "sequence": 33,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -679,7 +730,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 68
+            "line": 82
           },
           "readiness": {
             "status": "ready",
@@ -689,7 +740,7 @@
         {
           "id": "CPS.ZAP.REFRESH",
           "node_type": "decision",
-          "sequence": 32,
+          "sequence": 34,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -705,7 +756,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 369
+            "line": 388
           },
           "readiness": {
             "status": "ready",
@@ -715,7 +766,7 @@
         {
           "id": "CPS.UPDATE.REFRESH",
           "node_type": "decision",
-          "sequence": 33,
+          "sequence": 35,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -731,7 +782,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 370
+            "line": 389
           },
           "readiness": {
             "status": "ready",
@@ -741,7 +792,7 @@
         {
           "id": "CPS.END_DATE.ENFORCE",
           "node_type": "decision",
-          "sequence": 34,
+          "sequence": 36,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -757,7 +808,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 69
+            "line": 83
           },
           "readiness": {
             "status": "ready",
@@ -767,7 +818,7 @@
         {
           "id": "CPS.END_DATE.REFRESH",
           "node_type": "decision",
-          "sequence": 35,
+          "sequence": 37,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -783,7 +834,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 374
+            "line": 393
           },
           "readiness": {
             "status": "ready",
@@ -793,7 +844,7 @@
         {
           "id": "CPS.HDL.GATE_CREATE",
           "node_type": "decision",
-          "sequence": 40,
+          "sequence": 42,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -809,7 +860,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 106
+            "line": 115
           },
           "readiness": {
             "status": "ready",
@@ -819,7 +870,7 @@
         {
           "id": "CPS.ZAP.GATE",
           "node_type": "decision",
-          "sequence": 41,
+          "sequence": 43,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -837,7 +888,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 121
+            "line": 130
           },
           "readiness": {
             "status": "ready",
@@ -847,7 +898,7 @@
         {
           "id": "CPS.END_DATE.GATE",
           "node_type": "decision",
-          "sequence": 42,
+          "sequence": 44,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -865,7 +916,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 126
+            "line": 135
           },
           "readiness": {
             "status": "ready",
@@ -875,7 +926,7 @@
         {
           "id": "CPS.HDL.GATE_UPDATE",
           "node_type": "decision",
-          "sequence": 50,
+          "sequence": 52,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -893,7 +944,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 107
+            "line": 116
           },
           "readiness": {
             "status": "ready",
@@ -903,7 +954,7 @@
         {
           "id": "CPS.ZAP.RESULT",
           "node_type": "decision",
-          "sequence": 51,
+          "sequence": 53,
           "action_type": "evaluate_result",
           "execution_route": "local",
           "transitions": {
@@ -930,7 +981,7 @@
         {
           "id": "CPS.ZAP.VERIFY",
           "node_type": "decision",
-          "sequence": 52,
+          "sequence": 54,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -945,7 +996,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 371
+            "line": 390
           },
           "readiness": {
             "status": "ready",
@@ -955,7 +1006,7 @@
         {
           "id": "CPS.UPDATE.RESULT",
           "node_type": "decision",
-          "sequence": 53,
+          "sequence": 55,
           "action_type": "evaluate_result",
           "execution_route": "local",
           "transitions": {
@@ -982,7 +1033,7 @@
         {
           "id": "CPS.UPDATE.VERIFY",
           "node_type": "decision",
-          "sequence": 54,
+          "sequence": 56,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -997,7 +1048,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 372
+            "line": 391
           },
           "readiness": {
             "status": "ready",
@@ -1007,7 +1058,7 @@
         {
           "id": "CPS.END_DATE.RESULT",
           "node_type": "decision",
-          "sequence": 55,
+          "sequence": 57,
           "action_type": "evaluate_result",
           "execution_route": "local",
           "transitions": {
@@ -1034,7 +1085,7 @@
         {
           "id": "CPS.END_DATE.VERIFY",
           "node_type": "decision",
-          "sequence": 59,
+          "sequence": 61,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -1049,7 +1100,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 375
+            "line": 394
           },
           "readiness": {
             "status": "ready",
@@ -1059,7 +1110,7 @@
         {
           "id": "CPS.HDL.READY_CREATE",
           "node_type": "terminal",
-          "sequence": 60,
+          "sequence": 62,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1071,7 +1122,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 108
+            "line": 117
           },
           "readiness": {
             "status": "ready",
@@ -1081,7 +1132,7 @@
         {
           "id": "CPS.ZAP.PENDING",
           "node_type": "terminal",
-          "sequence": 61,
+          "sequence": 63,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1093,7 +1144,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 122
+            "line": 131
           },
           "readiness": {
             "status": "ready",
@@ -1103,7 +1154,7 @@
         {
           "id": "CPS.ZAP.DONE",
           "node_type": "terminal",
-          "sequence": 62,
+          "sequence": 64,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1115,7 +1166,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 123
+            "line": 132
           },
           "readiness": {
             "status": "ready",
@@ -1125,7 +1176,7 @@
         {
           "id": "CPS.ZAP.AWAITING_APPROVAL",
           "node_type": "terminal",
-          "sequence": 63,
+          "sequence": 65,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1137,7 +1188,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 124
+            "line": 133
           },
           "readiness": {
             "status": "ready",
@@ -1147,7 +1198,7 @@
         {
           "id": "CPS.ZAP.VALIDATED",
           "node_type": "terminal",
-          "sequence": 64,
+          "sequence": 66,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1159,7 +1210,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 125
+            "line": 134
           },
           "readiness": {
             "status": "ready",
@@ -1169,7 +1220,7 @@
         {
           "id": "CPS.END_DATE.DONE",
           "node_type": "terminal",
-          "sequence": 65,
+          "sequence": 67,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1181,7 +1232,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 127
+            "line": 136
           },
           "readiness": {
             "status": "ready",
@@ -1191,7 +1242,7 @@
         {
           "id": "CPS.END_DATE.PENDING",
           "node_type": "terminal",
-          "sequence": 66,
+          "sequence": 68,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1203,7 +1254,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 128
+            "line": 137
           },
           "readiness": {
             "status": "ready",
@@ -1213,7 +1264,7 @@
         {
           "id": "CPS.END_DATE.VALIDATED",
           "node_type": "terminal",
-          "sequence": 67,
+          "sequence": 69,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1225,7 +1276,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 129
+            "line": 138
           },
           "readiness": {
             "status": "ready",
@@ -1235,7 +1286,7 @@
         {
           "id": "CPS.END_DATE.AWAITING_APPROVAL",
           "node_type": "terminal",
-          "sequence": 68,
+          "sequence": 70,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1247,7 +1298,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 130
+            "line": 139
           },
           "readiness": {
             "status": "ready",
@@ -1257,7 +1308,7 @@
         {
           "id": "CPS.END_DATE.NO_CHANGE",
           "node_type": "terminal",
-          "sequence": 69,
+          "sequence": 71,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1269,7 +1320,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 131
+            "line": 140
           },
           "readiness": {
             "status": "ready",
@@ -1279,7 +1330,7 @@
         {
           "id": "CPS.HDL.READY_UPDATE",
           "node_type": "terminal",
-          "sequence": 70,
+          "sequence": 72,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1291,7 +1342,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 109
+            "line": 118
           },
           "readiness": {
             "status": "ready",
@@ -1301,7 +1352,7 @@
         {
           "id": "CPS.SEARCH.NEEDS_INPUT",
           "node_type": "terminal",
-          "sequence": 71,
+          "sequence": 73,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1313,7 +1364,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 110
+            "line": 119
           },
           "readiness": {
             "status": "ready",
@@ -1323,7 +1374,7 @@
         {
           "id": "CPS.SEARCH.LDG_SELECTION",
           "node_type": "terminal",
-          "sequence": 72,
+          "sequence": 74,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1335,7 +1386,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 111
+            "line": 120
           },
           "readiness": {
             "status": "ready",
@@ -1345,7 +1396,7 @@
         {
           "id": "CPS.SEARCH.SOURCE_SELECTION",
           "node_type": "terminal",
-          "sequence": 73,
+          "sequence": 75,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1357,7 +1408,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 112
+            "line": 121
           },
           "readiness": {
             "status": "ready",
@@ -1367,7 +1418,7 @@
         {
           "id": "CPS.SEARCH.DONE",
           "node_type": "terminal",
-          "sequence": 74,
+          "sequence": 76,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1379,7 +1430,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 113
+            "line": 122
           },
           "readiness": {
             "status": "ready",
@@ -1389,7 +1440,7 @@
         {
           "id": "CPS.SEARCH.CODE_DONE",
           "node_type": "terminal",
-          "sequence": 75,
+          "sequence": 77,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1401,7 +1452,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 114
+            "line": 123
           },
           "readiness": {
             "status": "ready",
@@ -1411,7 +1462,7 @@
         {
           "id": "CPS.UPDATE.PENDING",
           "node_type": "terminal",
-          "sequence": 76,
+          "sequence": 78,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1423,7 +1474,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 115
+            "line": 124
           },
           "readiness": {
             "status": "ready",
@@ -1433,7 +1484,7 @@
         {
           "id": "CPS.UPDATE.VALIDATED",
           "node_type": "terminal",
-          "sequence": 77,
+          "sequence": 79,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1445,7 +1496,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 116
+            "line": 125
           },
           "readiness": {
             "status": "ready",
@@ -1455,7 +1506,7 @@
         {
           "id": "CPS.UPDATE.AWAITING_APPROVAL",
           "node_type": "terminal",
-          "sequence": 78,
+          "sequence": 80,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1467,7 +1518,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 117
+            "line": 126
           },
           "readiness": {
             "status": "ready",
@@ -1477,7 +1528,7 @@
         {
           "id": "CPS.UPDATE.NO_CHANGE",
           "node_type": "terminal",
-          "sequence": 79,
+          "sequence": 81,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1489,7 +1540,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 118
+            "line": 127
           },
           "readiness": {
             "status": "ready",
@@ -1499,7 +1550,7 @@
         {
           "id": "CPS.HDL.HANDLE_ERROR",
           "node_type": "step",
-          "sequence": 80,
+          "sequence": 82,
           "action_type": "error_handler",
           "execution_route": "local",
           "transitions": {
@@ -1511,7 +1562,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 119
+            "line": 128
           },
           "readiness": {
             "status": "ready",
@@ -1521,7 +1572,7 @@
         {
           "id": "CPS.HDL.FAILED",
           "node_type": "terminal",
-          "sequence": 90,
+          "sequence": 92,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1533,7 +1584,27 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 120
+            "line": 129
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPS.RELEASE_BLOCKED",
+          "node_type": "terminal",
+          "sequence": 102,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Release eligibility failed; disclose unavailable with detected and required versions for a lower release, or blocked with the actual failure class for missing, invalid, or failed verification; no task-specific operation is authorized",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 114
           },
           "readiness": {
             "status": "ready",

@@ -14,18 +14,48 @@
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
-            "structured_valid": "WATL.ENFORCE.DUPLICATES",
-            "natural_language_valid": "WATL.ENFORCE.DUPLICATES",
-            "translation_valid": "WATL.LOOKUP.LANGUAGE",
+            "structured_valid": "WATL.LOOKUP.REQUEST_LANGUAGE",
+            "natural_language_valid": "WATL.LOOKUP.REQUEST_LANGUAGE",
+            "translation_valid": "WATL.LOOKUP.REQUEST_LANGUAGE",
             "invalid": "WATL.ERROR.INPUT"
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Safely extract any readable user-provided format, normalize it into canonical structured rows or one natural-language request, preserve source locators, and validate the complete input atomically",
+          "applies_when": "Safely extract readable input and validate required metadata, supplied content, and drafting context atomically; permit absent Language for the common request/session resolution step before any live lookup",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 88
+            "line": 95
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WATL.LOOKUP.REQUEST_LANGUAGE",
+          "node_type": "decision",
+          "sequence": 15,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "structured_resolved": "WATL.ENFORCE.DUPLICATES",
+            "natural_language_resolved": "WATL.ENFORCE.DUPLICATES",
+            "translation_resolved": "WATL.LOOKUP.LANGUAGE",
+            "missing": "WATL.ERROR.INPUT",
+            "ambiguous": "WATL.ERROR.INPUT",
+            "conflict": "WATL.ERROR.INPUT",
+            "duplicate": "WATL.ERROR.POLICY"
+          },
+          "prerequisites": [
+            "WATL.VALIDATE.REQUEST"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve each request or record's effective language from concrete explicit input or, when no language instruction exists, the named active-session source; retain provenance and stop on unresolved intent before drafting or live lookups",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 54
           },
           "readiness": {
             "status": "ready",
@@ -39,19 +69,48 @@
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
-            "structured_passed": "WATL.LOOKUP.EXISTING_BASE_BATCH",
-            "natural_language_passed": "WATL.LOOKUP.AVAILABLE_NL_NAME",
+            "structured_passed": "WATL.LOOKUP.REQUEST_LANGUAGE_VALIDATION",
+            "natural_language_passed": "WATL.LOOKUP.REQUEST_LANGUAGE_VALIDATION",
             "blocked": "WATL.ERROR.POLICY"
           },
           "prerequisites": [
             "WATL.VALIDATE.REQUEST"
           ],
           "on_failure": "stop",
-          "applies_when": "A structured request contains rows or a natural-language request contains one proposed base template",
+          "applies_when": "After common language selection, reject repeated effective template-language identities before live language normalization; otherwise continue the existing structured or Business requirements path",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 65
+            "line": 77
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WATL.LOOKUP.REQUEST_LANGUAGE_VALIDATION",
+          "node_type": "decision",
+          "sequence": 21,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "structured_resolved": "WATL.LOOKUP.EXISTING_BASE_BATCH",
+            "natural_language_resolved": "WATL.LOOKUP.AVAILABLE_NL_NAME",
+            "no_match": "WATL.ERROR.LOOKUP",
+            "ambiguous": "WATL.ERROR.LOOKUP",
+            "unavailable": "WATL.ERROR.LOOKUP",
+            "duplicate": "WATL.ERROR.POLICY"
+          },
+          "prerequisites": [
+            "WATL.ENFORCE.DUPLICATES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve every effective structured or natural-language language to a supported Fusion value and reject alias duplicates before template-name lookups; never fall back after an unsupported explicit value",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 55
           },
           "readiness": {
             "status": "ready",
@@ -77,7 +136,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 46
+            "line": 56
           },
           "readiness": {
             "status": "ready",
@@ -101,7 +160,7 @@
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 17
+            "line": 18
           },
           "readiness": {
             "status": "ready",
@@ -128,7 +187,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 47
+            "line": 57
           },
           "readiness": {
             "status": "ready",
@@ -155,7 +214,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 49
+            "line": 59
           },
           "readiness": {
             "status": "ready",
@@ -180,7 +239,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 66
+            "line": 78
           },
           "readiness": {
             "status": "ready",
@@ -206,7 +265,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 109
+            "line": 123
           },
           "readiness": {
             "status": "ready",
@@ -236,7 +295,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 53
+            "line": 63
           },
           "readiness": {
             "status": "ready",
@@ -258,11 +317,11 @@
             "WATL.LOOKUP.EXISTING_BASE_BATCH"
           ],
           "on_failure": "stop",
-          "applies_when": "Resolve every automatically classified structured Language before base or translation routing",
+          "applies_when": "Resolve every automatically classified effective Language before base or translation routing",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 54
+            "line": 64
           },
           "readiness": {
             "status": "ready",
@@ -289,7 +348,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 55
+            "line": 65
           },
           "readiness": {
             "status": "ready",
@@ -305,17 +364,18 @@
           "transitions": {
             "resolved": "WATL.LOOKUP.BASE_TEMPLATE",
             "no_match": "WATL.ERROR.LOOKUP",
-            "unavailable": "WATL.ERROR.LOOKUP"
+            "unavailable": "WATL.ERROR.LOOKUP",
+            "duplicate": "WATL.ERROR.POLICY"
           },
           "prerequisites": [
             "WATL.VALIDATE.REQUEST"
           ],
           "on_failure": "stop",
-          "applies_when": "Resolve every explicit translation-only language or automatically classified existing-name row language",
+          "applies_when": "Resolve every explicit translation-only or existing-name row effective language",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 48
+            "line": 58
           },
           "readiness": {
             "status": "ready",
@@ -332,7 +392,8 @@
             "resolved": "WATL.LOOKUP.TRANSLATION_CATEGORY",
             "no_match": "WATL.ERROR.INPUT",
             "ambiguous": "WATL.ERROR.LOOKUP",
-            "unavailable": "WATL.ERROR.LOOKUP"
+            "unavailable": "WATL.ERROR.LOOKUP",
+            "duplicate": "WATL.ERROR.POLICY"
           },
           "prerequisites": [
             "WATL.VALIDATE.REQUEST"
@@ -342,7 +403,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 50
+            "line": 60
           },
           "readiness": {
             "status": "ready",
@@ -367,7 +428,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 47
+            "line": 52
           },
           "readiness": {
             "status": "ready",
@@ -381,7 +442,7 @@
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
-            "resolved": "WATL.LOOKUP.TRANSLATION_TOKENS",
+            "resolved": "WATL.LOOKUP.TRANSLATION_DRAFT_META_CATEGORY",
             "no_match": "WATL.ERROR.LOOKUP",
             "ambiguous": "WATL.ERROR.LOOKUP",
             "unavailable": "WATL.ERROR.LOOKUP"
@@ -390,38 +451,11 @@
             "WATL.LOOKUP.BASE_TEMPLATE"
           ],
           "on_failure": "stop",
-          "applies_when": "Resolve the required Recruiting content category for translation token validation",
+          "applies_when": "Resolve the required Recruiting content category before preserving or drafting translation content",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 51
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "WATL.LOOKUP.TRANSLATION_TOKENS",
-          "node_type": "decision",
-          "sequence": 68,
-          "action_type": "reference_lookup",
-          "execution_route": "fusion-rest",
-          "transitions": {
-            "resolved": "WATL.RETURN.TRANSLATION_READY",
-            "no_match": "WATL.ERROR.LOOKUP",
-            "ambiguous": "WATL.ERROR.LOOKUP",
-            "unavailable": "WATL.ERROR.LOOKUP"
-          },
-          "prerequisites": [
-            "WATL.LOOKUP.TRANSLATION_CATEGORY"
-          ],
-          "on_failure": "stop",
-          "applies_when": "Validate every translation token against the resolved Recruiting content category",
-          "source": {
-            "file": "ora_reference_lookups.md",
-            "anchor": "task-nodes",
-            "line": 52
+            "line": 61
           },
           "readiness": {
             "status": "ready",
@@ -444,11 +478,11 @@
             "WATL.DEPENDENCY.UPSERT"
           ],
           "on_failure": "stop",
-          "applies_when": "Resolve every base row's Meta category",
+          "applies_when": "Resolve every base row's Meta category and any supplied Meta category needed to review deferred translation drafts",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 56
+            "line": 66
           },
           "readiness": {
             "status": "ready",
@@ -462,7 +496,7 @@
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
-            "resolved": "WATL.LOOKUP.CREATE_TOKENS",
+            "resolved": "WATL.ENFORCE.STRUCTURED_CONTENT",
             "no_match": "WATL.ERROR.LOOKUP",
             "ambiguous": "WATL.ERROR.LOOKUP",
             "unavailable": "WATL.ERROR.LOOKUP"
@@ -471,11 +505,146 @@
             "WATL.LOOKUP.META_CATEGORY"
           ],
           "on_failure": "stop",
-          "applies_when": "Resolve every base row's Recruiting category",
+          "applies_when": "Resolve every base row's Recruiting category and each deferred translation category needed for missing-content drafting",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 57
+            "line": 67
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WATL.LOOKUP.TRANSLATION_DRAFT_META_CATEGORY",
+          "node_type": "decision",
+          "sequence": 84,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "WATL.ENFORCE.STRUCTURED_CONTENT",
+            "not_required": "WATL.ENFORCE.STRUCTURED_CONTENT",
+            "no_match": "WATL.ERROR.LOOKUP",
+            "ambiguous": "WATL.ERROR.LOOKUP",
+            "unavailable": "WATL.ERROR.LOOKUP"
+          },
+          "prerequisites": [
+            "WATL.LOOKUP.TRANSLATION_CATEGORY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve a supplied Meta category only for missing-content translation drafts as review context; when no record needs it, return not_required without an API request",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 69
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WATL.ENFORCE.STRUCTURED_CONTENT",
+          "node_type": "decision",
+          "sequence": 85,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "base_supplied": "WATL.LOOKUP.CREATE_TOKENS",
+            "translation_supplied": "WATL.LOOKUP.TRANSLATION_TOKENS",
+            "draft_required": "WATL.LOOKUP.STRUCTURED_DRAFT_TOKENS",
+            "missing_context": "WATL.ERROR.INPUT",
+            "missing_language": "WATL.ERROR.INPUT"
+          },
+          "prerequisites": [
+            "WATL.VALIDATE.REQUEST"
+          ],
+          "on_failure": "stop",
+          "applies_when": "After the applicable base or translation category resolution, preserve all supplied content or an already confirmed Business requirements proposal. Draft only missing structured records, including deferred translations, when every affected record has sufficient business requirements and an established language; never bypass pending generated-content confirmation",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 79
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WATL.LOOKUP.STRUCTURED_DRAFT_TOKENS",
+          "node_type": "decision",
+          "sequence": 86,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "WATL.ENFORCE.STRUCTURED_DRAFT_STANDARDS",
+            "no_match": "WATL.ERROR.LOOKUP",
+            "ambiguous": "WATL.ERROR.LOOKUP",
+            "unavailable": "WATL.ERROR.LOOKUP"
+          },
+          "prerequisites": [
+            "WATL.ENFORCE.STRUCTURED_CONTENT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Draft only missing structured content using the existing Business requirements composition contract and each record's exact category-supported tokens and established language",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 68
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WATL.ENFORCE.STRUCTURED_DRAFT_STANDARDS",
+          "node_type": "decision",
+          "sequence": 87,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "WATL.GATE.STRUCTURED_CONTENT_CONFIRMATION",
+            "blocked": "WATL.ERROR.POLICY"
+          },
+          "prerequisites": [
+            "WATL.LOOKUP.STRUCTURED_DRAFT_TOKENS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply the same shared composition-policy rows used by WATL.ENFORCE.META_CONTENT_STANDARDS to every structured draft, including content limits, category purpose, exact tokens and samples, sender and opt-out clarity, cadence, CTA, candidate safety, factual decisions, and Conversation Starter rules when applicable; preserve supplied rows and metadata",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 80
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WATL.GATE.STRUCTURED_CONTENT_CONFIRMATION",
+          "node_type": "decision",
+          "sequence": 88,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "confirmed_base": "WATL.LOOKUP.CREATE_TOKENS",
+            "confirmed_translation": "WATL.LOOKUP.TRANSLATION_TOKENS",
+            "corrected": "WATL.ERROR.INPUT",
+            "declined": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "WATL.ENFORCE.STRUCTURED_DRAFT_STANDARDS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require explicit confirmation of every generated structured record and its reviewed metadata, language, tokens, samples, and recipient-use conditions. Preserve supplied content and established routing, invalidate changed confirmations, and return to the existing base or translation token check without authorizing import",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 124
           },
           "readiness": {
             "status": "ready",
@@ -495,14 +664,41 @@
             "unavailable": "WATL.ERROR.LOOKUP"
           },
           "prerequisites": [
-            "WATL.LOOKUP.RECRUITING_CATEGORY"
+            "WATL.ENFORCE.STRUCTURED_CONTENT"
           ],
           "on_failure": "stop",
-          "applies_when": "Validate every structured base token and revalidate every confirmed natural-language proposal token against the resolved Recruiting content category",
+          "applies_when": "Validate every supplied or confirmed generated structured base token and revalidate every confirmed natural-language proposal token against the resolved Recruiting content category",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 58
+            "line": 70
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WATL.LOOKUP.TRANSLATION_TOKENS",
+          "node_type": "decision",
+          "sequence": 95,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "WATL.RETURN.TRANSLATION_READY",
+            "no_match": "WATL.ERROR.LOOKUP",
+            "ambiguous": "WATL.ERROR.LOOKUP",
+            "unavailable": "WATL.ERROR.LOOKUP"
+          },
+          "prerequisites": [
+            "WATL.ENFORCE.STRUCTURED_CONTENT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate every supplied or confirmed generated translation token against the resolved Recruiting content category",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 62
           },
           "readiness": {
             "status": "ready",
@@ -526,7 +722,7 @@
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 18
+            "line": 19
           },
           "readiness": {
             "status": "ready",
@@ -550,7 +746,7 @@
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 19
+            "line": 20
           },
           "readiness": {
             "status": "ready",
@@ -575,7 +771,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 67
+            "line": 81
           },
           "readiness": {
             "status": "ready",
@@ -601,7 +797,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 68
+            "line": 82
           },
           "readiness": {
             "status": "ready",
@@ -623,7 +819,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 115
+            "line": 130
           },
           "readiness": {
             "status": "ready",
@@ -645,7 +841,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 116
+            "line": 131
           },
           "readiness": {
             "status": "ready",
@@ -667,7 +863,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 117
+            "line": 132
           },
           "readiness": {
             "status": "ready",
@@ -689,7 +885,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 110
+            "line": 125
           },
           "readiness": {
             "status": "ready",
@@ -711,7 +907,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 111
+            "line": 126
           },
           "readiness": {
             "status": "ready",
@@ -733,7 +929,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 112
+            "line": 127
           },
           "readiness": {
             "status": "ready",
@@ -755,7 +951,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 113
+            "line": 128
           },
           "readiness": {
             "status": "ready",
@@ -775,7 +971,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 114
+            "line": 129
           },
           "readiness": {
             "status": "ready",

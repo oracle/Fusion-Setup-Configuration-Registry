@@ -19,7 +19,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "HCM recruiting and candidate experience pillar team"
-version: "0.26.13"
+version: "0.26.14"
 inputs: ["implementation_objective", "project_context", "setup_task_scope", "setup_data_artifacts"]
 outputs: ["setup_task_plan", "setup_data_routing", "validation_checkpoints", "post_load_verification_result", "regression_result", "skill_run_record", "token_usage_record"]
 depends_on: ["shared.setup-export.task-level-export", "shared.validation.setup-data-validator", "shared.validation.reference-data-validator", "core.data-loader"]
@@ -31,6 +31,18 @@ token_usage_tracking:
   artifact_type: "token_usage_record"
   default_location: "project/{project_id}/artifacts/shared/token-usage/current/token-usage-log.md"
   estimation_method: "chars/4 estimate unless exact tokenizer or API accounting is available"
+  required_fields:
+    - "activity_start_time"
+    - "skill_id"
+    - "task"
+    - "trigger"
+    - "artifacts_written"
+    - "files_read"
+    - "estimated_input_tokens"
+    - "estimated_output_tokens"
+    - "estimated_total_tokens"
+    - "estimation_method"
+    - "notes"
 state_updates: ["setup_task_sequence", "configuration_blueprints", "validation_results", "token_usage_records"]
 workspace_outputs:
   - artifact_type: "configuration_blueprint"
@@ -54,6 +66,10 @@ required_privileges: []
 ---
 
 # Career Sites Configuration — Parent, Languages, Cookie Consent, Filters, Settings, and Talent Community
+
+## Purpose
+
+Guide the supported Career Site creation, configuration, and discovery operations defined below. Delegate mutations to the governed `core.data-loader` workflow and Fusion reads to `core.fusion-api.rest-api-client`, preserving task-specific validation, selected-environment binding, and submission approval.
 
 ## Scope
 
@@ -119,7 +135,7 @@ Use the [main registration contract](ora-resource/ora_main_registration_contract
 
 1. Confirm the Site Code has no exact existing match.
 2. Confirm every supplied/default initial language is active, unique, and includes the Default Language.
-3. Resolve the next sequence with the published read-only collection request.
+3. Resolve the next sequence with the published read-only collection request. Use `SequenceNumber=1` only when the successful, complete response explicitly confirms that no Career Sites exist. Otherwise use the highest existing numeric sequence plus one. A failed or incomplete lookup, or a missing/invalid sequence on an existing site, is a blocker; never treat it as an empty environment.
 4. Immediately before every preflight and every archive generation, resolve a fresh `recruitingCESites` registration, starter DAT, and attribute-details schema through the existing `core/data-loader` metadata resolver, passing the exact case-sensitive discriminator. Do not implement a task-local or ad hoc REST lookup for `dataLoaderBusinessObjects`: the core resolver owns the finder selection, pagination, registered-object detail, live-template retrieval, and attribute-details retrieval. Treat the exact resolved discriminator, starter DAT, and matching live attribute-details schema together as the registration evidence. Never use a prior project artifact, downloaded workbook, previous DAT, or prior registration JSON as live input; persist each fresh response only as audit evidence for that run.
 5. Require parent `recruitingCESites` and children `languages`, `cookieConsent`, `talentCommunitySignUp`, and `filters` under the [main registration contract](ora-resource/ora_main_registration_contract.md). Require `settings` only for a Settings discovery or update; Settings is not a creation prerequisite. Reject unrelated children.
 6. Require parent `MandatoryOnCreate=SiteName,SiteCode,DefaultLang,SequenceNumber,StatusCode,TemplateNumber` and matching selectable attributes in the live parent attribute-details schema. Require parent `SiteNumber` in the source header, blank in the parent create row, and excluded from the REST payload. A starter DAT containing only `SiteId`, `SiteNumber`, `RestAction`, and `SiteCode` is a routing skeleton, not evidence that the other selected parent attributes are unavailable. Build the schema-complete parent source header from the live attribute-details schema; retain the starter DAT only for its registered sections and technical columns. Evaluate required parent-create inputs from this explicit `MandatoryOnCreate` list only. Never block the combined archive because generic live attribute metadata lists `SiteId`, `SiteNumber`, or `RestAction` as mandatory: `SiteId` and `SiteNumber` are generated, while the workflow supplies `RestAction=POST`.

@@ -19,7 +19,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "import"
 execution_mode: "hybrid"
 owner_team: "HCM benefits configuration pillar team"
-version: "0.1.0"
+version: "0.1.1"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -108,6 +108,24 @@ required_privileges:
 
 # Benefit Reporting Groups Setup Task Guidance
 
+## DateEffectivity Metadata Policy
+
+Do not use the `DateEffectivity` metadata property as a validation gate.
+Ignore its value, including null or absence, when deciding whether to
+prepare or load a row; do not require an override or warning acknowledgement
+for this property. Continue validating current section fields, `effectiveOf`
+availability, supported operations, keys, dates, and Data Loader approval.
+
+## Shared Benefits Knowledge
+
+For requirements, design or validation guidance, read the applicable checks in
+[Benefits base practices](../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/benefits-base-practices.md) and use the
+[Benefits reference index](../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/reference.md) for Oracle sources.
+Select practices relevant to this task; record findings with their IDs and
+supporting evidence in the task's existing output when applicable. Shared
+knowledge is advisory: retain this skill's implemented scope, validation,
+execution route and approval gates. Placeholder capabilities remain unsupported.
+
 ## Purpose
 
 Guides the Manage Reporting Groups task, cataloged as `Benefit Reporting Groups`, using the requested `benefitReportingGroups` object and its child records.
@@ -134,9 +152,22 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 
 ## Child Object Scope
 
-The requested record tree contains `regulatoryBodies`, its nested `regulatoryPurposes`, `regulations`, `reportingGroupForProgramsOrPlans`, and `translations`. Preserve all supplied rows and their parent-child relationships. Validate each supplied row independently. Current target-environment HDL metadata must confirm exact object and child section names, keys, date-effectivity, `effectiveOf` availability, and supported operations before a row control is derived or an artifact is built or loaded; the names in this request alone do not establish an executable HDL schema.
+The requested record tree contains `regulatoryBodies`, its nested `regulatoryPurposes`, `regulations`, `reportingGroupForProgramsOrPlans`, and `translations`. Preserve all supplied rows and their parent-child relationships. Validate each supplied row independently. Current target-environment HDL metadata must confirm exact object and child section names, keys, `effectiveOf` availability and supported operations before a row control is derived or an artifact is built or loaded; the names in this request alone do not establish an executable HDL schema.
 
 ## Read Order and Routing
+
+For each object row whose current section metadata exposes EffectiveStartDate
+and supports the requested operation, default
+an omitted `EffectiveStartDate` to today's date in the user's timezone
+(`YYYY-MM-DD`) before date validation, lookups, or `effectiveOf` derivation.
+Preserve supplied start dates and validate them. `DELETE_CHANGES` is unsupported
+for date-effective objects; reject it before artifact preparation or load.
+
+In Create mode, do not request or accept a user-supplied `EffectiveEndDate`,
+including on child rows. If supplied, ignore it, inform the user that
+`EffectiveEndDate` will be defaulted to end of time (`4712/12/31`), and proceed
+without blocking or asking for confirmation. Apply the default only where
+current section metadata exposes the field; see the defaulting rules below.
 
 1. Read [input validation](ora-resource/ora_input_validation.md) for shape and presence checks.
 2. Read [dependency readiness](ora-resource/ora_dependency_readiness.md) for metadata and Run Book gates, then [reference lookups](ora-resource/ora_reference_lookups.md) for the nine conditional field checks.
@@ -145,6 +176,59 @@ The requested record tree contains `regulatoryBodies`, its nested `regulatoryPur
 4. Use the active project workflow and `core.fusion-api.rest-api-client` only when it selects the read-only LOV step. Validate current HDL metadata and artifact shape through `core.data-loader` before preview or submission. Require the active Run Book and the loader's approval workflow for a live load.
 
 An HTTP 403 from a conditional LOV check produces `unverified_forbidden` for that field and does not throw a field-validation error. It does not establish that the value is valid. Retain that status in the validation result and resolve access or obtain another workflow-approved authoritative check before a live load.
+
+## Preflight and Approval Gates
+
+Apply [dependency readiness](ora-resource/ora_dependency_readiness.md),
+[input validation](ora-resource/ora_input_validation.md), and
+[error handling](ora-resource/ora_error_handling.md) before preview or live
+execution. Complete the applicable preflight checks before each side effect:
+
+1. Confirm task `BEN_MANAGE_BENEFIT_REPORTING_GROUPS`, object
+   `benefitReportingGroups`, requested operation, exact target environment, and
+   matching active project Run Book. Confirm required roles, privileges, and
+   session readiness through the selected core services.
+2. Confirm current HDL metadata for every supplied parent and child section,
+   including keys, field types, supported operations, and
+   `effectiveOf` availability before deriving row controls or building an artifact.
+3. Validate input shape, required values, row-specific dates, parent-child
+   linkage, and applicable reference checks using the linked resources. Preserve
+   advisory decisions and warning acknowledgements separately from mandatory
+   validation. A lookup 403 permits independent checks to continue but requires
+   authoritative reference verification before a live load.
+4. Validate readable source files, supported file and archive shape, and safe
+   destination paths within the project workspace through `core.data-loader`.
+   Stop on missing or ambiguous metadata, unsupported CSV routing, unsafe paths,
+   unresolved mandatory dependencies, or invalid input.
+5. Hand off only the validated records to `core.data-loader` for immutable
+   artifact preparation, validation, preview, and its authoritative approval
+   workflow. Do not add a duplicate approval gate. Any change to the artifact,
+   operation, or target requires fresh validation and approval under that workflow.
+
+## Error Handling and Redaction
+
+Follow [task-local error handling](ora-resource/ora_error_handling.md) and
+[repository error-handling guidelines](../../../../../governance/error-handling-guidelines.md).
+Classify failures and preserve sanitized diagnostics under the declared project
+workspace: status, stage, failure class, message, recommended action, environment,
+skill ID, artifact references, and available request/process IDs or ECIDs.
+Retain row references and partial-success evidence without exposing sensitive
+field values.
+
+Redact credentials, authorization headers, access tokens, token-cache contents,
+private keys, tenant secrets, wallet files, full base64 payloads, and sensitive
+customer values from all conversational output, logs, and persisted diagnostics.
+Never print or persist those values in skill files or project artifacts. Use
+sanitized error summaries rather than raw request or response payloads.
+
+Delegate authentication recovery, bounded read retries, status monitoring, and
+process-log retrieval to the selected core workflow. Never automatically retry
+an upload, load initiation, update, or deletion. On timeout or uncertain outcome,
+stop and report the environment, operation, task code, request/process ID, last
+status, elapsed wait, and read-only next-check path. Preserve confirmed successes
+and available redacted logs; reconcile before any newly approved mutation. If
+required diagnostics cannot be persisted, report `artifact_persistence` and stop
+before further submission.
 
 ## Setup Task Metadata
 
@@ -180,6 +264,14 @@ Do not route CSV export work to `shared.setup-export.task-level-export` or CSV i
 - `validation_checkpoints`
 - `skill_run_record`
 - `token_usage_record`
+
+## Loader Boolean Values
+
+For an included attribute declared by current loader metadata as Boolean or Flag,
+write true or Yes as `Y` and false or No as `N`; preserve `Y` or `N`; do not add an
+omitted attribute or change REST read values. Apply this rule within the task's
+declared Data Loader route, retaining task-specific input restrictions and
+required defaults.
 
 ## Implementation Notes
 

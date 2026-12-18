@@ -1,0 +1,7 @@
+# Runtime validation, scheduling and rich workbook dependencies.
+-r ../learning-management-common/requirements.txt
+cryptography==46.0.3
+PyYAML==6.0.3
+tzdata==2025.2
+# Windows-only OS adapters for private files and contained CAP reader processes.
+pywin32==311; sys_platform == "win32"

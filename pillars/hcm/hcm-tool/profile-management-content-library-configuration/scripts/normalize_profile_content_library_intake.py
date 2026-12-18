@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Normalize and validate the GROW-8154 proposal-intake CSV.
+"""Normalize and validate the Profile Content Library proposal-intake CSV.
 
 This local utility has no network client and no Fusion mutation route. It emits
 sanitized JSON to stdout and never modifies the supplied CSV.

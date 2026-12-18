@@ -61,17 +61,12 @@ in the candidate registry remain blocked.
 Run `scripts/prepare_profile_content_library_fsm_package.py` from the parent
 skill with all normal required inputs, including `--current-state-zip`, and
 `--preview-existing-skill-canary`. This validates every row and returns a complete
-review with no files written and no Fusion calls. After actual user approval of
-that exact preview, switch to `--prepare-existing-skill-canary` and supply:
-
-```text
---existing-skill-canary-approval "PREPARE EXISTING SKILL CANARY <catalog_set_fingerprint>"
-```
-
-The helper never generates approval on the user's behalf. A changed proposal,
-target, mapping, registry, evidence or row invalidates the approval. Modes are
-mutually exclusive; the ordinary verified-provider and new-catalog modes cannot
-be used to bypass this route's checks.
+review with no files written and no Fusion calls. Switch to
+`--prepare-existing-skill-canary` to prepare locally under the implementation
+request, without another approval prompt. Preserve the full fingerprint; any
+changed proposal, target, mapping, registry, evidence or row requires recapture.
+Optional legacy approval arguments must still match the current fingerprint.
+Modes remain mutually exclusive and cannot bypass the certification checks.
 
 ## Core handoff and certification evidence
 

@@ -14,7 +14,9 @@ from __future__ import annotations
 import importlib.util
 import argparse
 from contextlib import redirect_stderr, redirect_stdout
+import hashlib
 import io
+import json
 import os
 from pathlib import Path
 import secrets
@@ -95,6 +97,9 @@ class _PayablesDestination:
         self.run_name = None
         self.published = False
         self.artifact_path = None
+        self.dispatch_name = None
+        self.export_binding = None
+        self.process_id = None
         try:
             for _ in range(5):
                 name = "payables-export-" + secrets.token_hex(12)
@@ -124,15 +129,57 @@ class _PayablesDestination:
         finally:
             os.close(current)
 
+    def _read_tracking_file(self, name):
+        fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=self.run_fd)
+        with os.fdopen(fd, "rb") as stream:
+            info = os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                raise ExportGuardError("Shared tracking evidence must be a single-link regular file.")
+            content = stream.read(16_385)
+        if len(content) > 16_384:
+            raise ExportGuardError("Shared tracking evidence is too large.")
+        record = json.loads(content)
+        if not isinstance(record, dict):
+            raise ExportGuardError("Shared tracking evidence must be a JSON object.")
+        return content, record
+
+    def track_dispatch(self, binding) -> None:
+        self.verify_visible()
+        key = hashlib.sha256(json.dumps(binding, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+        name = f"dispatch-{key}.json"
+        if self.dispatch_name is not None or set(os.listdir(self.run_fd)) != {name}:
+            raise ExportGuardError("The private export directory must contain only the selected Shared dispatch.")
+        _, record = self._read_tracking_file(name)
+        if (record.get("binding") != binding or record.get("processId") is not None
+                or record.get("status") != "submission_outcome_unknown"):
+            raise ExportGuardError("The Shared dispatch must match the selected export before submission.")
+        self.export_binding = binding
+        self.dispatch_name = name
+
+    def _tracking_snapshot(self, process_id):
+        if self.dispatch_name is None:
+            return {}
+        if self.process_id != str(process_id):
+            raise ExportGuardError("The downloaded export does not match the submitted process.")
+        binding_name = f"process-{self.process_id}-binding.json"
+        dispatch_bytes, dispatch = self._read_tracking_file(self.dispatch_name)
+        process_bytes, process = self._read_tracking_file(binding_name)
+        expected = {"binding": self.export_binding, "processId": self.process_id}
+        if (process != expected or any(dispatch.get(key) != value for key, value in expected.items())
+                or dispatch.get("status") != "submitted"):
+            raise ExportGuardError("Shared tracking evidence does not match the submitted export.")
+        return {self.dispatch_name: dispatch_bytes, binding_name: process_bytes}
+
     def write(self, writer, props, scope, process_id, content, **kwargs) -> Path:
         _require_dedicated_process()
         if scope.kind != "task" or scope.primary_code not in TASK_FOLDERS:
             raise ExportGuardError("The export writer changed the selected Payables task.")
         _component(props.get("environment"), "Environment")
         _component(str(process_id), "Process ID")
-        if self.published or os.listdir(self.run_fd):
-            raise ExportGuardError("The private export directory must be empty before its single write.")
         self.verify_visible()
+        tracking = self._tracking_snapshot(process_id)
+        if self.published or set(os.listdir(self.run_fd)) != tracking.keys():
+            raise ExportGuardError("The private export directory has unexpected files before its single write.")
         original_cwd = os.open(".", os.O_RDONLY | os.O_DIRECTORY)
         try:
             os.fchdir(self.run_fd)
@@ -156,10 +203,12 @@ class _PayablesDestination:
         elif len(result.parts) != 1:
             raise ExportGuardError("The shared writer returned an unexpected artifact path.")
         name = _component(result.name, "Artifact name")
-        if os.listdir(self.run_fd) != [name]:
+        if name in tracking or set(os.listdir(self.run_fd)) != tracking.keys() | {name}:
             raise ExportGuardError("The export did not produce exactly one artifact.")
+        if tracking != self._tracking_snapshot(process_id):
+            raise ExportGuardError("Shared tracking evidence changed while writing the export.")
         info = os.stat(name, dir_fd=self.run_fd, follow_symlinks=False)
-        if not stat.S_ISREG(info.st_mode) or info.st_size != len(content):
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size != len(content):
             raise ExportGuardError("The export artifact is not the complete regular file expected.")
         self.artifact_path = self.path / name
         self.published = True
@@ -170,13 +219,18 @@ class _PayablesDestination:
             try:
                 if not self.published:
                     # This fresh private directory belongs to this invocation.
-                    # Never recurse into or follow an unexpected entry.
+                    # Keep Shared's dispatch and process binding for recovery.
+                    retained = {self.dispatch_name}
+                    if self.process_id is not None:
+                        retained.add(f"process-{self.process_id}-binding.json")
                     for name in os.listdir(self.run_fd):
+                        if name in retained:
+                            continue
                         info = os.stat(name, dir_fd=self.run_fd, follow_symlinks=False)
                         if not stat.S_ISDIR(info.st_mode):
                             os.unlink(name, dir_fd=self.run_fd)
                     visible = os.stat(self.run_name, dir_fd=self.parent_fd, follow_symlinks=False)
-                    if (visible.st_dev, visible.st_ino) == _identity(self.run_fd):
+                    if not os.listdir(self.run_fd) and (visible.st_dev, visible.st_ino) == _identity(self.run_fd):
                         os.rmdir(self.run_name, dir_fd=self.parent_fd)
             except OSError:
                 # Do not replace the original workflow failure with cleanup
@@ -293,6 +347,7 @@ def run_export(exporter, *, repository_root: Path = REPOSITORY_ROOT,
     token_log = None
     selected_task = None
     gate = actor_gate
+    shared_binding = getattr(exporter, "binding", None) if hasattr(exporter, "begin_dispatch") else None
 
     def parse():
         nonlocal destination, token_log, selected_task, gate
@@ -358,6 +413,19 @@ def run_export(exporter, *, repository_root: Path = REPOSITORY_ROOT,
             except ValueError:
                 raise ExportGuardError("Authenticated account verification failed; no export retry was added.",
                                        "authorization_or_privilege") from None
+            if name == "create_export_process" and shared_binding is not None:
+                scope = args[0]
+                if scope.kind != "task" or scope.primary_code != selected_task:
+                    raise ExportGuardError("The Shared dispatch does not match the selected Payables task.")
+                destination.track_dispatch(shared_binding(props, scope))
+                result = originals[name](props, access_token, *args, **kwargs)
+                process_id = exporter.extract_process_id(result, scope.process_child)
+                if process_id:
+                    number = str(process_id)
+                    if not number.isascii() or not number.isdecimal():
+                        raise ExportGuardError("Fusion returned an invalid export process ID.")
+                    destination.process_id = number
+                return result
             return originals[name](props, access_token, *args, **kwargs)
         return invoke
 
@@ -396,6 +464,8 @@ def run_export(exporter, *, repository_root: Path = REPOSITORY_ROOT,
         for name, original in originals.items():
             setattr(exporter, name, original)
         if destination is not None:
+            if destination.dispatch_name is not None and not destination.published:
+                print(f"Shared export recovery files retained in {destination.path}", file=sys.stderr)
             destination.close()
         if token_log is not None:
             token_log.close()

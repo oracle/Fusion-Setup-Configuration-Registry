@@ -1,5 +1,15 @@
 # Absence Certification Design Enforcement
 
+## Execution scope
+
+This resource describes Absence business-object data. Apply the
+[execution routing boundaries](../../../absence/references/execution-routing.md) before selecting an executor.
+Data Loader instructions here do not route profile-option, lookup/value-set
+definition, or flexfield-definition/deployment changes through an Absence
+business object; enter the selected Apps Common provider for those operations.
+Setting values in already-deployed business-record DFF/DDF segments remains
+part of the owning Absence object workflow.
+
 Apply the [Redwood conversation contract](../references/redwood-workflow.md)
 and [lifecycle preflight](../../references/absence-additional-lifecycle.md)
 inside the existing ANC_CERT.ENFORCE_DESIGN node. Missing operation contracts or known-protection evidence required
@@ -8,7 +18,7 @@ operation_capability_status=unverified; generic mappings, registry readiness,
 template fields, a validation waiver, and user confirmation cannot establish
 support. These gates apply before source preparation as well as preview.
 
-Functional scope is the current target Redwood form, followed by WFM-82961.
+Functional scope is the current target Redwood form, followed by the certification acceptance requirements.
 Block backend-only fields even when describe/template metadata contains them.
 Both Correct and Update keep identity, Management, stored dates and disabled
 Absence Record Update Rule unchanged. Their inspected forms hide creation,
@@ -110,3 +120,13 @@ All six resolvers below participate in ANC_CERT.VALIDATE_LOOKUPS before defaulti
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
 | ANC_CERT.ENFORCE_DESIGN | step | 60 | design_enforcement | compliant->ANC_CERT.EXECUTION_GATE;blocked->ANC_CERT.STOP_EXECUTION | ANC_CERT.APPLY_DEFAULTS | stop | Create, update, correction, end-date, Delete Record, or ZAP is requested; enforce immutable-field intent, visible conditional groups, full before/after evidence, and exact operation/capability/protection/reference-impact gates before preparation or preview |
+
+## Requested Eligibility Profile Creation
+
+Explicit profile creation or create-if-missing intent follows the
+[shared Benefits eligibility handoff](../../../absence/references/eligibility-profile-handoff.md)
+through SKILL.md. The Benefits provider owns creation, prerequisites and approval.
+Require verified completion, resume the certification task from its start node,
+and use `resolve_absence_certification_eligibility_profile` again before
+association. A missing reference or failed lookup alone does not authorize
+creation. Preserve all existing conditional field and effective-row checks.

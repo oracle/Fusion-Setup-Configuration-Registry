@@ -1,0 +1,29 @@
+Export-local NodeSequence policy for virtual card program packages
+
+Source basis
+- SetupBusinessObjectSD.xml, BusinessObjectSeed ORA_IBY_FINANCING_PROGRAM and
+  ORA_IBY_FINANCING_PROGRAM_USAGE: both use IBY_VCARD_PROGRAM.xml.
+  Snapshot SHA-256: 3be1ecd55a55957e19aeaba2ae030ba0a1f1806e6a2aead0ee4dcb990d2ec17f
+- oracle.apps.setupHub.xml.model.applicationModule.XmlCSVAMImpl.prepareForTransform:
+  the outer map is indexed by XML file name; nodeLevelObjectMap is indexed by
+  paired XML path depth; the per-level TreeMap is indexed by NodeSequence.
+  Reviewed javap snapshot SHA-256: 7775a39ec2ba7dab0104ccde7e004d29edd50b33e3d48bd80f61fe518388d0b2
+
+The program node path is
+/VirtualCardProgramServiceVO/VirtualCardProgramServiceVORow
+and the usage path is
+/VirtualCardProgramServiceVO/VirtualCardProgramServiceVORow/virtualCardProgramCardUseService/VirtualCardProgramCardUseServiceVORow.
+They occupy different hierarchy levels (1 and 2). Their positive sequence values
+can therefore vary across exports without changing parent/child placement.
+Sequence remains material for ordering nodes in the same XML file and level.
+
+The descriptor opts into the existing export-local policy with exact file
+mapping for both entities. The runtime still requires exact task identity,
+ZIP members, CSV headers, node paths and types, positive integer sequences,
+and no sequence collision inside the same XML file and hierarchy level.
+Descriptors without this explicit policy retain strict entity-bound matching.
+
+Candidate construction must preserve current baseline metadata byte-for-byte.
+This policy neither rewrites export metadata nor waives template/baseline
+compatibility, business validation, preservation checks or import approval.
+Static source evidence and offline regression do not establish live success.

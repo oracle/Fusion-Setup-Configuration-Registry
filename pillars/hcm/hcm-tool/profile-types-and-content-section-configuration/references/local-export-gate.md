@@ -32,8 +32,12 @@ TaskCode. Template mode rejects filters. The source configuration comes from
 core/auth/fusionEnv.properties through the core authentication service.
 
 Run `python3 scripts/export_profile_setup.py --request request.json` for a local
-plan; this performs no authentication or Fusion call. Present the complete
-request to the user, obtain explicit export approval, then create approval JSON
+plan; this performs no authentication or Fusion call. Apply
+[Ask only when required](business-intent-contract.md#ask-only-when-required):
+describe the exact environment, blank template or current configuration to be
+downloaded, and business scope. Keep the full technical request, digest and
+approval reference internal; never ask the user to review JSON or repeat a
+fingerprint. Obtain the required explicit approval, then create approval JSON
 with `approved: true`, a unique `approval_ref` identifying that actual user
 approval, and `request` containing the exact reviewed object. Never manufacture
 approval or reuse a reference for another operation. Run:
@@ -62,4 +66,8 @@ report an unsupported route to its owner rather than patching shared code.
 The adapter owns the bounded 300-second wait, 10-second polling, download and
 normal result report. Nonzero results remain nonzero. Attempt journals retain
 only a request digest, status and returned ProcessIds, never raw logs or tokens.
-Approval for this export never authorizes a later import or Jira mutation.
+Approval for this export never authorizes a later import or work-item mutation.
+
+On timeout, offer the choices in [Status Continuation](status-continuation.md)
+instead of ending with a passive "ask again later" instruction. Resume only
+after the user's choice; a status check never consumes a new creation approval.

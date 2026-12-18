@@ -1,6 +1,16 @@
 # Absence Types Input Validation
 
-Source guidance: [Absence Types - REST API Details](https://confluence.oraclecorp.com/confluence/display/FUSIONANC/Absence+Types+-+REST+API+Details), [Absence Type Create - Defaults](https://confluence.oraclecorp.com/confluence/display/FUSIONANC/Absence+Type+Create+-+Defaults), and [Absence Types - Fields REST Mapping - 280826](https://confluence.oraclecorp.com/confluence/display/FUSIONANC/Absence+Types+-+Fields+REST+Mapping+-+280826).
+## Execution scope
+
+This resource describes Absence business-object data. Apply the
+[execution routing boundaries](../../references/execution-routing.md) before selecting an executor.
+Data Loader instructions here do not route profile-option, lookup/value-set
+definition, or flexfield-definition/deployment changes through an Absence
+business object; enter the selected Apps Common provider for those operations.
+Setting values in already-deployed business-record DFF/DDF segments remains
+part of the owning Absence object workflow.
+
+Validation uses task-local type field mappings and reviewed create-default captures. Resolve operation-relevant values against the current target contract.
 
 ## Required Groups
 
@@ -13,7 +23,7 @@ Source guidance: [Absence Types - REST API Details](https://confluence.oraclecor
 | Date-effective control | Requested operation, exact selected record, EffectiveStartDate or EffectiveEndDate when applicable, and current registered template | Stop if the selected operation has no documented writable template control or lacks its applicable explicit date | Create uses the validated parent `effectiveOf=RangeStartDate=<YYYY-MM-DD>` mapping; update, correction, Delete Changes, and end date require the applicable explicit date and documented `effectiveOf` mapping; ZAP requires explicit destructive intent | Every date-effective request | normalize_absence_type_date_effective_operation |
 | Absence pattern | Explicit AbsencePatternCode or pattern meaning; otherwise Name and optional Description with requester confirmation | Analyze the supplied name and description before asking; if one pattern is distinguishable, suggest it and wait for confirmation; otherwise ask the user to select a pattern using the existing flow | Use resolve_absence_pattern for candidate matching and the confirmed live-LOV selection. Description is optional, not a new required input. Do not treat an unconfirmed suggestion as a supplied pattern. | Every create request | resolve_absence_pattern |
 | Legislative data group | LegDataGroupId, LegislativeDataGroupId, or exact LDG name | Stop before Data Loader preparation | Resolve exactly one LDG within the resolved LegislationCode | Every create request | resolve_legislative_data_group |
-| Associated absence plan | Verified plan handoff, requested association status, optional association date, and RequestedPriority | Stop before Data Loader preparation | Require one exact active/effective plan compatible with the type legislation and LDG; resolve the plans-child association status separately from the filtered ANC_SETUP_OBJ_STATUS LOV; use a supplied association date or otherwise the resolved type EffectiveStartDate; do not reject the association because of the type status; refresh the plans child and require a verified value for each template-required child field | A request asks to create or update a plan association with the absence type | resolve_associated_absence_plan |
+| Associated absence plan | Verified plan handoff, requested association status, optional association date, and RequestedPriority | Stop before Data Loader preparation | Require one exact active/effective plan compatible with the type legislation and LDG; resolve the plans-child association status separately from the fully paged ANC_SETUP_OBJ_STATUS LOV with C and P excluded locally; use a supplied association date or otherwise the resolved type EffectiveStartDate; do not reject the association because of the type status; refresh the plans child and require a verified value for each template-required child field | A request asks to create or update a plan association with the absence type | resolve_associated_absence_plan |
 | Associated absence reason | ResolvedAbsenceReasonId and ResolvedAbsenceReasonName from Absence Reasons, or a reason name with explicit find-or-create intent | Stop before Data Loader preparation | Route the reason through the Absence Reasons task and retain one verified resolved reference | A request asks to associate a reason with the absence type |  |
 | Event processing association | Exact event condition and exact event response | Stop before Data Loader preparation | Resolve one active Absence Management event condition and one `ORA_ANC_EVT_ABS_ACTIONS` response. Validate that the refreshed `events` child supports its requested create or update operation. | A request asks to create or update an absence type event association | resolve_absence_type_event_association |
 | MAP event type | Supplied event-type meaning, absence-type name, stated business intent, or MapEventTypeCode | Retrieve available event types and recommend the uniquely intent-matched Meaning | Resolve exactly one current event-type LOV row; confirm the recommendation or accept a user-requested alternative. Show the available Meanings only when intent is not unique or the user requests a change. | AbsencePatternCode is MAP | resolve_map_event_type |
@@ -104,7 +114,7 @@ different date is a payload mismatch, not success.
 | AbsencePatternCode resolves to GENERIC, II, or MAP | Retain the selected LookupCode only after explicit selection or confirmation; otherwise stop before pattern-dependent defaults, DAT preparation, and preview | Every create request | resolve_absence_pattern |
 | LegislationCode is no longer than 30 characters and resolves to one territory | Retain TerritoryCode; otherwise stop | LegislationCode is supplied or defaulted | resolve_absence_legislation |
 | LegDataGroupId is one resolved numeric LDG identifier | Retain LegislativeDataGroupId; otherwise stop | Every create request | resolve_legislative_data_group |
-| MapEventTypeCode is present only for MAP and resolves exactly once | Retain the selected row's LookupCode internally; expose only its Meaning to the user; reject the field for GENERIC or II | MapEventTypeCode is supplied or AbsencePatternCode is MAP | resolve_map_event_type |
+| MapEventTypeCode is present only for MAP and resolves exactly once | Retain the selected row's LookupCode internally; expose only its Meaning to the user; reject the field for GENERIC or II. A MAP parent create requires nonblank MapEventTypeCode in the refreshed loader header and exact final DAT. Reject ChildEventTypeCode as an alias, including when both fields are supplied; its distinct LOV does not resolve MAP event selections. Stop on missing canonical header as a catalog/contract mismatch rather than renaming the field. | MapEventTypeCode is supplied or AbsencePatternCode is MAP | resolve_map_event_type |
 | Description is no longer than 2000 characters | Accept the value; otherwise stop | Description is supplied |  |
 | Pattern-specific attributes match the resolved pattern | Permit LinkageRuleCode only for II; require MapEventTypeCode only for MAP; use AgreementCode only as documented for GENERIC | A pattern-specific field is present |  |
 | Language is not defaulted or collected as create input | Omit Language and let Fusion derive it from the authenticated login context | Every create request |  |
@@ -121,5 +131,5 @@ different date is a payload mismatch, not success.
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| AT.VALIDATE_INPUT | step | 10 | validate_input | valid->AT.RESOLVE_DEPENDENCIES;invalid->AT.HANDLE_ISSUE | none | stop | Every Absence Types validation or Data Loader preparation request |
+| AT.VALIDATE_INPUT | step | 10 | validate_input | valid->AT.RESOLVE_DEPENDENCIES;invalid->AT.HANDLE_ISSUE | AT.CHECK_REDWOOD_PROFILE | stop | Every Absence Types validation or Data Loader preparation request |
 | AT.NORMALIZE_DATE_EFFECTIVE_OPERATION | step | 50 | evaluate_result | normalized->AT.REFRESH_DATALOADER_TEMPLATE;invalid->AT.HANDLE_ISSUE | AT.APPLY_DEFAULTS | stop | Every date-effective Absence Types Data Loader preparation request |

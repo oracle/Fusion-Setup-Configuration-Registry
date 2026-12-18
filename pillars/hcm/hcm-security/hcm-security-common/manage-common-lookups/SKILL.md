@@ -32,12 +32,12 @@ outputs:
   - "skill_run_record"
   - "token_usage_record"
 depends_on:
-  - "core.fusion-api.apps-common"
   - "shared.setup-export.task-level-export"
   - "shared.validation.setup-data-validator"
   - "shared.validation.reference-data-validator"
   - "core.data-loader"
 uses_core:
+  - "core.fusion-api.apps-common"
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
   - "core.project-mgmt.project-state-manager"
@@ -188,7 +188,8 @@ Use the parent functional-area skill `hcm.hcm-security.hcm-security-common` for 
 
 - Provider product/team: Common Applications / ApplCore.
 - Provider skill and route: `core.fusion-api.apps-common` through its
-  `references/lookups/common-lookups.md` route.
+  `lookups/SKILL.md` nested skill, then `lookups/references/common-lookups.md`
+  guidance relative to the Apps Common provider folder.
 - Consumer dependency: Application Lookup Foundation Skill.
 - Invoke the provider to read current lookup state before proposing a configuration change. Keep provider CRUD behavior and setup-task ownership in the provider skill. The provider uses `core.fusion-api.rest-api-client` for the Common Lookups REST request.
 - Send only the exact `lookupType` code. Do not send an FSM display name and do not select a lookup subfunction until its lookup-type classification is confirmed.

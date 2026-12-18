@@ -36,9 +36,11 @@ depends_on:
   - "shared.validation.setup-data-validator"
   - "shared.validation.reference-data-validator"
   - "core.fusion-api.rest-api-client"
+  - "core.fusion-api.apps-common.trees"
   - "core.data-loader"
 uses_core:
   - "core.fusion-api.rest-api-client"
+  - "core.fusion-api.apps-common.trees"
   - "core.data-loader"
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"

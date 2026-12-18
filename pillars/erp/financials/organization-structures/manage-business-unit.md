@@ -45,7 +45,7 @@ Use this metadata file when planning, sequencing, exporting, importing, or valid
 
 ## Mandatory Import Gates
 
-1. Resolve an existing Default Reference Set to exactly one current set. If **Create New** is selected, require Set Code and Set Name, create the set through the native setIdSets route in ora_reference_lookups.md, and re-resolve it before preparing the BU row.
+1. Resolve an existing Default Reference Set to exactly one current set. If **Create New** is selected, require Set Code and Set Name, delegate creation to the Performance Management Manage Reference Data Sets skill as specified in ora_reference_lookups.md, and re-resolve it before preparing the BU row.
 2. Before every create/import, perform an exact complete-page lookup by BU name. Zero matches classify New and require no existing parent export. For an existing candidate, compare every requested effective attribute with current saved-state evidence: Existing-Identical is a no-op; Existing-Different, Ambiguous or unverified comparable fields block a create/no-op claim.
 3. Use the matching fresh target template metadata and headers for a new BU. Populate selected business fields and documented defaults; leave unprovided OrganizationCode and effective dates blank on this create path. Do not copy another BU or a historical run to fill technical fields. See ora_bulk_intake.md for the bounded create contract and stronger maintenance checks.
 
@@ -64,6 +64,10 @@ For each configured BU, retain the ledger, legal-entity relationship, location, 
   <!-- -->
 
 ## Completion and Follow-On Work
+
+For a new BU, apply the parent skill’s [reference group initialization choice](SKILL.md#reference-group-initialization-choice) during intake, including when this task is the entry point. Carry the recorded choice and any named overrides into the parent workflow for automatic follow-on after the saved BU is verified.
+
+The reference group catalog and saved assignment list are required only for assignment initialization. If a list cannot be read, create and verify the BU when its own import gates pass, then report the requested assignments as pending.
 
 After creation, use the FSM log and an exact current BU lookup to confirm the saved BU before invoking any requested function, set or provider assignment. A successful creation does not require all later tasks to be requested or completed. Later prompts reuse the resolved existing BU; they do not repeat its creation. Follow the parent skill's ordered workflow and each task's own evidence gates.
 

@@ -2,7 +2,15 @@
 
 Read [destination-reference-contract.md](../references/destination-reference-contract.md)
 before candidate preparation. This workflow selects core REST GETs for the
-EXM_EXPENSE_TYPE_CATEGORY lookup, finBusinessUnitsLOV and optional ledgersLOV.
+EXM_EXPENSE_TYPE_CATEGORY lookup, finBusinessUnitsLOV, optional ledgersLOV, and
+the EXM_CARD_EXPENSE_TYPE lookup for card mappings and expenditureTypesLOV
+for explicit type-level Projects changes and project-unit exception additions.
+Use the BU/date-scoped taxClassifications finder for explicit tax codes.
+For Tax Product Category assignment, use the shared task-level exporter
+for both Transaction Tax tasks named in the
+[tax classification contract](../references/tax-classification-contract.md).
+For explicit policy assignments, use the shared task-level exporter to
+obtain the same-environment current policy definitions.
 Validate their complete, fresh, destination-bound evidence with
 `scripts/reference_values.py` and pass it to `build_import_candidate.py` via
 `--reference-evidence`. The export establishes schema/identity/preservation;
@@ -20,7 +28,7 @@ The legacy descriptions and examples below are compatibility data only.
 Current workbook blanks must not acquire these defaults. Cash-only assumptions
 are fixed separately in ora_defaulting_rules.md.
 
-The legacy prefixes below are not worksheet names. Use the current three-sheet
+The legacy prefixes below are not worksheet names. Use the current
 workbook contract for all current intake.
 
 ### Template Archetype Seed Data
@@ -62,6 +70,11 @@ unchanged when updating seed values.
 | Resolver | Runs When | Source Values | Request Path or URL | Requested Fields | Match Rule | Values to Fill | If No Match or Many Matches |
 |---|---|---|---|---|---|---|---|
 | destination_reference_evidence | After fresh baseline and before candidate construction | Exact environment, baseline SHA-256, requested BUs/categories and optional account numbers | Core REST GET standardLookups/EXM_EXPENSE_TYPE_CATEGORY/child/lookupCodes, finBusinessUnitsLOV and optional ledgersLOV; see destination-reference-contract.md | LookupCode, Meaning, enabled/effective dates; BusinessUnitId, BusinessUnitName, ActiveFlag, PrimaryLedgerId; LedgerId, Name | Complete fresh result sets; exact unique BU and ledger matches; exact active category code or unique Meaning | Category code; automatically derived LedgerName; account_number maps to Segment1 | Stop on failed/unverified evidence, zero or multiple exact matches; never constrain values to baseline usage |
+| destination_card_reference_evidence | After fresh baseline for card mapping rows | Exact environment, baseline SHA-256, requested card expense type codes | Core REST GET genericLookups filtered to EXM_CARD_EXPENSE_TYPE and its same-origin lookupCodes child; see corporate-card-contract.md | LookupType, links, LookupCode, EnabledFlag | One exact parent and one enabled exact code for each requested mapping | Validated card expense type codes | Stop on missing, disabled, ambiguous or unverified evidence |
+| destination_project_reference_evidence | After fresh baseline for explicit Projects controls or exception additions | Exact environment, baseline SHA-256, effective expenditure type | Core REST GET expenditureTypesLOV; see project-type-contract.md | ExpenditureTypeId, ExpenditureTypeName, ExpenditureTypeStartDate, ExpenditureTypeEndDate | One exact effective name matched | Canonical ExpenditureTypeName | Stop on missing, inactive, ambiguous or unverified evidence |
+| destination_tax_reference_evidence | After fresh baseline when setting a populated tax classification code | Exact environment, baseline SHA-256, BU ID, effective date and requested code | Core REST GET taxClassifications scoped by LookupTypeOrgIdAndDateFinder; see tax-classification-contract.md | LookupType, LookupCode, StartDateActive, EndDateActive | One exact effective Expenses code matched | Verified TaxClassificationCode | Stop on missing, inactive, ambiguous or unverified evidence |
+| destination_policy_evidence | Preparation for policy assignment or end-date edit | Exact environment, baseline, category and requested policy name | Shared task-level current-data export of Manage Policies by Expense Category; see meals-policy-assignment-contract.md | Completed process metadata, PolicyName and Status | Exact active category policy; same-BU template reference for a new assignment | Policy export digest and canonical policy name | Stop on missing, inactive, ambiguous or mismatched evidence |
+| destination_default_template_evidence | Preparation for a default-template switch | Exact environment, baseline, BU ID and current/proposed template names | Core REST GET expenseTemplates with OrgId scope; see corporate-card-contract.md | ExpenseTemplateId, OrgId, BusinessUnit, Name, EnableCcMappingFlag | Exact current ID agrees with the exported setting; exact proposed template is card-enabled | Resolved new SettingValue and SettingValueDecoded | Stop on inactive, cross-BU, ambiguous or mismatched evidence |
 | export_preservation_baseline | Local intake is complete and preparation preflight passed | Exact environment; TaskCode EXM_MANAGE_EXPENSE_REPORT_TEMPLATES; per-template business units and worksheet identities | shared.setup-export.task-level-export delegates POST setupTaskCSVExports, GET the same ProcessId and its FileContent enclosure | ProcessId; completion/result status; FileContent; retrieval time | Classify a unique existing template/type/mapping identity as update; classify an absent identity as create; stop on multiple matches; verify supported headers/references; preserve unrelated rows | ProcessId; timestamp; ZIP SHA-256; CSV inventory/hashes; identities; schema; derived-operation evidence; preservation evidence | Stop preparation, disclose failed assertion and correct identity or missing reference; never build against an ambiguous target |
 
 ## Lookup Execution Rules
@@ -82,4 +95,4 @@ invalidates previous candidate and import approval.
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| EXMERT.EXPORT_BASELINE | step | 8 | reference_lookup | verified->EXMERT.PREPARE_CANDIDATE;invalid->EXMERT.NEEDS_CORRECTION;failed->EXMERT.BLOCKED | EXMERT.RESOLVE_DEPENDENCIES | stop | Preparation selected the shared task export and preflight passed; verify identities, task schema and preserved values |
+| EXMERT.EXPORT_BASELINE | step | 8 | reference_lookup | verified->EXMERT.PREPARE_CANDIDATE;invalid->EXMERT.NEEDS_CORRECTION;failed->EXMERT.BLOCKED | EXMERT.RESOLVE_DEPENDENCIES | stop | Verify identities, schema and preserved values from the shared task export, and capture applicable reference and policy evidence |

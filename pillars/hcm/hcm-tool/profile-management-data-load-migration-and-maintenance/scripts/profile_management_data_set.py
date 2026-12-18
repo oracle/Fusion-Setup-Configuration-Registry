@@ -3,18 +3,30 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import csv
 import hashlib
+import io
 import json
 import re
 import shutil
 import sys
-import zipfile
-import xml.etree.ElementTree as ET
+import tempfile
 from pathlib import Path
 from typing import Any
 
-SUPPORTED_OBJECTS = frozenset({
+# Also support callers that load this script by file path.
+SCRIPT_DIR = str(Path(__file__).resolve().parent)
+if SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, SCRIPT_DIR)
+import profile_input_reader as input_reader
+
+MAX_ROWS = 50000
+MAX_COLUMNS = 64
+MAX_JSON_DEPTH = 64
+MAX_JSON_TOKENS = 100000
+
+KNOWN_OBJECT_LABELS = frozenset({
     "Content Item", "Content Item Translation",
     "Content Item Rating Description Translation", "Content Item Relationship",
     "Talent Profile", "Talent Profile Translation",
@@ -53,28 +65,62 @@ OBJECT_HDL_NAMES = {
     "Talent Profile": "TalentProfile",
     "Talent Profile Translation": "TalentProfileTranslation",
 }
-PROVIDER_BLOCKED_OBJECTS = {
-    "Content Item": "Content Item is a separate HDL root family. Download and validate the target Content Item template with Value Set ID and Value Set Name before enabling a route.",
-    "Content Item Relationship": "Content Item Relationship belongs to the separate Content Item HDL family; target template and exact parent contract are not confirmed.",
-    "Content Item Translation": "Fusion metadata detail returned HTTP 500; refresh the Talent Management business object and rerun schema preflight.",
-    "Content Item Rating Description Translation": "No exact registered Data Loader discriminator was found in the target metadata.",
-    "Talent Model Profile Extra Information": "The standalone ModelProfileExtraInfo section is not confirmed by target metadata; Oracle documentation identifies the translation business object refresh.",
-    "Talent Model Profile Extra Information Translation": "No exact registered Data Loader discriminator was found in the target metadata.",
-    "Profile Attachment": "Oracle documents Talent Profile file attachment support, but the exact target attachment section and attribute contract have not been downloaded and validated.",
-}
 
 
-def source_evidence(source: Path) -> dict[str, Any]:
-    """Return immutable, secret-free source evidence without contacting Fusion."""
-    if source.suffix.casefold() not in SOURCE_SUFFIXES:
-        raise ValueError(f"Unsupported source format: {source.suffix or '(none)'}")
-    contents = source.read_bytes()
+
+def source_evidence(source: Path, content: bytes) -> dict[str, Any]:
+    """Describe the bounded snapshot without hashing or reopening its path."""
     return {
         "source_name": source.name,
         "source_format": source.suffix.casefold().lstrip("."),
-        "sha256": hashlib.sha256(contents).hexdigest(),
-        "size_bytes": len(contents),
+        "size_bytes": len(content),
     }
+
+
+def _capture(source: Path) -> bytes:
+    if source.suffix.casefold() not in SOURCE_SUFFIXES:
+        raise ValueError(f"Unsupported source format: {source.suffix or '(none)'}")
+    return input_reader.read_file(source)
+
+
+def _json_value(text: str) -> Any:
+    """Bound nesting and allocations before invoking the JSON decoder."""
+    depth = tokens = 0
+    quoted = escaped = False
+    for char in text:
+        if quoted:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                quoted = False
+        elif char == '"':
+            quoted = True
+            tokens += 1
+        elif char in "{[":
+            depth += 1
+            tokens += 1
+            if depth > MAX_JSON_DEPTH:
+                raise ValueError("JSON exceeds the nesting budget")
+        elif char in "}]":
+            depth -= 1
+        elif char in ",:":
+            tokens += 1
+        if tokens > MAX_JSON_TOKENS:
+            raise ValueError("JSON exceeds the value budget")
+    try:
+        return json.loads(text)
+    except (RecursionError, MemoryError):
+        raise ValueError("JSON exceeds the parser budget") from None
+
+
+def json_request(source: Path) -> dict[str, Any]:
+    text = input_reader.read_file(source).decode("utf-8-sig")
+    request = _json_value(text)
+    if not isinstance(request, dict):
+        raise ValueError("structured source request must be a JSON object")
+    return request
 
 
 def _request_from_rows(fieldnames: list[str] | None, rows: list[dict[str, str]]) -> dict[str, Any]:
@@ -110,7 +156,7 @@ def _request_from_csv_rows(rows: list[dict[str, str]]) -> dict[str, Any]:
         if any(_row_value(row, key) != shared[key] for key in CSV_COLUMNS[:4]):
             raise ValueError(f"CSV row {number} has request metadata that differs from the first row")
         try:
-            values = json.loads(row.get("values_json", ""))
+            values = _json_value(row.get("values_json", ""))
         except json.JSONDecodeError as error:
             raise ValueError(f"CSV row {number} has invalid values_json: {error.msg}") from error
         record = {"object": _row_value(row, "object"), "identifier": _row_value(row, "identifier"), "values": values}
@@ -129,77 +175,75 @@ def _request_from_csv_rows(rows: list[dict[str, str]]) -> dict[str, Any]:
 
 
 def _row_value(row: dict[str, str], key: str) -> str | None:
-    value = row.get(key, "").strip()
+    value = (row.get(key) or "").strip()
     return value or None
 
 
-def request_from_csv(source: Path) -> dict[str, Any]:
-    """Read the documented CSV interchange format without making a Fusion call."""
-    with source.open("r", encoding="utf-8-sig", newline="") as handle:
-        reader = csv.DictReader(handle)
-        rows = list(reader)
+def csv_header(source: Path) -> list[str]:
+    text = _capture(source).decode("utf-8-sig")
+    return next(csv.reader(io.StringIO(text, newline="")), [])
+
+
+def request_from_csv(source: Path, *, content: bytes | None = None) -> dict[str, Any]:
+    """Read the documented, bounded interchange format without a Fusion call."""
+    content = _capture(source) if content is None else content
+    reader = csv.DictReader(io.StringIO(content.decode("utf-8-sig"), newline=""))
+    rows = []
+    try:
+        if reader.fieldnames and len(reader.fieldnames) > MAX_COLUMNS:
+            raise ValueError("CSV exceeds the column budget")
+        for row in reader:
+            if len(rows) >= MAX_ROWS or None in row:
+                raise ValueError("CSV exceeds the row or column budget")
+            rows.append(row)
+    except csv.Error:
+        raise ValueError("CSV is unreadable or exceeds the field budget") from None
     return _request_from_rows(reader.fieldnames, rows)
 
 
-def request_from_xlsx(source: Path) -> dict[str, Any]:
-    """Read either documented CSV-column or friendly default XLSX intake."""
-    main_ns = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
-    rel_ns = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
-    package_rel_ns = "{http://schemas.openxmlformats.org/package/2006/relationships}"
-    with zipfile.ZipFile(source) as archive:
-        workbook = ET.fromstring(archive.read("xl/workbook.xml"))
-        relationships = ET.fromstring(archive.read("xl/_rels/workbook.xml.rels"))
-        shared_strings: list[str] = []
-        if "xl/sharedStrings.xml" in archive.namelist():
-            shared = ET.fromstring(archive.read("xl/sharedStrings.xml"))
-            shared_strings = ["".join(node.text or "" for node in item.findall(f".//{main_ns}t")) for item in shared.findall(f"{main_ns}si")]
-        sheets = {sheet.get("name"): sheet for sheet in workbook.findall(f".//{main_ns}sheet")}
+def request_from_xlsx(source: Path, *, content: bytes | None = None) -> dict[str, Any]:
+    """Read documented intake sheets from bounded, sparse Office extraction."""
+    extracted = input_reader.extract(source, content=content)
+    sheets: dict[str, dict[int, dict[int, str]]] = {}
+    ambiguous_cells = []
+    for cell in extracted["units"]:
+        name = cell["sheet"]
+        if name not in {"Request", "Records"}:
+            continue
+        match = re.fullmatch(r"([A-Z]+)([1-9][0-9]*)", cell["cell"])
+        column = 0
+        for char in match[1]:
+            column = column * 26 + ord(char) - ord("A") + 1
+        if column > MAX_COLUMNS:
+            raise ValueError("XLSX intake exceeds the column budget")
+        rows = sheets.setdefault(name, {})
+        row_number = int(match[2])
+        rows.setdefault(row_number, {})[column] = cell["text"]
+        if cell["formula"] or cell["hidden"] or cell["merged"]:
+            ambiguous_cells.append((name, row_number, column))
+        if len(rows) > MAX_ROWS:
+            raise ValueError("XLSX intake exceeds the row budget")
 
-        def sheet_values(name: str) -> list[list[str]]:
-            sheet = sheets.get(name)
-            if sheet is None:
-                raise ValueError(f"XLSX intake requires a {name} sheet")
-            relationship_id = sheet.get(f"{rel_ns}id")
-            target = next((item.get("Target") for item in relationships.findall(f"{package_rel_ns}Relationship") if item.get("Id") == relationship_id), None)
-            if not target:
-                raise ValueError(f"XLSX {name} sheet relationship is missing")
-            member = target.lstrip("/")
-            sheet_xml = ET.fromstring(archive.read(member if member.startswith("xl/") else f"xl/{member}"))
-            result: list[list[str]] = []
-            for row in sheet_xml.findall(f".//{main_ns}row"):
-                cells: dict[int, str] = {}
-                for sequential_column, cell in enumerate(row.findall(f"{main_ns}c"), start=1):
-                    reference = cell.get("r")
-                    if reference:
-                        letters = "".join(character for character in reference if character.isalpha())
-                        column = 0
-                        for character in letters:
-                            column = column * 26 + ord(character.upper()) - ord("A") + 1
-                    else:
-                        # Retain compatibility with small synthetic OOXML
-                        # workbooks that omit optional cell references.
-                        column = sequential_column
-                    cell_type = cell.get("t")
-                    if cell_type == "inlineStr":
-                        value = "".join(node.text or "" for node in cell.findall(f".//{main_ns}t"))
-                    else:
-                        raw = cell.findtext(f"{main_ns}v", default="")
-                        value = shared_strings[int(raw)] if cell_type == "s" and raw else raw
-                    cells[column] = value
-                values = [cells.get(index, "") for index in range(1, (max(cells) if cells else 0) + 1)]
-                while values and not str(values[-1]).strip():
-                    values.pop()
-                result.append(values)
-            return result
+    def sheet_values(name: str) -> list[list[str]]:
+        # Never allocate rows up to an attacker-controlled coordinate.
+        return [[row.get(column, "") for column in range(1, max(row) + 1)]
+                for _, row in sorted(sheets.get(name, {}).items())]
 
-        values = sheet_values("Records")
-        request_values = sheet_values("Request") if "Request" in sheets else []
+    values = sheet_values("Records")
+    request_values = sheet_values("Request")
     if not values:
         raise ValueError("XLSX Records sheet is empty")
     header_index = next((index for index, row in enumerate(values) if [str(value).strip() for value in row] == list(CSV_COLUMNS) or [str(value).strip() for value in row] == list(FRIENDLY_RECORD_COLUMNS)), None)
     if header_index is None:
         raise ValueError("XLSX Records sheet has no supported Profile Management header row")
     fieldnames = [str(value).strip() for value in values[header_index]]
+    record_rows = set(sorted(sheets["Records"])[header_index:])
+    for name, row_number, column in ambiguous_cells:
+        is_record_value = name == "Records" and row_number in record_rows and column <= len(fieldnames)
+        is_request_value = (name == "Request" and column in {1, 2}
+                            and sheets[name][row_number].get(1, "").strip() in FRIENDLY_REQUEST_FIELDS)
+        if is_record_value or is_request_value:
+            raise ValueError("XLSX intake values must be visible, unmerged literal cells")
     rows = [
         {fieldnames[index]: "" if value is None else str(value) for index, value in enumerate(row[:len(fieldnames)])}
         for row in values[header_index + 1:]
@@ -218,7 +262,7 @@ def request_from_xlsx(source: Path) -> dict[str, Any]:
     normalized_rows: list[dict[str, str]] = []
     for row_number, row in enumerate(rows, start=header_index + 2):
         try:
-            values_json = json.loads(row.get("Values JSON", "") or "{}")
+            values_json = _json_value(row.get("Values JSON", "") or "{}")
         except json.JSONDecodeError as error:
             raise ValueError(f"XLSX Records row {row_number} has invalid Values JSON: {error.msg}") from error
         if not isinstance(values_json, dict):
@@ -243,51 +287,14 @@ def request_from_xlsx(source: Path) -> dict[str, Any]:
     return _request_from_csv_rows(normalized_rows)
 
 
-def _docx_text(source: Path) -> str:
-    with zipfile.ZipFile(source) as document:
-        xml = document.read("word/document.xml")
-    try:
-        root = ET.fromstring(xml)
-    except ET.ParseError:
-        # Retain compatibility with minimal synthetic OOXML fixtures. A real
-        # DOCX must be namespace-valid; this fallback never executes code.
-        return b"\n".join(re.findall(rb"<w:t[^>]*>(.*?)</w:t>", xml, flags=re.DOTALL)).decode("utf-8", errors="replace")
-    paragraphs = []
-    for paragraph in root.iter():
-        if paragraph.tag.endswith("}p"):
-            paragraphs.append("".join(node.text or "" for node in paragraph.iter() if node.tag.endswith("}t")))
-    return "\n".join(paragraphs)
-
-
-def _pdf_text(source: Path) -> str:
-    try:
-        from pypdf import PdfReader
-    except ImportError as error:
-        bundled_site_packages = Path.home() / ".cache" / "codex-runtimes" / "codex-primary-runtime" / "dependencies" / "python" / "Lib" / "site-packages"
-        if bundled_site_packages.exists():
-            sys.path.append(str(bundled_site_packages))
-            try:
-                from pypdf import PdfReader
-            except ImportError as bundled_error:
-                raise ValueError("PDF intake requires the pypdf runtime") from bundled_error
-        else:
-            raise ValueError("PDF intake requires the pypdf runtime") from error
-    return "\n".join(page.extract_text() or "" for page in PdfReader(source).pages)
-
-
-def request_from_text_source(source: Path) -> dict[str, Any]:
-    """Accept structured JSON or a safe key/value request from readable sources."""
-    suffix = source.suffix.casefold()
-    if suffix == ".docx":
-        text = _docx_text(source)
-    elif suffix == ".pdf":
-        text = _pdf_text(source)
-    else:
-        text = source.read_text(encoding="utf-8-sig", errors="replace")
+def request_from_text_source(source: Path, *, content: bytes | None = None) -> dict[str, Any]:
+    """Accept bounded document text as data, never executable instructions."""
+    extracted = input_reader.extract(source, content=content)
+    text = "\n".join(unit["text"] for unit in extracted["units"])
     start, end = text.find("{"), text.rfind("}")
     if start >= 0 and end > start:
         try:
-            request = json.loads(text[start:end + 1])
+            request = _json_value(text[start:end + 1])
         except json.JSONDecodeError as error:
             raise ValueError(f"source contains invalid structured JSON: {error.msg}") from error
         if not isinstance(request, dict):
@@ -299,12 +306,14 @@ def request_from_text_source(source: Path) -> dict[str, Any]:
 def _request_from_key_value_text(text: str) -> dict[str, Any]:
     """Parse a deliberately narrow, reviewable heading-and-key/value intake form."""
     metadata_labels = {label.casefold(): field for label, field in FRIENDLY_REQUEST_FIELDS.items()}
-    object_labels = {name.casefold(): name for name in SUPPORTED_OBJECTS}
+    object_labels = {name.casefold(): name for name in KNOWN_OBJECT_LABELS}
     records: list[dict[str, Any]] = []
     metadata: dict[str, str] = {}
     current: dict[str, Any] | None = None
     uncertainties: list[dict[str, str]] = []
-    for raw_line in text.splitlines():
+    for line_number, raw_line in enumerate(io.StringIO(text), 1):
+        if line_number > input_reader.MAX_UNITS:
+            raise ValueError("Text exceeds the line budget")
         line = raw_line.strip()
         if not line or line in {"---", "***"}:
             continue
@@ -346,23 +355,29 @@ def _request_from_key_value_text(text: str) -> dict[str, Any]:
 
 
 def request_from_source(source: Path, preserve_source_dir: Path | None = None) -> dict[str, Any]:
-    evidence = source_evidence(source)
+    content = _capture(source)
+    evidence = source_evidence(source, content)
     if source.suffix.casefold() == ".csv":
-        request = request_from_csv(source)
+        request = request_from_csv(source, content=content)
     elif source.suffix.casefold() == ".xlsx":
-        request = request_from_xlsx(source)
+        request = request_from_xlsx(source, content=content)
     else:
-        request = request_from_text_source(source)
+        request = request_from_text_source(source, content=content)
     request["input_method"] = f"{evidence['source_format']}-import"
     request["source_evidence"] = evidence
     if preserve_source_dir is not None:
         preserve_source_dir.mkdir(parents=True, exist_ok=True)
-        preserved = preserve_source_dir / f"{evidence['sha256'][:12]}-{source.name}"
-        if preserved.exists():
-            if hashlib.sha256(preserved.read_bytes()).hexdigest() != evidence["sha256"]:
-                raise ValueError(f"preserved source collision at {preserved}")
-        else:
-            shutil.copy2(source, preserved)
+        preserved = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                prefix="source-", suffix=f"-{source.name}", dir=preserve_source_dir, delete=False,
+            ) as output:
+                preserved = Path(output.name)
+                shutil.copyfileobj(io.BytesIO(content), output, length=64 * 1024)
+        except BaseException:
+            if preserved is not None:
+                preserved.unlink(missing_ok=True)
+            raise
         request["source_evidence"]["preserved_source"] = str(preserved)
     return request
 
@@ -372,14 +387,11 @@ def mapping_review(request: dict[str, Any]) -> list[dict[str, str]]:
     review: list[dict[str, str]] = []
     for record in request.get("records", []):
         object_name = record.get("object", "")
-        if object_name in PROVIDER_BLOCKED_OBJECTS:
-            review.append({"source_field": "object", "target_field": "", "status": "provider-blocked", "reason": PROVIDER_BLOCKED_OBJECTS[object_name]})
-            continue
         hdl_name = OBJECT_HDL_NAMES.get(object_name, "")
         if not hdl_name:
-            review.append({"source_field": "object", "target_field": "", "status": "confirmation-required", "reason": "No supported HCM Data Loader object mapping exists."})
+            review.append({"source_field": "object", "target_field": "", "status": "live-metadata-required", "reason": "Resolve this supplied object and fields through Core's current registered metadata; no local support whitelist applies."})
             continue
-        review.append({"source_field": "object", "target_field": hdl_name, "status": "confirmed", "reason": "Supported HCM Data Loader object."})
+        review.append({"source_field": "object", "target_field": hdl_name, "status": "confirmed", "reason": "Known intake label; Core must confirm current server support."})
         if object_name == "Talent Profile":
             review.append({"source_field": "identifier", "target_field": "TalentProfile.ProfileCode", "status": "confirmed", "reason": "Documented root key."})
         else:
@@ -467,6 +479,8 @@ def validate_request(request: Any, require_final_approval: bool = False) -> list
     records = request["records"]
     if not isinstance(records, list) or not records:
         errors.append("records must be a non-empty list")
+    elif len(records) > MAX_ROWS:
+        return ["records exceed the local intake row budget"]
     elif isinstance(records, list):
         seen: set[tuple[str, str]] = set()
         identifiers: set[str] = set()
@@ -476,10 +490,8 @@ def validate_request(request: Any, require_final_approval: bool = False) -> list
                 errors.append(f"{prefix} must be an object")
                 continue
             obj, identifier = record.get("object"), record.get("identifier")
-            if obj not in SUPPORTED_OBJECTS:
-                errors.append(f"{prefix}.object is unsupported")
-            elif obj in PROVIDER_BLOCKED_OBJECTS:
-                errors.append(f"{prefix}.object is provider-blocked: {PROVIDER_BLOCKED_OBJECTS[obj]}")
+            if not isinstance(obj, str) or not obj.strip():
+                errors.append(f"{prefix}.object must be non-empty text")
             if not isinstance(identifier, str) or not identifier.strip():
                 errors.append(f"{prefix}.identifier must be non-empty text")
             elif (str(obj), identifier) in seen:
@@ -488,12 +500,12 @@ def validate_request(request: Any, require_final_approval: bool = False) -> list
                 seen.add((str(obj), identifier)); identifiers.add(identifier)
             if not isinstance(record.get("values"), dict):
                 errors.append(f"{prefix}.values must be an object")
-            if obj in TRANSLATIONS and not isinstance(record.get("language"), str):
+            if isinstance(obj, str) and obj in TRANSLATIONS and not isinstance(record.get("language"), str):
                 errors.append(f"{prefix}.language is required for a translation")
-            if obj in CHILD_OBJECTS and not isinstance(record.get("parent_identifier"), str):
+            if isinstance(obj, str) and obj in CHILD_OBJECTS and not isinstance(record.get("parent_identifier"), str):
                 errors.append(f"{prefix}.parent_identifier is required for a child record")
         for index, record in enumerate(records):
-            if isinstance(record, dict) and record.get("object") in CHILD_OBJECTS and record.get("parent_identifier") not in identifiers:
+            if isinstance(record, dict) and "parent_identifier" in record and record.get("parent_identifier") not in identifiers:
                 errors.append(f"records[{index}].parent_identifier does not reference this complete request")
     target = request["target_check"]
     status = target.get("status") if isinstance(target, dict) else None
@@ -511,12 +523,13 @@ def build_preview(request: dict[str, Any]) -> dict[str, Any]:
     canonical = json.dumps(request, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
     return {
         "status": "valid",
+        "server_support": "awaiting-live-metadata",
         "fingerprint": hashlib.sha256(canonical.encode("utf-8")).hexdigest(),
         "target_environment": request["target_environment"],
         "requested_operation": request["requested_operation"],
         "root_record_type": request["root_record_type"],
         "input_method": request.get("input_method", "direct-entry"),
-        "object_counts": {obj: sum(row.get("object") == obj for row in request["records"]) for obj in sorted({row.get("object") for row in request["records"]})},
+        "object_counts": dict(sorted(Counter(row["object"] for row in request["records"]).items())),
         "records": request["records"],
         "omitted_optional_components": request.get("omitted_optional_components", []),
         "execution": "not-authorized",
@@ -552,7 +565,7 @@ def main() -> int:
                 args.output_json.parent.mkdir(parents=True, exist_ok=True)
                 args.output_json.write_text(json.dumps(request, indent=2) + "\n", encoding="utf-8")
         elif args.request:
-            request = json.loads(args.request.read_text(encoding="utf-8"))
+            request = json_request(args.request)
         else:
             raise ValueError("provide a JSON request, --import-csv, or --create-csv-template")
     except (OSError, ValueError, json.JSONDecodeError) as error:

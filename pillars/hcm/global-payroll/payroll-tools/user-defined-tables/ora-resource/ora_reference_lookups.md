@@ -6,6 +6,9 @@ This file adds reference and LOV resolution rules without removing, replacing, o
 
 | Resolver | Runs When | Source Values | Request Path or URL | Requested Fields | Match Rule | Values to Fill | If No Match or Many Matches |
 |---|---|---|---|---|---|---|---|
+| resolve_user_defined_table_hdl_metadata | Before preparing or validating MERGE or DELETE | Exact UserDefinedTable discriminator and configured target environment | GET /hcmRestApi/resources/latest/dataLoaderBusinessObjects with q=BusObjTopDiscriminator='UserDefinedTable'; GET /hcmRestApi/resources/latest/dataLoaderBusinessObjects/{BusinessObjectId}; GET its child/childBusinessObjects; GET child/childBusinessObjects/{componentId}/child/attributes; GET /documents/files/{UcmContentId}/data | BusinessObjectId, BusObjTopDiscriminator, UcmContentId, ObjectType; BusObjFileDiscriminator, ParentBusObjFileDiscriminator, SupportedActionsCode, SupportedActions, DateEffectivity, IntkeySupportFlag, TranslationObjectName; AttributeName, AttributeType, MandatoryStatus, UserKeyAttrNames, DataType, DataLength; template METADATA headers | Follow every page; collection template versions must resolve to one distinct parent BusinessObjectId, then use its current detail/template. Require the exact requested components and action support in their current metadata. Route GETs through core.fusion-api.rest-api-client with REST-Framework-Version: 9 and managed core OAuth | Current component capabilities, parent hierarchy, keys, operation-specific requiredness and template fields | Stop on missing, ambiguous, stale, failed or conflicting metadata; never interpret MERGE_DELETE as MERGE-only or extend one component's support to another |
+| resolve_user_defined_table_delete_target | A table DELETE is requested by name or ID | Exact UserTableName or UserTableId and intended LegislativeDataGroupName or validated LDG ID | Use resolve_legislative_data_group, describe_user_defined_tables_metadata and resolve_user_defined_table; name finder is GET /hcmRestApi/resources/latest/userDefinedTables with finder=findByFilterCriteria;LegislativeDataGroupId={ldgId},UserTableName={name}; ID finder is findByUserTableId;UserTableId={id} on the same resource | UserTableId, UserTableName, LegislativeDataGroupId, LegislativeDataGroupName, RangeOrMatch, UserKeyUnits; complete describe metadata | Validate finder values before assembly, reject unescaped finder delimiters, follow all pages and compare exact name or ID and exact LDG. Require one persisted table; do not treat a global or other-LDG result as the target | Fresh UserTableId and validated table identity/scope for deletion review; preserve the resolved existing identity rather than deriving an existing code from the display name | Return NOT_FOUND or AMBIGUOUS and stop before source preparation; never reuse a creation request's unverified ID |
+| find_target_environment_release | Before every User-Defined Tables task operation | Exact target environment and its configured restBaseUrl | GET /api/fusion-common/topologymanager/v1/environmentInfo through core.fusion-api.rest-api-client using fusion_rest_client.py --service fusion-common and core.auth.fusion-oauth-authentication with fusion_common_scope | releaseVersion | Require a successful response from the exact configured target with one current releaseVersion containing five dot-separated numeric components; do not infer eligibility from releaseName, lastShippedReleaseVersion, an environment name, or a repository catalog | Verified current target releaseVersion and target identity | Stop on missing, malformed, ambiguous, or failed retrieval; do not perform task-specific reads, metadata requests, sample generation, export, validation, preparation, preview, or import |
 | resolve_legislative_data_group | LegislativeDataGroupName is supplied and LegislativeDataGroupId or LegislationCode is required; skip when valid resolved values are already provided | LegislativeDataGroupName, LegislativeDataGroupId, or LegislationCode | /hcmRestApi/resources/latest/legislativeDataGroupsLOV | Name, LegislativeDataGroupId, LegislationCode | Match the provided LDG name exactly against Name and require one result; reuse caller-validated LegislativeDataGroupId and LegislationCode directly | LegislativeDataGroupId, LegislationCode; retain LegislativeDataGroupName when supported by the HDL component | Zero matches: validation error naming LegislativeDataGroupName and the invalid value. Multiple matches: ambiguity error; do not select automatically. |
 | resolve_user_table_validation_formula | FormulaName or FormulaId is supplied and has not already been validated as a User Table Validation formula; skip only when the supplied code or ID is already valid and its formula type has already been validated | FormulaName or FormulaId | /hcmRestApi/resources/latest/fastFormulas?&q=FormulaTypeName=User Table Validation | FormulaId, FormulaName, FormulaTypeId, FormulaTypeName, BaseFormulaName, EffectiveStartDate, EffectiveEndDate, LegislativeDataGroupId, LegislativeDataGroupName, LegislationCode | The endpoint candidate set must contain only records whose FormulaTypeName is exactly User Table Validation. For a supplied FormulaId, match FormulaId exactly; for a supplied formula name or display value, match FormulaName exactly. Require exactly one matching record and do not treat BaseFormulaName as the input display name. | FormulaId and FormulaName, according to the reviewed HDL attribute selection; retain FormulaTypeId, FormulaTypeName, effective dates, and legislative scope as validation context | Zero matches: validation error naming FormulaName or FormulaId and stating that the value is not a valid User Table Validation formula. Multiple matches: ambiguity error; do not select automatically. A returned record whose FormulaTypeName is not exactly User Table Validation is invalid. |
 | resolve_range_or_match_lov | A RangeOrMatch name or display value is supplied; skip when a valid M or R code is already provided | RangeOrMatch Meaning or LookupCode | /fscmRestApi/resources/latest/commonLookupsLOV?finder=LookupTypeFinder;LookupType=FF_USER_TABLE_RANGE_OR_MATCH&q=LookupCode='R' or LookupCode='M' | LookupCode, Meaning | Match the input exactly to Meaning and require one result; use LookupCode M or R in the HDL data. For direct-code validation, query the supplied M or R code. | RangeOrMatch=LookupCode | Zero matches: validation error naming RangeOrMatch and the invalid value. Multiple matches: ambiguity error; do not select automatically. |
@@ -19,6 +22,40 @@ This file adds reference and LOV resolution rules without removing, replacing, o
 | describe_user_defined_tables_metadata | REST attribute, validation, or finder metadata for user-defined tables is required | userDefinedTables resource | /hcmRestApi/resources/latest/userDefinedTables/describe | All returned resource attributes and finders, including each attribute's data type, required or optional status, validations, accepted values, format, length restriction, and reference or LOV metadata | Capture every returned attribute and finder without filtering or inferring omitted metadata | Complete userDefinedTables REST metadata inventory; the authenticated capture on 2026-09-02 resolved `latest` to `11.13.18.05` and returned 17 root attributes and 3 finders | Missing or incomplete future describe content: stop REST mapping and report the unavailable metadata item without inferring it. |
 | describe_user_defined_rows_metadata | REST attribute, validation, or finder metadata for user-defined rows is required | userDefinedRows resource | /hcmRestApi/resources/latest/userDefinedRows/describe | All returned resource attributes and finders, including each attribute's data type, required or optional status, validations, accepted values, format, length restriction, and reference or LOV metadata | Capture every returned attribute and finder without filtering or inferring omitted metadata | Complete userDefinedRows REST metadata inventory; the authenticated capture on 2026-09-02 resolved `latest` to `11.13.18.05` and returned 13 root attributes, the generic `UserDefinedRowsDFF` child metadata, and 2 root finders | Missing or incomplete future describe content: stop REST mapping and report the unavailable metadata item without inferring it. |
 | resolve_user_defined_row_flex_value_set | A contextual row-flex attribute's describe metadata contains lov information | Flex attribute input value, metadata-derived finder expression, and metadata lov.lovResourcePath | /fscmRestApi/resources/latest/userDefinedRows/FlexFndPvsCharacterIdCharacterValues?finder={finderexpression} | Id, Value, Description | Derive {finderexpression} only from the attribute metadata filter in lov.lovResourcePath; match the supplied display value exactly against Value and require one result. Supported query keys are fields, finder, q, limit, and offset. Send no request Content-Type and expect application/vnd.oracle.adf.resourcecollection+json. | Id or Value for the flex attribute as directed by its describe metadata; retain Description for display context | Zero matches: validation error naming the flex field, context, and invalid value. Multiple matches: ambiguity error; do not select automatically. Missing lov metadata or filter: stop without inventing a finder. |
+
+## DELETE Target Resolution
+
+For an explicitly requested child DELETE, reuse resolve_user_defined_table_column
+or resolve_user_defined_table_row only within the resolved parent. RowName is a
+display attribute; RowLowRangeOrName is the row user key. The existing lookup
+contracts do not resolve UserColumnInstanceId: its standalone DELETE target
+resolver is TBD and blocks that child operation until authored from an
+authoritative source. Component capability is not a target resolver.
+
+## Live DELETE Metadata Evidence
+
+Authenticated read-only observation on 2026-10-16 in
+HCM_FSCR_BRONZE_2701B, current release 11.13.27.01.0. The registered object is
+UserDefinedTable, BusinessObjectId 100100077661112, ObjectType ADF_VO;
+the active object detail selected UserDefinedTable.dat, UcmContentId UCMFA018070.
+These identifiers describe this observation; resolve them afresh for each run.
+
+| Component | SupportedActionsCode | DateEffectivity | IntkeySupportFlag | Surrogate Key | User-Key Alternative | Parent |
+|---|---|---|---|---|---|---|
+| UserDefinedTable | MERGE_DELETE | None | true | UserTableId | UserTableCode, LegislativeDataGroupName | None |
+| UserDefinedTableColumn | MERGE_DELETE | None | true | UserColumnId | UserColumnCode, LegislativeDataGroupName, UserTableCode | UserDefinedTable |
+| UserDefinedTableRow | MERGE_DELETE | Date effective | true | UserRowId | RowLowRangeOrName, LegislativeDataGroupName, UserTableCode | UserDefinedTable |
+| UserDefinedTableColumnInstance | MERGE_DELETE | Date effective | true | UserColumnInstanceId | RowLowRangeOrName, LegislativeDataGroupName, UserColumnCode, UserTableCode | UserDefinedTableRow |
+
+SupportedActions is Create, update and delete for all four components. Surrogate
+keys are Number with DataLength 18 and reference existing records. The current
+template includes these keys. LesdChangeAllowedFlag and LeedChangeAllowedFlag
+are false; they do not override MERGE_DELETE capability. Table and column
+translations are named in component metadata, as are row translations; the
+metadata does not establish cascade behavior, deletion order, date-effective
+DELETE semantics or a usage/dependency resolver. It also does not expose a
+Predefined attribute in the captured HDL attribute sets. Do not claim those
+contracts were verified by this capability observation.
 
 ## Lookup Execution Rules
 
@@ -146,7 +183,8 @@ This file adds reference and LOV resolution rules without removing, replacing, o
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| UDT.RESOLVE_REFERENCES | step | 5 | reference_lookup | resolved_or_not_needed->UDT.EXECUTION_GATE;blocked->UDT.RETURN_ISSUES | UDT.DESIGN_GATE | stop | Resolve reference names and LOV display values through the captured read-only Fusion endpoints before preparing import or export data. |
+| UDT.LOOKUP_RELEASE | step | 1 | reference_lookup | resolved->UDT.CHECK_RELEASE;blocked->UDT.RETURN_ISSUES | none | stop | Every task operation; execute only find_target_environment_release, not the task-specific reference or LOV lookups |
+| UDT.RESOLVE_REFERENCES | step | 7 | reference_lookup | resolved_or_not_needed->UDT.EXECUTION_GATE;blocked->UDT.RETURN_ISSUES | UDT.DESIGN_GATE | stop | Resolve current HDL operation metadata, exact DELETE targets when requested, and applicable reference names or LOV display values; skip MERGE-only references for key-only DELETE. |
 
 ## Sources
 
@@ -161,3 +199,12 @@ This file adds reference and LOV resolution rules without removing, replacing, o
 - Authenticated read-only capture of that Fast Formula endpoint from environment `cptctugqy` on 2026-09-02; the response confirmed the FormulaId, FormulaName, FormulaTypeId, FormulaTypeName, BaseFormulaName, effective-date, and legislative-scope attributes used by this resolver.
 - Developer-provided expanded User Defined Tables endpoint `/hcmRestApi/resources/latest/userDefinedTables?expand=userDefinedColumns&finder=findByUserTableId%3BUserTableId=<UserTableId>` in the current request.
 - Authenticated read-only capture of that expanded endpoint from environment `cptctugqy` on 2026-09-02; the response confirmed the parent-scoped `userDefinedColumns` collection and its UserColumnId, UserColumnName, BaseUserColumnName, data-type, formula, and legislative attributes. The response did not contain UserColumnCode.
+
+## Minimum Release Lookup Source
+
+- Developer instruction: User-Defined Tables requires 11.13.27.01.0 or later.
+- Release-discovery contract: shared/baseline-assessment/topology-manager/environment-info/references/evironment_info.md. Use the declared core REST client directly for this preflight, without invoking the separately release-gated environment-info skill.
+
+## Live Metadata Source
+
+- Authenticated read-only UserDefinedTable Data Loader object detail, current UCM template, all four childBusinessObjects components and their attributes in HCM_FSCR_BRONZE_2701B on 2026-10-16 (release 11.13.27.01.0): all components report SupportedActionsCode MERGE_DELETE. See Live DELETE Metadata Evidence in ora_reference_lookups.md for per-component keys, date-effectivity and limits. No mutation was used to test deletion.

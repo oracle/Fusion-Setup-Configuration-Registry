@@ -1,0 +1,231 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJO_MANAGE_FINANCIAL_PLAN_TYPES",
+      "task_name": "Manage Financial Plan Types",
+      "start_node": "FPT_VALIDATE",
+      "nodes": [
+        {
+          "id": "FPT_VALIDATE",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "FPT_LOOKUP",
+            "invalid": "FPT_ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Task Hook runtime at awaiting_task_rules using that session's captured records/nativeSources; not collection or pre-capture preparation",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 102
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "FPT_LOOKUP",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "FPT_DEPENDENCY",
+            "missing": "FPT_ERROR"
+          },
+          "prerequisites": [
+            "FPT_VALIDATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Task Hook runtime at awaiting_task_rules: evaluate applicable declared baseline, profile, set and source-language evidence against captured input",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 93
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "FPT_DEPENDENCY",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "FPT_DEFAULT",
+            "missing": "FPT_ERROR"
+          },
+          "prerequisites": [
+            "FPT_LOOKUP"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Task Hook runtime at awaiting_task_rules: verify applicable evidence obtained through the preparation/acquisition phases",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 45
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "FPT_DEFAULT",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "FPT_DESIGN",
+            "unresolved": "FPT_ERROR"
+          },
+          "prerequisites": [
+            "FPT_DEPENDENCY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Task Hook runtime at awaiting_task_rules: verify documented defaults already materialized before capture; do not mutate captured input",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 75
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "FPT_DESIGN",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "FPT_GATE",
+            "blocked": "FPT_ERROR"
+          },
+          "prerequisites": [
+            "FPT_DEFAULT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Task Hook runtime at awaiting_task_rules after captured-input, reference and default verification",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 83
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "FPT_GATE",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "FPT_READY",
+            "blocked": "FPT_ERROR"
+          },
+          "prerequisites": [
+            "FPT_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Task Hook runtime at awaiting_task_rules only when status is ready_for_preview after prior rules passed with qualified evidence and that session's task binding; return findings before core preview; not a pre-preparation session requirement",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 49
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "FPT_READY",
+          "node_type": "terminal",
+          "sequence": 65,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "FPT_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return runtime validation findings to the same Data Loader session before preview; no write or business PASS implied",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 50
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "FPT_ERROR",
+          "node_type": "step",
+          "sequence": 70,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "FPT_FAILED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Evaluated Task Hook runtime failure; collection and acquisition pending actions use their declared earlier phases",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 51
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "FPT_FAILED",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "FPT_ERROR"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return FAILED or MISSING with exact missing contract and no side effects",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 52
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

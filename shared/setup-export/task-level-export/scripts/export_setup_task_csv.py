@@ -38,7 +38,6 @@ from fusion_auth import (
 )
 from fsm_csv_export_engine import (
     ERROR_STATUS_CODES,
-    preflight_export_destination,
     validate_export_directory,
     ExportScope,
     create_export_process,
@@ -285,16 +284,12 @@ def infer_project_id(explicit_project_id: str | None, output_path: Path) -> str 
 def main() -> int:
     activity_start_time = utc_now()
     args = parse_args()
-    selected_exports = project_exports_root(args.project_id)
+    args.project_id = resolve_project_id(args.project_id)
     validate_export_directory(
-        args.output_dir if args.output_dir else selected_exports, args.project_id,
+        args.output_dir if args.output_dir else project_exports_root(args.project_id), args.project_id,
     )
     props = read_properties(Path(args.properties))
     require_props(props, ["environment", "restBaseUrl"])
-    preflight_export_destination(
-        props, Path(args.output_dir) if args.output_dir else selected_exports, selected_exports,
-    )
-    args.project_id = resolve_project_id(args.project_id)
     access_token = args.access_token or get_access_token(
         props,
         redirect_url=args.redirect_url,

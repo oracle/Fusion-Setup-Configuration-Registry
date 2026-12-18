@@ -1,6 +1,6 @@
 # Verified provider fallback exception
 
-FSM is preferred. Original GROW-8154 Jira/FDD acceptance remains FSM-only.
+FSM is preferred. Original Profile Content Library acceptance remains FSM-only.
 The user's 2026-09-11 direction permits an explicitly selected, provider-specific
 exception; it does not make HDL evidence FSM acceptance or approve a live load.
 Record the selection in the project decision/run and retain both results separately.

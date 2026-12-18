@@ -70,7 +70,14 @@ never invented, and does not by itself block the partial-evidence impact review.
     "QuestionCode": "<exact question code>",
     "QstnVersionNum": 1
   },
-  "current_state": {"Status": "A", "LatestVersion": "Y", "UpdateAllowedFlag": true},
+  "current_state": {
+    "Status": "A",
+    "LatestVersion": "Y",
+    "UpdateAllowedFlag": true,
+    "InUse": "N",
+    "Seeded": false,
+    "Locked": false
+  },
   "lifecycle_conflicts": [],
   "change": {"Status": {"from": "A", "to": "I"}},
   "changed_fields": ["Status"],
@@ -136,6 +143,21 @@ the returned non-empty value. Otherwise retain `unavailable` and `null`; never
 infer a quarterly release from the date, hostname, REST resource version, or HDL
 template timestamp. The live template and contract hashes remain mandatory and
 bind the executable target contract.
+
+When the review is embedded in `validation_evidence.inactivation_review`, retain
+the complete approved snapshot as `approved_snapshot` and a separately collected
+complete post-approval snapshot as `revalidated_snapshot`. Their `scan_id`
+values must differ. Recompute the material approval basis from each snapshot and
+require both hashes to equal `approval_basis_sha256` and
+`approved_basis_sha256`. Set `source_fingerprint` to the canonical SHA-256 of
+the full revalidated snapshot and set `revalidated_at` to that snapshot's
+`checked_at`; revalidation must occur after the bound business approval. Bind a
+separate passed `resolve_question_downstream_usage` reference result with zero
+matches and a source fingerprint equal to the canonical hash of the complete
+revalidated `visible_usage` object. The root update-state lifecycle must also
+prove latest-version true and in-use, seeded, and locked false. These executable
+bindings are mandatory even when application-release or principal evidence is
+recorded as unavailable.
 
 When the authentication layer supplies a stable, verified, non-secret principal
 identifier, hash only that identifier and set `principal_evidence.status` to

@@ -17,9 +17,9 @@ dataloader_import_mode: "REST"
 businessObject: ""
 source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "advisory"
-execution_mode: "advisory"
+execution_mode: "hybrid"
 owner_team: "CX subscriptions pillar team"
-version: "0.1.6"
+version: "0.1.7"
 inputs:
   - "business_requirement"
   - "algorithm_bo_xml"
@@ -34,7 +34,12 @@ outputs:
   - "validation_result"
   - "skill_run_record"
   - "token_usage_record"
+depends_on:
+  - "core.fusion-api.rest-api-client"
+  - "core.auth.fusion-oauth-authentication"
 uses_core:
+  - "core.fusion-api.rest-api-client"
+  - "core.auth.fusion-oauth-authentication"
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
   - "core.project-mgmt.project-state-manager"
@@ -82,8 +87,11 @@ applicability:
     - "All"
   fusion_releases:
     - "Current Oracle Fusion Cloud release"
-side_effects: []
-required_privileges: []
+side_effects:
+  - "Conditionally reads Products or coveredLevels describe metadata through the governed core REST client."
+  - "Persists sanitized source-resolution evidence in the selected project; does not mutate Fusion configuration."
+required_privileges:
+  - "Authenticated metadata read access to the selected Subscription Product describe resource in the configured environment; verify actual scope and privileges without inventing role names."
 ---
 
 # Manage Service Mappings for Subscriptions to Maintenance Cloud Setup Task Guidance
@@ -100,7 +108,21 @@ When a requested source value is not present in the current Service Mapping sour
 
 Handle only the Service Mapping portion of a request. When source resolution, mapping readiness, publication evidence, or prerequisite analysis is complete, return automatically to the primary Manage Algorithms workflow. Pass confirmed sources, selected aliases, target-field pairing, alternatives, assumptions, unresolved decisions, access prerequisites, and publication status.
 
+## Conditional Describe Execution
+
+Use current XML and current bound describe evidence first. Only a missing Products or covered-level attribute may select `MNTSM.DESCRIBE_SOURCE`; sufficient evidence takes the local path without a Fusion call. Follow the two-operation allowlist and the core execution, failure and evidence contract in [Reference Lookups](ora-resource/ora_reference_lookups.md#conditional-source-discovery). Algorithms delegates this step here and does not initiate metadata requests itself.
+
+Use [core.fusion-api.rest-api-client](../../../../../core/fusion-api/rest-api-client/SKILL.md), its standard Fusion REST instructions and [core authentication](../../../../../core/auth/fusion-oauth-authentication/SKILL.md). OAuth, HTTPS origin enforcement, redirects and private cache handling remain core-owned. No new transport, authentication helper or alternate service is introduced by this skill.
+
 Do not continue into algorithm drafting, existing `ActionExpression` merge decisions, algorithm artifact creation, or final algorithm validation inside this companion skill. Those decisions belong to the primary Manage Algorithms workflow after the companion handoff returns. If the caller asks how approved Groovy should be applied, return to the primary workflow rules: provide the Groovy draft for approval first, use Service Mapping aliases directly as Groovy values, append to existing executable Groovy, and ignore or remove blank, placeholder, sample, or comment-only content.
+
+## Preflight, Failure and Redaction
+
+Before a live describe, complete current XML and request preflight, verify project and environment identity, authenticated scope and metadata privileges, select one of the two permitted operations, and validate the canonical project evidence destination. Missing prerequisites stop that call. Local evidence analysis remains available without a live request.
+
+Delegate authentication and its single cache-managed GET 401/403 refresh to core; do not retry transport failures or change environments after failure. A 60-second describe timeout stops the call. Classify input, identity, auth/privilege, transport/environment, Fusion API, timeout and artifact-persistence failures, preserve partial evidence, and return `needs_describe` or `needs_decision` with the recommended next action. Do not infer missing roles or missing attributes from an unsuccessful request.
+
+Persist sanitized metadata provenance and diagnostics through the project services. Redact credentials, authorization headers, tokens, token-cache contents, OAuth output, credential-bearing URLs and sensitive response values. No live import, mutation, publication or scheduled-process operation is permitted. The detailed [core execution and evidence contract](ora-resource/ora_reference_lookups.md#core-execution-and-evidence-contract) governs requests, failure handling and evidence retention.
 
 ## Setup Task Skill Contract
 

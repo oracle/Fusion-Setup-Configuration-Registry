@@ -22,6 +22,7 @@
 
 | Situation | What Should Happen |
 |---|---|
+| Verified target release is below 11.13.26.10.0, or release verification is missing, invalid, or failed | Return LEC.DONE_BLOCKED. For a verified lower release, classify as input_validation and report status unavailable with detected and required versions. Unknown or invalid evidence returns status blocked with input_validation; classify retrieval failures under their actual auth/authz, transport/environment, Fusion API, or timeout failure class. Stop before task-specific reads, metadata, sample generation, export, validation, preparation, preview, approval, or import; no waiver or alternate route may bypass eligibility. |
 | Payroll statutory unit cannot be resolved | Stop and ask for a unique target owner |
 | FS_SCOPEINFOS is missing or malformed | Stop and ask for a redacted launch URL or extracted scope values |
 | Legal entity search text is empty or contains only `%` wildcards | Stop and ask for a meaningful name or identifier fragment; do not execute an unbounded availability search |
@@ -160,4 +161,4 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| LEC.DONE_BLOCKED | terminal | 7 | terminal | none | none | stop | Input, lookup, source-contract, or approval blocker |
+| LEC.DONE_BLOCKED | terminal | 9 | terminal | none | none | stop | Input, lookup, source-contract, or approval blocker |

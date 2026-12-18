@@ -6,6 +6,8 @@ import cap_read
 ROOT = "learningCatalogProfiles"
 FIELDS = ("learningCatalogProfileNumber", "name", "description", "visibility", "status",
           "isSystemDefault", "processingStatus")
+# Inspection metadata only: do not broaden business readback or writable fields.
+CREATE_SERVER_FIELDS = ("learningCatalogProfileId", "createdByPersonId", "creationDate", "lastModifiedDate", "setId")
 TRANSPORT_LIMITATION = "User accepted existing shared loader transport; upload/initiation configured-host redirect protection is not established"
 REQUIREMENTS = {
     "create": ["Deployed generated-number, omitted status/date and contributor-free semantics",
@@ -33,14 +35,14 @@ def describe_facts(payload):
     cap_read.validate_listing_metadata(root, ("learningCatalogProfileNumber",), ("name",))
     attributes = root["attributes"]
     facts = {}
-    for name in FIELDS:
+    for name in FIELDS + CREATE_SERVER_FIELDS:
         selected = [a for a in attributes if isinstance(a, dict) and a.get("name") == name]
         if len(selected) != 1:
             facts[name] = {"present": False}
             continue
         attribute = selected[0]
         facts[name] = {"present": True}
-        for key in ("type", "updatable", "allowChanges", "mandatory", "inputRequired", "maxLength"):
+        for key in ("type", "updatable", "allowChanges", "mandatory", "inputRequired", "maxLength", "precision"):
             value = attribute.get(key)
             if type(value) in (str, int, bool) and (not isinstance(value, str) or len(value) <= 80):
                 facts[name][key] = value
@@ -73,7 +75,7 @@ def assess(root_payload, registration):
     requirements = {key: list(value) for key, value in REQUIREMENTS.items()}
     if "POST" not in root["advertised_methods"]["collection"]:
         requirements["create"].insert(0, "Collection POST is not advertised by current describe")
-    for field in ("learningCatalogProfileNumber", "status"):
+    for field in ("learningCatalogProfileNumber", "status", "isSystemDefault") + CREATE_SERVER_FIELDS:
         attribute = root["attributes"][field]
         if attribute.get("inputRequired") is True or attribute.get("mandatory") is True:
             requirements["create"].append(field + ": required-input marker needs reconciliation before omission; not a request to invent a value")

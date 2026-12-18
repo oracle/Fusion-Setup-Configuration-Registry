@@ -6,6 +6,22 @@ Business behavior is never defaulted merely because a value is common in the cur
 
 ## Default rules
 
+For remittance-account creation, inspect authoritative target bank defaults
+before asking for accounts. Only validated defaults explicitly included in the
+reviewed design may be used; the adapter never fills missing roles from a
+neighboring assignment and FSM import must not be assumed to apply UI defaults.
+Require Cash, On Account, Unapplied, and Unidentified, then resolve remaining
+applicable roles through the accounting evidence contract in the lookup resource.
+
+For account-free create requests the executable resolver takes `--bank-export`.
+It binds a fresh completed bank export and its UTC observation to the current
+task environment/release, selects the exact bank/BU/primary-ledger defaults,
+and validates those values through the target GL resolver. Missing or invalid
+roles form one consolidated follow-up; valid defaults are not requested again.
+Retain the original account-free design separately from the resolved design.
+Explicit blanks and supplied values take precedence; updates never receive
+create defaults. Optional roles with reviewed non-applicability stay unset.
+
 | Rule | Applies When | Default | Rationale | Override |
 |---|---|---|---|---|
 | Operation | The prompt explicitly says create, add, update, end-date, or verify | Normalize the explicit verb only | A name collision does not authorize changing an existing setup. | A new explicit customer instruction. |

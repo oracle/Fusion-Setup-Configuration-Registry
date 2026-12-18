@@ -15,11 +15,16 @@ import re
 import sys
 from urllib.parse import urlencode, urlparse, urlunparse, parse_qsl
 
+from repository_module import load_repo_module
+
 from hdl_dat_validator import HdlDatValidationError, require_reference, validate_source_owner
 from library_goal_hdl_search_adapter import replay_pages, normalize_page
 from library_goal_hdl_fields import load_crosswalk, resolve_rows
 from library_goal_search_contract import build_search_payload
 from duplicate_identity import assess_duplicates, validate_incoming
+from library_goal_references import ReferenceReader, resolve_rows as resolve_reference_rows, validate_resolution, digest as reference_digest
+from goal_assignment_references import apply_assignment_scopes
+from goal_management_operation_contracts import provider_schema_evidence
 
 ROOT = Path(__file__).resolve().parents[5]
 CATALOG_DIR = Path(__file__).resolve().parents[1] / "hdl-mappings"
@@ -120,6 +125,13 @@ def resolve_context(request, evidence, *, catalog=None, policy=None):
         raise HdlDatValidationError("BUSINESS_ROWS_REQUIRED: provide canonical Library Goal rows.")
     if request.get("operation", "create") != "create":
         raise HdlDatValidationError("CREATE_RESOLVER_ONLY: updates retain the existing fresh-row preflight contract.")
+    resolution = evidence.get("referenceResolution")
+    if resolution is not None:
+        if resolution.get("originalInputDigest", resolution.get("inputDigest")) != reference_digest(rows):
+            raise HdlDatValidationError("REFERENCE_INPUT_CHANGED: rerun live reference resolution.")
+        validate_resolution(resolution, rows=resolution["rows"], environment=request["environment"],
+                            run_id=evidence.get("referenceRunId"), variant=PROFILES[request["profile"]])
+        rows = deepcopy(resolution["rows"])
     now = datetime.now(timezone.utc).isoformat()
     context = {"environment": request["environment"], "generatedAt": now,
                "verifiedAt": evidence.get("verifiedAt"), "evidenceSources": {"read": evidence}}
@@ -134,6 +146,28 @@ def resolve_context(request, evidence, *, catalog=None, policy=None):
     attrs = {a["AttributeName"]: a for a in attrs}
     template = set(evidence["templateAttributes"])
     rows, additional_fields = resolve_rows(rows, catalog, attrs, template)
+    # REST defaults do not describe native HDL. Omission requires a staged
+    # native finalization plan backed by the same full-template read.
+    finalization = None
+    for row in rows:
+        if "GoalExternalId" in row and (not isinstance(row["GoalExternalId"], str) or not row["GoalExternalId"].strip()):
+            raise HdlDatValidationError("HDL_EXTERNAL_ID_REQUIRED: supplied GoalExternalId must be nonblank.")
+    if any("GoalExternalId" not in row for row in rows):
+        from library_goal_native_identity import prepare
+        try:
+            for field in ("ContentItemId", "ContextName", "ItemText12"):
+                if field not in attrs or field not in template:
+                    raise ValueError("Native identity-update field missing from full template")
+            contract = evidence.get("nativeIdentityUpdate", {})
+            if (attrs["ContentItemId"].get("IntKeySupported") != "Yes"
+                    or "updating existing" not in attrs["ContentItemId"].get("Description", "").lower()
+                    or contract.get("maxLength") != int(attrs["ItemText12"].get("DataLength", 0))):
+                raise ValueError("Native identity update key/length evidence missing")
+            finalization = prepare(request["environment"], PROFILES[request["profile"]], rows, contract)
+        except (ValueError, TypeError) as exc:
+            raise HdlDatValidationError(
+                "HDL_EXTERNAL_ID_REQUIRED: omitted ID requires a verified native identity-finalization contract. " + str(exc)
+            ) from exc
     needed = {"Name", "ContextName", "DateFrom", "SourceSystemOwner", "SourceSystemId"}
     fields = deepcopy(catalog["fields"])
     fields.update(additional_fields)
@@ -301,6 +335,8 @@ def resolve_context(request, evidence, *, catalog=None, policy=None):
                 ref = f"scope:{index}:{semantic}"
                 context["evidenceSources"][ref] = proof
                 require_reference(context, ref)
+                if str(proof.get("values", {}).get(semantic, "")) != str(value):
+                    raise HdlDatValidationError(f"REFERENCE_VALUE_MISMATCH: lookup evidence differs from {semantic}.")
                 scope[semantic] = {"value": value, "evidenceRef": ref}
             if spec["type"] == "date":
                 value = _date_value(value, semantic)
@@ -325,6 +361,15 @@ def resolve_context(request, evidence, *, catalog=None, policy=None):
         context["derivedValues"][location] = values
         if scope:
             context["resolvedSemanticValues"][location] = scope
+    if finalization is not None:
+        context["identityFinalization"] = finalization
+    if resolution is not None:
+        from library_goal_reference_handoff import map_rows
+        capture_mapping = {**mapping, **{name: name for name in ("SourceSystemOwner", "SourceSystemId", "DateFrom", "ContextName")}}
+        canonical = deepcopy(resolution["rows"])
+        context["referenceCapture"] = {"provider": "native_hdl", "resolution": deepcopy(resolution),
+            "canonicalRows": canonical, "mappings": capture_mapping,
+            "capturedRows": map_rows(canonical, provider="native_hdl", mappings=capture_mapping)}
     return context
 
 
@@ -337,7 +382,7 @@ def _date_value(value, semantic):
         raise HdlDatValidationError(f"DATE_INVALID: {semantic} requires a valid YYYY-MM-DD date.") from exc
 
 
-def read_live_evidence(request, control):
+def read_live_evidence(request, control, *, field_contracts=None):
     """Declared read adapter; call only after the owning workflow permits this HDL task."""
     guard_route(request)
     task = control.get("execution_control", {}).get("task", {})
@@ -370,14 +415,38 @@ def read_live_evidence(request, control):
             if semantic in {"StartDate", "TargetCompletionDate", "DateFrom"}:
                 _date_value(value, semantic)
     sys.path.insert(0, str(ROOT / "core/data-loader/scripts"))
-    import data_loader_metadata as core
+    core = load_repo_module("core/data-loader/scripts/data_loader_metadata.py")
     config = core.read_config(open_browser=False)
     if config["environment"] != request["environment"]:
         raise HdlDatValidationError("ENVIRONMENT_MISMATCH: request differs from Core configuration.")
+    run_id = control.get("run_id")
+    if not isinstance(run_id, str) or not run_id.strip():
+        raise HdlDatValidationError("REFERENCE_RUN_BINDING_REQUIRED: use the active Run Book and plan identity.")
     started = datetime.now(timezone.utc).isoformat()
+    def get(path):
+        return core.get_json(config["host"] + path, config["auth"], stage="library-goal-reference-read")
+    reader = ReferenceReader(get, environment=config["environment"], run_id=run_id,
+                             field_contracts=field_contracts)
     schema = core.load_business_object_schema("ContentItem", config, allow_aliases=False)
     template = set(schema.sections_by_discriminator["ContentItem"].attribute_names)
     attributes = {a["AttributeName"]: a for a in schema.attributes["ContentItem"]}
+    original_rows = deepcopy(rows)
+    from library_goal_references import ALIASES
+    normalized_input = []
+    for row in rows:
+        mapped = {}
+        for name, value in row.items():
+            semantic = ALIASES.get(name, name)
+            if semantic in mapped:
+                raise HdlDatValidationError("REFERENCE_DUPLICATE_SELECTOR: " + semantic)
+            mapped[semantic] = value
+        normalized_input.append(mapped)
+    rows, _ = resolve_rows(normalized_input, catalog, attributes, template)
+    reference_input = apply_assignment_scopes(rows, request.get("assignmentScopes", {}), reader)
+    references = resolve_reference_rows(reference_input, reader=reader, variant=PROFILES[request["profile"]])
+    references["originalInputDigest"] = reference_digest(original_rows)
+    references["assignmentSelections"] = deepcopy(request.get("assignmentScopes", {}))
+    rows = references["rows"]
     normalized_rows, _ = resolve_rows(rows, catalog, attributes, template)
     for row in normalized_rows:
         if not isinstance(row.get("GoalName"), str) or not row["GoalName"].strip():
@@ -460,7 +529,21 @@ def read_live_evidence(request, control):
                 raise HdlDatValidationError("SEARCH_HYDRATION_INVALID: search candidate disappeared; refresh evidence.")
             pages = hydrated
         searches[row["GoalName"]] = pages
+    identity_update = {"businessObject": "ContentItem", "objectType": schema.object_type,
+                       "providerSchemaEvidence": [provider_schema_evidence(schema)],
+                       "key": "ContentItemId", "externalIdField": "ItemText12",
+                       "updateSupported": "update" in schema.components["ContentItem"].get("SupportedActions", []),
+                       "maxLength": int(attributes.get("ItemText12", {}).get("DataLength") or 0)}
+    resolved_references = {}
+    for index, row in enumerate(rows):
+        resolved_references[row["GoalName"]] = {
+            location.split(".", 1)[1]: proof for location, proof in references["evidence"].items()
+            if location.startswith(str(index) + ".") and "." not in location.split(".", 1)[1]
+        }
     return {"environment": config["environment"], "verifiedAt": started,
+            "referenceResolution": references, "referenceRunId": run_id,
+            "resolvedReferences": resolved_references,
+            "nativeIdentityUpdate": identity_update,
             "source": "Core Data Loader full UCM template, component attributes, owner lookup and goal search",
             "schemaSource": schema.schema_source,
             "templateAttributes": list(schema.sections_by_discriminator["ContentItem"].attribute_names),

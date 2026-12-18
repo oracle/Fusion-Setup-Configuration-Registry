@@ -79,6 +79,7 @@ required_setup_tasks:
   - "PAY_MANAGE_CONSOLIDATION_SETS"
   - "PAY_MANAGE_PAYROLL_DEFINITIONS"
   - "PAY_MANAGE_TIME_DEFINITIONS"
+  - "ORA_PAYROLL_RUN_TYPES"
 applicability:
   industries:
     - "All"
@@ -111,6 +112,7 @@ Use this functional-area skill after Payroll scope is confirmed and the project 
 1. [Consolidation Groups](consolidation-groups/SKILL.md) (`PAY_MANAGE_CONSOLIDATION_SETS`)
 2. [Payroll Definitions](payroll-definitions/SKILL.md) (`PAY_MANAGE_PAYROLL_DEFINITIONS`)
 3. [Time Definitions](time-definitions/SKILL.md) (`PAY_MANAGE_TIME_DEFINITIONS`)
+4. [Run Types](run-types/SKILL.md) (`ORA_PAYROLL_RUN_TYPES`)
 
 ## Inputs
 

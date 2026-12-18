@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "collections-task-standard-lookups-business-request-v1",
+  "taskCode": "IEX_MANAGE_COLLECTIONS_TASK_STANDARD_LOOKUPS",
+  "route": "core.fusion-api.apps-common.lookups",
+  "helper": "offline-consistency-only",
+  "identity": [
+    "lookupType",
+    "viewApplicationId",
+    "lookupCode",
+    "setCode"
+  ],
+  "operations": [
+    "create",
+    "update"
+  ],
+  "createRequiredValues": [
+    "Meaning",
+    "EnabledFlag"
+  ],
+  "writableFields": {
+    "Meaning": {
+      "maxLength": 80
+    },
+    "Description": {
+      "maxLength": 240
+    },
+    "Tag": {
+      "maxLength": 150
+    },
+    "EnabledFlag": {
+      "values": [
+        "Y",
+        "N"
+      ]
+    },
+    "DisplaySequence": {
+      "type": "integer",
+      "precision": 18
+    },
+    "StartDateActive": {
+      "format": "yyyy-mm-dd"
+    },
+    "EndDateActive": {
+      "format": "yyyy-mm-dd"
+    }
+  },
+  "noInferredDefaults": true,
+  "omittedUpdates": "preserve",
+  "unsupported": [
+    "delete",
+    "upsert",
+    "rename",
+    "type-definition-write",
+    "translation-write",
+    "DFF-write",
+    "explicit-clear"
+  ],
+  "volumeMaximum": null,
+  "transactionalRollbackProven": false,
+  "observationIsAuthorization": false,
+  "requiredWorkflowChecks": [
+    "exact-environment-and-actor",
+    "current-consumer-and-task-scope",
+    "effective-privileges",
+    "customization-and-protection",
+    "complete-fresh-baseline-and-reference-set",
+    "business-design-confirmation",
+    "exact-execution-approval",
+    "fresh-readback",
+    "approved-cleanup"
+  ],
+  "lookupCodeDffAccessor": "lookupsDFF",
+  "explicitImportRoute": "core.data-loader",
+  "fsmDescriptor": "e2e-adapter.json"
+}

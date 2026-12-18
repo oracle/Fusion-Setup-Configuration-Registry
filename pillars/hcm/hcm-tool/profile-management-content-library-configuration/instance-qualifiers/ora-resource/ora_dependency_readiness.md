@@ -1,5 +1,8 @@
 # Instance Qualifiers Dependency Readiness
 
+> For FSM imports, [existing-record policy](../../../profile-types-and-content-section-configuration/references/fsm-existing-record-policy.md) governs duplicate-only checks and reporting: no duplicate-check exports, REST failures are advisory, and users may continue with existing records or optionally remove them. Older duplicate-only blocking rules in this resource are superseded; required payload/provider checks and non-FSM contracts still apply.
+
+
 ## Required Dependency Order
 
 | Sequence | Dependency | What Must Happen |
@@ -33,11 +36,8 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| IQ.CHECK_DEPENDENCIES | decision | 2 | resolve_dependency | ready->IQ.CHECK_EXACT_EXISTING;proposal_only->IQ.ENFORCE_DESIGN;field_contract_unavailable->IQ.RETURN_BLOCKED;standalone_provider_unavailable->IQ.RETURN_BLOCKED;evidence_unavailable->IQ.RETURN_BLOCKED;mutation_requested->IQ.RETURN_UNSUPPORTED;blocked->IQ.RETURN_BLOCKED | IQ.CAPTURE_CONFIGURATION | stop | A supplied-configuration Instance Qualifiers proposal or exact review is being resolved |
+| IQ.CHECK_DEPENDENCIES | decision | 3 | resolve_dependency | ready->IQ.CHECK_EXACT_EXISTING;proposal_only->IQ.ENFORCE_DESIGN;field_contract_unavailable->IQ.RETURN_BLOCKED;standalone_provider_unavailable->IQ.RETURN_BLOCKED;evidence_unavailable->IQ.RETURN_BLOCKED;mutation_requested->IQ.RETURN_UNSUPPORTED;blocked->IQ.RETURN_BLOCKED | IQ.CAPTURE_CONFIGURATION | stop | A supplied-configuration Instance Qualifiers proposal or exact review is being resolved |
 
 ## Sources
 
-- [GROW-8154 FDD v3 AC1-AC7](https://confluence.oraclecorp.com/confluence/pages/viewpage.action?pageId=21882990113)
-
-- [HCM Tool FSCR taxonomy](https://fabuddy-apps.oraclecorp.com/hcm-product-setup-tree/hcm-tool-fscr-taxonomy/)
-- [GROW-8154](https://jira.oraclecorp.com/jira/browse/GROW-8154)
+- [Supplied configuration contract](../../business-intent-contract.md)

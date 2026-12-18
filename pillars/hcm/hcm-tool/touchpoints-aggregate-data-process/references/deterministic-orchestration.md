@@ -2,6 +2,11 @@
 
 ## Authority and scope
 
+[Common Touchpoints enablement](touchpoints-enablement.md) gates every setup/new
+execution in both modes, before Feedback, Pulse Survey and their actual owner
+prerequisites. It never grants write approval. Pure reads and direct enable/disable
+administration follow the documented exceptions.
+
 When Feedback is selected, [automatic Feedback profile prerequisites](feedback-profile-prerequisites.md)
 governs mandatory discovery, provider readback and parent-to-template handover.
 Do not rely on externally supplied dependent-task rows to introduce this baseline.
@@ -17,6 +22,11 @@ explicit decision. Different ordering of the same selected keys is not an amendm
 The ordered output of `touchpoints_runbook.py` is the authority for presentation,
 provisioning and owner execution. Catalog identity and Run Book display labels
 are separate fields on the same task. Do not maintain a second handwritten plan.
+
+When surveys are selected, [Pulse Survey dependency handover](pulse-survey-handoff.md)
+governs high-level intake, optional delegated values, automatic questionnaire
+creation prerequisites, setup-only evidence and documentation-link fallback.
+It applies identically in full and selected-task modes.
 
 ## Prerequisites and order
 
@@ -58,7 +68,8 @@ project Run Book creation plan before the existing core creation step; identitie
 remain canonical. Other `manual_tracking_tasks` use authorized core add-task
 operations after creation. All rows belong to the same Run Book.
 
-The adapter performs no external operation. For a selected scope containing
+The adapter performs no external operation. Survey-only creation now uses the Pulse Survey catalog task without an unrelated
+ESS seed. For a selected scope containing
 only uncatalogued manual activities, core's current initial-creation contract
 requires a catalog-backed task. Report that core capability gap as a technical
 limitation. Do not expand scope, fabricate an action code, or ask the customer
@@ -105,7 +116,8 @@ The controller reports these states distinctly:
 | awaiting_write_approval | Show the completed exact owner preview and ask once |
 | awaiting_dependencies | Continue independent work |
 | technical_failure | Resolve declared technical evidence or report the owner limitation |
-| unsupported_route | Report the unsupported operation; no invented fallback |
+| unsupported_route | Report the unsupported operation; Pulse Survey failures also expose the declared documentation-link fallback |
+| awaiting_manual_completion | Explain remaining survey settings/assignment or failed-handover guidance; never mark setup-only success as rollout completion |
 | completed / not_applicable | Reuse valid outcome evidence |
 
 Issue kinds business_input and write_approval permit a user question. Governance

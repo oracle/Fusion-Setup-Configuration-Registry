@@ -22,7 +22,6 @@ depends_on:
   - "shared.project-intake.scope-definition"
   - "shared.implementation-planning.offering-task-map-builder"
 uses_core:
-  - "core.fusion-dev.pillar-skill-gen"
   - "core.project-mgmt.project-state-manager"
 persists_project_state: true
 token_usage_tracking:
@@ -110,7 +109,19 @@ Tasks with no documented dependent-field rule receive no invented constraint.
 
 ## Routing Responsibility
 
-Use `core.fusion-dev.pillar-skill-gen` to create functional-area child skills registered under this offering in the effective catalog.
+Use the existing functional-area child skills registered under this offering
+in the effective catalog. Resolve selected setup tasks through the declared
+offering-task-map-builder workflow. If a catalog-backed child skill is missing,
+report the gap to the pillar owner; do not generate skills during implementation.
+
+## Task Guidance References
+
+For template, document-type, process-flow, role and section design, use the
+[task product references](performance-product-guidance.md) only when
+their scenario applies. PMDOC recommendations remain in their owning task's
+design-enforcement resource; the source index does not add execution authority.
+Use [conditional dependency planning](performance-guidance-dependencies.md)
+to distinguish selected owner-task sequencing from actual-reference readiness.
 
 ## CSV Setup-Data Import Guidance
 

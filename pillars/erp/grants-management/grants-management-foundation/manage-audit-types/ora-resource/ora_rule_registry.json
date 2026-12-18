@@ -1,0 +1,330 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_GMS_MANAGE_AUDIT_TYPES",
+      "task_name": "Manage Audit Types",
+      "start_node": "GMS.AUDIT_TYPES.INPUT",
+      "nodes": [
+        {
+          "id": "GMS.AUDIT_TYPES.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "GMS.AUDIT_TYPES.DEFAULTS",
+            "invalid": "GMS.AUDIT_TYPES.BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate the selected operation, record shape and field values",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS.AUDIT_TYPES.DEFAULTS",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "GMS.AUDIT_TYPES.ROUTE",
+            "issues": "GMS.AUDIT_TYPES.BLOCKED"
+          },
+          "prerequisites": [
+            "GMS.AUDIT_TYPES.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Select approved defaults for use only after absence is verified. Preserve supplied standard and DFF values",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 20
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS.AUDIT_TYPES.ROUTE",
+          "node_type": "decision",
+          "sequence": 25,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "selected": "GMS.AUDIT_TYPES.PARENT",
+            "issues": "GMS.AUDIT_TYPES.BLOCKED"
+          },
+          "prerequisites": [
+            "GMS.AUDIT_TYPES.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Select the applicable Standard Lookup and DFF phase under Apps Common Lookups",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 41
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS.AUDIT_TYPES.PARENT",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "GMS.AUDIT_TYPES.CODES",
+            "issues": "GMS.AUDIT_TYPES.BLOCKED"
+          },
+          "prerequisites": [
+            "GMS.AUDIT_TYPES.ROUTE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve the extant Standard Lookup using resolve_award_audit_type_lookup",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 48
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS.AUDIT_TYPES.CODES",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "GMS.AUDIT_TYPES.DFF",
+            "read_verified": "GMS.AUDIT_TYPES.READ_VERIFIED",
+            "not_applicable": "GMS.AUDIT_TYPES.DFF",
+            "issues": "GMS.AUDIT_TYPES.BLOCKED"
+          },
+          "prerequisites": [
+            "GMS.AUDIT_TYPES.PARENT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Read code state through read_award_audit_codes. For a standalone code read verify the item through read_award_audit_code_item. Lookup type text updates use the parent only",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 49
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS.AUDIT_TYPES.DFF",
+          "node_type": "step",
+          "sequence": 42,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "GMS.AUDIT_TYPES.DEPENDENCIES",
+            "not_applicable": "GMS.AUDIT_TYPES.DEPENDENCIES",
+            "issues": "GMS.AUDIT_TYPES.BLOCKED"
+          },
+          "prerequisites": [
+            "GMS.AUDIT_TYPES.CODES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve applicable field and context evidence through read_award_audit_dff_metadata for any absent code or explicit DFF intent",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 50
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS.AUDIT_TYPES.READ_VERIFIED",
+          "node_type": "terminal",
+          "sequence": 45,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "GMS.AUDIT_TYPES.CODES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return ITEM_READ_VERIFIED and the saved base fields from the independently verified item GET",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS.AUDIT_TYPES.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "GMS.AUDIT_TYPES.DESIGN",
+            "missing": "GMS.AUDIT_TYPES.BLOCKED"
+          },
+          "prerequisites": [
+            "GMS.AUDIT_TYPES.DFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Check that applicable resolver results and the active Grants workflow are established",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 31
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS.AUDIT_TYPES.DESIGN",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "allowed": "GMS.AUDIT_TYPES.PREVIEW",
+            "already_configured": "GMS.AUDIT_TYPES.NO_CHANGE",
+            "issues": "GMS.AUDIT_TYPES.BLOCKED"
+          },
+          "prerequisites": [
+            "GMS.AUDIT_TYPES.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate scope and preservation. Classify exact matches and require the approved staged preview and base evidence before proposing DFF continuation",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 33
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS.AUDIT_TYPES.PREVIEW",
+          "node_type": "step",
+          "sequence": 70,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "GMS.AUDIT_TYPES.VALIDATED",
+            "issues": "GMS.AUDIT_TYPES.BLOCKED"
+          },
+          "prerequisites": [
+            "GMS.AUDIT_TYPES.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the proposal for the selected Apps Common Lookups workflow. The proposal grants no approval",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS.AUDIT_TYPES.VALIDATED",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "GMS.AUDIT_TYPES.PREVIEW"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Report VALIDATED_FOR_PREVIEW",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 41
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS.AUDIT_TYPES.NO_CHANGE",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "GMS.AUDIT_TYPES.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Report ALREADY_CONFIGURED with no writes",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 42
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS.AUDIT_TYPES.BLOCKED",
+          "node_type": "terminal",
+          "sequence": 100,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Report the blocker and a safe next action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 43
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,497 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "FA_MANAGE_DISTRIBUTION_SET",
+      "task_name": "Manage Asset Distribution Sets",
+      "start_node": "DS.VALIDATE_INPUT",
+      "nodes": [
+        {
+          "id": "DS.VALIDATE_INPUT",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "DS.RESOLVE_CONTEXT",
+            "missing": "DS.REQUEST_INPUT",
+            "invalid": "DS.HANDLE_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Apply Required Groups and Field Validation.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 42
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DS.REQUEST_INPUT",
+          "node_type": "step",
+          "sequence": 12,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "requested": "DS.INPUT_PENDING"
+          },
+          "prerequisites": [
+            "DS.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Request missing initial business inputs.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 43
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DS.RESOLVE_CONTEXT",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "DS.CHECK_BOOK",
+            "missing_input": "DS.REQUEST_CONTEXT",
+            "unverified": "DS.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "DS.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run resolve_ds_book, resolve_ds_ledger and resolve_ds_existing in that order.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 188
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DS.REQUEST_CONTEXT",
+          "node_type": "step",
+          "sequence": 25,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "requested": "DS.INPUT_PENDING"
+          },
+          "prerequisites": [
+            "DS.RESOLVE_CONTEXT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Request missing book/ledger selection identified by the context resolvers.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DS.CHECK_BOOK",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "DS.RESOLVE_LINES",
+            "blocked": "DS.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "DS.RESOLVE_CONTEXT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply book/ledger dependency rules and Book and Ledger Eligibility.",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 63
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DS.RESOLVE_LINES",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "DS.CHECK_LINES",
+            "missing_input": "DS.REQUEST_LINE_INPUT",
+            "unverified": "DS.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "DS.CHECK_BOOK"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run applicable account, location and explicit-person resolvers; reuse complete unchanged-batch evidence by exact context tuple.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 189
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DS.REQUEST_LINE_INPUT",
+          "node_type": "step",
+          "sequence": 45,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "requested": "DS.INPUT_PENDING"
+          },
+          "prerequisites": [
+            "DS.RESOLVE_LINES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Request missing mapped line or validation-date inputs identified by line resolvers.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 45
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DS.CHECK_LINES",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "DS.CLASSIFY_OPERATION",
+            "blocked": "DS.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "DS.RESOLVE_LINES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply Account Eligibility, Location Eligibility and conditional Employee Eligibility using completed resolver results.",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 64
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DS.CLASSIFY_OPERATION",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "change": "DS.APPLY_DEFAULTS",
+            "unchanged": "DS.MATCHED",
+            "comparison_complete": "DS.MATCHED",
+            "conflict": "DS.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "DS.CHECK_LINES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply Existing State and Operation Classification using complete header and owned-line evidence.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 190
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DS.APPLY_DEFAULTS",
+          "node_type": "step",
+          "sequence": 70,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "DS.ENFORCE_DESIGN",
+            "blocked": "DS.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "DS.CLASSIFY_OPERATION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply Standard Defaults, No Business-Value Defaults and Omitted-Value Handling.",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DS.ENFORCE_DESIGN",
+          "node_type": "decision",
+          "sequence": 80,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "DS.CHECK_ARTIFACT",
+            "blocked": "DS.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "DS.APPLY_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply Enforcement Order and Design Rules; return accepted design to parent before package creation.",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 29
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DS.CHECK_ARTIFACT",
+          "node_type": "decision",
+          "sequence": 90,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "DS.FINAL_READINESS",
+            "unavailable_or_invalid": "DS.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "DS.ENFORCE_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run resolve_ds_package on the parent-prepared native artifact under the parent design-approval workflow.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 191
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DS.FINAL_READINESS",
+          "node_type": "decision",
+          "sequence": 100,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "DS.HANDOFF",
+            "blocked": "DS.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "DS.CHECK_ARTIFACT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require all applicable dependencies and the unchanged approved scope/artifact to remain verified.",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 65
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DS.HANDOFF",
+          "node_type": "decision",
+          "sequence": 110,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "DS.READY",
+            "not_approved": "DS.APPROVAL_PENDING"
+          },
+          "prerequisites": [
+            "DS.FINAL_READINESS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return validation readiness and immutable artifact to the parent/Data Loader approval workflow; no direct writes.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DS.READY",
+          "node_type": "terminal",
+          "sequence": 810,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "DS.HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return validated_for_import; not completed execution.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DS.MATCHED",
+          "node_type": "terminal",
+          "sequence": 850,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "DS.CLASSIFY_OPERATION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the completed comparison or no-change result from operation classification.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DS.HANDLE_ISSUES",
+          "node_type": "step",
+          "sequence": 900,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "DS.BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Apply Error Situations and Result Disclosure; return shared failure handling to the parent.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 37
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DS.BLOCKED",
+          "node_type": "terminal",
+          "sequence": 920,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "DS.HANDLE_ISSUES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return precise findings and safe resume stage.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 38
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DS.APPROVAL_PENDING",
+          "node_type": "terminal",
+          "sequence": 930,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "DS.HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return pending parent/Data Loader approval without a mutation.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "DS.INPUT_PENDING",
+          "node_type": "terminal",
+          "sequence": 950,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return missing business inputs from the reached request node.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

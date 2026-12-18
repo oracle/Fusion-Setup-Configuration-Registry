@@ -1,5 +1,8 @@
 # Content Items Read-Only Catalog REST Execution
 
+> For FSM imports, [existing-record policy](../../../profile-types-and-content-section-configuration/references/fsm-existing-record-policy.md) governs duplicate-only checks and reporting: no duplicate-check exports, REST failures are advisory, and users may continue with existing records or optionally remove them. Older duplicate-only blocking rules in this resource are superseded; required payload/provider checks and non-FSM contracts still apply.
+
+
 ## Purpose
 
 Define the registered, GET-only evidence route used when an enhanced-profile
@@ -206,4 +209,3 @@ requires the Core Data Loader controlled-load receipt and duplicate-rerun lock.
 ## Sources
 
 - [Oracle Fusion Cloud HCM REST API - Talent Content Item Catalogs](https://docs.oracle.com/en/cloud/saas/human-resources/)
-- [GROW-8154](https://jira.oraclecorp.com/jira/browse/GROW-8154)

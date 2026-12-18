@@ -1,0 +1,432 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "BEN_MANAGE_BENEFIT_CARRIER",
+      "task_name": "Manage Benefit Carriers",
+      "start_node": "BEN_CARRIER.APPLY_DEFAULTS",
+      "nodes": [
+        {
+          "id": "BEN_CARRIER.APPLY_DEFAULTS",
+          "node_type": "step",
+          "sequence": 5,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "BEN_CARRIER.VALIDATE_INPUT",
+            "blocked": "BEN_CARRIER.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "For every Create row always set TransferUserName=DEFAULT, TransferHostName=DEFAULT and TransferType=SFTP before validation without prompting, replacing any supplied values; for other operations preserve supplied values without applying Create defaults",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 31
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_CARRIER.VALIDATE_INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "BEN_CARRIER.LOOKUP_EXISTING",
+            "invalid": "BEN_CARRIER.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "BEN_CARRIER.APPLY_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate normalized input after Create defaults, request scope and exact loader mapping; require a Name or carrier ID selector for Update/Delete and reject conflicting CarrierId/CarrierdId aliases; require metadata-driven preflight with the seven-field optional override; do not prompt for the three transfer inputs",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 57
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_CARRIER.LOOKUP_EXISTING",
+          "node_type": "decision",
+          "sequence": 15,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "matched": "BEN_CARRIER.LOOKUP_LOCATION",
+            "skipped": "BEN_CARRIER.LOOKUP_LOCATION",
+            "missing": "BEN_CARRIER.RETURN_ISSUES",
+            "ambiguous": "BEN_CARRIER.RETURN_ISSUES",
+            "failed": "BEN_CARRIER.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "BEN_CARRIER.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Use find_existing_benefit_carrier for Update/Delete with the supplied Name and/or carrier ID; both supplied keys must identify the same record; skip other operations; failed or forbidden existence checks block mutation",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 45
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_CARRIER.LOOKUP_LOCATION",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "matched": "BEN_CARRIER.LOOKUP_FORMULA",
+            "skipped": "BEN_CARRIER.LOOKUP_FORMULA",
+            "forbidden": "BEN_CARRIER.LOOKUP_FORMULA",
+            "invalid": "BEN_CARRIER.LOOKUP_FORMULA",
+            "failed": "BEN_CARRIER.LOOKUP_FORMULA"
+          },
+          "prerequisites": [
+            "BEN_CARRIER.LOOKUP_EXISTING"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Use resolve_carrier_location_name only when benefitPlanCarriers.LocationName is supplied; otherwise skip; retain 403 as unverified_forbidden and continue",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 46
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_CARRIER.LOOKUP_FORMULA",
+          "node_type": "decision",
+          "sequence": 21,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "matched": "BEN_CARRIER.LOOKUP_STATUS",
+            "skipped": "BEN_CARRIER.LOOKUP_STATUS",
+            "forbidden": "BEN_CARRIER.LOOKUP_STATUS",
+            "invalid": "BEN_CARRIER.LOOKUP_STATUS",
+            "failed": "BEN_CARRIER.LOOKUP_STATUS"
+          },
+          "prerequisites": [
+            "BEN_CARRIER.LOOKUP_LOCATION"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Use resolve_carrier_extract_custom_formula only when benefitPlanCarriers.ExtractCustomFormulaName is supplied; otherwise skip; retain 403 as unverified_forbidden and continue",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 47
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_CARRIER.LOOKUP_STATUS",
+          "node_type": "decision",
+          "sequence": 22,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "matched": "BEN_CARRIER.LOOKUP_PROCESSING_TYPE",
+            "skipped": "BEN_CARRIER.LOOKUP_PROCESSING_TYPE",
+            "forbidden": "BEN_CARRIER.LOOKUP_PROCESSING_TYPE",
+            "invalid": "BEN_CARRIER.LOOKUP_PROCESSING_TYPE",
+            "failed": "BEN_CARRIER.LOOKUP_PROCESSING_TYPE"
+          },
+          "prerequisites": [
+            "BEN_CARRIER.LOOKUP_FORMULA"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Use resolve_carrier_status_meaning only when benefitPlanCarriers.StatusMeaning is supplied; otherwise skip; retain 403 as unverified_forbidden and continue",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 48
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_CARRIER.LOOKUP_PROCESSING_TYPE",
+          "node_type": "decision",
+          "sequence": 23,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "matched": "BEN_CARRIER.LOOKUP_FREQUENCY",
+            "skipped": "BEN_CARRIER.LOOKUP_FREQUENCY",
+            "forbidden": "BEN_CARRIER.LOOKUP_FREQUENCY",
+            "invalid": "BEN_CARRIER.LOOKUP_FREQUENCY",
+            "failed": "BEN_CARRIER.LOOKUP_FREQUENCY"
+          },
+          "prerequisites": [
+            "BEN_CARRIER.LOOKUP_STATUS"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Use resolve_carrier_processing_type_meaning only when benefitPlanCarriers.ProcessingTypeMeaning is supplied; otherwise skip; retain 403 as unverified_forbidden and continue",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 49
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_CARRIER.LOOKUP_FREQUENCY",
+          "node_type": "decision",
+          "sequence": 24,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "matched": "BEN_CARRIER.LOOKUP_EXTRACT_TYPE",
+            "skipped": "BEN_CARRIER.LOOKUP_EXTRACT_TYPE",
+            "forbidden": "BEN_CARRIER.LOOKUP_EXTRACT_TYPE",
+            "invalid": "BEN_CARRIER.LOOKUP_EXTRACT_TYPE",
+            "failed": "BEN_CARRIER.LOOKUP_EXTRACT_TYPE"
+          },
+          "prerequisites": [
+            "BEN_CARRIER.LOOKUP_PROCESSING_TYPE"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Use resolve_carrier_frequency_meaning only when benefitPlanCarriers.FrequencyMeaning is supplied; otherwise skip; retain 403 as unverified_forbidden and continue",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 50
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_CARRIER.LOOKUP_EXTRACT_TYPE",
+          "node_type": "decision",
+          "sequence": 25,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "matched": "BEN_CARRIER.LOOKUP_TRANSFER_TYPE",
+            "skipped": "BEN_CARRIER.LOOKUP_TRANSFER_TYPE",
+            "forbidden": "BEN_CARRIER.LOOKUP_TRANSFER_TYPE",
+            "invalid": "BEN_CARRIER.LOOKUP_TRANSFER_TYPE",
+            "failed": "BEN_CARRIER.LOOKUP_TRANSFER_TYPE"
+          },
+          "prerequisites": [
+            "BEN_CARRIER.LOOKUP_FREQUENCY"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Use resolve_carrier_extract_type_meaning only when benefitPlanCarriers.ExtractTypeMeaning is supplied; otherwise skip; retain 403 as unverified_forbidden and continue",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 51
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_CARRIER.LOOKUP_TRANSFER_TYPE",
+          "node_type": "decision",
+          "sequence": 26,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "matched": "BEN_CARRIER.EVALUATE_REFERENCES",
+            "skipped": "BEN_CARRIER.EVALUATE_REFERENCES",
+            "forbidden": "BEN_CARRIER.EVALUATE_REFERENCES",
+            "invalid": "BEN_CARRIER.EVALUATE_REFERENCES",
+            "failed": "BEN_CARRIER.EVALUATE_REFERENCES"
+          },
+          "prerequisites": [
+            "BEN_CARRIER.LOOKUP_EXTRACT_TYPE"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Use resolve_carrier_transfer_type_meaning only when benefitPlanCarriers.TransferTypeMeaning is supplied; otherwise skip; retain 403 as unverified_forbidden and continue",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 52
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_CARRIER.EVALUATE_REFERENCES",
+          "node_type": "decision",
+          "sequence": 27,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "accepted": "BEN_CARRIER.CHECK_DEPENDENCIES",
+            "invalid": "BEN_CARRIER.RETURN_ISSUES",
+            "failed": "BEN_CARRIER.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "BEN_CARRIER.LOOKUP_TRANSFER_TYPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Aggregate every field result: matched, skipped and unverified_forbidden are accepted; recorded no-match input errors are invalid; other lookup failures fail with their actual failure class; forbidden alone never fails validation",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 58
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_CARRIER.CHECK_DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "BEN_CARRIER.ENFORCE_DESIGN",
+            "blocked": "BEN_CARRIER.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "BEN_CARRIER.EVALUATE_REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Reuse completed reference results without another request; omitted fields and unverified_forbidden are non-blocking; never create or modify related setup",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 33
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_CARRIER.ENFORCE_DESIGN",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "BEN_CARRIER.HANDOFF_GATE",
+            "blocked": "BEN_CARRIER.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "BEN_CARRIER.CHECK_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Enforce the no-prompt transfer policy and verify mandatory Create defaults before preview; do not conflate TransferType with TransferTypeMeaning",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 28
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_CARRIER.HANDOFF_GATE",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "accepted": "BEN_CARRIER.RETURN_READY",
+            "blocked": "BEN_CARRIER.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "BEN_CARRIER.ENFORCE_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require complete rule results and the declared core.data-loader handoff; this gate authorizes no mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 56
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_CARRIER.RETURN_READY",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "BEN_CARRIER.HANDOFF_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return validated task-rule results to the owning workflow; do not report a load completed",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 57
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_CARRIER.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return blocking issues with safe next action and no dependent side effect",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 58
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Learning Resources read-only access assessment v1",
+  "oneOf": [
+    {"$ref": "#/$defs/input"},
+    {"$ref": "#/$defs/evidence"}
+  ],
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "resourceType": {"enum": ["learningTrainingSuppliers", "learningClassrooms", "learningInstructors"]},
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "target", "executingUsername", "requiredPrivilegeCodes", "resourceType", "affectedRowIds"],
+      "properties": {
+        "schemaVersion": {"const": 1},
+        "target": {"$ref": "#/$defs/text"},
+        "executingUsername": {"$ref": "#/$defs/text"},
+        "requiredPrivilegeCodes": {"type": "array", "minItems": 2, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+        "resourceType": {"$ref": "#/$defs/resourceType"},
+        "affectedRowIds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}}
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "evidenceType", "target", "resourceType", "rowIds", "principal", "requiredPrivileges", "privilegeOutcome", "scopeOutcome", "personVisibility", "assignedRoleEvidence", "securityProfileScopeResults", "outcome", "diagnostics", "evidenceTimestamp", "nextAction"],
+      "properties": {
+        "schemaVersion": {"const": 1},
+        "evidenceType": {"const": "learning_resources_access_assessment"},
+        "target": {"$ref": "#/$defs/text"},
+        "resourceType": {"$ref": "#/$defs/resourceType"},
+        "rowIds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+        "principal": {"type": "object"},
+        "requiredPrivileges": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+        "privilegeOutcome": {"enum": ["satisfied", "missing", "unverified"]},
+        "scopeOutcome": {"enum": ["satisfied", "missing", "unverified"]},
+        "personVisibility": {"type": "array"},
+        "assignedRoleEvidence": {"type": "array"},
+        "securityProfileScopeResults": {"type": "array"},
+        "outcome": {"enum": ["satisfied", "blocked", "unverified"]},
+        "diagnostics": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+        "evidenceTimestamp": {"type": "string", "format": "date-time"},
+        "nextAction": {"$ref": "#/$defs/text"}
+      }
+    }
+  }
+}

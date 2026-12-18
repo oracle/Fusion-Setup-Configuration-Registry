@@ -37,6 +37,7 @@ depends_on:
   - "shared.validation.reference-data-validator"
   - "core.data-loader"
 uses_core:
+  - "core.runbook"
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
   - "core.project-mgmt.project-state-manager"
@@ -91,6 +92,7 @@ applicability:
   fusion_releases:
     - "Current Oracle Fusion Cloud release"
 side_effects:
+  - "Delegates approved status updates for verified routed variation rows to the Run Book skill."
   - "Writes task plans, validation/preview evidence, execution receipts and redacted diagnostics to the selected project workspace through core project services."
 required_privileges: []
 ---
@@ -100,6 +102,20 @@ required_privileges: []
 ## Purpose
 
 Provides task-specific setup planning, routing, export, import, and validation guidance for `Configure Project Accounting Business Function` under `Project Organizations`.
+
+## Run Book completion for routed variations
+
+Check the current request and task handoff for the originating variation before preparing the execution preview. A direct parent request follows the regular parent workflow and preview. A variation row already in a Run Book is eligible only if the current request and handoff include its catalog task code.
+
+- `PJF_ENABLE_OVERTIME_CALCULATION_ON_BU_IMPLEMENTATION_OPT`
+- `PJF_ENABLE_RETIREMENT_PROCESSING_BU_IMPLEMENTATION_OPT`
+- `PJF_UPDATE_PROJECT_BU_CROSS_CHARGE_IMPLEMENTATION_OPT`
+
+1. Keep the parent and each requested variation in the plan. Before presenting the parent execution for approval, use the selected Fusion profile and Run Book to resolve their assigned rows by catalog task code. Record the Run Book ID, the parent and variation `ParentWorkerJourneyId` and `WorkerJourneyTaskId` values, and the exact requested change for each variation in the project execution context. If a row is missing or ambiguous, report its unresolved tracking and leave it pending.
+2. Add the exact variation row and proposed **Completed at 100% after successful readback** update to the same preview as the parent execution. Present the setup and Run Book updates for approval together. An explicit end-to-end auto-approval for the current request covers the exact conditional Run Book updates disclosed in this preview. An approval scoped to import covers that import alone.
+3. After the approved parent execution reaches terminal success, independently verify the saved setup for each requested variation through this skill's supported readback. Resume this step from the saved execution context when verification happens in a later turn. Reread the recorded parent and variation rows in the same Run Book.
+4. When the parent is Completed and the exact approved variation is verified and still Not Started, call the [existing Run Book task update](../../../../../core/runbook/SKILL.md#update-the-current-task) with that variation's allocation and task IDs and the payload `{"status":"completed","taskPercentage":100}`. Skip a row already Completed. Leave rows with missing evidence, unexpected status, or a missing approval pending and explain the reason. For an uncertain write, read the row and follow the Run Book recovery procedure before any further action.
+5. Refresh the live Run Book after reconciliation and show its actual statuses. Keep the preview, readback, update result and final Run Book read with the execution evidence.
 
 ## REST Request Preflight
 
@@ -146,19 +162,12 @@ core receipts and may reuse one verified version response only for the same
 resolved tree and exact version in the same target/configuration date. A
 version name never supplies a technical tree code.
 
-For supplied hierarchy start organizations, execute the two dedicated
-projectOrganizationsLOV lookup nodes through core.fusion-api.rest-api-client
-using the configured target restBaseUrl and validated target effective date.
-Collect all pages, retain exact OrganizationName matches, and require one
-active effective OrganizationId. Validate PROJECTS for ProjStartOrgName and
-EXPENDITURES for ExpStartOrgName separately. Identical names may share one
-complete response; two role rows for the same ID are not ambiguity. Use
-scripts/validate_hierarchy_start_organizations.py to process trusted core
-receipts; it performs no HTTP, authentication, ZIP generation or mutation.
-Missing/ambiguous identities, missing roles, inactive/ineffective rows and
-failed/incomplete reads block ZIP generation. These checks prove organization
-identity and role, not membership in the selected hierarchy; retain the
-documented membership warning, approval and post-import verification gates.
+For each applicable hierarchy creation or change, require the start name and
+write it verbatim to `ProjStartOrgName` or `ExpStartOrgName` in
+`PJF_INSTALLATION.csv`. Apply the documented shared-details rule and preserve
+omitted hierarchy settings. Fusion FSM resolves the names during import using
+the selected tree and version. Show the requested names as pending Fusion
+resolution in the preview, including the applicable membership warning.
 
 ## Setup Task Metadata
 

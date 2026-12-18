@@ -104,7 +104,7 @@ Existing-environment cycle traversal, field maximum lengths, target-specific cha
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| TD.VALIDATE_INPUT | step | 10 | validate_input | valid->TD.BOOTSTRAP_CONTEXT;invalid->TD.ERROR_HANDLE;unsupported->TD.ERROR_HANDLE | none | stop | Every PayrollTimeDefinition parent or TimeDefinitionUsage child request |
+| TD.VALIDATE_INPUT | step | 10 | validate_input | valid->TD.BOOTSTRAP_CONTEXT;invalid->TD.ERROR_HANDLE;unsupported->TD.ERROR_HANDLE | TD.CHECK_RELEASE | stop | Every PayrollTimeDefinition parent or TimeDefinitionUsage child request |
 | TD.SELECT_OPERATION | decision | 50 | evaluate_result | create->TD.CREATE_DEPENDENCY_READY;delete->TD.DELETE_IMPACT_READY;assign_usage->TD.USAGE_ASSIGN_READY;remove_usage->TD.USAGE_REMOVE_READY;parent_update->TD.ERROR_HANDLE;invalid->TD.ERROR_HANDLE | TD.RESOLVE_IDENTITY | stop | Select parent create, parent delete, usage assignment, usage removal, or unsupported parent update after identity resolution |
 | TD.VALIDATE_CREATE_DAT | step | 120 | validate_input | valid->TD.CREATE_PREVIEW;invalid->TD.ERROR_HANDLE | TD.VALIDATE_CREATE_SCHEMA | stop | Validate exact parent-create DAT content, preserved values, and fingerprint |
 | TD.VALIDATE_DELETE_DAT | step | 125 | validate_input | valid->TD.DELETE_PREVIEW;invalid->TD.ERROR_HANDLE | TD.VALIDATE_DELETE_SCHEMA | stop | Validate complete parent deletion contains one parent DELETE with only its natural key and no child DELETE rows |

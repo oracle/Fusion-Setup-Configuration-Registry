@@ -14,7 +14,7 @@
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
-            "valid": "QNR.CHECK-DEPENDENCIES",
+            "valid": "QNR.RESOLVE-REFERENCES",
             "invalid": "QNR.HANDLE-ISSUE"
           },
           "prerequisites": [],
@@ -23,7 +23,34 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 84
+            "line": 114
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "QNR.RESOLVE-REFERENCES",
+          "node_type": "step",
+          "sequence": 15,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "QNR.CHECK-DEPENDENCIES",
+            "not_required": "QNR.CHECK-DEPENDENCIES",
+            "blocked": "QNR.HANDLE-ISSUE",
+            "failure": "QNR.HANDLE-ISSUE"
+          },
+          "prerequisites": [
+            "QNR.VALIDATE-INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve every applicable local or live questionnaire reference and bind its immutable evidence before dependency classification; when OwnerPersonNumber is absent but owner lookup details are supplied, discover exact public-worker candidates, require user selection if more than one remains, and then run the applicable exact row-bound owner resolver",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 181
           },
           "readiness": {
             "status": "ready",
@@ -42,14 +69,14 @@
             "blocked": "QNR.HANDLE-ISSUE"
           },
           "prerequisites": [
-            "QNR.VALIDATE-INPUT"
+            "QNR.RESOLVE-REFERENCES"
           ],
           "on_failure": "stop",
-          "applies_when": "Resolve required dependencies and stop for explicit approval when an eligible reference has only suggested exact catalog candidates",
+          "applies_when": "Resolve required dependencies; stop for explicit approval when an eligible reference has only suggested exact catalog candidates, and stop for exact user selection when owner discovery returns multiple people",
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 52
+            "line": 78
           },
           "readiness": {
             "status": "ready",
@@ -74,7 +101,7 @@
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 32
+            "line": 38
           },
           "readiness": {
             "status": "ready",
@@ -99,7 +126,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 63
+            "line": 105
           },
           "readiness": {
             "status": "ready",
@@ -117,11 +144,11 @@
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Any validation, lookup, dependency, defaulting, or design check fails or requires explicit reference-value approval before continuation",
+          "applies_when": "Any validation, lookup, dependency, defaulting, or design check fails, requires explicit reference-value approval, or requires exact user selection from multiple owner candidates before continuation",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 62
+            "line": 77
           },
           "readiness": {
             "status": "ready",
@@ -143,7 +170,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 63
+            "line": 78
           },
           "readiness": {
             "status": "ready",
@@ -165,7 +192,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 64
+            "line": 79
           },
           "readiness": {
             "status": "ready",

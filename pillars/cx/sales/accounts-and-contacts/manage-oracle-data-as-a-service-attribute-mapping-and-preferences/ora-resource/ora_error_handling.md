@@ -60,7 +60,6 @@ continuation.
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---:|---|---|---|---|---|
-| DAAS.APPROVAL | decision | 5 | execution_gate | approved->DAAS.READY;declined->DAAS.ISSUES | DAAS.ENFORCE_SELECTED_ROWS | stop | Exact Data Loader preview is ready for one import approval |
-| DAAS.READY | terminal | 6 | terminal | none | DAAS.APPROVAL | continue | Validation and Data Loader approval are complete |
-| DAAS.ERROR | step | 7 | error_handler | handled->DAAS.ISSUES | none | continue | Validation, dependency, lookup, enforcement, export, package, import, verification, or persistence fails |
-| DAAS.ISSUES | terminal | 8 | terminal | none | none | continue | Request has unresolved inputs, approval, execution, verification, or persistence issues |
+| DAAS.READY | terminal | 5 | terminal | none | DAAS.ENFORCE_SELECTED_ROWS | continue | Preflight validation is complete; Core may now create the preview and request approval |
+| DAAS.ERROR | step | 6 | error_handler | handled->DAAS.ISSUES | none | continue | Validation, dependency, lookup, enforcement, export, package, import, verification, or persistence fails |
+| DAAS.ISSUES | terminal | 7 | terminal | none | none | continue | Request has unresolved inputs, approval, execution, verification, or persistence issues |

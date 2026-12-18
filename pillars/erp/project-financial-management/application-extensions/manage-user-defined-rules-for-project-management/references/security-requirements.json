@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "taskCode": "ORA_PJF_MANAGE_USER_DEFINED_RULES",
+  "taskName": "Manage User-Defined Rules for Project Management",
+  "seededRole": {
+    "name": "Project Application Administrator",
+    "code": "ORA_PJF_PROJECTS_APPLICATION_ADMINISTRATOR_JOB"
+  },
+  "configurationPrivileges": [
+    {
+      "name": "Manage User-Defined Rules for Project Management",
+      "code": "PJF_MANAGE_USER_DEFINED_RULES_PRIV"
+    }
+  ],
+  "provenance": {
+    "matrix": "User-supplied workflow / job role / configuration privilege matrix, 2026-11-19",
+    "catalog": "knowledge/setup-task-catalog/effective/setupTasksAll.json",
+    "documentationRelease": "26D"
+  }
+}

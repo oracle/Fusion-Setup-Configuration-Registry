@@ -10,7 +10,7 @@ functional_area_code: "ORA_PJC_PROJ_COSTING_BASE_FA"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "ERP project financial management pillar team"
-version: "0.1.1"
+version: "0.1.4"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -85,6 +85,18 @@ required_setup_tasks:
   - "PJC_ALLOW_UPDATE_OF_ACCTS_PROJECT_DISTRIBUTIONS_PROFILE_OPT"
   - "PJC_PROJECT_ALLOCATION_METHOD_BASIS_AMOUNT_ZERO_PROFILE_OPT"
   - "PJC_DEF_EXPENDITURE_ITEM_DATE_FOR_SUPPLIER_CST_PROFILE_OPT"
+  - "ORA_PJC_MANAGE_ATTACHMENT_CATEGORIES"
+  - "PJF_UPDATE_PROJECT_BU_CROSS_CHARGE_IMPLEMENTATION_OPT"
+  - "PJF_CROSS_CHARGE_INDICATOR_ON_TRANSACTION_DOCUMENT_ENTRIES"
+  - "PJF_MANAGE_EXPENSES_SOURCE_DOCUMENTS"
+  - "PJF_MANAGE_INVENTORY_SOURCE_DOCUMENTS"
+  - "PJF_MANAGE_PAYABLES_SOURCE_DOCUMENTS"
+  - "PJF_MANAGE_RECEIVING_SOURCE_DOCUMENTS"
+  - "PJF_MANAGE_TRANSACTION_SOURCES_AND_DOCUMENTS"
+  - "PJC_PROJECT_STANDARD_COST_COLLECTION_DESC_FLEXFIELD_EXPENSES"
+  - "PJC_PROJECT_STANDARD_COST_COLLECTION_DESC_FLEXFIELD_FOR_INV"
+  - "PJC_PROJECT_STANDARD_COST_COLLECTION_DESC_FLEXFIELD_PAY"
+  - "PJC_PROJECT_STD_CST_COLLECTION_DESC_FLEXFIELD_PO"
 applicability:
   industries:
     - "All"
@@ -128,6 +140,18 @@ Use this functional-area skill after Project Financial Management scope is confi
 11. [Manage Project Costing Descriptive Flexfields](manage-project-costing-descriptive-flexfields/SKILL.md) (`PJC_MANAGE_PROJECT_COSTING_DESCRIPTIVE_FLEXFIELDS`)
 12. [Manage Project Costing Value Sets](manage-project-costing-value-sets/SKILL.md) (`ORA_PJC_MANAGE_VALUE_SETS`)
 13. [Manage Project Transaction Sources](manage-project-transaction-sources/SKILL.md) (`PJF_MANAGE_PREDEFINED_SOURCES_AND_DOCUMENTS`)
+14. [Manage Project Costing Attachment Categories](manage-project-costing-attachment-categories/SKILL.md) (`ORA_PJC_MANAGE_ATTACHMENT_CATEGORIES`)
+15. [Configure Project Accounting Business Function: Borrowed and Lent Options](configure-project-accounting-business-function-borrowed-and-lent-options/SKILL.md) (`PJF_UPDATE_PROJECT_BU_CROSS_CHARGE_IMPLEMENTATION_OPT`)
+16. [Manage Project Transaction Sources: Cross-Charge Indicator](manage-project-transaction-sources-cross-charge-indicator/SKILL.md) (`PJF_CROSS_CHARGE_INDICATOR_ON_TRANSACTION_DOCUMENT_ENTRIES`)
+17. [Manage Project Transaction Sources: Expenses Documents](manage-project-transaction-sources-expenses-documents/SKILL.md) (`PJF_MANAGE_EXPENSES_SOURCE_DOCUMENTS`)
+18. [Manage Project Transaction Sources: Inventory Documents](manage-project-transaction-sources-inventory-documents/SKILL.md) (`PJF_MANAGE_INVENTORY_SOURCE_DOCUMENTS`)
+19. [Manage Project Transaction Sources: Payables Documents](manage-project-transaction-sources-payables-documents/SKILL.md) (`PJF_MANAGE_PAYABLES_SOURCE_DOCUMENTS`)
+20. [Manage Project Transaction Sources: Receiving Documents](manage-project-transaction-sources-receiving-documents/SKILL.md) (`PJF_MANAGE_RECEIVING_SOURCE_DOCUMENTS`)
+21. [Manage Project Transaction Sources: Third-Party Sources and Documents](manage-project-transaction-sources-third-party-sources-and-documents/SKILL.md) (`PJF_MANAGE_TRANSACTION_SOURCES_AND_DOCUMENTS`)
+22. [Manage Project Standard Cost Collection Flexfield: Expenses](manage-project-standard-cost-collection-flexfield-expenses/SKILL.md) (`PJC_PROJECT_STANDARD_COST_COLLECTION_DESC_FLEXFIELD_EXPENSES`)
+23. [Manage Project Standard Cost Collection Flexfield: Inventory](manage-project-standard-cost-collection-flexfield-inventory/SKILL.md) (`PJC_PROJECT_STANDARD_COST_COLLECTION_DESC_FLEXFIELD_FOR_INV`)
+24. [Manage Project Standard Cost Collection Flexfield: Payables](manage-project-standard-cost-collection-flexfield-payables/SKILL.md) (`PJC_PROJECT_STANDARD_COST_COLLECTION_DESC_FLEXFIELD_PAY`)
+25. [Manage Project Standard Cost Collection Flexfield: Purchasing](manage-project-standard-cost-collection-flexfield-purchasing/SKILL.md) (`PJC_PROJECT_STD_CST_COLLECTION_DESC_FLEXFIELD_PO`)
 
 ## Inputs
 

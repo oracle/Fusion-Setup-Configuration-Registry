@@ -1,0 +1,229 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_PJB_MANAGE_VALUE_SETS",
+      "task_name": "Manage Project Billing Value Sets",
+      "start_node": "PJB.VS.INPUT",
+      "nodes": [
+        {
+          "id": "PJB.VS.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJB.VS.REFERENCES",
+            "issues": "PJB.VS.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every request; validate only inputs required by its selected action",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 78
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.VS.REFERENCES",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJB.VS.DEPENDENCIES",
+            "issues": "PJB.VS.ERROR"
+          },
+          "prerequisites": [
+            "PJB.VS.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate only applicable resolvers in the order below; export-only requests need no value-set lookup",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.VS.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "PJB.VS.DEFAULTS",
+            "issues": "PJB.VS.ERROR"
+          },
+          "prerequisites": [
+            "PJB.VS.REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate applicable prerequisites from the resolved evidence, without creating unrelated setup",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.VS.DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "PJB.VS.DESIGN",
+            "issues": "PJB.VS.ERROR"
+          },
+          "prerequisites": [
+            "PJB.VS.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only applicable preparation rules; do not rewrite supplied native packages or add defaults to read/export requests",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 65
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.VS.DESIGN",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJB.VS.HANDOFF",
+            "issues": "PJB.VS.ERROR"
+          },
+          "prerequisites": [
+            "PJB.VS.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every request; select the applicable route only after its PJB checks pass",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 60
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.VS.HANDOFF",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PJB.VS.DONE_VALIDATION",
+            "issues": "PJB.VS.ERROR"
+          },
+          "prerequisites": [
+            "PJB.VS.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Confirm request/artifact, applicable checks and selected core route; return findings without invoking a write",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 52
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.VS.DONE_VALIDATION",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJB.VS.HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return preparation/validation findings or verified no change; never report Fusion mutation success from this terminal",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 53
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.VS.ERROR",
+          "node_type": "step",
+          "sequence": 80,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "PJB.VS.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Any declared issue transition",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 54
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.VS.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return exact blockers, affected sets and safe next action without a mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 55
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

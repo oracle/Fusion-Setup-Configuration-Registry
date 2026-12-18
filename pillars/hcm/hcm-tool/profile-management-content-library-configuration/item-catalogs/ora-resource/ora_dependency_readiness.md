@@ -1,5 +1,8 @@
 # Item Catalogs Dependency Readiness
 
+> For FSM imports, [existing-record policy](../../../profile-types-and-content-section-configuration/references/fsm-existing-record-policy.md) governs duplicate-only checks and reporting: no duplicate-check exports, REST failures are advisory, and users may continue with existing records or optionally remove them. Older duplicate-only blocking rules in this resource are superseded; required payload/provider checks and non-FSM contracts still apply.
+
+
 ## Required Dependency Order
 
 | Sequence | Dependency | What Must Happen |
@@ -41,11 +44,8 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| IC.CHECK_DEPENDENCIES | decision | 2 | resolve_dependency | ready->IC.CHECK_EXACT_EXISTING;proposal_only->IC.ENFORCE_DESIGN;import_ready->IC.VALIDATE_FSM_IMPORT;rating_model_unresolved->IC.RETURN_BLOCKED;unsupported_child_rows->IC.RETURN_UNSUPPORTED;unsupported_mutation->IC.RETURN_UNSUPPORTED;blocked->IC.RETURN_BLOCKED | IC.CAPTURE_CONFIGURATION | stop | A supported Item Catalogs proposal, catalog-only create request, phase-one anchored Content Item request, or explicit controlled new-set request has been normalized |
+| IC.CHECK_DEPENDENCIES | decision | 3 | resolve_dependency | ready->IC.CHECK_EXACT_EXISTING;proposal_only->IC.ENFORCE_DESIGN;import_ready->IC.VALIDATE_FSM_IMPORT;rating_model_unresolved->IC.RETURN_BLOCKED;unsupported_child_rows->IC.RETURN_UNSUPPORTED;unsupported_mutation->IC.RETURN_UNSUPPORTED;blocked->IC.RETURN_BLOCKED | IC.CAPTURE_CONFIGURATION | stop | A supported Item Catalogs proposal, catalog-only create request, phase-one anchored Content Item request, or explicit controlled new-set request has been normalized |
 
 ## Sources
 
-- [GROW-8154 FDD v3, AC1–AC7](https://confluence.oraclecorp.com/confluence/pages/viewpage.action?pageId=21882990113)
-
-- [HCM Tool FSCR taxonomy](https://fabuddy-apps.oraclecorp.com/hcm-product-setup-tree/hcm-tool-fscr-taxonomy/)
-- [GROW-8154](https://jira.oraclecorp.com/jira/browse/GROW-8154)
+- [Supplied configuration contract](../../business-intent-contract.md)

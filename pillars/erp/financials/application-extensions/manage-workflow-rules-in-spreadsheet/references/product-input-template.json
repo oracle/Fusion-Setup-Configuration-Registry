@@ -1,0 +1,46 @@
+{
+  "packageVersion": "0.2.0",
+  "ownerTeam": "<product owner>",
+  "reviewer": "<business and SRC reviewers>",
+  "workflowName": "<exact workflow code>",
+  "templateVersion": "<selected per run; record actual template version>",
+  "templateSha256": "<selected per run; compute and bind actual workbook hash>",
+  "language": "<selected template language>",
+  "attributes": {
+    "<template fact alias>.<template attribute label>": {
+      "code": "<objectCode.attributeCode>",
+      "type": "<template data type>",
+      "policy_terms": [
+        "<business vocabulary>"
+      ],
+      "meaning": "<meaning, unit, currency, sign and scope>",
+      "value_representation": "<display meaning versus stored lookup code>",
+      "null_behavior": "<verified behavior or unresolved>",
+      "source": "<authoritative product reference and version>"
+    }
+  },
+  "relationships": [],
+  "routing_semantics": {
+    "creator_requester_submitter": "<distinctions and supported identity bindings>",
+    "sequence_and_completion": "<rejection propagation, FYI timing, voting and pending behavior>",
+    "unmatched_behavior": "<no-match, missing dependency and empty group behavior>"
+  },
+  "runtime_requirements": [
+    "<general prerequisite and verification guidance; derive concrete dependencies from each supplied policy>"
+  ],
+  "examples": [
+    {
+      "policy": "<synthetic policy reference>",
+      "expected_cases": "<positive, negative and boundary cases>"
+    }
+  ],
+  "replacement_contract": "<complete user-supplied rule configuration; omitted rules are not retained or merged>",
+  "notes": "Product knowledge intake aid. LLM authors SRC rules JSON directly. No source-format recipe, typed intermediate or deterministic policy converter is required. Examples are fictional and do not define defaults.",
+  "policy_interpretation": {
+    "input": "Any end-user format readable faithfully with available readers; no prescribed layout",
+    "method": "LLM interpretation using policy intent, workflow metadata and product references",
+    "attributes": "Any policy-relevant supported attribute with an unambiguous verified binding",
+    "output": "Complete SRC rules JSON in the selected template contract; evidence kept separately",
+    "unresolved": "Clarify missing, unreadable, ambiguous or unsupported requirements; do not invent or omit"
+  }
+}

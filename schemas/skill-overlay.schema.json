@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fdos.oracle.example/schemas/skill-overlay.schema.json",
+  "title": "FSCR Scope Overlay",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "extends",
+    "scope",
+    "composition"
+  ],
+  "properties": {
+    "kind": {
+      "const": "scope_overlay"
+    },
+    "extends": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "skill_id",
+        "path"
+      ],
+      "properties": {
+        "skill_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(\\.[a-z0-9-]+)+$"
+        },
+        "path": {
+          "const": "../SKILL.md"
+        }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9 _-]*[A-Za-z0-9_-])?$",
+          "maxLength": 100
+        }
+      }
+    },
+    "composition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "load_order",
+        "conflicts",
+        "retain_unmodified_base"
+      ],
+      "properties": {
+        "load_order": {
+          "const": "base_then_overlay"
+        },
+        "conflicts": {
+          "const": "overlay_wins"
+        },
+        "retain_unmodified_base": {
+          "const": true
+        }
+      }
+    }
+  }
+}

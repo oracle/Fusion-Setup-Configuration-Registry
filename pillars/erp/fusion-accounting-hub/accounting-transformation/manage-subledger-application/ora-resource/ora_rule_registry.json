@@ -1,0 +1,230 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "XLA_MANAGE_SUBLEDGER_APPLICATION",
+      "task_name": "Manage Subledger Application",
+      "start_node": "MSA.VALIDATE_INPUT",
+      "nodes": [
+        {
+          "id": "MSA.VALIDATE_INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "MSA.RESOLVE_REFERENCES",
+            "invalid": "MSA.HANDLE_ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Before any lookup or task execution",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 46
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSA.RESOLVE_REFERENCES",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "MSA.CHECK_DEPENDENCIES",
+            "blocked": "MSA.HANDLE_ERROR",
+            "failure": "MSA.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MSA.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve scoped identities; check event types application-wide for existing applications even with new descendant parents; retrieve matched-object or existing-parent detail only for required comparison/compatibility, complete mutation-capacity state and applicable advanced-feature prerequisite evidence",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 63
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSA.CHECK_DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "MSA.APPLY_DEFAULTS",
+            "blocked": "MSA.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MSA.RESOLVE_REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "After reference resolution",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 52
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSA.APPLY_DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "MSA.ENFORCE_DESIGN",
+            "blocked": "MSA.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MSA.CHECK_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "After dependencies are ready; apply creation defaults only to individually new objects, preserve omitted fields on existing objects and retain required current-state compatibility evidence",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 48
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSA.ENFORCE_DESIGN",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "MSA.EXECUTION_CONTRACT_GATE",
+            "blocked": "MSA.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MSA.APPLY_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Before task execution",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 113
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSA.EXECUTION_CONTRACT_GATE",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "MSA.READY_FOR_PREVIEW",
+            "blocked": "MSA.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MSA.ENFORCE_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "After applicable read-only task checks, archive-record validation, current mapping and task-context checks pass, before core's artifact-bound preview and approval; no mutation is authorized",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 65
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSA.HANDLE_ERROR",
+          "node_type": "step",
+          "sequence": 70,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "handled": "MSA.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Any validation, lookup, dependency, design, or execution-contract failure",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 66
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSA.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "A blocking issue was classified and disclosed",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 67
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSA.READY_FOR_PREVIEW",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "MSA.EXECUTION_CONTRACT_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Applicable task checks, archive-record validation, mappings and task context are ready; return ordered ruleResults to the verified core preflight for preview and approval, with no Fusion mutation authorized",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 68
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

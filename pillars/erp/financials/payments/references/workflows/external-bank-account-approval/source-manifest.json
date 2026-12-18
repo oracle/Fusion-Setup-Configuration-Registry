@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "workflowName": "FinPmtExtBankAccountApproval",
+  "pathBase": "workflow-directory",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "8f75c3955a73869fb787a6abd42dd182a3e25c3fd011052d2f5137852801fbc4",
+      "authority": "Repository-authored navigation and static identity inspection of the supplied workbook."
+    },
+    {
+      "path": "dependent-objects/src-enterprise-context.md",
+      "sha256": "39b2b4fba823389441202116d042a7e48491f1f50d33f15827ec8cce9b4e9357",
+      "authority": "User-supplied product metadata; target applicability and live execution require the selected workflow checks."
+    },
+    {
+      "path": "enablement.md",
+      "sha256": "c419405a1e3f1092ec14197b9435a2593553b5d2db21113a6135728f624c5584",
+      "authority": "User-supplied product metadata; target applicability and live execution require the selected workflow checks."
+    },
+    {
+      "path": "flexfields/dff/src-product-flexfields.md",
+      "sha256": "eb638eac56526831fba41eb73a4ec984e9068aee9ca7168e70c5909421165716",
+      "authority": "User-supplied product metadata; target applicability and live execution require the selected workflow checks."
+    },
+    {
+      "path": "flexfields/kff/src-enterprise-setup.md",
+      "sha256": "72bc93612cc5e0d1cfb3e7bb8694b70d8ec607fe9c60974b680d4bb7b1b162a8",
+      "authority": "User-supplied product metadata; target applicability and live execution require the selected workflow checks."
+    },
+    {
+      "path": "object-attribute-metadata/associations.md",
+      "sha256": "e6fcc45e6459f81b82616a95afc9455fb7a72f7e48971bc6cd73c60194946648",
+      "authority": "User-supplied product metadata; target applicability and live execution require the selected workflow checks."
+    },
+    {
+      "path": "object-attribute-metadata/attributes/src-external-bank-account-change.md",
+      "sha256": "ab72f0331c8bec1cb85ec89445b41b695cb25059319e31639cf868684bfb659a",
+      "authority": "User-supplied product metadata; target applicability and live execution require the selected workflow checks."
+    },
+    {
+      "path": "object-attribute-metadata/attributes/src-external-bank-account-owner.md",
+      "sha256": "4b722a55b5ca3b6e15988d9bc7c4a6bf7d967a1e617907be1040d68603a20d6a",
+      "authority": "User-supplied product metadata; target applicability and live execution require the selected workflow checks."
+    },
+    {
+      "path": "object-attribute-metadata/attributes/src-external-bank-account.md",
+      "sha256": "7f840812263af9460ec18d397cb3a70f1a2c50bcde270162bb1f90e318d0136f",
+      "authority": "User-supplied product metadata; target applicability and live execution require the selected workflow checks."
+    },
+    {
+      "path": "object-attribute-metadata/objects.md",
+      "sha256": "06988ba40818f60094a6555d1ecbc27a643dc0ef25225e5d3a6d2a4a78a43ed6",
+      "authority": "User-supplied product metadata; target applicability and live execution require the selected workflow checks."
+    },
+    {
+      "path": "policy-interpretation.md",
+      "sha256": "ec1fb02b219db701f63749262b2705bcac478bd72144824da36035f3090c652e",
+      "authority": "User-supplied product metadata; target applicability and live execution require the selected workflow checks."
+    },
+    {
+      "path": "seeded-templates/ExternalBankAccountApprovalRulesTemplate.xlsm",
+      "sha256": "c8634d8a734a1e26fb7d872945387b7d03bace760e9fcd3a2de3c16757f510ba",
+      "authority": "Bundled derivative with unresolved printer-driver data removed. Pre-cleanup workbook SHA-256 b17a4f497eb076c7624be333ef4132b97d5fe57c984380947ecab305fccd4975. User-supplied product metadata; target applicability and live execution require the selected workflow checks."
+    },
+    {
+      "path": "template-contract.md",
+      "sha256": "bba1e727783501283f729fe7643dd2b6ac8df1166023426d4ada92ed335b255a",
+      "authority": "Repository-authored navigation and static identity inspection of the supplied workbook."
+    },
+    {
+      "path": "test-cases/acceptance-cases.md",
+      "sha256": "a1578054090c4a2084ef0ca58534d361c3205a60b94811ac8e4e135dbc71c6ac",
+      "authority": "User-supplied product metadata; target applicability and live execution require the selected workflow checks."
+    },
+    {
+      "path": "workflow-exceptions.md",
+      "sha256": "0b17c2ed8189dc8df939101fdf9514ed9db1c212d6d5c7e6afda29951462823c",
+      "authority": "local profile settings; not product execution certification"
+    }
+  ]
+}

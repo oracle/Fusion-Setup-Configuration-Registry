@@ -19,11 +19,11 @@
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "A Balance Exceptions request is received",
+          "applies_when": "A Balance Exceptions request or captured create/import source is evaluated; include the FSM Import Scope Gate for every parent row",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 45
+            "line": 214
           },
           "readiness": {
             "status": "ready",
@@ -37,18 +37,45 @@
           "action_type": "resolve_dependency",
           "execution_route": "local",
           "transitions": {
-            "satisfied": "BE.RESOLVE_REFERENCES",
+            "satisfied": "BE.CHECK_EXISTENCE",
             "blocked": "BE.RETURN_ISSUES"
           },
           "prerequisites": [
             "BE.VALIDATE_INPUT"
           ],
           "on_failure": "stop",
-          "applies_when": "Input validation passed",
+          "applies_when": "Input validation passed; verify existence-check prerequisites before creation-only dependencies",
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 41
+            "line": 48
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BE.CHECK_EXISTENCE",
+          "node_type": "step",
+          "sequence": 25,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "exists": "BE.EXISTS",
+            "not_found": "BE.NOT_FOUND",
+            "not_found_create": "BE.RESOLVE_REFERENCES",
+            "blocked": "BE.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "BE.CHECK_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Check-only or create duplicate check; use check_balance_exception_exists",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 201
           },
           "readiness": {
             "status": "ready",
@@ -66,14 +93,14 @@
             "unresolved": "BE.RETURN_ISSUES"
           },
           "prerequisites": [
-            "BE.CHECK_DEPENDENCIES"
+            "BE.CHECK_EXISTENCE"
           ],
           "on_failure": "stop",
-          "applies_when": "A documented read-only resolver is required",
+          "applies_when": "A new exception requires selectable balance, dimension, and code resolution",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 62
+            "line": 202
           },
           "readiness": {
             "status": "ready",
@@ -98,7 +125,7 @@
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 18
+            "line": 24
           },
           "readiness": {
             "status": "ready",
@@ -123,7 +150,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 40
+            "line": 41
           },
           "readiness": {
             "status": "ready",
@@ -148,7 +175,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 43
+            "line": 50
           },
           "readiness": {
             "status": "ready",
@@ -170,7 +197,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 44
+            "line": 51
           },
           "readiness": {
             "status": "ready",
@@ -190,7 +217,51 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 45
+            "line": 52
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BE.EXISTS",
+          "node_type": "terminal",
+          "sequence": 81,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "BE.CHECK_EXISTENCE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "One exact existing exception is confirmed; report it and stop duplicate creation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 53
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BE.NOT_FOUND",
+          "node_type": "terminal",
+          "sequence": 82,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "BE.CHECK_EXISTENCE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Check-only query completed successfully with no exact LDG match",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 54
           },
           "readiness": {
             "status": "ready",

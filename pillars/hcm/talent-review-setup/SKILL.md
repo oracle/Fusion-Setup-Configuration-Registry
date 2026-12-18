@@ -5,7 +5,6 @@ description: "Coordinates HCM implementation guidance for the Talent Review Setu
 layer: "pillar"
 pillar: "HCM"
 offering: "Talent Review Setup"
-offering_code: "ORA_TALENT_REVIEW_SETUP"
 source_catalog: "knowledge/setup-task-catalog/effective/Offerings_catalog.json"
 type: "orchestration"
 execution_mode: "assisted"
@@ -23,7 +22,6 @@ depends_on:
   - "shared.project-intake.scope-definition"
   - "shared.implementation-planning.offering-task-map-builder"
 uses_core:
-  - "core.fusion-dev.pillar-skill-gen"
   - "core.project-mgmt.project-state-manager"
 persists_project_state: true
 token_usage_tracking:
@@ -70,11 +68,16 @@ required_privileges: []
 
 ## Purpose
 
-Coordinates implementation work for offering `Talent Review Setup` (`ORA_TALENT_REVIEW_SETUP`) under the `HCM` pillar.
+Coordinates implementation work for offering `Talent Review Setup` (`ORA_TALENT_REVIEW_SETUP`) under the `HCM` pillar. 
 
 ## Routing Responsibility
 
-Use `core.fusion-dev.pillar-skill-gen` to create functional-area child skills registered under this offering in the effective catalog.
+Select the existing functional-area and setup-task skills that match the
+confirmed implementation scope and effective catalog. Use the dependency
+routing guide below for supported provider handoffs. If a required skill or
+provider is missing, disabled, ambiguous, or does not support the requested
+operation, report the gap and next owner action; do not generate skills or
+substitute an undeclared execution route.
 
 ## Functional Areas From Effective Catalog
 
@@ -89,3 +92,16 @@ Setup task count: `23`
 - `ORA_TALENT_REVIEW_JOBS`: Talent Review Jobs
 - `ORA_TALENT_REVIEW_POTENTIAL_ASSESSMENT`: Talent Review Potential Assessment
 - `ORA_TALENT_REVIEW_TALENT_REVIEW_TEMPLATE`: Talent Review Talent Review Template
+
+## Talent Review notification routing
+
+For Talent Review notification inspection or enablement/disablement, select
+[Talent Review HCM Tool](talent-review-hcm-tool/SKILL.md), then its
+[Talent Notifications](talent-review-hcm-tool/talent-notifications/SKILL.md)
+workflow. This route owns `ProductCode=HRR`; retain the child's declared FSM
+export, selection, Core Data Loader approval and independent readback gates.
+Only the notification task is restored under this functional area.
+
+## Dependency Provider Routing
+
+Read [Talent Review dependency routing](dependent-setup-routing.md) for Common, Departments, Jobs and HCM Tool tasks. Their child skills preserve taxonomy identities and delegate to the owning providers. Select only dependencies required by the request or a consuming rule. The provider chooses and executes its supported workflow; preserve missing-provider and unsupported-operation results.

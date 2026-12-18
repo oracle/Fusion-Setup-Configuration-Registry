@@ -2,8 +2,10 @@
 
 Use this resource when a consultant supplies source material in DOCX, PDF,
 PPT/PPTX, XLS/XLSX/CSV, plain text, Markdown, ZIP, or HDL `.dat` inputs.
-Inventorying a DAT/ZIP never selects HDL by itself. Require both the source and
-explicit HDL intent; otherwise preserve REST as the default after intake.
+Inventorying a DAT/ZIP never selects HDL by itself. Normalize the source and apply the central mutation policy after intake
+(Data Loader by default); explicit HDL intent is not required for that default.
+REST mutations require explicit REST intent and 1–4 resolved records per object;
+at five or more propose Data Loader. Read-only REST is unchanged.
 
 The extraction target is format-neutral. Direct prose, table rows, Word/PDF
 paragraphs, spreadsheet/CSV cells, DAT records, screenshots, and mixed packs
@@ -42,7 +44,7 @@ Extract facts into these groups before mapping tasks:
 | Business identifiers | names, codes, review period, document type, population selections; optional external/source keys | Require only non-derivable business choices; resolve or generate technical keys internally for confirmed creates |
 | Dates and lifecycle | start date, end date, goal-setting dates, status, active flag | Validate envelopes and activation rules |
 | Dependency evidence | performance document type, template, profile, lookup, value set, DFF, security, notification, approval, TDS, VBS | Route to goal-management-common/dependency tasks or blockers |
-| Data artifacts | HDL `.dat`, workbook rows, CSV rows, ZIP members | Route to Data Loader only after explicit HDL intent and validation; otherwise use REST by default |
+| Data artifacts | HDL `.dat`, workbook rows, CSV rows, ZIP members | Route to Data Loader only after route selection and validation; otherwise follow the central mutation policy |
 | Decisions | naming conflicts, tenant matches, missing values, destructive action choices | Present to user before runbook creation or execution |
 
 Do not infer tenant-specific IDs, profile values, lookup meanings, performance
@@ -179,9 +181,9 @@ sequence.
 | Performance reusable goal, performance goal category, performance library | `hcm.goal-management.performance-library-goals.goal-library` | Consult best-practice section 16 |
 | Development reusable goal, career development goal, development category, target outcome | `hcm.goal-management.development-library-goals.goal-library` | Consult best-practice sections 11 and 17 |
 | Profile option code, lookup type/code, value set code, DFF code | `hcm.goal-management` common routing | Keep independent approval scope |
-| `GoalPlan.dat` with optional translation, goal, or supported child rows plus explicit HDL intent | Goal Plan HDL enrichment/preflight, then `core.data-loader` | Parent-only is valid; derive authenticated requester where applicable and validate child parents/order |
-| `ContentItem.dat` with optional translation/relationship files for performance goals plus explicit HDL intent | Performance Library Goal HDL enrichment/preflight, then `core.data-loader` | Validate translations and do not mix with Development rows |
-| `ContentItem.dat` with optional translation/relationship files for development goals plus explicit HDL intent | Development Library Goal HDL enrichment/preflight, then `core.data-loader` | Validate translations and do not mix with Performance rows |
+| `GoalPlan.dat` with optional translation, goal, or supported child rows with HDL selected by the routing policy | Goal Plan HDL enrichment/preflight, then `core.data-loader` | Parent-only is valid; derive authenticated requester where applicable and validate child parents/order |
+| `ContentItem.dat` with optional translation/relationship files for performance goals with HDL selected by the routing policy | Performance Library Goal HDL enrichment/preflight, then `core.data-loader` | Validate translations and do not mix with Development rows |
+| `ContentItem.dat` with optional translation/relationship files for development goals with HDL selected by the routing policy | Development Library Goal HDL enrichment/preflight, then `core.data-loader` | Validate translations and do not mix with Performance rows |
 
 ## Conflict handling
 

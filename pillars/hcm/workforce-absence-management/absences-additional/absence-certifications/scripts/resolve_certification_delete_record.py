@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Assemble dated certification deletion from declared configuration and complete History reads.
 
-Offline validation only: no browser, Fusion call or deletion approval.
+Evidence binding only: no Data Loader imports, template validation, browser,
+Fusion call or deletion approval. The emitted intent must subsequently pass
+prepare_absence_source.py with the current registered Data Loader contract.
 """
 from __future__ import annotations
 
@@ -125,31 +127,52 @@ def resolve_context(bundle):
     return {"beforeState": deepcopy(saved), "meanings": deepcopy(meanings), "deleteRecordEvidence": evidence}
 
 
+def artifact_helpers():
+    """Load the pure artifact guards without importing source preparation or Core."""
+    offering = Path(__file__).resolve().parents[3]
+    source_scripts = offering / "absence" / "scripts"
+    names = ("absence_artifact_io",)
+    for name in names:
+        provider = source_scripts / (name + ".py")
+        for part in (provider, source_scripts, source_scripts.parent):
+            if part.is_symlink():
+                raise ValueError("Absence source providers must not contain symbolic links")
+        if not provider.is_file():
+            raise ValueError("The sibling Absence source providers are unavailable")
+        existing = sys.modules.get(name)
+        if existing is not None:
+            origin = getattr(existing, "__file__", None)
+            if origin is None or Path(origin).resolve() != provider.resolve():
+                raise ValueError("A different repository's Absence provider is already imported")
+    previous_path = sys.path[:]
+    try:
+        sys.path.insert(0, str(source_scripts))
+        from absence_artifact_io import checked_local_path, write_new_artifact
+    finally:
+        sys.path[:] = previous_path
+    return checked_local_path, write_new_artifact
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", required=True, type=Path, help="Declared current read bundle")
-    parser.add_argument("--contract", required=True, type=Path, help="Current registered Data Loader metadata")
     parser.add_argument("--output", required=True, type=Path, help="New resolved intent JSON; no overwrite")
     args = parser.parse_args()
     try:
-        source_scripts = Path(__file__).resolve().parents[3] / "absence" / "scripts"
-        if str(source_scripts) not in sys.path:
-            sys.path.insert(0, str(source_scripts))
-        from absence_source_io import load_contract
-        from prepare_absence_source import build_model
-        schema = load_contract(args.contract)
-        if schema.discriminator != "absenceCertifications":
-            raise ValueError("Delete Record requires the absenceCertifications contract")
-        context = resolve_context(json.loads(args.input.read_text()))
+        checked_local_path, write_new_artifact = artifact_helpers()
+        input_path = checked_local_path(args.input)
+        output_path = checked_local_path(args.output, must_exist=False)
+        if output_path.exists():
+            raise ValueError("Resolved intent already exists; choose a new output path")
+        context = resolve_context(json.loads(input_path.read_text()))
         saved = context["beforeState"]
         intent = {"businessObject": "absenceCertifications", "records": [{"operation": "delete-changes",
                   "effectiveStartDate": saved["EffectiveStartDate"],
                   "values": {"AbsenceCertificationId": saved["AbsenceCertificationId"]}, "uiContext": context}]}
-        build_model(schema, intent)  # Reuse the owning current-template and operation validator.
-        with args.output.open("x") as stream:
-            stream.write(json.dumps(intent, indent=2) + "\n")
+        write_new_artifact(output_path, (json.dumps(intent, indent=2) + "\n").encode("utf-8"))
         print(json.dumps({"status": "resolved_not_approved", "resolver": RESOLVER,
-                          "output": str(args.output), "externalMutationSubmitted": False}))
+                          "output": str(output_path), "externalMutationSubmitted": False,
+                          "sourceContractValidation": "required_in_prepare_absence_source"}))
         return 0
     except (OSError, ValueError, TypeError, KeyError) as exc:
         print(json.dumps({"status": "blocked", "stage": "delete-record-evidence-binding",

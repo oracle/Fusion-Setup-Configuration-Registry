@@ -1,0 +1,340 @@
+{
+  "schemaVersion": 1,
+  "workflows": [
+    {
+      "workflowCode": "FinApInvoiceApproval",
+      "name": "Invoice Approval",
+      "allowedOriginatingTaskCodes": [
+        "ORA_MANAGE_PAYABLES_WORKFLOW_RULES",
+        "ORA_MANAGE_WORKFLOW_RULES_IN_SPREADSHEET"
+      ],
+      "aliases": [
+        "payables invoice approval",
+        "invoice approval",
+        "FinApInvoiceApproval"
+      ],
+      "profile": "pillars/erp/financials/payables/references/workflows/invoice-approval",
+      "ownerTeam": "ERP Financials Payables",
+      "reviewers": [
+        "Payables SME",
+        "Financials SRC maintainer"
+      ],
+      "securityTask": "pillars/erp/financials/payables/manage-payables-workflow-rules/references/security-requirements.json",
+      "defaultOriginatingTaskCode": "ORA_MANAGE_PAYABLES_WORKFLOW_RULES",
+      "preparation": {
+        "assisted": "bounded",
+        "limitations": "Validate selected-template actions and native adapter coverage; registration does not certify Excel execution or tenant readiness."
+      }
+    },
+    {
+      "workflowCode": "FinExmWorkflowExpAutoApproval",
+      "name": "Automatic Approvals for Touchless Expenses",
+      "allowedOriginatingTaskCodes": [
+        "ORA_MANAGE_WORKFLOW_RULES_IN_SPREADSHEET"
+      ],
+      "aliases": [
+        "automatic approvals for touchless expenses",
+        "expense auto approval",
+        "FinExmWorkflowExpAutoApproval"
+      ],
+      "profile": "pillars/erp/financials/expenses/references/workflows/expense-auto-approval",
+      "ownerTeam": "ERP Financials Expenses",
+      "reviewers": [
+        "ERP Financials Expenses SME",
+        "Financials SRC maintainer"
+      ],
+      "securityTask": "pillars/erp/financials/application-extensions/manage-workflow-rules-in-spreadsheet/references/security-requirements.json",
+      "defaultOriginatingTaskCode": "ORA_MANAGE_WORKFLOW_RULES_IN_SPREADSHEET",
+      "preparation": {
+        "assisted": "bounded",
+        "limitations": "Validate selected-template actions and native adapter coverage; registration does not certify Excel execution or tenant readiness."
+      }
+    },
+    {
+      "workflowCode": "FinFaAssetTransactionsApproval",
+      "name": "Asset Transactions Approval",
+      "allowedOriginatingTaskCodes": [
+        "ORA_MANAGE_WORKFLOW_RULES_IN_SPREADSHEET"
+      ],
+      "aliases": [
+        "asset transactions approval",
+        "FinFaAssetTransactionsApproval"
+      ],
+      "profile": "pillars/erp/financials/fixed-assets/references/workflows/asset-transactions-approval",
+      "ownerTeam": "ERP Financials Fixed Assets",
+      "reviewers": [
+        "ERP Financials Fixed Assets SME",
+        "Financials SRC maintainer"
+      ],
+      "securityTask": "pillars/erp/financials/application-extensions/manage-workflow-rules-in-spreadsheet/references/security-requirements.json",
+      "defaultOriginatingTaskCode": "ORA_MANAGE_WORKFLOW_RULES_IN_SPREADSHEET",
+      "preparation": {
+        "assisted": "bounded",
+        "limitations": "Validate selected-template actions and native adapter coverage; registration does not certify Excel execution or tenant readiness."
+      }
+    },
+    {
+      "workflowCode": "FinGlJournalApproval",
+      "name": "Journal Approval",
+      "allowedOriginatingTaskCodes": [
+        "ORA_MANAGE_WORKFLOW_RULES_IN_SPREADSHEET"
+      ],
+      "aliases": [
+        "journal approval",
+        "FinGlJournalApproval"
+      ],
+      "profile": "pillars/erp/financials/general-ledger/references/workflows/journal-approval",
+      "ownerTeam": "ERP Financials General Ledger",
+      "reviewers": [
+        "ERP Financials General Ledger SME",
+        "Financials SRC maintainer"
+      ],
+      "securityTask": "pillars/erp/financials/application-extensions/manage-workflow-rules-in-spreadsheet/references/security-requirements.json",
+      "defaultOriginatingTaskCode": "ORA_MANAGE_WORKFLOW_RULES_IN_SPREADSHEET",
+      "preparation": {
+        "assisted": "bounded",
+        "limitations": "Validate selected-template actions and native adapter coverage; registration does not certify Excel execution or tenant readiness."
+      }
+    },
+    {
+      "workflowCode": "FinApInvoiceExceptionsOwner",
+      "name": "Exception Invoice Owner",
+      "allowedOriginatingTaskCodes": [
+        "ORA_MANAGE_PAYABLES_QUEUE_DEFINITIONS",
+        "ORA_MANAGE_WORKFLOW_RULES_IN_SPREADSHEET"
+      ],
+      "aliases": [
+        "exception invoice owner",
+        "FinApInvoiceExceptionsOwner"
+      ],
+      "profile": "pillars/erp/financials/payables/references/workflows/exception-invoice-owner",
+      "ownerTeam": "ERP Financials Payables",
+      "reviewers": [
+        "ERP Financials Payables SME",
+        "Financials SRC maintainer"
+      ],
+      "defaultOriginatingTaskCode": "ORA_MANAGE_PAYABLES_QUEUE_DEFINITIONS",
+      "securityTask": "pillars/erp/financials/payables/manage-user-defined-rules-for-payables/references/security-requirements.json",
+      "preparation": {
+        "assisted": "bounded",
+        "limitations": "Native coverage: sheet-specific flat actions, scalar conditions and serial blocks where enabled; no datasets, lists or aggregates. Authoring scope reviews broader conditions separately. Native execution requires successful Excel import/save, saved-cell checks and exported-JSON verification."
+      }
+    },
+    {
+      "workflowCode": "FinApInvoiceExceptions",
+      "name": "Payables Queue Management",
+      "allowedOriginatingTaskCodes": [
+        "ORA_MANAGE_PAYABLES_QUEUE_DEFINITIONS",
+        "ORA_MANAGE_WORKFLOW_RULES_IN_SPREADSHEET"
+      ],
+      "aliases": [
+        "payables queue management",
+        "FinApInvoiceExceptions"
+      ],
+      "profile": "pillars/erp/financials/payables/references/workflows/payables-queue-management",
+      "ownerTeam": "ERP Financials Payables",
+      "reviewers": [
+        "ERP Financials Payables SME",
+        "Financials SRC maintainer"
+      ],
+      "defaultOriginatingTaskCode": "ORA_MANAGE_PAYABLES_QUEUE_DEFINITIONS",
+      "securityTask": "pillars/erp/financials/payables/manage-user-defined-rules-for-payables/references/security-requirements.json",
+      "preparation": {
+        "assisted": "bounded",
+        "limitations": "Native coverage: sheet-specific flat actions, scalar conditions and serial blocks where enabled; no datasets, lists or aggregates. Authoring scope reviews broader conditions separately. Native execution requires successful Excel import/save, saved-cell checks and exported-JSON verification."
+      }
+    },
+    {
+      "workflowCode": "FinApUserHolds",
+      "name": "User-Defined Holds",
+      "allowedOriginatingTaskCodes": [
+        "ORA_MANAGE_PAYABLES_QUEUE_DEFINITIONS",
+        "ORA_MANAGE_WORKFLOW_RULES_IN_SPREADSHEET"
+      ],
+      "aliases": [
+        "user-defined holds",
+        "user defined holds",
+        "FinApUserHolds"
+      ],
+      "profile": "pillars/erp/financials/payables/references/workflows/user-defined-holds",
+      "ownerTeam": "ERP Financials Payables",
+      "reviewers": [
+        "ERP Financials Payables SME",
+        "Financials SRC maintainer"
+      ],
+      "defaultOriginatingTaskCode": "ORA_MANAGE_PAYABLES_QUEUE_DEFINITIONS",
+      "securityTask": "pillars/erp/financials/payables/manage-user-defined-rules-for-payables/references/security-requirements.json",
+      "preparation": {
+        "assisted": "bounded",
+        "limitations": "Native coverage: sheet-specific flat actions, scalar conditions and serial blocks where enabled; no datasets, lists or aggregates. Authoring scope reviews broader conditions separately. Native execution requires successful Excel import/save, saved-cell checks and exported-JSON verification."
+      }
+    },
+    {
+      "workflowCode": "FinXlaAccountingEntryApproval",
+      "name": "Manual Subledger Entry Approval",
+      "allowedOriginatingTaskCodes": [
+        "ORA_MANAGE_WORKFLOW_RULES_IN_SPREADSHEET"
+      ],
+      "aliases": [
+        "manual subledger entry approval",
+        "FinXlaAccountingEntryApproval"
+      ],
+      "profile": "pillars/erp/fusion-accounting-hub/references/workflows/manual-subledger-entry-approval",
+      "ownerTeam": "ERP Fusion Accounting Hub",
+      "reviewers": [
+        "ERP Fusion Accounting Hub SME",
+        "Financials SRC maintainer"
+      ],
+      "securityTask": "pillars/erp/financials/application-extensions/manage-workflow-rules-in-spreadsheet/references/security-requirements.json",
+      "defaultOriginatingTaskCode": "ORA_MANAGE_WORKFLOW_RULES_IN_SPREADSHEET",
+      "preparation": {
+        "assisted": "bounded",
+        "limitations": "Validate selected-template actions and native adapter coverage; registration does not certify Excel execution or tenant readiness."
+      }
+    },
+    {
+      "workflowCode": "PrjPjbBillTxnInitialStsDrv",
+      "name": "Bill Transaction Initial Status Derivation",
+      "allowedOriginatingTaskCodes": [
+        "ORA_PJF_MANAGE_USER_DEFINED_RULES",
+        "ORA_MANAGE_WORKFLOW_RULES_IN_SPREADSHEET"
+      ],
+      "aliases": [
+        "bill transaction initial status derivation",
+        "PrjPjbBillTxnInitialStsDrv"
+      ],
+      "profile": "pillars/erp/project-financial-management/project-billing-base/references/workflows/bill-transaction-initial-status-derivation",
+      "ownerTeam": "ERP Project Billing",
+      "reviewers": [
+        "ERP Project Billing SME",
+        "Financials SRC maintainer"
+      ],
+      "defaultOriginatingTaskCode": "ORA_PJF_MANAGE_USER_DEFINED_RULES",
+      "securityTask": "pillars/erp/project-financial-management/application-extensions/manage-user-defined-rules-for-project-management/references/security-requirements.json",
+      "preparation": {
+        "assisted": "bounded",
+        "limitations": "Native coverage: sheet-specific flat actions, scalar conditions and serial blocks where enabled; no datasets, lists or aggregates. Authoring scope reviews broader conditions separately. Native execution requires successful Excel import/save, saved-cell checks and exported-JSON verification."
+      }
+    },
+    {
+      "workflowCode": "PrjPjcLaborDistTxnDrv",
+      "name": "Labor Schedule Cost Distribution Derivation",
+      "allowedOriginatingTaskCodes": [
+        "ORA_PJF_MANAGE_USER_DEFINED_RULES",
+        "ORA_MANAGE_WORKFLOW_RULES_IN_SPREADSHEET"
+      ],
+      "aliases": [
+        "labor schedule cost distribution derivation",
+        "PrjPjcLaborDistTxnDrv"
+      ],
+      "profile": "pillars/erp/project-financial-management/project-costing-base/references/workflows/labor-schedule-cost-distribution-derivation",
+      "ownerTeam": "ERP Project Costing",
+      "reviewers": [
+        "ERP Project Costing SME",
+        "Financials SRC maintainer"
+      ],
+      "defaultOriginatingTaskCode": "ORA_PJF_MANAGE_USER_DEFINED_RULES",
+      "securityTask": "pillars/erp/project-financial-management/application-extensions/manage-user-defined-rules-for-project-management/references/security-requirements.json",
+      "preparation": {
+        "assisted": "bounded",
+        "limitations": "Native coverage: sheet-specific flat actions, scalar conditions and serial blocks where enabled; no datasets, lists or aggregates. Authoring scope reviews broader conditions separately. Native execution requires successful Excel import/save, saved-cell checks and exported-JSON verification."
+      }
+    },
+    {
+      "workflowCode": "PrjPjfScheduleOfValuesApproval",
+      "name": "Schedule of Values Approval",
+      "allowedOriginatingTaskCodes": [
+        "ORA_PJF_MANAGE_USER_DEFINED_RULES",
+        "ORA_MANAGE_WORKFLOW_RULES_IN_SPREADSHEET"
+      ],
+      "aliases": [
+        "schedule of values approval",
+        "PrjPjfScheduleOfValuesApproval"
+      ],
+      "profile": "pillars/erp/project-financial-management/project-foundation/references/workflows/schedule-of-values-approval",
+      "ownerTeam": "ERP Project Foundation",
+      "reviewers": [
+        "ERP Project Foundation SME",
+        "Financials SRC maintainer"
+      ],
+      "defaultOriginatingTaskCode": "ORA_PJF_MANAGE_USER_DEFINED_RULES",
+      "securityTask": "pillars/erp/project-financial-management/application-extensions/manage-user-defined-rules-for-project-management/references/security-requirements.json",
+      "preparation": {
+        "assisted": "bounded",
+        "limitations": "Validate selected-template actions and native adapter coverage; registration does not certify Excel execution or tenant readiness."
+      }
+    },
+    {
+      "workflowCode": "PrjPjeChangeRequestApproval",
+      "name": "Project Change Request Approval",
+      "allowedOriginatingTaskCodes": [
+        "ORA_PJF_MANAGE_USER_DEFINED_RULES",
+        "ORA_MANAGE_WORKFLOW_RULES_IN_SPREADSHEET"
+      ],
+      "aliases": [
+        "project change request approval",
+        "PrjPjeChangeRequestApproval"
+      ],
+      "profile": "pillars/erp/project-financial-management/project-management-control/references/workflows/project-change-request-approval",
+      "ownerTeam": "ERP Project Management Control",
+      "reviewers": [
+        "ERP Project Management Control SME",
+        "Financials SRC maintainer"
+      ],
+      "defaultOriginatingTaskCode": "ORA_PJF_MANAGE_USER_DEFINED_RULES",
+      "securityTask": "pillars/erp/project-financial-management/application-extensions/manage-user-defined-rules-for-project-management/references/security-requirements.json",
+      "preparation": {
+        "assisted": "bounded",
+        "limitations": "Validate selected-template actions and native adapter coverage; registration does not certify Excel execution or tenant readiness."
+      }
+    },
+    {
+      "workflowCode": "FinArTransactionApproval",
+      "name": "Receivables Transaction Approval Rules",
+      "allowedOriginatingTaskCodes": [
+        "ORA_MANAGE_USER_DEFINED_RULES_FOR_RECEIVABLES",
+        "ORA_MANAGE_WORKFLOW_RULES_IN_SPREADSHEET"
+      ],
+      "defaultOriginatingTaskCode": "ORA_MANAGE_USER_DEFINED_RULES_FOR_RECEIVABLES",
+      "aliases": [
+        "receivables transaction approval",
+        "FinArTransactionApproval"
+      ],
+      "profile": "pillars/erp/financials/receivables/references/workflows/receivables-transaction-approval",
+      "ownerTeam": "ERP Financials Receivables",
+      "reviewers": [
+        "Receivables SME",
+        "Financials SRC maintainer"
+      ],
+      "securityTask": "pillars/erp/financials/customer-billing/manage-user-defined-rules-for-receivables/references/security-requirements.json",
+      "preparation": {
+        "assisted": "bounded",
+        "limitations": "Native coverage: sheet-specific flat actions, scalar conditions and serial blocks where enabled; no datasets, lists or aggregates. Authoring scope reviews broader conditions separately. Native execution requires successful Excel import/save, saved-cell checks and exported-JSON verification."
+      }
+    },
+    {
+      "workflowCode": "FinPmtExtBankAccountApproval",
+      "name": "External Bank Account Approval",
+      "allowedOriginatingTaskCodes": [
+        "ORA_IBY_MANAGE_USER_DEFINED_RULES_FOR_EMP_BANK_ACCT_APPROVALS",
+        "ORA_MANAGE_WORKFLOW_RULES_IN_SPREADSHEET"
+      ],
+      "defaultOriginatingTaskCode": "ORA_IBY_MANAGE_USER_DEFINED_RULES_FOR_EMP_BANK_ACCT_APPROVALS",
+      "aliases": [
+        "external bank account approval",
+        "FinPmtExtBankAccountApproval"
+      ],
+      "profile": "pillars/erp/financials/payments/references/workflows/external-bank-account-approval",
+      "ownerTeam": "ERP Financials Payments",
+      "reviewers": [
+        "Payments SME",
+        "Financials SRC maintainer"
+      ],
+      "securityTask": "pillars/erp/financials/payments/manage-user-defined-rules-for-employee-bank-account-approvals/references/security-requirements.json",
+      "preparation": {
+        "assisted": "bounded",
+        "limitations": "Native coverage: sheet-specific flat actions, scalar conditions and serial blocks where enabled; no datasets, lists or aggregates. Authoring scope reviews broader conditions separately. Native execution requires successful Excel import/save, saved-cell checks and exported-JSON verification."
+      }
+    }
+  ]
+}

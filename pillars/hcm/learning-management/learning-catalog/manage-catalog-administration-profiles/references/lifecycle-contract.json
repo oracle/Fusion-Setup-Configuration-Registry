@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "route": "cap-lifecycle-shared-rest-v1",
+  "candidate_status_codes": {
+    "activate": "ORA_ACTIVE",
+    "deactivate": "ORA_INACTIVE",
+    "delete": "ORA_DELETED"
+  },
+  "execution": {
+    "client": "core.fusion-api.rest-api-client",
+    "protocol": "ADF batch for status/legacy routes; canonical item PATCH for native unused deletion",
+    "approval": "immediate exact private-preview digest",
+    "preview_max_age_seconds": 300,
+    "observation_max_age_seconds_at_preparation": 60,
+    "automatic_mutation_retry": false,
+    "conditional_item_preconditions": "No guessed If-Match; native status route discloses preflight race limit; delete/legacy owner route requires atomic server evidence",
+    "submission_revalidation": "repeat declared preparation reads; unchanged baseline/key/metadata/destination; fresh policy evidence; recheck approval and bindings before attempt"
+  },
+  "native_read_scope": [
+    "root describe",
+    "bounded exact-number collection",
+    "returned canonical source/replacement item",
+    "advertised exact-parent userActionHints describe and complete singleton collection for active deactivation preparation; source baseline re-read",
+    "deletion: metrics describe and canonical root expanded metrics; verify may return complete exact-number absence after correlated 204"
+  ],
+  "owner_evidence_required": [
+    "current status transition and operation grants",
+    "complete provider-use and eligibility",
+    "complete CAN_DEACTIVATE evidence for deactivation",
+    "atomic server protection of operation preconditions",
+    "complete all-affected-association usage and replacement for deletion",
+    "positive logical-deletion confirmation and complete migration observer",
+    "operation-correlated required processing and business effects"
+  ],
+  "target_qualification": "not performed by this repository implementation",
+  "native_hint_usage_migration_observers": "Native status route uses live action hints; independent provider/usage/migration observers remain unqualified and required only by strict routes",
+  "completion_report_max_age_seconds": 300,
+  "monitor": {
+    "max_samples": 20,
+    "max_seconds": 300,
+    "default_interval_seconds": 30,
+    "max_wait_seconds": 60
+  },
+  "privacy": "raw baseline, IDs, evidence and payload remain in owner-only external private artifacts; project journal stores sanitized target/operation, hashes and stage results",
+  "action_hint_observation": {
+    "helper": "cap_lifecycle_hints.py",
+    "selection": "active deactivation and nondeleted deletion inspection/preparation",
+    "field": "canManageLearningItem",
+    "required_token": "CAN_DEACTIVATE",
+    "cardinality": 1,
+    "page_limit": 2,
+    "requires_complete_page": true,
+    "metadata_required": "advertised child; string nonupdatable field; collection GET",
+    "binding": "fresh canonical parent; same-origin child self/canonical links and opaque key; baseline digest",
+    "negative": "valid null/empty or absent exact token denies preparation",
+    "unknown": "missing, malformed, partial, conflicting, denied or unsafe response blocks preparation",
+    "does_not_establish": [
+      "provider absence",
+      "current grants",
+      "atomic server protection",
+      "deployment equivalence",
+      "processing or business effects"
+    ],
+    "delete_token": "CAN_DELETE"
+  },
+  "recovery": "read-only same-project recovery allows changed state/source hashes; retains envelope/payload/receipt validation, current graph, active runbook and exact configured target",
+  "status_change_contract": {
+    "selection": "activate/deactivate with evidence omitted",
+    "source": "Redwood constructStatusPayload; the qualification environment CAPDeactivation.har 2026-10-06 successful status-only update and independent readback",
+    "required": [
+      "fresh exact identity and writable metadata",
+      "deactivation native CAN_DEACTIVATE and no provider contradiction",
+      "immediate exact approval",
+      "unchanged preflight baseline and metadata",
+      "single response-confirmed submission",
+      "independent desired-status and preserved-settings readback"
+    ],
+    "authorization": "Fusion enforced; no independent grant assertion",
+    "concurrency": "fresh preflight; no atomic guarantee claimed",
+    "completion_scope": "CAP status only; no processing, migration or business-effect claim",
+    "delete": "separate native unused-delete contract; used deletion remains strict"
+  },
+  "owner_evidence_scope": "used deletion and explicitly supplied legacy strict evidence",
+  "delete_har_evidence": {
+    "date": "2026-10-06",
+    "environment": "the qualification environment",
+    "method": "PATCH",
+    "body": {
+      "status": "ORA_DELETED"
+    },
+    "header": "Effective-Of: RangeMode=UPDATE",
+    "response": 204,
+    "followup": "advanced-search list refresh",
+    "limits": "Different CAP; no pre-delete metrics captured; no positive deleted-state readback. Does not qualify migration."
+  },
+  "native_unused_delete": {
+    "eligibility": "fresh CAN_DELETE; nondefault; no provider contradiction; complete native whereUsedCount=0; no replacement",
+    "transport": "canonical item PATCH status ORA_DELETED; Effective-Of RangeMode=UPDATE; core shared client; exact HTTP204 acknowledgement",
+    "completion": "correlated HTTP204 plus independent complete exact-number absence or deleted-state read; no physical deletion/migration claim",
+    "race": "fresh preflight and backend related-eLearning guard; no complete atomicity claim",
+    "used_cap": "strict qualified replacement/migration route remains"
+  }
+}

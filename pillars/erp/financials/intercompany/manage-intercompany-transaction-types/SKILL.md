@@ -260,12 +260,9 @@ Use Core's selected OAuth cache through `--token-cache auto`; never copy tokens
 into commands or project artifacts. Export authentication selection does not
 change the separately declared Data Loader import authentication route.
 
-Follow the shared task-level export workflow's safe archive-inspection and
-create-only publication rules before deriving any CSV files under
+Verify the downloaded ZIP, extract its CSV files under
 `project/{project_id}/exports/financials/intercompany/manage-intercompany-transaction-types`,
-and return links to the populated CSV files and original ZIP. Reject unsafe,
-linked or duplicate archive members and existing destinations; retain the
-original ZIP unchanged. If authentication
+and return links to the populated CSV files and original ZIP. If authentication
 fails, persist a sanitized diagnostic with the safe HTTP status or OAuth error
 code and stop before Run Book or export submission. Retain existing approvals
 for resumption; use the shared export workflow's polling and retry rules.
@@ -381,7 +378,7 @@ means No or that N is accepted for those columns.
 Classify malformed sources as input validation, catalog/task/schema mismatch as
 catalog mismatch, and live auth, environment, API and job failures under the
 repository error discipline. Stop before submission for unresolved values,
-missing privileges, mismatched identity or pending approval. Follow the
+missing privileges, mismatched identity or pending approval. Follow the core
 Core persisted preflight and Task Hook approved-envelope policy. Keep credentials and
 customer rows out of reusable resources and diagnostics. No automatic write
 retry, alternate endpoint or browser fallback is declared by this workflow.

@@ -1,0 +1,786 @@
+{
+  "task_code": "ORA_ZX_MANAGE_TAX_FORMULAS",
+  "contract_status": "ordinary_scope_preparation_verified_with_explicit_legacy_dispositions",
+  "provenance": {
+    "source": "Fusion task CSV template export; no setup data rows",
+    "captured_on": "2026-11-25",
+    "metadata_file": "ASM_SETUP_CSV_METADATA.xml",
+    "process_status": "COMPLETED",
+    "process_release": "11.13.27.04.0",
+    "public_documentation_release": "26D",
+    "release_note": "ProcessRelease is preserved as an opaque export version, not mapped to a quarterly release. Re-export for the selected target before preparing imports.",
+    "populated_data_export": {
+      "captured_on": "2026-11-25",
+      "status": "COMPLETED",
+      "customer_rows_location": "Originating untracked project exports only",
+      "schema_differences": []
+    }
+  },
+  "objects": [
+    {
+      "file": "ZX_TAX_FORMULA.csv",
+      "column_count": 59,
+      "xml_node_path": "/TaxFormulaVO/TaxFormulaVORow",
+      "node_sequence": 1,
+      "parent_key_columns": [],
+      "columns": [
+        {
+          "name": "EffectiveFrom",
+          "xml_type": "date",
+          "required": "not_declared_in_template",
+          "ui_required_create": true,
+          "ui_display_default": "current application date; require explicit business date"
+        },
+        {
+          "name": "FormulaCode",
+          "xml_type": "string",
+          "required": "not_declared_in_template",
+          "ui_required_create": true,
+          "ui_max_length": 30
+        },
+        {
+          "name": "TaxRegimeCode",
+          "xml_type": "string",
+          "required": "not_declared_in_template",
+          "ui_required_create": "TAX_CALCULATION; optional for observed TAXABLE_BASIS context"
+        },
+        {
+          "name": "EnabledFlag",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "ContentOwnerPartyTypeCode",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "ContentOwnerPartyNumber",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "LastUpdateLogin",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "LastUpdateDate",
+          "xml_type": "dateTime",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "FormulaTypeCode",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Tax",
+          "xml_type": "string",
+          "required": "not_declared_in_template",
+          "ui_required_create": false
+        },
+        {
+          "name": "EffectiveTo",
+          "xml_type": "date",
+          "required": "not_declared_in_template",
+          "ui_required_create": false,
+          "ui_create_default": "blank"
+        },
+        {
+          "name": "BaseRateModifier",
+          "xml_type": "decimal",
+          "required": "not_declared_in_template",
+          "ui_required_create": false,
+          "ui_create_default": "blank"
+        },
+        {
+          "name": "CashDiscountApplFlag",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "TaxableBasisTypeCode",
+          "xml_type": "string",
+          "required": "not_declared_in_template",
+          "ui_create_default": "LINE_AMOUNT for taxable basis"
+        },
+        {
+          "name": "RecordTypeCode",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "LastUpdatedBy",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "CreationDate",
+          "xml_type": "dateTime",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "VolumeDiscountApplFlag",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "TradingDiscountApplFlag",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "CreatedBy",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "TransportChargeApplFlag",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "TransferChargeApplFlag",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "AttributeCategory",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute1",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "InsuranceChargeApplFlag",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "OtherChargeApplFlag",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute3",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute2",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute6",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute7",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute4",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute5",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute9",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute8",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute12",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute13",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute10",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute11",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute15",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute14",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute18",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute19",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute16",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute17",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute20",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "FormulaName",
+          "xml_type": "string",
+          "required": "not_declared_in_template",
+          "ui_required_create": true,
+          "ui_max_length": 80
+        },
+        {
+          "name": "FormulaDescription",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "ProgramAppName",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "ProgramName",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "PartyName",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "BuName",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "PartyType",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "EnterpriseId",
+          "xml_type": "long",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "ContentOwnerPartyId",
+          "xml_type": "long",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "RegimeTypeFlag",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "PackingChargeApplFlag",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "LegalEntityIdentifier",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "ApplyUnitPrcThrshldFlag",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "ApplyTxbsValAddFlag",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        }
+      ]
+    },
+    {
+      "file": "ORA_ZX_TAX_FORMULA_DET.csv",
+      "column_count": 40,
+      "xml_node_path": "/TaxFormulaVO/TaxFormulaVORow/TaxFormulaDetail/TaxFormulaDetailVORow",
+      "node_sequence": 2,
+      "parent_key_columns": [
+        "ZX_TAX_FORMULA.EffectiveFrom",
+        "ZX_TAX_FORMULA.FormulaCode",
+        "ZX_TAX_FORMULA.TaxRegimeCode",
+        "ZX_TAX_FORMULA.EnabledFlag",
+        "ZX_TAX_FORMULA.ContentOwnerPartyTypeCode",
+        "ZX_TAX_FORMULA.ContentOwnerPartyNumber"
+      ],
+      "columns": [
+        {
+          "name": "ZX_TAX_FORMULA.EffectiveFrom",
+          "xml_type": "date",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "ZX_TAX_FORMULA.FormulaCode",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "ZX_TAX_FORMULA.TaxRegimeCode",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "ZX_TAX_FORMULA.EnabledFlag",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "ZX_TAX_FORMULA.ContentOwnerPartyTypeCode",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "ZX_TAX_FORMULA.ContentOwnerPartyNumber",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "CompoundingTax",
+          "xml_type": "string",
+          "required": "not_declared_in_template",
+          "ui_required_when_child_created": true
+        },
+        {
+          "name": "CompoundingTaxRegimeCode",
+          "xml_type": "string",
+          "required": "not_declared_in_template",
+          "ui_required_when_child_created": true
+        },
+        {
+          "name": "CompoundingTypeCode",
+          "xml_type": "string",
+          "required": "not_declared_in_template",
+          "ui_create_default": "ADD for calculation compounding; no universal default for taxable basis contexts"
+        },
+        {
+          "name": "RecordTypeCode",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "AttributeCategory",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute1",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute2",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute3",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute4",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute5",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute6",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute7",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute8",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute9",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute10",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute11",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute12",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute13",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute14",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute15",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute16",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute17",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute18",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute19",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Attribute20",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "CreationDate",
+          "xml_type": "dateTime",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "LastUpdateDate",
+          "xml_type": "dateTime",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "EnforceCompoundingFlag",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "CreatedBy",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "LastUpdatedBy",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "LastUpdateLogin",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "ProgramAppName",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "ProgramName",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "CompoundingPrecedence",
+          "xml_type": "long",
+          "required": "not_declared_in_template"
+        }
+      ]
+    },
+    {
+      "file": "ZX_TAX_FORMULA_TRANSLATION.csv",
+      "column_count": 15,
+      "xml_node_path": "/TaxFormulaVO/TaxFormulaVORow/TaxFormulaTranslation/TaxFormulaTranslationVORow",
+      "node_sequence": 1,
+      "parent_key_columns": [
+        "ZX_TAX_FORMULA.EffectiveFrom",
+        "ZX_TAX_FORMULA.FormulaCode",
+        "ZX_TAX_FORMULA.TaxRegimeCode",
+        "ZX_TAX_FORMULA.EnabledFlag",
+        "ZX_TAX_FORMULA.ContentOwnerPartyTypeCode",
+        "ZX_TAX_FORMULA.ContentOwnerPartyNumber"
+      ],
+      "columns": [
+        {
+          "name": "ZX_TAX_FORMULA.EffectiveFrom",
+          "xml_type": "date",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "ZX_TAX_FORMULA.FormulaCode",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "ZX_TAX_FORMULA.TaxRegimeCode",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "ZX_TAX_FORMULA.EnabledFlag",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "ZX_TAX_FORMULA.ContentOwnerPartyTypeCode",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "ZX_TAX_FORMULA.ContentOwnerPartyNumber",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "CreatedBy",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "CreationDate",
+          "xml_type": "dateTime",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "FormulaDescription",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "FormulaName",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "Language",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "LastUpdateDate",
+          "xml_type": "dateTime",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "LastUpdateLogin",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "LastUpdatedBy",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        },
+        {
+          "name": "SourceLang",
+          "xml_type": "string",
+          "required": "not_declared_in_template"
+        }
+      ]
+    }
+  ],
+  "related_templates": [
+    {
+      "file": "ORA_ZX_TAX_FORMULA_QUICK_RULE.csv",
+      "column_count": 169,
+      "disposition": "Preserve in the original export. Populated rows require explicit scope and a mapped owning workflow; presence does not authorize creation."
+    },
+    {
+      "file": "ORA_ZX_TAX_RULE_RESULT.csv",
+      "column_count": 109,
+      "disposition": "Preserve in the original export. Populated rows require explicit scope and a mapped owning workflow; presence does not authorize creation."
+    },
+    {
+      "file": "ORA_TAX_RULE_RESULT_DETAILS.csv",
+      "column_count": 30,
+      "disposition": "Preserve in the original export. Populated rows require explicit scope and a mapped owning workflow; presence does not authorize creation."
+    },
+    {
+      "file": "ORA_TAX_DETERMINANT_DEFAULTS.csv",
+      "column_count": 44,
+      "disposition": "Preserve in the original export. Populated rows require explicit scope and a mapped owning workflow; presence does not authorize creation."
+    },
+    {
+      "file": "ORA_ZX_TAX_RULE_TEMPLATE.csv",
+      "column_count": 17,
+      "disposition": "Preserve in the original export. Populated rows require explicit scope and a mapped owning workflow; presence does not authorize creation."
+    },
+    {
+      "file": "ORA_ZX_TAX_RULE_COND_DETAIL_TEMP.csv",
+      "column_count": 15,
+      "disposition": "Preserve in the original export. Populated rows require explicit scope and a mapped owning workflow; presence does not authorize creation."
+    },
+    {
+      "file": "ORA_ZX_TAX_RULE_TEMPLATE_TRANSLATION.csv",
+      "column_count": 10,
+      "disposition": "Preserve in the original export. Populated rows require explicit scope and a mapped owning workflow; presence does not authorize creation."
+    },
+    {
+      "file": "ZX_TAX_RULE_SUPERTYPE.csv",
+      "column_count": 47,
+      "disposition": "Preserve in the original export. Populated rows require explicit scope and a mapped owning workflow; presence does not authorize creation."
+    },
+    {
+      "file": "ZX_TAX_RULE_SUPERTYPE_TRANSLATION.csv",
+      "column_count": 21,
+      "disposition": "Preserve in the original export. Populated rows require explicit scope and a mapped owning workflow; presence does not authorize creation."
+    },
+    {
+      "file": "ORA_ZX_TAX_RULE_CONDITION_SET.csv",
+      "column_count": 129,
+      "disposition": "Preserve in the original export. Populated rows require explicit scope and a mapped owning workflow; presence does not authorize creation."
+    },
+    {
+      "file": "ORA_ZX_TAX_RULE_CONDITION.csv",
+      "column_count": 23,
+      "disposition": "Preserve in the original export. Populated rows require explicit scope and a mapped owning workflow; presence does not authorize creation."
+    },
+    {
+      "file": "ORA_ZX_TAX_RULE_CONDITION_SET_TRANSLATION.csv",
+      "column_count": 10,
+      "disposition": "Preserve in the original export. Populated rows require explicit scope and a mapped owning workflow; presence does not authorize creation."
+    },
+    {
+      "file": "ORA_ZX_TAX_RULE_CONDITION_DETAIL.csv",
+      "column_count": 23,
+      "disposition": "Preserve in the original export. Populated rows require explicit scope and a mapped owning workflow; presence does not authorize creation."
+    },
+    {
+      "file": "ZX_RATE_DETERMINATION_RULE.csv",
+      "column_count": 25,
+      "disposition": "Preserve in the original export. Populated rows require explicit scope and a mapped owning workflow; presence does not authorize creation."
+    },
+    {
+      "file": "ZX_RATE_DETERMINATION_RULE_TRANSLATION.csv",
+      "column_count": 11,
+      "disposition": "Preserve in the original export. Populated rows require explicit scope and a mapped owning workflow; presence does not authorize creation."
+    }
+  ],
+  "unverified_semantics": [
+    "requiredness_of_unobserved_controls_and_internal_fields",
+    "record_provenance_default_for_new_rows",
+    "owner_encoding_requires_upstream_receipt",
+    "exact_privilege_codes",
+    "other_formula_categories_create_and_arbitrary_update_importer_acceptance",
+    "general_identity_changes_clearing_and_child_deletion_outside_verified_preparation_scope"
+  ],
+  "semantic_evidence": {
+    "ui_observed_on": "2026-11-25",
+    "ui_not_saved": true,
+    "lookup_reference": "lookup-codes.json",
+    "rules_reference": "../ora-resource/ora_rule_registry.json",
+    "ui_date_not_csv_format": true,
+    "update_policy": "Full current baseline overlay; preserve fields outside explicit changes; six linkage fields protected by FSCR policy, not an Oracle immutability claim.",
+    "scope": "RegimeTypeFlag=I; W withholding records require a separate confirmed contract"
+  },
+  "serialization_evidence": {
+    "header_dates": "yyyy/MM/dd",
+    "header_date_rows_checked": 189,
+    "boolean_flags": "Y or N for observed populated boolean flags; blank stays distinct; RegimeTypeFlag is not boolean",
+    "compounding_enforcement": "Y/N observed",
+    "record_type": "Preserve source; current ZX_RECORD_TYPE membership required for new or changed provenance; no backend default established",
+    "metadata_process_id": "Native XML contains placeholder -999; use client-bound process receipt, not XML ProcessId, for job identity"
+  },
+  "candidate_exceptions": [
+    "Classify W withholding rows before ordinary enum checks; W categories/compounding may use a different contract.",
+    "Ordinary USER_DEFIEND provenance requires explicit field-level consent for a separate local USER_DEFINED candidate; never rewrite source.",
+    "SUBTRACT and SUBSTRACT are not global aliases.",
+    "Unrequested related rows must not enter a formula-only candidate."
+  ],
+  "supported_preparation_policy": {
+    "ordinary_scope": "I with TAXABLE_BASIS or TAX_CALCULATION",
+    "update": "Native full-row overlay with unchanged linkage; provenance-only approved correction has a deterministic builder",
+    "importer_acceptance": "Requires governed preview, explicit import approval and result/readback; not established by local checks"
+  },
+  "live_import_validation": {
+    "observed_on": "2026-11-25",
+    "scope": "Ordinary native FSM formula import, including provenance-only existing-row update",
+    "calculation_requires_linked_compounding_details": true,
+    "message_code": "ZX_FORMULA_COMPND_DET",
+    "unsupported_shortcut": "An existing exported calculation row with no children is not import-ready merely because its business fields remain unchanged.",
+    "observed_enabled_flag": "Y",
+    "preparation_policy": "Conservatively require linked details for all imported ordinary calculation headers; inactive-row exemptions are untested.",
+    "verified_acceptance": {
+      "operation": "Same-target ordinary GCO taxable-basis RecordTypeCode correction only",
+      "verified_updated_headers": 5,
+      "other_selected_business_field_differences": 0,
+      "translations_checked": 12,
+      "translation_differences": 0,
+      "calculation_header": "Failed mandatory compounding-detail validation and remained unchanged",
+      "full_task_import_certification": false
+    },
+    "header_regime_with_details": {
+      "observed_on": "2026-11-26",
+      "message_code": "ZX_FORMULA_TAX_REGIME_REQUIRED",
+      "observed_scope": "Enabled ordinary calculation update with populated child compounding regime but blank header TaxRegimeCode",
+      "preparation_policy": "Require header TaxRegimeCode for ordinary compound-bearing candidates; a blank existing header requires separately supported and approved scope correction.",
+      "inactive_or_other_category_exemption": "not assumed"
+    }
+  }
+}

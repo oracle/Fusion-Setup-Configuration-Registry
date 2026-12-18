@@ -22,11 +22,13 @@ design policy, payload construction, or execution routing.
 
 Before applying any Standard Defaults row, confirm that current operation-specific Data Loader metadata exposes the field and confirms the value as an accepted default or required constant. If an optional default is not confirmed, omit the field; if current metadata marks the field required and no valid value resolves, ask only for that required value and block authoring. A fixed technical discriminator may be retained only when this task contract requires it to identify the exact business-object section; never promote an example value to a default.
 
+`ClassificationName` is mandatory in every emitted `Organization`, `OrgUnitClassification`, and `OrgInformation` row for every mutation. Use the exact task value below; never omit it as optional, unchanged, or non-key. If the live template lacks the attribute, block as a catalog mismatch.
+
 ## Standard Defaults
 
 | Field | Default Value | Applies When | Can User Override? | Resolver | If Unavailable or Invalid |
 |---|---|---|---|---|---|
-| ClassificationName | Worker Union | An Organization, OrgUnitClassification, or OrgInformation row is built | No |  | Block when ClassificationCode is not ORA_PER_UNION |
+| ClassificationName | Worker Union | Every emitted Organization, OrgUnitClassification, or OrgInformation row | No |  | Block on missing or inconsistent value or unsupported metadata |
 | EFF_CATEGORY_CODE | ORA_PER_UNION | An OrgInformation row is built | No | resolve_worker_union_classification | Block when the resolved classification is not ORA_PER_UNION |
 | Status | A | An included OrgUnitClassification row omits Status | Yes |  | Block when an explicit value is invalid |
 | EffectiveEndDate | 4712-12-31 | A Worker Union is created | No |  | Apply as the open-ended internal date; never request it from the user. |

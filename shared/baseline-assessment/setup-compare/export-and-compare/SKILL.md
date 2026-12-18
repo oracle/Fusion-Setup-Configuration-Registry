@@ -80,6 +80,11 @@ required_privileges:
 
 # Export and Compare
 
+## FSM Run Book exception
+
+Read [FSM prerequisites](../../../setup-export/fsm-csv-export/references/prerequisites.md) before applying framework gates.
+This skill does not require Run Book creation or an active Run Book.
+
 ## Purpose
 
 Compare setup data at exactly one level: `offering`, `functional-area`, or

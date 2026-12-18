@@ -73,6 +73,8 @@ required_privileges:
 
 # Candidate Dimension Source Names
 
+## Purpose
+
 Use only Oracle Recruiting > Recruiting Foundation > Candidate Dimension Source Names
 (`ORA_MANAGE_CANDIDATE_DIMENSION_SOURCE_NAMES`). Preserve this task's retrieval,
 Name rename and Add Row functionality through the shared FSM workflow.

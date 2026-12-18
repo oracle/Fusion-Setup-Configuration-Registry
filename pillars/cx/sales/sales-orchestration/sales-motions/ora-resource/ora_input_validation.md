@@ -27,10 +27,10 @@
 | Operation is outside LIST, GET, or QUERY | Reject it as unsupported without previewing or calling Fusion. | Always |  |
 | sales_motion_id is blank or ambiguous | Block and request the exact ID. | GET |  |
 | $limit or $offset is not a nonnegative integer | Block and identify the invalid query parameter. | LIST |  |
-| Query parameter is not documented by the target-release contract | Block and request a supported query. | LIST |  |
+| The BOSS read contract omits the query parameter | Block and request a supported query. | LIST |  |
 | QUERY collection.limit is not a positive integer or collection.offset is not a nonnegative integer | Block and identify the invalid collection field. | QUERY |  |
 | QUERY statusCode is supplied | Normalize only DRAFT, ACTIVE, or ARCHIVE; reject another value. | QUERY |  |
-| QUERY filter or sortBy uses a field that is not respectively searchable or sortable in the target-release contract | Block and identify the unsupported field. | QUERY |  |
+| QUERY filter or sortBy uses a field that is not respectively searchable or sortable in the documented BOSS read contract | Block and identify the unsupported field. | QUERY |  |
 | QUERY has no explicit sort criterion | Preserve service order and disclose that top or first N refers to service order. | QUERY |  |
 | Input includes a password, Basic credential, bearer token, refresh token, client secret, Authorization header, or token-cache content | Ignore and redact the secret; rebuild authentication through the shared OAuth client. | Always |  |
 

@@ -1,0 +1,183 @@
+{
+  "schemaVersion": "1.0",
+  "taskCode": "ORA_ZX_MANAGE_PARTY_TAX_PROFILES",
+  "operation": "create",
+  "method": "REST",
+  "executor": "core.data-loader",
+  "businessObjectCandidate": "partyTaxProfiles",
+  "collectionPath": "/fscmRestApi/resources/11.13.18.05/partyTaxProfiles",
+  "requiresLiveLoaderRegistration": true,
+  "partyTypes": {
+    "THIRD_PARTY": {
+      "identityField": "PartyNumber"
+    },
+    "THIRD_PARTY_SITE": {
+      "identityField": "PartySiteNumber"
+    }
+  },
+  "identityLengths": {
+    "PartyNumber": 30,
+    "PartySiteNumber": 30,
+    "PartyName": 360,
+    "PartySiteName": 240
+  },
+  "roles": [
+    "customer",
+    "supplier",
+    "customer_and_supplier"
+  ],
+  "createFields": {
+    "InclusiveTaxFlag": {
+      "type": "boolean",
+      "referenceValidation": true,
+      "lookupTypes": [
+        "ZX_INCLUSIVE_TAX"
+      ],
+      "lookupValidationContract": "references/third-party-lookup-validation.md"
+    },
+    "ProcessForApplicabilityFlag": {
+      "type": "boolean"
+    },
+    "AllowOffsetTaxFlag": {
+      "type": "boolean"
+    },
+    "AllowZeroAmountWhtInvoiceFlag": {
+      "type": "boolean"
+    },
+    "RoundingLevelCode": {
+      "type": "string",
+      "maxLength": 30,
+      "referenceValidation": true,
+      "lookupTypes": [
+        "ZX_ROUNDING_LEVEL"
+      ],
+      "lookupValidationContract": "references/third-party-lookup-validation.md"
+    },
+    "RoundingRuleCode": {
+      "type": "string",
+      "maxLength": 30,
+      "referenceValidation": true,
+      "lookupTypes": [
+        "ZX_ROUNDING_RULE"
+      ],
+      "lookupValidationContract": "references/third-party-lookup-validation.md"
+    },
+    "TaxClassificationCode": {
+      "type": "string",
+      "maxLength": 30,
+      "referenceValidation": true,
+      "lookupTypes": [
+        "ZX_WEB_EXP_TAX_CLASSIFICATIONS",
+        "ZX_INPUT_CLASSIFICATIONS",
+        "ZX_OUTPUT_CLASSIFICATIONS"
+      ],
+      "lookupValidationContract": "references/third-party-lookup-validation.md",
+      "requireAllLookupTypesSearched": true
+    },
+    "CountryCode": {
+      "type": "string",
+      "maxLength": 2,
+      "referenceValidation": true
+    },
+    "RegistrationTypeCode": {
+      "type": "string",
+      "maxLength": 30,
+      "referenceValidation": true
+    },
+    "RepresentativeRegistrationNumber": {
+      "type": "string",
+      "maxLength": 50,
+      "referenceValidation": true
+    },
+    "WhtDateBasis": {
+      "type": "string",
+      "maxLength": 30,
+      "referenceValidation": true
+    },
+    "WhtRoundingLevelCode": {
+      "type": "string",
+      "maxLength": 30,
+      "referenceValidation": true
+    },
+    "WhtRoundingRuleCode": {
+      "type": "string",
+      "maxLength": 30,
+      "referenceValidation": true
+    },
+    "TaxGrossNetFlagCode": {
+      "type": "string",
+      "maxLength": 1,
+      "referenceValidation": true
+    }
+  },
+  "derivedFields": [
+    "PartyId",
+    "PartyTaxProfileId",
+    "CustomerFlag",
+    "SupplierFlag",
+    "SiteFlag"
+  ],
+  "excludedOperations": [
+    "update",
+    "upsert",
+    "delete",
+    "end-date"
+  ],
+  "excludedChildren": [
+    "tax registrations",
+    "tax exemptions",
+    "fiscal classifications",
+    "reporting codes"
+  ],
+  "sourceIds": [
+    "SRC-REST-PTP-26C",
+    "SRC-CODE-REST-PTP-ROW",
+    "SRC-CODE-REST-PTP-AM",
+    "SRC-CODE-REST-PTP-VO"
+  ],
+  "verification": "Exact same-environment partyTaxProfiles GET after successful processing; compare owner, site, role and every requested setting.",
+  "ebsMigrationPolicy": {
+    "appliesToPartyTypes": [
+      "THIRD_PARTY",
+      "THIRD_PARTY_SITE"
+    ],
+    "settingMappings": {
+      "PROCESS_FOR_APPLICABILITY_FLAG": "ProcessForApplicabilityFlag",
+      "ROUNDING_LEVEL_CODE": "RoundingLevelCode",
+      "ROUNDING_RULE_CODE": "RoundingRuleCode",
+      "INCLUSIVE_TAX_FLAG": "InclusiveTaxFlag",
+      "ALLOW_OFFSET_TAX_FLAG": "AllowOffsetTaxFlag",
+      "COUNTRY_CODE": "CountryCode"
+    },
+    "reviewedExampleValues": {
+      "ProcessForApplicabilityFlag": true,
+      "RoundingLevelCode": "LINE",
+      "RoundingRuleCode": "NEAREST",
+      "InclusiveTaxFlag": false,
+      "AllowOffsetTaxFlag": false,
+      "CountryCode": "US"
+    },
+    "valuePolicy": "Preserve populated source values; example values are not defaults. Validate target references and leave unspecified settings omitted.",
+    "omitSourceFields": [
+      "ALLOW_AWT_FLAG",
+      "USE_LE_AS_SUBSCRIBER_FLAG",
+      "LEGAL_ESTABLISHMENT_FLAG",
+      "FIRST_PARTY_LE_FLAG",
+      "REPORTING_AUTHORITY_FLAG",
+      "COLLECTING_AUTHORITY_FLAG",
+      "SELF_ASSESS_FLAG",
+      "RECORD_TYPE_CODE"
+    ],
+    "omissionApproval": "standing-user-approved; retain each original value and policy reason; do not ask again per file",
+    "explicitFullFidelityOrFieldRetentionRequestOverrides": true,
+    "flagPolicy": "Service derives CustomerFlag, SupplierFlag and SiteFlag from independently verified target owner/site evidence; never serialize source flags.",
+    "customerOnlySiteExpectedFlags": {
+      "CustomerFlag": true,
+      "SupplierFlag": false,
+      "SiteFlag": true
+    },
+    "loaderBooleanEncoding": "For live one-character string flag attributes, serialize Y/N; reject Python True/False DAT values.",
+    "exactArtifactSubmissionApprovalRequired": true
+  },
+  "siteNameValidationContract": "references/third-party-site-name-validation.md"
+}

@@ -24,7 +24,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 193
+            "line": 194
           },
           "readiness": {
             "status": "ready",
@@ -72,11 +72,11 @@
             "RATE.APPLY_DEFAULTS"
           ],
           "on_failure": "stop",
-          "applies_when": "Resolve applicable contracts; complete all supported checks and retain warnings",
+          "applies_when": "Resolve supplied header references with resolve_project_rates_set and resolve_rate_schedule_currency before checking canonical schedule identity; complete independent checks and retain eligibility warnings",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 204
+            "line": 217
           },
           "readiness": {
             "status": "ready",
@@ -98,11 +98,11 @@
             "RATE.FIND_SCHEDULE"
           ],
           "on_failure": "stop",
-          "applies_when": "Resolve lines with separate membership, eligibility and representation results; defer input/policy judgments to their owners",
+          "applies_when": "Resolve applicable line references. Use resolve_person_identity for Person input by email or name and return failure for duplicate email. Keep membership, eligibility and representation results separate",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 205
+            "line": 218
           },
           "readiness": {
             "status": "ready",
@@ -128,7 +128,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 194
+            "line": 195
           },
           "readiness": {
             "status": "ready",
@@ -142,8 +142,8 @@
           "action_type": "evaluate_result",
           "execution_route": "local",
           "transitions": {
-            "supported": "RATE.RESOLVE_DEPENDENCIES",
-            "warning": "RATE.RESOLVE_DEPENDENCIES",
+            "supported": "RATE.CHECK_TEMPLATE_RESULT",
+            "warning": "RATE.CHECK_TEMPLATE_RESULT",
             "unsupported": "RATE.RETURN_REFUSAL",
             "invalid": "RATE.RETURN_ISSUES"
           },
@@ -155,7 +155,33 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 195
+            "line": 196
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RATE.CHECK_TEMPLATE_RESULT",
+          "node_type": "step",
+          "sequence": 7,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "RATE.RESOLVE_DEPENDENCIES",
+            "not_applicable": "RATE.RESOLVE_DEPENDENCIES",
+            "failure": "RATE.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "RATE.ROUTE_OPERATION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run verify_rate_template_export_result for an empty FSM template result list with a known, scope-bound numeric ProcessId. Missing or mismatched binding fails before the GET. Return not_applicable for other routes or an FSM export with a result status already available. Template readiness still requires status and ZIP verification.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 219
           },
           "readiness": {
             "status": "ready",
@@ -165,7 +191,7 @@
         {
           "id": "RATE.RESOLVE_DEPENDENCIES",
           "node_type": "step",
-          "sequence": 7,
+          "sequence": 8,
           "action_type": "resolve_dependency",
           "execution_route": "local",
           "transitions": {
@@ -175,7 +201,7 @@
             "conflict": "RATE.RETURN_REFUSAL"
           },
           "prerequisites": [
-            "RATE.ROUTE_OPERATION"
+            "RATE.CHECK_TEMPLATE_RESULT"
           ],
           "on_failure": "stop",
           "applies_when": "Before preview/validation completes; unresolved LOV warning is not missing mutation artifact",
@@ -192,7 +218,7 @@
         {
           "id": "RATE.ENFORCE_DESIGN",
           "node_type": "decision",
-          "sequence": 8,
+          "sequence": 9,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -219,7 +245,7 @@
         {
           "id": "RATE.EXECUTION_GATE",
           "node_type": "decision",
-          "sequence": 9,
+          "sequence": 10,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -236,7 +262,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 85
+            "line": 88
           },
           "readiness": {
             "status": "ready",
@@ -246,7 +272,7 @@
         {
           "id": "RATE.RETURN_SUCCESS",
           "node_type": "terminal",
-          "sequence": 10,
+          "sequence": 11,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -258,7 +284,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 86
+            "line": 89
           },
           "readiness": {
             "status": "ready",
@@ -268,7 +294,7 @@
         {
           "id": "RATE.RETURN_ISSUES",
           "node_type": "terminal",
-          "sequence": 11,
+          "sequence": 12,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -278,7 +304,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 87
+            "line": 90
           },
           "readiness": {
             "status": "ready",
@@ -288,7 +314,7 @@
         {
           "id": "RATE.RETURN_REFUSAL",
           "node_type": "terminal",
-          "sequence": 12,
+          "sequence": 13,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -298,7 +324,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 88
+            "line": 91
           },
           "readiness": {
             "status": "ready",

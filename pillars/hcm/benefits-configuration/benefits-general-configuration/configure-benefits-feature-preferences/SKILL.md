@@ -11,8 +11,8 @@ task_code: "ORA_CONFIGURE_FEATURE_PREFERENCES"
 task_name: "Configure Benefits Feature Preferences"
 parent_skill_id: "hcm.benefits-configuration.benefits-general-configuration"
 available_flag: "Y"
-export_import_supported_flag: "UNKNOWN"
-csv_export_import_supported_flag: "UNKNOWN"
+export_import_supported_flag: "N"
+csv_export_import_supported_flag: "N"
 dataloader_import_mode: "HDL"
 businessObjects:
   - "initializeBenefitFeaturePreferences"
@@ -21,7 +21,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "HCM benefits configuration pillar team"
-version: "0.1.1"
+version: "0.1.2"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -98,6 +98,16 @@ required_privileges:
 
 # Configure Benefits Feature Preferences Setup Task Guidance
 
+## Shared Benefits Knowledge
+
+For requirements, design or validation guidance, read the applicable checks in
+[Benefits base practices](../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/benefits-base-practices.md) and use the
+[Benefits reference index](../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/reference.md) for Oracle sources.
+Select practices relevant to this task; record findings with their IDs and
+supporting evidence in the task's existing output when applicable. Shared
+knowledge is advisory: retain this skill's implemented scope, validation,
+execution route and approval gates. Placeholder capabilities remain unsupported.
+
 ## Purpose
 
 Provides task-specific setup planning, routing, export, import, and validation guidance for `Configure Benefits Feature Preferences` under `Benefits General Configuration`.
@@ -112,8 +122,8 @@ Provides task-specific setup planning, routing, export, import, and validation g
 - functional_area: `Benefits General Configuration`
 - functional_area_code: `ORA_BENEFITS_GENERAL_CONFIGURATION`
 - available_flag: `Y`
-- export_import_supported_flag: `UNKNOWN`
-- csv_export_import_supported_flag: `UNKNOWN`
+- export_import_supported_flag: `N`
+- csv_export_import_supported_flag: `N`
 - dataloader_import_mode: `HDL`
 - businessObjects: `initializeBenefitFeaturePreferences`, `benefitFeaturePreferences`
 - source_catalog: `knowledge/setup-task-catalog/effective/setupTasksAll.json`
@@ -127,8 +137,8 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 - Task name: `Configure Benefits Feature Preferences`
 - Task code: `ORA_CONFIGURE_FEATURE_PREFERENCES`
 - Available: `Y`
-- Export/import supported: `UNKNOWN`
-- CSV export/import supported: `UNKNOWN`
+- Export/import supported: `N`
+- CSV export/import supported: `N`
 - CSV export/import routing: `not supported`
 - Data Loader import mode: `HDL`
 - Business Objects: `initializeBenefitFeaturePreferences, benefitFeaturePreferences`
@@ -191,7 +201,7 @@ Treat the DAT as immutable through `core.data-loader` preflight and the approval
 
 ## CSV Export, Import, and Validation Workflow
 
-`CSVExportImportSupportedFlag` is `UNKNOWN`, so this task is not marked as CSV export/import supported in the effective setup-task catalog.
+`CSVExportImportSupportedFlag` is `N`, so this task is not marked as CSV export/import supported in the effective setup-task catalog.
 
 Do not route CSV export work to `shared.setup-export.task-level-export` or CSV import work to `core.data-loader` unless live Fusion metadata or Oracle guidance confirms support. Use `shared.validation.setup-data-validator` only when a setup data artifact is available for review. Use `shared.validation.reference-data-validator` when the task depends on cross-pillar reference data.
 
@@ -212,6 +222,14 @@ Do not route CSV export work to `shared.setup-export.task-level-export` or CSV i
 - `validation_checkpoints`
 - `skill_run_record`
 - `token_usage_record`
+
+## Loader Boolean Values
+
+For an included attribute declared by current loader metadata as Boolean or Flag,
+write true or Yes as `Y` and false or No as `N`; preserve `Y` or `N`; do not add an
+omitted attribute or change REST read values. Apply this rule within the task's
+declared Data Loader route, retaining task-specific input restrictions and
+required defaults.
 
 ## Implementation Notes
 

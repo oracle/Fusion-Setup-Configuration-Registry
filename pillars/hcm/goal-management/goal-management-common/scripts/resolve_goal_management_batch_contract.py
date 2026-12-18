@@ -15,7 +15,7 @@ import re
 from typing import Any
 from urllib.parse import urlsplit, unquote
 
-from goal_management_route_selector import select_route
+from goal_management_route_selector import select_route, rest_mutation_policy, batch_record_counts, explicit_rest_batch_intent
 
 
 DEFAULT_REGISTRY = (
@@ -109,7 +109,9 @@ def resolve_batch_contracts(
     runtime_metadata: dict[str, Any],
 ) -> dict[str, Any]:
     """Resolve parent CRUD contracts for one explicitly selected batch stage."""
-    route = select_route([], intent)
+    route = rest_mutation_policy(intent, batch_record_counts(operations))
+    if route["status"] == "READY" and explicit_rest_batch_intent(intent):
+        route["transportIntent"] = "adf_batch"
     if route.get("transportIntent") != "adf_batch":
         return {
             "selected": False,

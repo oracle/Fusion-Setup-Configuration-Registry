@@ -62,6 +62,11 @@ required_privileges:
 
 # Task Level Import
 
+## Purpose
+
+Imports a validated setup-task CSV ZIP into the confirmed Oracle Fusion target
+and records the resulting process log and local metadata.
+
 Use this skill to import Oracle Fusion setup data for a specific setup task from
 a CSV export ZIP. This is a configuration-changing workflow, so confirm the
 target Fusion environment, setup task, and ZIP path before submitting the import.
@@ -218,3 +223,25 @@ Include:
 - `ProcessId`
 - Import log path, if retrieved
 - Whether polling completed or timed out after 3 minutes
+
+## Local safety and result contract
+
+Before submission, validate the original populated ZIP's archive integrity,
+metadata completion, exact entity scope and safe file path; templates and
+warning, error, or incomplete export packages are blocked. Confirm CSV task
+support is `Y`, prepare a writable output directory, and persist a dispatch
+record before POST. Save the returned process binding immediately.
+
+Only a recognized successful result returns exit 0. Missing or unknown result
+status returns 3 even when the process-completed flag is true; terminal errors
+return 4. Do not replay a POST after an authentication failure. Resume reads
+pin the original environment/origin, scope, and ZIP hash using the output
+directory's `process-<ProcessId>-binding.json`; missing or changed bindings
+block recovery. Polling deadlines are retained across a read-only authentication
+refresh. Existing output bytes are preserved on conflicts. Apply the shared
+[FSM prerequisites](../../setup-export/fsm-csv-export/references/prerequisites.md)
+for local preflight, evidence, and legacy-process reconciliation.
+
+For migration submissions, pass `--expected-sha256 <reviewed-zip-sha256>` to
+the entity wrapper so a file changed between review and submission is rejected
+before POST. Direct imports may also use this checksum pin.

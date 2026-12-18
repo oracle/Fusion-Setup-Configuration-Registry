@@ -5,12 +5,16 @@
   "additionalProperties": false,
   "properties": {
     "format": {
-      "const": "cap-local-contributors-v1"
+      "enum": [
+        "cap-local-contributors-v1",
+        "cap-local-contributors-v2"
+      ]
     },
     "kind": {
       "enum": [
         "personNumber",
-        "email"
+        "email",
+        "mixed"
       ]
     },
     "source_sha256": {
@@ -37,7 +41,7 @@
       "type": "array",
       "items": {
         "type": "integer",
-        "minimum": 2
+        "minimum": 1
       }
     },
     "resolved_unique_people": {

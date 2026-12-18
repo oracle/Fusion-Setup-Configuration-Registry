@@ -1,0 +1,207 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_MANAGE_PROJECT_RESOURCE_STAFFING_STATUSES",
+      "task_name": "Manage Project Resource Staffing Statuses",
+      "start_node": "PSS.INPUT",
+      "nodes": [
+        {
+          "id": "PSS.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PSS.REFERENCES",
+            "invalid": "PSS.ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every selected staffing-status definition or translation row",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PSS.REFERENCES",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PSS.DEPENDENCIES",
+            "invalid": "PSS.ISSUES"
+          },
+          "prerequisites": [
+            "PSS.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve supported language references when translations are requested; otherwise continue",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PSS.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "PSS.DEFAULTS",
+            "invalid": "PSS.ISSUES"
+          },
+          "prerequisites": [
+            "PSS.REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate the selected native source and applicable supported language reference",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PSS.DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "PSS.DESIGN",
+            "invalid": "PSS.ISSUES"
+          },
+          "prerequisites": [
+            "PSS.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Materialize documented new custom-evaluation defaults only",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PSS.DESIGN",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "allowed": "PSS.GATE",
+            "invalid": "PSS.ISSUES"
+          },
+          "prerequisites": [
+            "PSS.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Candidate definition and translation scope reviewed",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PSS.GATE",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "prepared": "PSS.PREPARED",
+            "invalid": "PSS.ISSUES"
+          },
+          "prerequisites": [
+            "PSS.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return validated source preparation to the governing core workflow with its normal approval and execution controls",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PSS.PREPARED",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PSS.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return prepared source for the core owner's immutable artifact and approval workflow",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 8
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PSS.ISSUES",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return consolidated actual business-input, source or native-validation findings",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 9
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

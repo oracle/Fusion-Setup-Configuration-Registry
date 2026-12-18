@@ -10,6 +10,7 @@ from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 import os
+import cap_platform as platform_support
 from pathlib import Path
 import re
 import subprocess
@@ -159,7 +160,7 @@ def visibility_metadata(attribute, fetch):
 
 
 def observation(request, *, get=None, clock=time.monotonic):
-    """Metadata, unique baseline and canonical item reads; never number-only probing."""
+    """Metadata, unique baseline and advertised canonical item; no guessed keys."""
     read = ready(request)
     get = get or workflow.shared_get
     started = clock()
@@ -237,7 +238,7 @@ def observation(request, *, get=None, clock=time.monotonic):
             "limitations": ["Account-visible and nontransactional; GET does not prove update privileges",
                 "Target acceptance is operation-specific; prior name/description success does not verify visibility access effects",
                 cap_visibility.ACCESS_NOTE,
-                "Fixed key date and sparse last-writer-wins; CAP processing completion is separate"]}
+                "Use the advertised key (fixed date when supplied, otherwise server-current); sparse last-writer-wins; CAP processing completion is separate"]}
 
 
 def batch_body(observed):
@@ -270,7 +271,7 @@ def safe_path(path, root):
 
 def save_new(path, value):
     data = json.dumps(value, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    fd = platform_support.open_file(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, private=True)
     with os.fdopen(fd, "w", encoding="utf-8") as stream:
         stream.write(data)
         stream.flush()

@@ -1,5 +1,7 @@
 # Development Library Goal Defaulting Rules
 
+Provider scope: the [Library Goal identity contract](../../../goal-management-common/library-goal-identity.md) governs all identity rules below. Default-expression flags are REST omission eligibility only; they do not prove equality or apply to native HDL. Native HDL preserves supplied IDs and uses the persisted native identity-finalization stages for omitted IDs; verified read-back equality is required before activation or completion.
+
 ## Standard Defaults
 
 | Field | Default Value | Applies When | Override User Value? |

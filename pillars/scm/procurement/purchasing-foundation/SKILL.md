@@ -85,6 +85,7 @@ required_setup_tasks:
   - "ORA_PO_MANAGE_ASSIGNMENT_RULE_SETS_LOOKUP"
   - "PO_MANAGE_CHANGE_ORDER_TEMPLATES"
   - "ORA_PO_MANAGE_SPECIAL_HANDLING_TYPES"
+  - "ORA_PO_MANAGE_PURCHASING_MESSAGES"
 applicability:
   industries:
     - "All"
@@ -123,6 +124,7 @@ Use this functional-area skill after Procurement scope is confirmed and the proj
 7. [Manage Buyer Assignment Rule Sets Lookup](manage-buyer-assignment-rule-sets-lookup/SKILL.md) (`ORA_PO_MANAGE_ASSIGNMENT_RULE_SETS_LOOKUP`)
 8. [Manage Change Order Templates](manage-change-order-templates/SKILL.md) (`PO_MANAGE_CHANGE_ORDER_TEMPLATES`)
 9. [Manage Special Handling Types](manage-special-handling-types/SKILL.md) (`ORA_PO_MANAGE_SPECIAL_HANDLING_TYPES`)
+10. [Manage Purchasing Messages](manage-purchasing-messages/SKILL.md) (`ORA_PO_MANAGE_PURCHASING_MESSAGES`)
 
 ## Inputs
 

@@ -1,5 +1,7 @@
 # Performance Library Goal Dependency Readiness
 
+For default create/update, use the owning skill's `../../goal-management-common/mutation-routing.md` contract. Native DAT filenames, components and enrichment rules in this resource apply only to native HDL. FSCR uses its exact registered schema with the same business checks. Resolve capability evidence through the declared Core Data Loader metadata and owner REST read routes before selecting a provider.
+
 ## Required Dependency Order
 
 | Sequence | Dependency | What Must Happen |

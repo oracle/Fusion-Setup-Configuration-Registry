@@ -16,6 +16,7 @@ Sources: Performance Roles REST contract and Performance Roles Frontend Validati
 
 | Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
 |---|---|---|---|---|---|
+| Participation or section-role design is supplied | Recommendation | | Optional advice does not block valid Keep or Skip choices; standalone role creation does not require a consuming template | Evaluate PMDOC05 below under the linked Product Recommendation contract; keep downstream associations with their owning task | Apply changes the displayed proposal only |
 | Every create | Blocker | | RoleName, DateFrom, or DateTo is missing; the name exceeds 240 characters; or the date range is invalid. | Supply valid required values. | Yes |
 | Every create | Blocker | | RoleType is neither MANAGER nor PARTICIPANT, or is WORKER. | Use MANAGER or PARTICIPANT. | Yes |
 | Every create or update | Blocker | | Status is not a valid ACTIVE_INACTIVE lookup code. | Use a valid status code. | Yes |
@@ -32,6 +33,34 @@ Sources: Performance Roles REST contract and Performance Roles Frontend Validati
 | Resolver | When Required | Values Needed | Source File |
 |---|---|---|---|
 | find_performance_role_by_id | Updating or deleting a role, or checking in-use restrictions. | RoleId, RoleType, DateFrom, DateTo, ManagerType, MatrixManagerRoleFlag, InUseFlag. | ora_reference_lookups.md |
+
+## Best-practice Recommendations
+
+Use the shared [Product Recommendation contract](../../../performance-template/performance-templates/ora-resource/ora_design_enforcement.md#product-recommendation-contract)
+for presentation, Apply/Keep/Skip, persistence and resume. Version 1.0-draft;
+source review 2026-10-23; proposed practices await product-owner review. These
+definitions do not grant application security or execute consumer associations.
+
+| Recommendation ID | Applies When | Recommendation | User Decision | Resume Behavior |
+|---|---|---|---|---|
+| PMDOC05 | Configuring participation or section roles | Define contribution and access separately using PMDOC05 below | Apply; Keep as configured with reason; Skip | Recheck changed template roles, section access and identity visibility; preserve valid prior decisions |
+
+### PMDOC05 — Contribution and access
+
+Use when configuring participation or section roles. Product constraints:
+Performance Roles do not replace application security; section access requires
+the role in template participation and in the sections it needs. Include Worker
+section access when workers must view results even without self-rating; reuse
+the seeded worker role rather than creating a WORKER role through this task.
+Optional with warning still permits completion without a rating/comment.
+Configurable choices: record view, rate, comment and participant-identity
+visibility independently for each role. Proposed implementation practice:
+review that access matrix against the intended contribution and disclosure
+policy, including view-only workers. Do not turn optional contribution into a
+required field or automatically grant matrix-manager access. When feedback is
+included, use [PMDOC09](../../../performance-template/performance-templates/ora-resource/ora_design_enforcement.md#pmdoc09--complete-feedback-configuration)
+for its distinct feedback/identity checks.
+Oracle source: [Defining processing roles](https://docs.oracle.com/en/cloud/saas/talent-management/faipm/guidelines-for-defining-processing-roles-for-performance.html).
 
 ## Task Nodes
 

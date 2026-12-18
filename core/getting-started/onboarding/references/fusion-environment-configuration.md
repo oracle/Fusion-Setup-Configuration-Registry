@@ -29,6 +29,7 @@ contract; it does not establish a tenant's IAM registration values.
 | `redirectUrl` | Callback registered in the guide: `http://127.0.0.1:8765/oauth/callback` | Match the registered URI exactly. If the user selects a different supported callback, update both registration and local configuration. |
 | `scope` | Exact scope registered and authorized for standard Fusion REST | Mandatory in the 26D setup guide. Copy the approved scope exactly, including a trailing `/` if present; never derive it from the environment label. |
 | `ai_scope` | Exact Fusion AI scope selected in Add resources | Mandatory in the 26D setup guide. Used by the [workflow agent invoker](../../../fusion-ai/workflow-agent-invoker/SKILL.md); it is not a `fusion_login.py --service ai` option. |
+| `erp_scope` | Exact OAuth scope for Fusion ERP services, as authorized for the selected client | Optional for FSCR setup. Set it when a workflow uses the ERP service context. Required for `fusion_login.py --service erp`; uses `restBaseUrl`. |
 | `km_scope`, `rmc_scope`, `cpq_scope` | Optional Knowledge Management, Risk, and CPQ scopes listed in the guide | Configure only when the corresponding REST client/workflow is selected. They are not login CLI service names. |
 | `enableProxy` | Optional proxy setting listed in the source configuration block | The example is not proof that a selected client implements this property; inspect that client before recommending changes. It does not fix IAM grants. |
 | `pkce` | Optional client-mode override; defaults to `true` when omitted | Omit this property for the default Mobile Application setup; do not suggest adding it as `true`. Only an explicitly configured confidential application uses `false`. |
@@ -39,7 +40,7 @@ contract; it does not establish a tenant's IAM registration values.
 
 The updated 26D guide identifies `scope`, `ai_scope`, `boss_scope`, and
 `fusion_common_scope` as mandatory for FSCR setup. Risk, Knowledge Management,
-CPQ, Field Service, and CX Unity properties are optional according to the products
+CPQ, ERP, Field Service, and CX Unity properties are optional according to the products
 in the implementation. An individual login validates the properties required by
 its selected service; that runtime check is distinct from the guide's full setup
 requirements.

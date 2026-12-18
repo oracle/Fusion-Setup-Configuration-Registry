@@ -81,6 +81,9 @@ required_setup_tasks:
   - "FUN_MANAGE_INTERCOMPANY_TRANSACTION_TYPES"
   - "FUN_MANAGE_INTERCOMPANY_RECEIVABLES_ASSIGNMENT"
   - "FUN_MANAGE_INTERCOMPANY_CUSTOMER_SUPPLIER_ASSOCIATION"
+  - "FUN_MANAGE_INTERCOMPANY_PERIOD_STATUS"
+  - "FUN_MANAGE_INTERCOMPANY_BALANCING_RULES"
+  - "FUN_MANAGE_LEDGER_BALANCING_OPTIONS"
 applicability:
   industries:
     - "All"
@@ -115,6 +118,9 @@ Use this functional-area skill after Financials scope is confirmed and the proje
 3. [Manage Intercompany Transaction Types](manage-intercompany-transaction-types/SKILL.md) (`FUN_MANAGE_INTERCOMPANY_TRANSACTION_TYPES`)
 4. [Manage Intercompany Receivables Assignment](manage-intercompany-receivables-assignment/SKILL.md) (`FUN_MANAGE_INTERCOMPANY_RECEIVABLES_ASSIGNMENT`)
 5. [Manage Intercompany Customer Supplier Association](manage-intercompany-customer-supplier-association/SKILL.md) (`FUN_MANAGE_INTERCOMPANY_CUSTOMER_SUPPLIER_ASSOCIATION`)
+6. [Manage Intercompany Period Status](manage-intercompany-period-status/SKILL.md) (`FUN_MANAGE_INTERCOMPANY_PERIOD_STATUS`)
+6. [Manage Intercompany Balancing Rules](manage-intercompany-balancing-rules/SKILL.md) (`FUN_MANAGE_INTERCOMPANY_BALANCING_RULES`)
+7. [Manage Additional Intercompany Balancing and Clearing Options](manage-additional-intercompany-balancing-and-clearing-options/SKILL.md) (`FUN_MANAGE_LEDGER_BALANCING_OPTIONS`)
 
 ## Inputs
 

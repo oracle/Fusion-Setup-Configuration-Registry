@@ -80,6 +80,8 @@ workspace_outputs:
 required_setup_tasks:
   - "ORA_XCC_ENABLE_BUDGETARY_CONTROL"
   - "ORA_XCC_MANAGE_CONTROL_BUDGETS"
+  - "ORA_GL_MANAGE_ENCUMBRANCE_TYPES"
+  - "ORA_GL_ENCUMBRANCE_CARRY_FORWARD_RULES"
 applicability:
   industries:
     - "All"
@@ -114,6 +116,8 @@ Use this functional-area skill after Financials scope is confirmed and the proje
 
 1. [Manage Budgetary Control](manage-budgetary-control/SKILL.md) (`ORA_XCC_ENABLE_BUDGETARY_CONTROL`)
 2. [Manage Control Budgets](manage-control-budgets/SKILL.md) (`ORA_XCC_MANAGE_CONTROL_BUDGETS`)
+3. [Manage Encumbrance Types](manage-encumbrance-types/SKILL.md) (`ORA_GL_MANAGE_ENCUMBRANCE_TYPES`)
+4. [Manage General Ledger Encumbrance Carry Forward Rules](manage-general-ledger-encumbrance-carry-forward-rules/SKILL.md) (`ORA_GL_ENCUMBRANCE_CARRY_FORWARD_RULES`)
 
 ## Inputs
 

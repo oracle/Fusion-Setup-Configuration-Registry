@@ -19,7 +19,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "HCM performance management pillar team"
-version: "0.1.0"
+version: "0.4.0"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -38,6 +38,27 @@ depends_on:
   - "shared.validation.setup-data-validator"
   - "shared.validation.reference-data-validator"
   - "core.data-loader"
+  - "hcm.performance-management.performance-document-type.performance-document-types"
+  - "hcm.performance-management.performance-process-flow.performance-process-flows"
+  - "hcm.performance-management.performance-role.performance-roles"
+  - "hcm.performance-management.performance-template-section.performance-template-sections"
+  - "hcm.hcm-tool.questionnaire.questionnaires"
+  - "hcm.benefits-configuration.benefits-eligibility.eligibility-profiles"
+  - "hcm.goal-management.review-period.review-periods"
+  - "hcm.goal-management.goal-plan.goal-plans"
+  - "hcm.hcm-tool.approval-rules.configure-rules"
+  - "hcm.hcm-tool.approval-task.configure-task"
+  - "hcm.compensation.workforce-compensation-plan.workforce-compensation-plans"
+  - "hcm.hcm-tool.profile-rating-model-configuration"
+  - "hcm.hcm-tool.profile-types-and-content-section-configuration"
+  - "hcm.hcm-tool.profile-management-data-load-migration-and-maintenance"
+  - "hcm.hcm-tool.profile-management-content-library-configuration.content-items"
+  - "hcm.hcm-tool.profile-management-content-library-configuration.content-types"
+  - "hcm.hcm-tool.profile-management-content-library-configuration.instance-qualifiers"
+  - "hcm.goal-management.performance-library-goals.goal-library"
+  - "hcm.goal-management.development-library-goals.goal-library"
+  - "hcm.global-payroll.payroll-tools.fast-formulas"
+  - "hcm.performance-management.performance-management-common.manage-administrator-profile-values"
 uses_core:
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
@@ -140,7 +161,127 @@ the recommendation to a confirmed choice.
 - Data Loader import mode: `FSM`
 - Business Object: ``
 
+## Dependency orchestration
+
+Apply [conditional dependency planning](../../performance-guidance-dependencies.md)
+before using the shared task-dependency-resolver. Its graph links order selected
+owner work; they do not select optional features, create prerequisites, or prove
+the readiness of the reference this template actually consumes.
+
+The manifest lists conditional providers, not mandatory setup work for every template.
+Resolve all references used by the final requested configuration, including retained,
+inherited, defaulted and copied values. Feature/profile dependencies apply only to
+the affected branch. Broader alerts, approvals, journeys and security configuration
+is separate related work unless an actual requested feature requires it.
+
+1. Run the local task graph through reference reads and dependency classification.
+   Require a unique eligible match with complete pagination and environment-bound
+   evidence. A zero-match eligible list alone does not establish that an object
+   needs creation: use the owner's duplicate guard to distinguish absent objects
+   from existing inactive, ineffective or incompatible objects. Failed or partial
+   reads, ambiguity and unsupported providers are blockers, never creation signals.
+2. For proven absence, return `PT.PREREQUISITE_HANDOFF` with the dependency category,
+   consumer field/parent, exact business keys, requested operation and intent,
+   target environment, resolver/result and evidence references, proposed owner,
+   missing business decisions, and a fingerprint of the template request to resume.
+   Keep sanitized handoff/evidence in the active project's validation/run artifacts.
+   Do not invent dates, rating levels, questionnaire questions, formula text or
+   eligibility criteria to satisfy a dependency. Reuse a valid existing value or
+   obtain the missing decision when creation is not part of the requested scope.
+3. The active orchestrator invokes the owner below outside the template node graph.
+   Recursively resolve that owner's prerequisites under its own contract. Detect
+   cycles and unsupported operations; stop with the concrete owner/operation gap.
+   Use its selected route, inputs, privilege checks, validation and approval gate.
+   For mutations outside `core.data-loader` or `core.runbook`, obtain explicit
+   approval immediately before execution for the exact environment, operation and
+   immutable payload. Those two core routes retain their own authoritative gates;
+   never duplicate approval or reuse template approval for another provider.
+4. Confirm terminal provider completion and its saved result, then perform a fresh
+   consumer lookup in the same environment. Reconcile business keys, generated
+   identities, dates, eligibility and parent context. Profile configuration success
+   requires fresh effective-value evidence for the consuming session; configured
+   value alone is insufficient. Never auto-enable profiles or equate a failed read
+   with N. Unsupported qualifier/subscription creation remains a reported blocker.
+5. Resume from reference resolution against the unchanged request fingerprint,
+   rerun defaults and all applicable validation, then build/validate the final
+   template FSM archive. Changed requests require a new plan and applicable approval.
+   Preserve completed provider work and partial-success diagnostics; do not replay
+   completed creation, retry uncertain mutations or delete prerequisites as rollback.
+
+| Dependency | Owning skill | Supported handoff and boundary |
+|---|---|---|
+| Document types | [hcm.performance-management.performance-document-type.performance-document-types](../../performance-document-type/performance-document-types/SKILL.md) | Validated FSM; resolve root and period date policies separately. |
+| Process flows | [hcm.performance-management.performance-process-flow.performance-process-flows](../../performance-process-flow/performance-process-flows/SKILL.md) | Validated FSM; verify required tasks and flags after import. |
+| Performance roles | [hcm.performance-management.performance-role.performance-roles](../../performance-role/performance-roles/SKILL.md) | Validated FSM; resolve role type and dates. |
+| Section definitions | [hcm.performance-management.performance-template-section.performance-template-sections](../../performance-template-section/performance-template-sections/SKILL.md) | Validated FSM; verify section type and inherited content. |
+| Questionnaires | [hcm.hcm-tool.questionnaire.questionnaires](../../../hcm-tool/questionnaire/questionnaires/SKILL.md) | Owner HDL workflow, including required question/template/category dependencies; verify subscriber, status, latest version and scoring. |
+| Eligibility profiles | [hcm.benefits-configuration.benefits-eligibility.eligibility-profiles](../../../benefits-configuration/benefits-eligibility/eligibility-profiles/SKILL.md) | Owner native Benefits Plan Copy workflow only for supported requested product usage; consumer must still resolve A, APS and PRTP eligibility. |
+| Review periods | [hcm.goal-management.review-period.review-periods](../../../goal-management/review-period/review-periods/SKILL.md) | Validated FSM through the Goal Management owner. |
+| Synchronized goal-plan matching | [hcm.goal-management.goal-plan.goal-plans](../../../goal-management/goal-plan/goal-plans/SKILL.md) | Only for synchronized goal sections in period context. Read the selected active plan, review period, Evaluation Type and document-type association through the owner's declared read contract; a requested setup or synchronization change requires its separate workflow. Missing synchronization-process verification remains unsupported, not permission to schedule a job. |
+| Approval-management configuration | [hcm.hcm-tool.approval-task.configure-task](../../../hcm-tool/approval-task/configure-task/SKILL.md) and [hcm.hcm-tool.approval-rules.configure-rules](../../../hcm-tool/approval-rules/configure-rules/SKILL.md) | Only when the selected flow includes approvals. Verify the exact approved process/task configuration and rules; requested changes use the respective owner's existing approval, not template approval. |
+| Compensation calibration or consumption | [hcm.compensation.workforce-compensation-plan.workforce-compensation-plans](../../../compensation/workforce-compensation-plan/workforce-compensation-plans/SKILL.md) | Only when explicitly enabled in the approved design. A profile value does not verify the selected compensation plan/cycle or rating-consumption mapping. The current owner lacks a calibration-specific verification contract; report that unsupported prerequisite and hold only the affected design, without inventing a read/write route. |
+| Rating models and levels | [hcm.hcm-tool.profile-rating-model-configuration](../../../hcm-tool/profile-rating-model-configuration/SKILL.md) | Create or reuse the complete model with ordered levels; no unsupported update of existing models/levels. |
+| Profile types, content sections and subscriptions | [hcm.hcm-tool.profile-types-and-content-section-configuration](../../../hcm-tool/profile-types-and-content-section-configuration/SKILL.md) | Only the owner-supported create-only FSM scope; unsupported type/subscription changes remain blocked. |
+| Profiles and model-profile content | [hcm.hcm-tool.profile-management-data-load-migration-and-maintenance](../../../hcm-tool/profile-management-data-load-migration-and-maintenance/SKILL.md) | Owner TalentProfile HDL workflow; require supported profile type and child components. |
+| Competency content items | [hcm.hcm-tool.profile-management-content-library-configuration.content-items](../../../hcm-tool/profile-management-content-library-configuration/content-items/SKILL.md) | Owner-supported content-item workflow; verify selected reference section and dates. |
+| Content types | [hcm.hcm-tool.profile-management-content-library-configuration.content-types](../../../hcm-tool/profile-management-content-library-configuration/content-types/SKILL.md) | Resolve seeded supported types; never auto-create seeded content types. |
+| Qualifier sets and qualifiers | [hcm.hcm-tool.profile-management-content-library-configuration.instance-qualifiers](../../../hcm-tool/profile-management-content-library-configuration/instance-qualifiers/SKILL.md) | Currently review-only for mutation: standalone migration is disabled despite catalog flags. Report creation blocker; do not synthesize an import. |
+| Performance library goals | [hcm.goal-management.performance-library-goals.goal-library](../../../goal-management/performance-library-goals/goal-library/SKILL.md) | Owner selects supported REST or explicitly routed greenfield HDL; FSM must not create new library goals. |
+| Development library goals | [hcm.goal-management.development-library-goals.goal-library](../../../goal-management/development-library-goals/goal-library/SKILL.md) | Owner selects supported REST or explicitly routed greenfield HDL; verify development subtype. |
+| Fast formulas | [hcm.global-payroll.payroll-tools.fast-formulas](../../../global-payroll/payroll-tools/fast-formulas/SKILL.md) | Require owner to establish supported formula type, payload and execution route; a declared HDL mode alone is insufficient. |
+| Effective profile options | [hcm.performance-management.performance-management-common.manage-administrator-profile-values](../../performance-management-common/manage-administrator-profile-values/SKILL.md) | Read exact effective values; only requested configuration changes use the owner workflow. Reverify effective session after changes. |
+
+Template roles, role actions, sections, periods, period questionnaire/eligibility
+associations, process-task alerts and due dates are template-owned child records.
+Create them in the validated parent/child FSM graph, not as standalone prerequisites.
+Lookup codes and capability results are reference evidence, not creatable setup
+objects. Copy-from-profile and copy-from-section require complete source content,
+correct parent/reference section, compatible rating models and validation of every
+copied content reference; never accept a truncated expanded child collection.
+
 ## CSV Export, Import, and Validation Workflow
+
+For General/Process creates or changes, run the local
+`PT.PREFLIGHT_GENERAL_PROCESS` gate after fresh declared reads and dependency
+resolution, before applying defaults or preparing an import archive:
+
+```text
+python pillars/hcm/performance-management/performance-template/performance-templates/scripts/validate_general_process.py <ephemeral-preflight-input.json>
+```
+
+See [preflight input](ora-resource/ora_input_validation.md#generalprocess-preflight-input)
+and [edit gates](ora-resource/ora_design_enforcement.md#general-and-process-edit-gates).
+On blocked or needs_verification, stop and report the field, observed restriction
+or missing evidence, and next action; do not import to discover a known lock.
+Apply locks only to actual requested changes, preserving unchanged locked fields
+in the complete FSM graph. Recheck if the request or read evidence changes and
+retain all subsequent task/default/archive validation. A wholly unchanged
+request needs no import. This gate does not replace the existing read-only REST,
+unsupported-deletion, privilege, Data Loader approval or ESS monitoring policies.
+
+For Sections/Content changes, run `PT.PREFLIGHT_SECTIONS_CONTENT` next, using
+`scripts/validate_sections_content.py <ephemeral-preflight-input.json>` and the
+[Sections/Content input contract](ora-resource/ora_input_validation.md#sectionscontent-preflight-input).
+Apply the [field-specific edit gates](ora-resource/ora_design_enforcement.md#sections-and-content-edit-gates)
+before archive preparation. New sections and changed child collections must
+retain complete membership; omission cannot delete an existing row. Keep the
+existing copy-source/reference checks and corrected dependent defaulting.
+On blocked or needs_verification stop with the specific reason; rerun after
+any documented correction or refreshed evidence. A tab's no_change result does
+not discard changes in another tab. Deletion and live REST writes remain disabled.
+
+For Periods creates/changes, run `PT.PREFLIGHT_PERIODS` next with
+`scripts/validate_periods.py <ephemeral-preflight-input.json>` and the
+[Periods input contract](ora-resource/ora_input_validation.md#periods-preflight-input).
+Also run it when parent date/type changes affect existing periods. Use the
+owning period's document flag for the [Periods edit gates](ora-resource/ora_design_enforcement.md#periods-edit-gates),
+not template-wide in-use/document flags. Stop on blocked or needs_verification
+before archive preparation and explain the specific restriction or missing
+evidence. Materialize reported default/dependent impacts in the existing
+defaulting step, retaining the complete FSM graph and final archive validation.
+Defaults are evaluated on an in-memory copy only; this script is not an import
+or payload writer. Unchanged fields do not trigger locks. Keep existing lookup,
+global name uniqueness, identity, unsupported-deletion and approval safeguards.
 
 `CSVExportImportSupportedFlag` is `Y` for this task, so route task setup data work through the relevant skills:
 
@@ -188,117 +329,47 @@ The ZIP contains **<total> total data records** across its CSV files.
 | --- | ---: |
 | `<CSV filename>` | `<data-row count>` |
 
-## Task-declared REST execution route
+## Execution policy: FSM writes and read-only REST
 
-FSM CSV import remains the setup-data migration route. For an explicitly
-requested live Performance Templates REST operation, use the separate
-task-declared contract in
-[`ora-resource/ora_rest_execution.md`](ora-resource/ora_rest_execution.md) and
-[`ora-resource/ora_rest_execution.json`](ora-resource/ora_rest_execution.json).
-The route supports target-Describe-validated `GET`, `POST`, `PATCH`, and child
-`DELETE` operations and reuses the shared OAuth service and the shared REST
-client's single-request primitive. It never invokes Data Loader for a REST
-operation and never creates another Run Book.
+All Performance Template creation and updates, including every child resource,
+use the validated FSM CSV archive workflow above through `core.data-loader`.
+REST writes are disabled even when explicitly requested or previously approved.
+This includes POST create, PATCH/PUT update, DELETE, upsert, batch mutations,
+duplicate/delete actions, and template ESS submission actions. Do not substitute
+an ad hoc REST call, generic REST client, provider mutation adapter, or browser
+edit for a missing or failed FSM route.
 
-Run the task-local wrapper with Python 3.10 or newer. A mutation first produces
-an immutable preview bound to the exact environment, method, relative path,
-headers, payload, Describe bytes, and contract bytes. A later approval must
-name that preview's SHA-256. The wrapper verifies the binding immediately
-before one request and does not retry a write. Never construct an approval
-record from a plan approval or from a general request to perform mutations.
+Apply this policy to related setup prepared during template work as well:
+document types, Section Definitions, performance roles, and review periods must
+use their owning task's validated FSM import workflow. Missing CSV support or an
+unsupported effect is an execution-route blocker; record it and stop. FSM import
+merges rows, so omitting a row must never be presented as deletion. A deletion
+or other unsupported effect requires a separately supported non-REST workflow.
 
-Standard child `DELETE` operations are supported only when the target Describe
-declares the item action and the exact parent and child identities are bound in
-an immutable preview with later approval. Root standard `DELETE` remains
-rejected when its target Describe omits that item action; use only the declared
-root custom delete workflow when explicitly requested and approved. Generic
-`upsert` remains disabled because an ambiguous create-or-update effect cannot
-be bound safely. The task contract has one narrow `section_upsert` route for a
-freshly absent section: it binds an existing `TemplateDefnId`, exactly one new
-Describe-validated section, one or more nested Describe-validated role actions,
-the target collection `upsert` operation, and the service catalog's
-`Upsert-Mode: true` header. It requires an exact pre-read and an independent
-readback. The executable contract rejects a sparse section that omits
-`SectionDefId`, `SequenceNumber`, or the provider-derived `SectionTypeCode`;
-it also requires provider-derived section control defaults and each role
-action's rating/share/profile defaults to be present, including explicit
-`false` and `null` values where applicable. Materialize the selected Section
-Definition and role participation as specified in the defaulting rules before
-preview. Do not fall back to ad hoc REST or use this route for arbitrary root
-fields.
+When adding a role to an existing template, do not create a new template-role child by itself.
+Collect the intended section membership before any write, then materialize the
+role and its section role actions in one validated FSM graph.
 
-For every nested create, update, or delete, bind each parent identity from the
-fresh read's canonical two-component key. Bind an item identity for update or
-delete using the key shape declared for that resource: eligibility-profile
-items use the scalar `TalentEligibilityProfileObjectId`; other nested items use
-their canonical two-component key. A numeric display ID cannot replace a
-composite key. The executable contract rejects an incorrect key shape before
-preview; never probe and correct the path with a write.
+Core OAuth, FSM import/export, and ESS job-submission/monitoring services remain
+available as declared by their workflows. Their transport does not authorize
+writes through the template adapters. Other prerequisite categories use only their
+explicit owning-task routes in Dependency orchestration above.
 
-For every standard item `PATCH` or `DELETE`, copy the fresh response's HTTP
-`ETag` value exactly into `if_match`, preserving its enclosing double quotes.
-The executable contract rejects wildcard and unquoted values before preview;
-do not normalize, strip, or reconstruct an ETag. The `atomic_role_delete`
-batch is the documented exception: its batch JSON `ifMatch` values use the
-fresh raw token without HTTP-header quotes, as described below.
+The task-local adapters are read-only:
 
-Because Fusion requires roles during root creation, the task contract binds a
-single deep-create payload containing target-Describe-validated `roles` rows.
-Materialize both the source-validated `RoleId` and `RoleTypeCode` for every
-role row; a role ID without its type can be accepted but saved with a null
-role type, preventing a compatible process flow from being assigned. That
-payload is a new approval artifact. Omit parent-managed keys, generated keys,
-and display fields; never reuse approval for a root-only payload.
+- `scripts/performance_template_rest.py` allows target-Describe-validated
+  collection/item GETs and only the read-only POST actions
+  `getFastFormulaList` and `findByAdvancedSearchQuery`.
+- `scripts/related_fixture_rest.py` allows declared metadata, reference lookups,
+  exact setup-item reads, duplicate probes, and the fixed metadata-validated
+  read-only `isProfileV2Enabled` capability action. `setup_preview` and
+  `setup_execute` reject all writes before authentication or network access.
 
-For a `QUESTIONNAIRE` template section, include the selected Worker
-template-role and each template role that will own a period questionnaire
-association as section role actions. Then create each period questionnaire
-association separately, binding its `TmplRoleId` to a role with access to that
-section. Supply `questionnaire_worker_tmpl_role_id` from the fresh template-role
-read so the executable section-upsert contract requires Worker access in the
-preview.
-
-Template alerts are unavailable for `ORA_ANYTIME` templates even if the REST
-child resource accepts an alert row. Before every alert create, update, or
-delete, read and bind the fresh parent `TemplateTypeCode`. Stop a create or
-update before preview when it is `ORA_ANYTIME`; explain the product restriction
-and do not claim a saved reminder. A guarded delete remains available only to
-remove an exact unsupported row already present. The executable contract
-requires this approval-bound parent type context for alert mutations.
-
-For an existing template, do not create a new template-role child by itself
-when that role must also participate in a section. Fusion validates the
-section membership during the role create, while the REST role-action create
-requires the server-generated `TmplRoleId`; the two separate REST child calls
-cannot form one valid effect. Collect the intended section membership before
-any write and route the complete template-role plus section-role-action change
-through the validated FSM archive workflow. Preserve every existing parent and
-child row required by the FSM graph, reject duplicates, and verify both the new
-role and its exact section participation after terminal import success. Never
-probe with an isolated role POST or substitute an ad hoc REST sequence.
-
-Removing an existing template role and its last section role action has the
-inverse atomicity requirement. Before preview, inventory every role dependency:
-all section role actions, period questionnaires bound to its `TmplRoleId`, root
-matrix-participant defaults and controls, and the assigned process flow's
-participant-selection flags and tasks. If the current process flow requires
-the role, obtain an explicit compatible replacement-flow choice first. Do not
-silently clear a required process flow when periods exist, and do not infer a
-replacement. Remove or replace questionnaire references and clear root role
-references under their own approval-bound effects, verifying each one, before
-refreshing the two final child ETags. Do not probe with separate child DELETE calls:
-the role-action delete can fail while the role still exists, and the role
-delete can fail while the action still exists. First clear any root settings
-that reference the role and verify that effect. Then obtain fresh raw item ETags
-for the exact role action and template role and use the task-declared
-`atomic_role_delete` REST batch. The wrapper serializes each ETag as the
-batch protocol's one-value `ifMatch` array and uses raw commas in relative item
-keys. It binds exactly those two DELETE parts to one
-template, forbids wildcard concurrency, orders the role action before the
-role, and commits or rolls back the parts as one request. After any response,
-perform new exact-identity reads for both deleted children and the preserved
-parent/siblings before reporting success. An FSM archive that merely omits the
-rows is merge-only and must never be represented as a deletion.
+See [`ora-resource/ora_rest_execution.md`](ora-resource/ora_rest_execution.md)
+and its JSON contract for the read-only allowlist. Both preview and execution
+reject writes, including saved previews and approvals from the old contract.
+A `mutation: false` label or approval cannot enable a write. Use fresh read
+previews for comparison, dependency resolution, and post-import verification.
 
 ### Read-only template comparisons
 
@@ -311,51 +382,25 @@ differences actually read. Identify requested child areas that were not
 inspected. A year, "current," "active through" without the start date, or an
 inferred lifecycle description does not replace the exact dates and status.
 
-### Related reference-object metadata, lookup, and setup route
+### Related reference-object metadata and lookup route
 
-Before preparing template periods, sections, items, role actions, eligibility
-profiles, questionnaires, rating selections, or their children, use the
-allowlisted contract in
-[`ora-resource/related_fixture_routes.json`](ora-resource/related_fixture_routes.json)
-through `scripts/related_fixture_rest.py`. The adapter reuses shared OAuth and
-`request_bytes`; it does not accept a caller-supplied endpoint or HTTP method.
+Use the allowlisted `ora-resource/related_fixture_routes.json` contract through
+`scripts/related_fixture_rest.py`. Metadata is an independent read-only route;
+fetch only declared Describe paths and validate the selected environment and
+returned resource identity. No prior Describe is required for metadata reads.
 
-The initial metadata operation is an independent read-only route. It may fetch
-only the Describe paths explicitly listed in the contract's `metadata_routes`.
-It validates the configured target origin and returned resource identity and
-writes a binding and response digest. It does not require a prior Describe,
-which avoids a circular discovery requirement.
+Reference lookups must fetch every page and resolve one exact valid match,
+including identity, required values, and the route-specific date/status policy. Zero or multiple
+matches stop the dependent request. Preserve provider ownership: review periods
+belong to Goal Management task `ORA_HRG_MANAGE_REVIEW_PERIODS`; document types,
+Section Definitions, and roles belong to their registered Performance Management
+tasks. Read-only lookup/Describe metadata never authorizes provider REST CRUD.
 
-Related LOV routes are read-only. Fetch every page, require one exact match,
-validate the declared identity, status, fixed eligibility values, and
-effectivity date, and retain page-level request and response digests. Zero or
-multiple exact matches stop only the dependent request. Do not turn a LOV route
-into setup CRUD or substitute another endpoint.
-
-Review-period setup is a separate explicit route. Provider ownership remains
-Goal Management setup task `ORA_HRG_MANAGE_REVIEW_PERIODS`, as recorded by the
-effective setup-task catalog. Use the writable `reviewPeriods` resource for this route; `reviewPeriodsLOV`
-is a read-only consumer lookup.
-Fetch fresh `reviewPeriods` Describe metadata before every preview; require the
-target action and writable fields from those exact bytes, bind Goal Management
-ownership in the preview, reject any name collision found by a fresh lookup,
-and require an item ETag for update or delete. Execute each approved write once
-and verify it with both an exact item read and the consumer LOV. This scoped
-route prepares a Performance Template prerequisite; it does not transfer
-provider ownership to Performance Management or authorize arbitrary Goal
-Management setup.
-
-Other writable related setup is limited to the source-supported Performance
-Template Sections and Performance Roles resources and remains owned by their
-registered provider skills. Fetch fresh Describe metadata first, validate
-writable fields and operations, bind the exact target/method/path/query/payload
-and standing or request-specific approval, omit server-managed fields, execute once without
-automatic write replay, and verify the resulting identity and state by a fresh
-GET. Eligibility profiles, questionnaires, content items, rating models, and
-rating levels remain read-only consumers here; route any needed creation to an
-existing owning setup skill rather than inventing fields.
-
-
+For date-sensitive reference selection, follow the
+[UI Date Selection Contract](ora-resource/ora_reference_lookups.md#ui-date-selection-contract).
+Pass the template dates to the declared range-filtered routes, use the separate
+period document-type route for period children, and refresh reference selection
+when template dates change.
 
 
 ## Inputs

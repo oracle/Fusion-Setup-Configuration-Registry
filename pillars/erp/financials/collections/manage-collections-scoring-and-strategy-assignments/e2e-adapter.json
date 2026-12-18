@@ -1586,7 +1586,8 @@
       "evidence": [
         "SRC-VIEW-STRATEGYASSIGNMENTMATRIXEOIMPL-JAVA: positive low/high amounts, paired groups, threshold ordering, date ordering and conditional predelinquent checks. DFF, sentinel and reference eligibility remain governed boundaries.",
         "Assignment source DFF695/IEX_STRATEGY_ASSIGNMENT_MATRIX maps16 columns with precision150. Request-scoped context/physical-column proof modeled after Payment Terms; configured target context and full deployed eligibility remain separate.",
-        "Source mandatory BuId/ProfileClassId/ScoreFormulaId/StrategyGroupId maps require explicit Name/Name1/ScoreName/GroupName on create. Context-affecting updates require renewed field/value/operation/environment/baseline-bound effective-reference evidence; unchanged independent updates preserve prior values."
+        "Source mandatory BuId/ProfileClassId/ScoreFormulaId/StrategyGroupId maps require explicit Name/Name1/ScoreName/GroupName on create. Context-affecting updates require renewed field/value/operation/environment/baseline-bound effective-reference evidence; unchanged independent updates preserve prior values.",
+        "references/assignment-ui-parity-contract.md: changed-EndDate target calendar context, complete proposed-set UI duplicate predicates, evidence-backed predelinquent currency, and verified-state reverse-update guard."
       ]
     },
     "fieldContract": "package.entities",

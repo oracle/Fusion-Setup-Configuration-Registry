@@ -1,0 +1,181 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_MANAGE_FINANCIALS_BUSINESS_OBJECTS_ARCHIVE",
+      "task_name": "Manage Archive and Purge Policies",
+      "start_node": "AP.INPUT",
+      "nodes": [
+        {
+          "id": "AP.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "AP.LEDGER",
+            "invalid": "AP.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every parent-retention or ledger/BSV override request",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 11
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AP.LEDGER",
+          "node_type": "step",
+          "sequence": 12,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "AP.DEFAULT",
+            "blocked": "AP.ERROR"
+          },
+          "prerequisites": [
+            "AP.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every supported request: run resolve_policy_ledger for new/changed override identities or an explicit deletion ledger scope, and resolve_policy_legal_entity for supplied LE names or explicit LegalEntityId inputs. Take resolved only after every applicable lookup passes; if neither applies, record not applicable and make no REST request.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 13
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AP.DEFAULT",
+          "node_type": "step",
+          "sequence": 15,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "AP.DESIGN",
+            "blocked": "AP.ERROR"
+          },
+          "prerequisites": [
+            "AP.LEDGER"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every supported request: apply missing-ledger defaults for BSV additions; when no default is needed, preserve the candidate and take ready.",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 12
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AP.DESIGN",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "compliant": "AP.SUCCESS",
+            "blocked": "AP.ERROR"
+          },
+          "prerequisites": [
+            "AP.DEFAULT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every parent-retention or ledger/BSV override request after input, ledger and defaulting checks pass",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 10
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AP.SUCCESS",
+          "node_type": "terminal",
+          "sequence": 30,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "AP.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "All applicable validation checks passed",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 10
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AP.ERROR",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "AP.ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "A reached input, ledger lookup, defaulting or design node reports an issue",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 11
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AP.ISSUES",
+          "node_type": "terminal",
+          "sequence": 50,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "AP.ERROR"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Issues have been reported and the load must stop",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 12
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

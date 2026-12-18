@@ -157,7 +157,7 @@ For these read-only subcommands, request network permission on the first executi
 
 `list-runbooks` is also read-only even though the Redwood search resource uses POST. It may refresh authentication and retry once after a cached-token 401 or 403, but it must not be treated as a Run Book write.
 
-On a cached-token 401 or 403, use the shared core-auth service to refresh authentication and retry once only for GETs and the documented read-semantic POST actions. Never use authentication refresh to repeat a create, add, update, or force-complete write.
+On a cached-token 401 or 403, use the shared core-auth service to refresh authentication and retry once only for GETs and the documented read-semantic POST actions. The internal allocation-detail polling POST is also read-semantic and may refresh once after a cached-token 401 or 403. Never use authentication refresh to repeat a create, add, update, or force-complete write.
 
 Send `REST-Framework-Version: 9` on every Oracle Fusion REST request.
 
@@ -172,6 +172,24 @@ When the execution environment supports sandbox permissions:
 ### Creating run books
 
 Treat `create-runbook` as a separate write operation.
+
+After the single assignRunbook POST, a positive numeric `result` or
+`result.RunBookId` is the Run Book ID. Accept either a JSON number or numeric
+string. If `result.RunBookAssignmentId` is returned instead, use that ID as
+`ChecklistActionOccurrenceId` and poll the read-semantic
+`workerJourneys/action/getJourneyAllocationDetails` POST until AllocationStatus
+leaves ORA_CHK_PENDING. Proceed only for ORA_CHK_SUCCESS with a valid positive
+WorkerJourneyId. For any other terminal status with a valid journey ID, return
+its candidateWorkerJourneyId and confirmationRequired flag. Show the returned
+confirmationQuestion with the exact status and ID, and wait for explicit user
+confirmation before selecting that existing Run Book through the normal read/
+dashboard workflow. Do not clear an unknown project binding or repeat creation.
+Without a valid ID, report the status; success without a valid ID also stops.
+Polling defaults to two-second intervals and a ten-minute wait budget. On
+lookup failure or timeout, preserve the occurrence/reference and last status,
+leave local selection unchanged, and report partial success requiring
+reconciliation. Do not repeat creation. See the full endpoint, payload and
+failure contract in [runbook-rest-api.md](references/runbook-rest-api.md).
 
 - Resume it after the prevalidation handoff in the sequencing guard. Every new project requires that handoff, regardless of how requirements were supplied. Separately deferred projects require an explicit later creation request as well. Do not add a payload-preview confirmation to the automatic initial creation.
 - Request permission for exactly `python3 scripts/runbook_rest.py create-runbook`.
@@ -378,7 +396,7 @@ Use PATCH and/or one Object Notes POST only when the user explicitly requests an
 - Never execute `ora_rest_execution.md` or ora-resource REST write nodes in the prepared-task-data flow.
 - Never send approved task data to another skill or initiate a data load from this skill.
 - Never change approved data. Any correction or transformation invalidates the preview and approval.
-- Use GET for read operations except the documented Run Book search and Data Load Status read actions. Use other POST or PATCH requests only for explicitly requested supported Run Book creation, ad hoc task addition, task attachment creation, Object Notes comment creation, current-task update, or force-completion.
+- Use GET for read operations except the documented Run Book search, allocation-detail polling, and Data Load Status read actions. Use other POST or PATCH requests only for explicitly requested supported Run Book creation, ad hoc task addition, task attachment creation, Object Notes comment creation, current-task update, or force-completion.
 - Never retry run-book creation, ad hoc task addition, or task attachment creation after dispatch, even when response validation or retrieval fails.
 - Never retry Run Book force-completion after dispatch.
 - Do not submit task actions or load a video `ActionURL` automatically.

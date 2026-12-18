@@ -66,8 +66,10 @@ Defines task-specific failure classification, disclosure, reconciliation, and re
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| GRAT.ROUTE | decision | 6 | execution_gate | read->GRAT.DONE;create_or_edit_or_delete_or_split_delete_ready->GRAT.LOADER_READY;not_ready->GRAT.ERROR | GRAT.ENFORCE | stop | Select read completion or the Core Data Loader handoff |
-| GRAT.ERROR | step | 7 | error_handler | stopped->GRAT.STOPPED | none | stop | A prior node returns invalid, missing, ambiguous, blocked, failed, partial, timed-out, uncertain, stale, unverified, or unsupported |
-| GRAT.DONE | terminal | 8 | terminal | none | GRAT.ROUTE | continue | Read completed |
-| GRAT.LOADER_READY | terminal | 9 | terminal | none | GRAT.ROUTE | continue | Mutation rules passed; invoke core.data-loader, verify source and DAT key parity, and follow it through immutable ZIP preview. For a split deletion, re-read retained Grade Rate history and the purged segment's GradeRateValue rows after load. |
-| GRAT.STOPPED | terminal | 10 | terminal | none | none | stop | The request cannot safely continue without correction or reconciliation |
+| GRAT.BEST_PRACTICE_DECISION_REQUIRED | terminal | 8 | terminal | none | GRAT.BEST_PRACTICE_DECISION | stop | One or more applicable recommendation decisions are missing; return the evidence cards and safe resume context without treating the advisory as a failure or authorizing a mutation |
+| GRAT.BEST_PRACTICE_RESTART_REQUIRED | terminal | 9 | terminal | none | GRAT.BEST_PRACTICE_DECISION | continue | A recommendation changed the working request; return the exact changed business values and a new request fingerprint, then rerun this same task from its start node so all validation, dependency, lookup, defaulting, and design checks execute again before preview |
+| GRAT.ROUTE | decision | 10 | execution_gate | read->GRAT.DONE;create_or_edit_or_delete_or_split_delete_ready->GRAT.LOADER_READY;not_ready->GRAT.ERROR | GRAT.ENFORCE | stop | Select read completion or the Core Data Loader handoff |
+| GRAT.ERROR | step | 11 | error_handler | stopped->GRAT.STOPPED | none | stop | A prior node returns invalid, missing, ambiguous, blocked, failed, partial, timed-out, uncertain, stale, unverified, or unsupported |
+| GRAT.DONE | terminal | 12 | terminal | none | GRAT.ROUTE | continue | Read completed |
+| GRAT.LOADER_READY | terminal | 13 | terminal | none | GRAT.ROUTE | continue | Mutation rules passed; invoke core.data-loader, verify source and DAT key parity, and follow it through immutable ZIP preview. For a split deletion, re-read retained Grade Rate history and the purged segment's GradeRateValue rows after load. |
+| GRAT.STOPPED | terminal | 14 | terminal | none | none | stop | The request cannot safely continue without correction or reconciliation |

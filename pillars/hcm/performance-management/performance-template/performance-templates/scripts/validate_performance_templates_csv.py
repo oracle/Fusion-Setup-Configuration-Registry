@@ -1,23 +1,52 @@
 #!/usr/bin/env python3
 """Pre-import validator for Performance Templates FSM CSV archives.
 
-The validator intentionally checks only the archive invariants that can be
-verified locally: documented GroupingKey composition, parent references, and
-the forbidden literal ``#null``.  It does not replace task-level validation or
-the Data Loader approval workflow.
+The validator checks locally verifiable archive invariants: documented
+GroupingKey composition, parent references, FSM section types, known view
+instance names, section rating-model restrictions, numeric/duplicate checks,
+period dates/ownership and the forbidden literal
+``#null``. It does not replace task-level validation or Data Loader approval.
 """
 
 from __future__ import annotations
 
 import argparse
-import csv
-import io
+import importlib.util
 import sys
-import zipfile
 from dataclasses import dataclass
 from datetime import datetime
+from decimal import Decimal
 from pathlib import Path
 from typing import Iterable, Mapping, Sequence
+
+
+_archive_spec = importlib.util.spec_from_file_location(
+    "performance_management_foreign_keys",
+    Path(__file__).resolve().parents[3] / "performance-management-common/scripts/validate_performance_management_foreign_keys.py",
+)
+_archive = importlib.util.module_from_spec(_archive_spec)
+sys.modules[_archive_spec.name] = _archive
+_archive_spec.loader.exec_module(_archive)
+
+
+# Resolve the sibling by path for CLI and importlib-based callers alike.
+_checks_spec = importlib.util.spec_from_file_location(
+    "performance_template_general_process", Path(__file__).with_name("validate_general_process.py")
+)
+_checks = importlib.util.module_from_spec(_checks_spec)
+_checks_spec.loader.exec_module(_checks)
+
+_section_spec = importlib.util.spec_from_file_location(
+    "performance_template_sections_content", Path(__file__).with_name("validate_sections_content.py")
+)
+_section_checks = importlib.util.module_from_spec(_section_spec)
+_section_spec.loader.exec_module(_section_checks)
+
+_period_spec = importlib.util.spec_from_file_location(
+    "performance_template_periods", Path(__file__).with_name("validate_periods.py")
+)
+_period_checks = importlib.util.module_from_spec(_period_spec)
+_period_spec.loader.exec_module(_period_checks)
 
 
 TEMPLATE = ("template_name", "template_date_from", "template_date_to")
@@ -70,6 +99,14 @@ PARENT_MEMBER: Mapping[str, str] = {
     "ORA_TMPL_PERIOD_ELIGIBILITY_PROFILE.csv": "HRA_TMPL_PERIODS.csv",
 }
 
+EXPECTED_VIEW_INSTANCE_NAMES: Mapping[str, str] = {
+    # The CSV instance name differs from the metadata XML's node name.
+    "ORA_HRA_TMPL_PERIOD_QSTNR.csv": "TemplatePeriodQstnr",
+    "ORA_TMPL_PERIOD_ELIGIBILITY_PROFILE.csv": "TmplPeriodElgbltyProfileObj",
+}
+
+SECTION_TYPES_WITHOUT_RATING_MODEL = frozenset({"QUESTIONNAIRE", "WFF", "MFF"})
+
 
 @dataclass(frozen=True)
 class CsvRow:
@@ -96,39 +133,25 @@ def normalized_member_name(name: str) -> str:
 
 def read_csv_members(source: Path) -> tuple[dict[str, list[CsvRow]], list[Issue]]:
     """Read CSV files from an extracted archive directory or a ZIP file."""
-    contents: list[tuple[str, str]] = []
-    if source.is_dir():
-        contents = [
-            (str(path.relative_to(source)), path.read_text(encoding="utf-8-sig"))
-            for path in source.rglob("*.csv")
-        ]
-    elif zipfile.is_zipfile(source):
-        with zipfile.ZipFile(source) as archive:
-            contents = [
-                (name, archive.read(name).decode("utf-8-sig"))
-                for name in archive.namelist()
-                if name.lower().endswith(".csv")
-            ]
-    else:
-        return {}, [Issue("INPUT", str(source), 0, "expected a directory or ZIP archive")]
-
     members: dict[str, list[CsvRow]] = {}
     issues: list[Issue] = []
-    for source_name, text in contents:
-        member = normalized_member_name(source_name)
-        if member in members:
-            issues.append(
-                Issue("DUPLICATE_MEMBER", member, 0, "archive contains multiple CSV members with this name")
-            )
-            continue
-        reader = csv.DictReader(io.StringIO(text, newline=""))
-        if not reader.fieldnames:
-            issues.append(Issue("EMPTY_MEMBER", member, 0, "CSV member has no header row"))
-            continue
-        members[member] = [
-            CsvRow(member, row_number, {key: value or "" for key, value in row.items() if key})
-            for row_number, row in enumerate(reader, start=2)
-        ]
+    try:
+        for source_name, header, rows in _archive.csv_members(source):
+            member = normalized_member_name(source_name)
+            if member in members:
+                issues.append(
+                    Issue("DUPLICATE_MEMBER", member, 0, "archive contains multiple CSV members with this name")
+                )
+                continue
+            if not header:
+                issues.append(Issue("EMPTY_MEMBER", member, 0, "CSV member has no header row"))
+                continue
+            members[member] = [
+                CsvRow(member, row_number, {key: value or "" for key, value in row.items() if key})
+                for row_number, row in enumerate(rows, start=2)
+            ]
+    except _archive.CsvInputError as error:
+        return {}, [Issue("INPUT", str(source), 0, str(error))]
     return members, issues
 
 
@@ -136,25 +159,25 @@ def value_for(row: CsvRow, field: str, *, scope: str = "") -> str | None:
     """Get a field, accepting the documented qualified parent-reference forms."""
     candidates = {
         "template_name": (
-            "Name",
             "HRA_TEMPLATE.Name",
             "TmplDefnName",
             "HRA_TMPL_PERIODS.TmplDefnName",
             "HRA_TEMPLATE_SECTION.TmplDefnName",
+            "Name",
         ),
         "template_date_from": (
-            "DateFrom",
             "HRA_TEMPLATE.DateFrom",
             "TmplDefnDateFrom",
             "HRA_TMPL_PERIODS.TmplDefnDateFrom",
             "HRA_TEMPLATE_SECTION.TmplDefnDateFrom",
+            "DateFrom",
         ),
         "template_date_to": (
-            "DateTo",
             "HRA_TEMPLATE.DateTo",
             "TmplDefnDateTo",
             "HRA_TMPL_PERIODS.TmplDefnDateTo",
             "HRA_TEMPLATE_SECTION.TmplDefnDateTo",
+            "DateTo",
         ),
         # Oracle's exported role-action rows use UserRoleTypeCode rather than
         # the RoleTypeCode field used by template-role rows.  They represent
@@ -338,6 +361,135 @@ def validate_fsm_section_types(members: Mapping[str, list[CsvRow]]) -> list[Issu
     ]
 
 
+def validate_view_instance_names(members: Mapping[str, list[CsvRow]]) -> list[Issue]:
+    """Check known CSV instance names without deriving them from XML nodes."""
+    return [
+        Issue(
+            "INVALID_VIEW_INSTANCE_NAME",
+            row.member,
+            row.line,
+            f"ViewInstanceName must be {expected!r}; found {row.values.get('ViewInstanceName')!r}",
+        )
+        for member, expected in EXPECTED_VIEW_INSTANCE_NAMES.items()
+        for row in members.get(member, [])
+        if row.values.get("ViewInstanceName") != expected
+    ]
+
+
+def validate_section_rating_models(members: Mapping[str, list[CsvRow]]) -> list[Issue]:
+    """Reject the section rating-model combinations forbidden by HRA-960300."""
+    issues: list[Issue] = []
+    for row in members.get("HRA_TEMPLATE_SECTION.csv", []):
+        model = row.values.get("SectionRatingModelCode", "")
+        if not model:
+            continue
+        section_type = row.values.get("SectionTypeCode")
+        rate_section = row.values.get("RateSectionFlag")
+        if section_type in SECTION_TYPES_WITHOUT_RATING_MODEL or rate_section != "Y":
+            section = row.values.get("SectionDefnName", "")
+            issues.append(
+                Issue(
+                    "SECTION_RATING_MODEL_NOT_ALLOWED",
+                    row.member,
+                    row.line,
+                    f"SectionRatingModelCode must be blank for section {section!r} "
+                    f"with SectionTypeCode={section_type!r} and RateSectionFlag={rate_section!r}; "
+                    f"found {model!r} (HRA-960300)",
+                )
+            )
+    return issues
+
+
+def validate_general_process_numbers(members: Mapping[str, list[CsvRow]]) -> list[Issue]:
+    pairs = {
+        "HRA_TEMPLATE.csv": _checks.ROOT_NUMBERS,
+        "HRA_TEMPLATE_ROLE.csv": _checks.ROLE_NUMBERS,
+        "HRA_PROCESS_STEP_ALERTS.csv": _checks.ALERT_NUMBERS,
+    }
+    return [
+        Issue("GENERAL_PROCESS_VALUE", member, row.line, f"{field} {message}")
+        for member, checks in pairs.items()
+        for row in members.get(member, [])
+        for field, message in _checks.numeric_issues(row.values, checks)
+    ]
+
+
+def validate_section_content_values(members: Mapping[str, list[CsvRow]]) -> list[Issue]:
+    """Validate final numeric values and duplicate identities within their parents."""
+    issues, sequences = [], set()
+    for member in ("HRA_TEMPLATE_SECTION.csv", "HRA_TEMPL_SEC_ITEMS.csv", "ORA_HRA_TEMPLATE_ROLE_ACTION.csv"):
+        identities = set()
+        for row in members.get(member, []):
+            parts, missing = key_components(row, GROUPING_KEY_FIELDS[member])
+            if not missing:
+                key = tuple(parts)
+                if key in identities:
+                    issues.append(Issue("DUPLICATE_CHILD", member, row.line, "duplicate child business identity within its parent"))
+                identities.add(key)
+            if member == "ORA_HRA_TEMPLATE_ROLE_ACTION.csv":
+                continue
+            is_section = member == "HRA_TEMPLATE_SECTION.csv"
+            fields = ("SectionMinimumWeight", "SectionWeight") if is_section else ("MinimumWeight", "Weight")
+            for field, message in _section_checks.weight_issues(row.values, *fields, item=not is_section):
+                issues.append(Issue("SECTION_CONTENT_VALUE", member, row.line, f"{field} {message}"))
+            if is_section and row.values.get("SequenceNumber") not in (None, ""):
+                error = _section_checks.sequence_issue(row.values["SequenceNumber"])
+                if error:
+                    issues.append(Issue("SECTION_CONTENT_VALUE", member, row.line, error))
+                elif root_identity(row) is not None:
+                    sequence = (root_identity(row), Decimal(row.values["SequenceNumber"]))
+                    if sequence in sequences:
+                        issues.append(Issue("DUPLICATE_SECTION_SEQUENCE", member, row.line, "section sequence must be unique within the template"))
+                    sequences.add(sequence)
+    return issues
+
+
+def validate_period_values(members: Mapping[str, list[CsvRow]]) -> list[Issue]:
+    """Final archive checks; live lifecycle/lookup evidence remains in preflight."""
+    issues = []
+    roots = {root_identity(row): row.values for row in members.get("HRA_TEMPLATE.csv", [])}
+    periods = {period_identity(row): row.values for row in members.get("HRA_TMPL_PERIODS.csv", [])}
+    for member in ("HRA_TMPL_PERIODS.csv", "HRA_TMPL_PERIOD_DATES.csv",
+                   "ORA_TMPL_PERIOD_ELIGIBILITY_PROFILE.csv", "ORA_HRA_TMPL_PERIOD_QSTNR.csv",
+                   "ORA_HRA_TMPL_PERIOD_DOCUMENT_TYPE.csv"):
+        seen = set()
+        for row in members.get(member, []):
+            values = dict(row.values)
+            parent = parent_reference(row, "HRA_TMPL_PERIODS.csv") if member != "HRA_TMPL_PERIODS.csv" else period_identity(row)
+            period = periods.get(parent, {}) if parent is not None else {}
+            root = roots.get(parent[:3], {}) if parent is not None else {}
+            if member == "ORA_HRA_TMPL_PERIOD_DOCUMENT_TYPE.csv":
+                key = (parent, values.get("Name"), values.get("DateFrom"), values.get("DateTo")) if parent and all(values.get(f) for f in ("Name", "DateFrom", "DateTo")) else None
+            else:
+                parts, missing = key_components(row, GROUPING_KEY_FIELDS[member])
+                key = tuple(parts) if not missing else None
+            if key is not None and key in seen:
+                issues.append(Issue("DUPLICATE_PERIOD_CHILD", member, row.line, "duplicate period or child business identity"))
+            seen.add(key)
+            if member == "HRA_TMPL_PERIOD_DATES.csv":
+                if "NominalFromDate" in period:
+                    values["NominalFromDate"] = period["NominalFromDate"]
+                values["TemplateTypeCode"] = root.get("TemplateTypeCode")
+            if member in ("HRA_TMPL_PERIODS.csv", "HRA_TMPL_PERIOD_DATES.csv"):
+                for field, message in _period_checks.period_value_issues(values):
+                    issues.append(Issue("PERIOD_VALUE", member, row.line, f"{field} {message}"))
+            if member == "HRA_TMPL_PERIODS.csv":
+                for field, bound, before in (("NominalFromDate", "DateFrom", True), ("NominalToDate", "DateTo", False)):
+                    try:
+                        actual, boundary = _period_checks.day(values.get(field)), _period_checks.day(root.get(bound))
+                    except ValueError:
+                        continue  # Missing schema/parent fields are owned by the existing graph gates.
+                    outside = actual < boundary if before else actual > boundary
+                    if outside:
+                        issues.append(Issue("PERIOD_VALUE", member, row.line, f"{field} lies outside the template date range"))
+            if member == "ORA_TMPL_PERIOD_ELIGIBILITY_PROFILE.csv" and period.get("ShortName"):
+                # Native FSM exports use BenColumnValue for REST ColumnValue.
+                column_value = values.get("BenColumnValue", values.get("ColumnValue"))
+                if column_value != period["ShortName"]:
+                    issues.append(Issue("PERIOD_ELIGIBILITY_OWNER", member, row.line, "ColumnValue must equal the final parent period ShortName"))
+    return issues
+
+
 def validate(source: Path) -> list[Issue]:
     """Return all locally detectable validation issues for *source*."""
     members, issues = read_csv_members(source)
@@ -347,6 +499,11 @@ def validate(source: Path) -> list[Issue]:
         *issues,
         *validate_forbidden_nulls(members),
         *validate_fsm_section_types(members),
+        *validate_view_instance_names(members),
+        *validate_section_rating_models(members),
+        *validate_general_process_numbers(members),
+        *validate_section_content_values(members),
+        *validate_period_values(members),
         *validate_grouping_keys(members),
         *validate_parent_references(members),
     ]
@@ -362,7 +519,7 @@ def main(argv: Iterable[str] | None = None) -> int:
     args = parse_args(argv if argv is not None else sys.argv[1:])
     issues = validate(args.archive)
     if not issues:
-        print("PASS: FSM section-type, GroupingKey, parent-reference, and #null checks passed.")
+        print("PASS: FSM section-type, view-instance, section-rating-model, General/Process numeric, Sections/Content numeric/duplicate, Periods value/duplicate/owner, GroupingKey, parent-reference, and #null checks passed.")
         return 0
     for issue in issues:
         print(f"ERROR: {issue}")

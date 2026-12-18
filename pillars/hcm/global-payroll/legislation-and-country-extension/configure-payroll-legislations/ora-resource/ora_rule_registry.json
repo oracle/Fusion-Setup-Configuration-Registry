@@ -5,25 +5,25 @@
     {
       "task_code": "PAY_CONFIGURE_PAYROLL_LEGISLATION",
       "task_name": "Configure Payroll Legislations",
-      "start_node": "CPL.VALIDATE_INPUT",
+      "start_node": "CPL.LOOKUP_RELEASE",
       "nodes": [
         {
-          "id": "CPL.VALIDATE_INPUT",
+          "id": "CPL.LOOKUP_RELEASE",
           "node_type": "step",
           "sequence": 1,
-          "action_type": "validate_input",
-          "execution_route": "local",
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
           "transitions": {
-            "valid": "CPL.RESOLVE_FSM_READINESS",
-            "invalid": "RETURN_ISSUES"
+            "passed": "CPL.CHECK_RELEASE",
+            "failed": "CPL.RELEASE_BLOCKED"
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Always",
+          "applies_when": "Before every task-specific operation, execute only find_target_environment_release through its declared core Fusion Common route. No legislation, reference, metadata, artifact or loader operation precedes release eligibility. Informational help performs no task operation and needs no lookup.",
           "source": {
-            "file": "ora_input_validation.md",
+            "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 72
+            "line": 9
           },
           "readiness": {
             "status": "ready",
@@ -31,74 +31,24 @@
           }
         },
         {
-          "id": "CPL.RESOLVE_FSM_READINESS",
-          "node_type": "step",
+          "id": "CPL.CHECK_RELEASE",
+          "node_type": "decision",
           "sequence": 2,
-          "action_type": "resolve_dependency",
-          "execution_route": "local",
-          "transitions": {
-            "ready": "CPL.APPLY_DEFAULTS",
-            "blocked": "RETURN_ISSUES"
-          },
-          "prerequisites": [
-            "CPL.VALIDATE_INPUT"
-          ],
-          "on_failure": "stop",
-          "applies_when": "Always",
-          "source": {
-            "file": "ora_dependency_readiness.md",
-            "anchor": "task-nodes",
-            "line": 51
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "CPL.APPLY_DEFAULTS",
-          "node_type": "step",
-          "sequence": 3,
-          "action_type": "apply_default",
-          "execution_route": "local",
-          "transitions": {
-            "not_applicable": "CPL.ENFORCE_FSM_CONTRACT",
-            "unresolved": "RETURN_ISSUES"
-          },
-          "prerequisites": [
-            "CPL.RESOLVE_FSM_READINESS"
-          ],
-          "on_failure": "stop",
-          "applies_when": "An explicitly requested Add omits a documented default value or mapping set",
-          "source": {
-            "file": "ora_defaulting_rules.md",
-            "anchor": "task-nodes",
-            "line": 634
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "CPL.ENFORCE_FSM_CONTRACT",
-          "node_type": "step",
-          "sequence": 4,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
-            "compliant": "CPL.COMPLETE",
-            "blocked": "RETURN_ISSUES"
+            "passed": "CPL.INPUT",
+            "failed": "CPL.RELEASE_BLOCKED"
           },
           "prerequisites": [
-            "CPL.APPLY_DEFAULTS"
+            "CPL.LOOKUP_RELEASE"
           ],
           "on_failure": "stop",
-          "applies_when": "Always",
+          "applies_when": "Apply only the Release gate rule: compare five verified numeric components of the selected target's current releaseVersion against (11, 13, 27, 1, 0), inclusively. Unknown/invalid/failed evidence or a lower release blocks execution; a readiness override cannot bypass this gate.",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 44
+            "line": 168
           },
           "readiness": {
             "status": "ready",
@@ -106,21 +56,721 @@
           }
         },
         {
-          "id": "CPL.COMPLETE",
+          "id": "CPL.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CPL.PREFLIGHT",
+            "failed": "CPL.ISSUES"
+          },
+          "prerequisites": [
+            "CPL.CHECK_RELEASE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "After the release eligibility rule in ora_design_enforcement.md passes, evaluate INPUT checks against supplied values without demanding later resolved/defaulted fields.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 11
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPL.PREFLIGHT",
+          "node_type": "step",
+          "sequence": 15,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CPL.LOOKUP_AVAILABLE",
+            "failed": "CPL.ISSUES"
+          },
+          "prerequisites": [
+            "CPL.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply Preflight rules only: pending-target change confirmation before resolver dispatch. Required input scope is owned by CPL.INPUT. Preserve accepted state when waiting for a decision.",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 169
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPL.LOOKUP_AVAILABLE",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CPL.LOOKUP_INSTALLED",
+            "failed": "CPL.ISSUES"
+          },
+          "prerequisites": [
+            "CPL.PREFLIGHT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only find_available_legislations under its canonical Runs When condition and Lookup Node Dispatch. For Create, a complete successful empty available result passes to the installed fallback node; selection ambiguity or failure stops. A selected available target makes Create's installed fallback Not Applicable.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 10
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPL.LOOKUP_INSTALLED",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CPL.READ_CURRENCY",
+            "failed": "CPL.ISSUES"
+          },
+          "prerequisites": [
+            "CPL.LOOKUP_AVAILABLE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only find_installed_legislations under its canonical Runs When condition and Lookup Node Dispatch. For Create run only the successful-empty available fallback; classify an installed match as already installed and two successful empty sources as unrecognized, returning the required route/input decision through CPL.ISSUES. Installed listings need no unique selection; installed Selection requires its documented result policy. Delete uses per-requested-target selection or criterion-based listing under the two Delete resolution rules, never aggregate single-target disambiguation.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 11
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPL.READ_CURRENCY",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CPL.READ_MAPPING",
+            "failed": "CPL.ISSUES"
+          },
+          "prerequisites": [
+            "CPL.LOOKUP_INSTALLED"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only read_installed_currency under its canonical Runs When condition and Lookup Node Dispatch. Read only the requested installed currency subsection; stage name-to-code enrichment only if a code is needed internally, for the later currency resolver node.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 12
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPL.READ_MAPPING",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CPL.READ_RULES",
+            "failed": "CPL.ISSUES"
+          },
+          "prerequisites": [
+            "CPL.READ_CURRENCY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only read_installed_relationship_mappings under its canonical Runs When condition and Lookup Node Dispatch. Read only requested installed mapping data and present returned values without extra display-only LOVs.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 13
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPL.READ_RULES",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CPL.READ_CLASSIFICATIONS",
+            "failed": "CPL.ISSUES"
+          },
+          "prerequisites": [
+            "CPL.READ_MAPPING"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only read_installed_legislative_rules under its canonical Runs When condition and Lookup Node Dispatch. Read once for the requested date/relationship/deduction rule subsections; preserve returned order and first relevant RuleType semantics.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 14
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPL.READ_CLASSIFICATIONS",
+          "node_type": "step",
+          "sequence": 70,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CPL.READ_PAYMENT_TYPES",
+            "failed": "CPL.ISSUES"
+          },
+          "prerequisites": [
+            "CPL.READ_RULES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only read_installed_element_classifications under its canonical Runs When condition and Lookup Node Dispatch. Read only requested installed classification rows and complete pagination.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 15
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPL.READ_PAYMENT_TYPES",
+          "node_type": "step",
+          "sequence": 80,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CPL.READ_COMPONENT_GROUPS",
+            "failed": "CPL.ISSUES"
+          },
+          "prerequisites": [
+            "CPL.READ_CLASSIFICATIONS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only read_installed_payment_types under its canonical Runs When condition and Lookup Node Dispatch. Read only requested installed payment rows; the exact Base Name source is Basename.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 16
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPL.READ_COMPONENT_GROUPS",
+          "node_type": "step",
+          "sequence": 90,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CPL.READ_BALANCE_DIMENSIONS",
+            "failed": "CPL.ISSUES"
+          },
+          "prerequisites": [
+            "CPL.READ_PAYMENT_TYPES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only read_installed_component_groups under its canonical Runs When condition and Lookup Node Dispatch. Read only requested installed component rows and complete pagination.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 17
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPL.READ_BALANCE_DIMENSIONS",
+          "node_type": "step",
+          "sequence": 100,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CPL.LOOKUP_DEFAULT_CURRENCY",
+            "failed": "CPL.ISSUES"
+          },
+          "prerequisites": [
+            "CPL.READ_COMPONENT_GROUPS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only read_installed_balance_dimensions under its canonical Runs When condition and Lookup Node Dispatch. Read only requested installed dimension rows, retaining exact suffix evidence internally.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 18
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPL.LOOKUP_DEFAULT_CURRENCY",
+          "node_type": "step",
+          "sequence": 110,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CPL.LOOKUP_CURRENCY",
+            "failed": "CPL.ISSUES"
+          },
+          "prerequisites": [
+            "CPL.READ_BALANCE_DIMENSIONS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only resolve_legislation_default_currency under its canonical Runs When condition and Lookup Node Dispatch. Create initialization only without a user override; a complete successful no-default response passes without inventing currency, leaving a user choice required.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 19
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPL.LOOKUP_CURRENCY",
+          "node_type": "step",
+          "sequence": 120,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CPL.LOOKUP_RELATIONSHIP_RULE",
+            "failed": "CPL.ISSUES"
+          },
+          "prerequisites": [
+            "CPL.LOOKUP_DEFAULT_CURRENCY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only resolve_currency under its canonical Runs When condition and Lookup Node Dispatch. Resolve a supplied currency proposal, requested options or needed installed-name enrichment. An authoritative Create default already supplies canonical values and needs no redundant call.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 20
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPL.LOOKUP_RELATIONSHIP_RULE",
+          "node_type": "step",
+          "sequence": 130,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CPL.LOOKUP_DEDUCTION_RULE",
+            "failed": "CPL.ISSUES"
+          },
+          "prerequisites": [
+            "CPL.LOOKUP_CURRENCY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only resolve_payroll_relationship_rule under its canonical Runs When condition and Lookup Node Dispatch. Resolve requested options, an explicit proposal or Create's default code I and its current Meaning; no Edit default initialization.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 21
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPL.LOOKUP_DEDUCTION_RULE",
+          "node_type": "step",
+          "sequence": 140,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CPL.LOOKUP_DEFAULT_MAPPING",
+            "failed": "CPL.ISSUES"
+          },
+          "prerequisites": [
+            "CPL.LOOKUP_RELATIONSHIP_RULE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only resolve_deduction_card_rule under its canonical Runs When condition and Lookup Node Dispatch. Resolve requested options or an explicit proposed Meaning. Create still requires an explicit validated choice; no default is created.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 22
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPL.LOOKUP_DEFAULT_MAPPING",
+          "node_type": "step",
+          "sequence": 150,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CPL.LOOKUP_PERSON_TYPE",
+            "failed": "CPL.ISSUES"
+          },
+          "prerequisites": [
+            "CPL.LOOKUP_DEDUCTION_RULE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only find_default_relationship_mappings under its canonical Runs When condition and Lookup Node Dispatch. Create initialization only: retrieve default rows and stage any retained-row person-type enrichment for CPL.LOOKUP_PERSON_TYPE. This node does not execute the enrichment resolver or require its code prematurely. Do not restore user-cleared rows.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 23
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPL.LOOKUP_PERSON_TYPE",
+          "node_type": "step",
+          "sequence": 160,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CPL.LOOKUP_RELATIONSHIP_TYPE",
+            "failed": "CPL.ISSUES"
+          },
+          "prerequisites": [
+            "CPL.LOOKUP_DEFAULT_MAPPING"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only resolve_system_person_type under its canonical Runs When condition and Lookup Node Dispatch. Resolve retained Create default-row enrichment and explicit proposed mapping person types against the selected legislation; user-cleared rows need no enrichment.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 24
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPL.LOOKUP_RELATIONSHIP_TYPE",
+          "node_type": "step",
+          "sequence": 170,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CPL.LOOKUP_CLASSIFICATIONS",
+            "failed": "CPL.ISSUES"
+          },
+          "prerequisites": [
+            "CPL.LOOKUP_PERSON_TYPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only resolve_payroll_relationship_type under its canonical Runs When condition and Lookup Node Dispatch. Resolve explicit mapping relationship-type proposals or requested options. Unchanged default rows already have canonical ID and marker and need no redundant call.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 25
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPL.LOOKUP_CLASSIFICATIONS",
+          "node_type": "step",
+          "sequence": 180,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CPL.LOOKUP_PAYMENT_TYPES",
+            "failed": "CPL.ISSUES"
+          },
+          "prerequisites": [
+            "CPL.LOOKUP_RELATIONSHIP_TYPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only find_element_classification_options under its canonical Runs When condition and Lookup Node Dispatch. Retrieve applicable selectable classification catalog pages without q, preserving independent selections.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 26
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPL.LOOKUP_PAYMENT_TYPES",
+          "node_type": "step",
+          "sequence": 190,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CPL.LOOKUP_COMPONENT_GROUPS",
+            "failed": "CPL.ISSUES"
+          },
+          "prerequisites": [
+            "CPL.LOOKUP_CLASSIFICATIONS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only find_payment_type_options under its canonical Runs When condition and Lookup Node Dispatch. Retrieve applicable selectable payment catalog pages without q, retaining canonical PaymentTypeId.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 27
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPL.LOOKUP_COMPONENT_GROUPS",
+          "node_type": "step",
+          "sequence": 200,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CPL.LOOKUP_BALANCE_DIMENSIONS",
+            "failed": "CPL.ISSUES"
+          },
+          "prerequisites": [
+            "CPL.LOOKUP_PAYMENT_TYPES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only find_component_group_options under its canonical Runs When condition and Lookup Node Dispatch. Retrieve applicable selectable component catalog pages without q, retaining canonical DeductionGroupId.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 28
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPL.LOOKUP_BALANCE_DIMENSIONS",
+          "node_type": "step",
+          "sequence": 210,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CPL.DEPENDENCIES",
+            "failed": "CPL.ISSUES"
+          },
+          "prerequisites": [
+            "CPL.LOOKUP_COMPONENT_GROUPS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only find_balance_dimension_options under its canonical Runs When condition and Lookup Node Dispatch. Retrieve applicable selectable dimension catalog pages without q, retaining DimensionUsageId and exact suffixes for the later design policy.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 29
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPL.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 300,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CPL.REQUIRED_INCLUSION",
+            "failed": "CPL.ISSUES"
+          },
+          "prerequisites": [
+            "CPL.LOOKUP_BALANCE_DIMENSIONS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate only dependencies applicable to the operation and requested sections, using the completed relevant resolver evidence. Successful Not Applicable lookup nodes make no request. An incomplete interactive proposal returns missing facts rather than inventing identities.",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 60
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPL.REQUIRED_INCLUSION",
+          "node_type": "step",
+          "sequence": 310,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CPL.DEFAULTS",
+            "failed": "CPL.ISSUES"
+          },
+          "prerequisites": [
+            "CPL.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Create only: apply the Required inclusion rule for returned protected-suffix Balance Dimensions before default Display Name initialization. Other operations pass without initializing their selections.",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 170
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPL.DEFAULTS",
+          "node_type": "step",
+          "sequence": 320,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CPL.DESIGN",
+            "failed": "CPL.ISSUES"
+          },
+          "prerequisites": [
+            "CPL.REQUIRED_INCLUSION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only the documented Create defaults whose conditions hold, including Display Names for protected rows already included by design; other operations preserve their existing resolved state.",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 9
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPL.DESIGN",
+          "node_type": "step",
+          "sequence": 330,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CPL.OUTPUT",
+            "failed": "CPL.ISSUES"
+          },
+          "prerequisites": [
+            "CPL.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply After resolution rules relevant to the operation, using completed lookup evidence and current proposed state. Do not apply Create initialization to Edit or require irrelevant collections for reads.",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 171
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPL.OUTPUT",
+          "node_type": "step",
+          "sequence": 340,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CPL.GATE",
+            "failed": "CPL.ISSUES"
+          },
+          "prerequisites": [
+            "CPL.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "After the selected operation's lookup, dependency, defaulting and design checks: evaluate OUTPUT groups and applicable supplied artifact checks.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 12
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPL.GATE",
+          "node_type": "decision",
+          "sequence": 350,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CPL.DONE",
+            "failed": "CPL.ISSUES"
+          },
+          "prerequisites": [
+            "CPL.OUTPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return completed reads or validated proposals to the invoking workflow. For mutation preparation require consistent operation-specific registered BO, final supported scope and safe immutable artifact/approval handoff. This graph performs no write; the declared runbook/Data Loader owns artifact construction, approval and submission.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 77
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPL.DONE",
           "node_type": "terminal",
-          "sequence": 5,
+          "sequence": 360,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
           "prerequisites": [
-            "CPL.ENFORCE_FSM_CONTRACT"
+            "CPL.GATE"
           ],
-          "on_failure": "continue",
-          "applies_when": "The selected FSM operation has passed every applicable validation, readiness, defaulting, and FSM design gate",
+          "on_failure": "stop",
+          "applies_when": "Return validated task-rule results, completed read facts or no-op as appropriate. Preparation readiness is not backend mutation success; a future loader acceptance is not completed success.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 68
+            "line": 78
           },
           "readiness": {
             "status": "ready",
@@ -128,19 +778,61 @@
           }
         },
         {
-          "id": "RETURN_ISSUES",
+          "id": "CPL.ISSUES",
+          "node_type": "step",
+          "sequence": 390,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "CPL.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Classify and disclose the reached missing, unsupported, failed or approval-blocked condition; preserve accepted state, partial evidence and a safe resume action.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 79
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPL.RETURN_ISSUES",
           "node_type": "terminal",
-          "sequence": 6,
+          "sequence": 400,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
           "prerequisites": [],
-          "on_failure": "continue",
-          "applies_when": "Any validation, readiness, contract, design, or approval issue",
+          "on_failure": "stop",
+          "applies_when": "Return MISSING, UNSUPPORTED or FAILED as supported by the recorded issue; do not perform a fallback or imply completion.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 69
+            "line": 80
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CPL.RELEASE_BLOCKED",
+          "node_type": "terminal",
+          "sequence": 410,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return task unavailable for a known earlier release or blocked for missing/invalid/failed release verification, with the exact safe failure class and next action. No task-specific operation, inferred lookup, waiver or readiness override bypasses the resource-owned task eligibility requirement.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 81
           },
           "readiness": {
             "status": "ready",

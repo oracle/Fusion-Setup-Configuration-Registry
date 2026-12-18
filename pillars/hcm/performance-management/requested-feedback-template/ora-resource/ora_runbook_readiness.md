@@ -89,7 +89,7 @@ requires a different order:
    Management dependencies.
 9. Prepare or validate Feedback Templates setup.
 10. Route General and Performance Goal Feedback Templates through the task-declared
-   REST contract only. Reject template FSM/CSV import/export and HDL/HSDL.
+   Data Loader contract with shared business validation; direct REST writes are unsupported. Reject template FSM/CSV migration and HSDL.
    Record the external catalog discrepancy; stop an incompatible loader handoff.
 11. Preview each state-changing operation and require approval before execution.
 12. Verify target-tenant state after each approved execution step.
@@ -151,3 +151,31 @@ Stop before execution when:
 - validation has error-level issues;
 - approval is stale, conditional, ambiguous, or applies to a different task;
 - destructive intent is implied but not explicitly approved.
+
+## Shared Core compatibility and scope boundary
+
+Do not modify Core task-context selection or project-initializer code to repair
+this functional area's plan. Before creating a new Run Book, inspect the generated
+setup-task plan, task-context and runbook-plan together:
+
+- Match the selected skill manifest to the exact task code/name and offering/
+  functional area. For Manage Administrator Profile Values, require Performance
+  Management / Performance Management Common; a generic “Management” word match
+  or cross-context fallback is not evidence of the intended provider selection.
+- Preserve the owning plan's prerequisite order and dependencies: a required
+  profile task precedes questionnaires and feedback templates; a new General
+  questionnaire precedes its dependent feedback templates. Only include tasks
+  actually required by the validated scope.
+- Check `depends_on` in the final runbook-plan, not only the input mapping. A
+  generator that drops it has not preserved the reviewed dependency graph.
+- Resolve all persisted task-context rows through Core's existing
+  resolve_task_context API before submission. Reuse valid persisted context;
+  do not regenerate an active/completed runbook just to repeat task discovery.
+
+If generated artifacts differ from the reviewed scope, stop before creation and
+record a planning contract gap. Use an existing supported explicit artifact/context
+input only when the routed Core workflow accepts it; never patch shared Core,
+change catalog identities, or claim that an ignored skill_path override worked.
+Keep these checks within Request Feedback. Previously completed Fusion records
+and valid persisted Run Book artifacts require no replay after reverting a local
+Core change.

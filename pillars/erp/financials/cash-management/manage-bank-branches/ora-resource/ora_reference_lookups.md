@@ -19,7 +19,7 @@
 | Update selector has zero or multiple matches | Stop with target-not-found or target-ambiguity |
 | Bank Branch Name or Branch Number changes | Keep the original selector separate from the desired value and emit the configured warning |
 | BankCode or Rfc is blank | The conditional resolver is not applicable |
-| Both branch CSV members exist | Preserve both; write the requested row only to `CE_BRANCH_INFORMATION.csv` |
+| Both branch CSV members exist | Write matching create rows in both members. For update, write the requested row to `CE_BRANCH_INFORMATION.csv` and preserve the companion header. |
 | Unrelated duplicate branch identities exist | Preserve or ignore them according to package mode; do not reject the requested candidate |
 
 ## Task Nodes

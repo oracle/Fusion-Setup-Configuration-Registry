@@ -86,14 +86,15 @@ translation from another language. If that is ambiguous, stop for exact language
 
 ## Product source references
 
-
-Reviewed 2026-09-11 in the currently indexed FUSIONAPPS_PT.V2MIBHCMIRC_LINUX.X64 source. These references establish fields and defaults; they do not prove a particular target import completed.
-
 - [Oracle Add a Candidate Source](https://docs.oracle.com/en/cloud/saas/talent-management/faimh/add-a-candidate-source.html) documents adding a Name through the setup task. It does not document a custom Source URL input or CSV creation recipe.
-- [DimensionSetupBean.java, lines 146-157](https://codesearch.oraclecorp.com/source/xref/FUSIONAPPS_PT.V2MIBHCMIRC_LINUX.X64/fusionapps/hcm/components/hcmRecruiting/sourceTracking/core/publicUi/src/oracle/apps/hcm/recruiting/sourcetracking/core/publicUi/bean/DimensionSetupBean.java#146) creates a direct-source row with ORA_DIRECTSOURCE, medium URL direct source, and next UI Sequence. Lines 97-102 derive a missing URL from trimmed lowercase Name and set SourceDisplayName; import with an explicitly supplied URL retains that URL rather than invoking this UI derivation.
-- [DimensionDefinitionsEO.xml, lines 55-129 and 225-254](https://codesearch.oraclecorp.com/source/xref/FUSIONAPPS_PT.V2MIBHCMIRC_LINUX.X64/fusionapps/hcm/components/hcmRecruiting/sourceTracking/core/publicModel/src/oracle/apps/hcm/recruiting/sourceTracking/core/publicModel/entity/DimensionDefinitionsEO.xml#55) exposes writable SourceUrlValue, SourceName and SourceDisplayName with precision 2000; requires SourceMedium and SourceMediumUrlValue; Sequence is nullable with precision 16. Lines 263-300 define the unique alternate key as SourceUrlValue plus SourceMediumUrlValue plus SourceMedium. Surrogate DimensionId is generated on insert.
-- [SourceTrackingAMImpl.java, lines 281-336](https://codesearch.oraclecorp.com/source/xref/FUSIONAPPS_PT.V2MIBHCMIRC_LINUX.X64/fusionapps/hcm/components/hcmRecruiting/setup/migrationService/src/oracle/apps/hcm/recruiting/setup/migrationService/applicationModule/SourceTrackingAMImpl.java#281) resolves alternate keys, imports MANAGE_DIMENSIONS.xml through MigratorHelper.readXML, and commits. Partial failures are permitted by that implementation, so accepted initiation cannot substitute for per-load result verification.
-- [Migration DimensionDefinitionsVO.xml](https://codesearch.oraclecorp.com/source/xref/FUSIONAPPS_PT.V2MIBHCMIRC_LINUX.X64/fusionapps/hcm/components/hcmRecruiting/setup/migrationService/src/oracle/apps/hcm/recruiting/setup/migrationService/view/DimensionDefinitionsVO.xml#100) maps the base fields to the entity. The target's fresh ASM_SETUP_CSV_METADATA.xml supplies exact CSV columns and base/TL relationship; preserve it byte-for-byte.
+- The target's fresh task export and ASM_SETUP_CSV_METADATA.xml supply exact CSV columns and the base/TL relationship; preserve the metadata byte-for-byte.
+
+Apply the field limits, direct-source defaults and identity rules already specified
+in this task's input validation, defaulting rules and package contract. The public
+documentation above does not establish the Add Row or rename CSV contract.
+Accepted import initiation does not prove that a change completed: reconcile the
+detailed result for every load and verify persistence through a fresh task export
+as required by design enforcement.
 
 
 ## Task Nodes

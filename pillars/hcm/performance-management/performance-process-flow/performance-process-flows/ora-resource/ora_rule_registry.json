@@ -43,11 +43,11 @@
             "PERFORMANCE_PROCESS_FLOWS.VALIDATE"
           ],
           "on_failure": "stop",
-          "applies_when": "A valid REST create request omits a documented defaulted field.",
+          "applies_when": "A valid create request needs documented field defaults or flag normalization. Skip defaults for updates until current state is resolved. Defer task-role name defaults to MAP_TASK_ROLES after definition lookup.",
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 61
+            "line": 77
           },
           "readiness": {
             "status": "ready",
@@ -72,7 +72,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 38
+            "line": 55
           },
           "readiness": {
             "status": "ready",
@@ -86,18 +86,42 @@
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
-            "resolved": "PERFORMANCE_PROCESS_FLOWS.ENFORCE_DEPENDENT_FIELD_INVARIANTS",
+            "resolved": "PERFORMANCE_PROCESS_FLOWS.MAP_TASK_ROLES",
             "not_found": "PERFORMANCE_PROCESS_FLOWS.STOP_DEPENDENCY"
           },
           "prerequisites": [
             "PERFORMANCE_PROCESS_FLOWS.DEPENDENCIES"
           ],
           "on_failure": "stop",
-          "applies_when": "An update or supported read-only search requires a process-flow lookup.",
+          "applies_when": "An update, supported read-only search, feature dependency, or task-role definition requires a declared lookup. Skip inapplicable lookups.",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 28
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PERFORMANCE_PROCESS_FLOWS.MAP_TASK_ROLES",
+          "node_type": "step",
+          "sequence": 45,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "complete": "PERFORMANCE_PROCESS_FLOWS.ENFORCE_DEPENDENT_FIELD_INVARIANTS"
+          },
+          "prerequisites": [
+            "PERFORMANCE_PROCESS_FLOWS.REFERENCE_LOOKUPS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Task-role rows are needed and definitions are resolved. On update, merge explicit flags into resolved current values before conditional normalization. Apply role-specific name defaults using the resulting flags; skip for root-only operations.",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 78
           },
           "readiness": {
             "status": "ready",
@@ -115,14 +139,14 @@
             "blocked": "PERFORMANCE_PROCESS_FLOWS.STOP_DESIGN"
           },
           "prerequisites": [
-            "PERFORMANCE_PROCESS_FLOWS.REFERENCE_LOOKUPS"
+            "PERFORMANCE_PROCESS_FLOWS.MAP_TASK_ROLES"
           ],
           "on_failure": "stop",
-          "applies_when": "Every applicable conditional flag relationship is normalized and compliant.",
+          "applies_when": "Every applicable conditional flag relationship and task-role mapping is normalized and compliant.",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 45
+            "line": 106
           },
           "readiness": {
             "status": "ready",
@@ -143,11 +167,11 @@
             "PERFORMANCE_PROCESS_FLOWS.ENFORCE_DEPENDENT_FIELD_INVARIANTS"
           ],
           "on_failure": "stop",
-          "applies_when": "The REST request must satisfy the documented design constraints.",
+          "applies_when": "A supported create, update, or task-role configuration must satisfy the documented design constraints.",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 46
+            "line": 107
           },
           "readiness": {
             "status": "ready",
@@ -167,7 +191,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 53
+            "line": 54
           },
           "readiness": {
             "status": "ready",
@@ -187,7 +211,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 54
+            "line": 55
           },
           "readiness": {
             "status": "ready",
@@ -207,7 +231,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 55
+            "line": 56
           },
           "readiness": {
             "status": "ready",
@@ -229,7 +253,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 56
+            "line": 57
           },
           "readiness": {
             "status": "ready",

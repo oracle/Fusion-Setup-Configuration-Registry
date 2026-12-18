@@ -3,7 +3,7 @@
 ## Error Situations
 
 | Task Code | Task Name | Situation | What Should Happen |
-|---|---|---|
+|---|---|---|---|
 | ORA_SVC_MANAGE_ACTION_PLAN_PROFILE_OPTIONS | Manage Action Plan Profile Options | Profile definition, scope, privilege, approval, or same-scope read-back gate fails | Stop before the configured value is changed or retried. |
 | ORA_SVC_MANAGE_ACTION_CATEGORIES_FOR_ACTION_PLANS | Manage Action Categories for Action Plans | Validation, import, or fresh-export verification fails | Preserve diagnostics and stop before a retry. |
 | ORA_SVC_MANAGE_TEMPLATE_CATEGORIES_FOR_ACTION_PLANS | Manage Template Categories for Action Plans | Hash binding, processing status, or fresh-export verification fails | Preserve diagnostics and stop before another import. |

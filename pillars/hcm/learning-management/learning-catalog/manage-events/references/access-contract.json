@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "resource": "learningEvents",
+  "operations": [
+    "read",
+    "create",
+    "update",
+    "copy",
+    "activate",
+    "cancel",
+    "reactivate",
+    "reschedule",
+    "close",
+    "create_activity",
+    "update_activity",
+    "delete_activity"
+  ],
+  "scope": "cap",
+  "scope_source": "https://docs.oracle.com/en/cloud/saas/readiness/hcm/25d/lear-25d/25D-learning-wn-f40048.htm",
+  "delivered_roles": [
+    {
+      "role": "ORA_WLF_LEARNING_SPECIALIST_JOB",
+      "privilege": "ORA_WLF_MANAGE_ALL_DIGITAL_LEARNING",
+      "operations": [
+        "read",
+        "create",
+        "update",
+        "activate"
+      ],
+      "source": "activation-access-evidence.md#draft-to-active-status-patch"
+    },
+    {
+      "role": "ORA_HRC_HUMAN_CAPITAL_MANAGEMENT_INTEGRATION_SPECIALIST_JOB",
+      "privilege": "ORA_WLF_REST_SERVICE_ACCESS_ALL_LEARNING_CATALOG_ITEMS",
+      "operations": [
+        "read",
+        "create",
+        "update",
+        "activate"
+      ],
+      "source": "activation-access-evidence.md#draft-to-active-status-patch"
+    }
+  ],
+  "all_items_privileges": [
+    "ORA_WLF_MANAGE_ALL_DIGITAL_LEARNING",
+    "ORA_WLF_REST_SERVICE_ACCESS_ALL_LEARNING_CATALOG_ITEMS"
+  ],
+  "default_cap_privileges": [],
+  "note": "Operation recognition is not execution support. Existing route, capability and child gates remain mandatory. Unmapped operations require exact effective-access audit evidence; no cross-resource privilege inference."
+}

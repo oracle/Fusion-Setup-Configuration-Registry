@@ -10,6 +10,8 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+from repository_module import load_repo_module
+
 from hdl_dat_validator import HdlDatValidationError, validate_bundle
 from hdl_dat_enricher import enrich_bundle
 from hdl_manifest_builder import build_manifest
@@ -91,6 +93,10 @@ def prepare_final_data_fragment(
     fragment["hdlPreparation"] = preparation
     fragment["hdlManifest"] = redacted_audit_manifest(manifest)
     fragment["preparedSource"] = str(prepared_output)
+    # The owner must persist this stage before Core capture. Do not lose the
+    # resolver's omitted-ID follow-up when returning the validated handoff.
+    if "identityFinalization" in runtime_context:
+        fragment["identityFinalization"] = copy.deepcopy(runtime_context["identityFinalization"])
     return fragment
 
 
@@ -195,8 +201,8 @@ def prepare_library_goal(request, evidence, prepared_output, *, source=None):
     # Core's deterministic DAT renderer owns encoding/serialization; no sample placeholder rows.
     import sys
     sys.path.insert(0, str(ROOT / "core/data-loader/scripts"))
-    import data_loader_metadata as core
-    from generate_sample_dat import render_dat
+    core = load_repo_module("core/data-loader/scripts/data_loader_metadata.py")
+    render_dat = load_repo_module("core/data-loader/scripts/generate_sample_dat.py").render_dat
     section = core.TemplateSection("ContentItem", (core.TemplateAttribute("Name", "Name"),))
     schema = core.BusinessObjectSchema("", "ContentItem", "Content Item", "", "ContentItem.dat", (section,), {}, {})
     with tempfile.TemporaryDirectory(prefix="library-goal-hdl-") as directory:

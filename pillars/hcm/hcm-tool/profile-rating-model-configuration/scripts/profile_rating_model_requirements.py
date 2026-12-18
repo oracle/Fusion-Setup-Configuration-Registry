@@ -10,12 +10,18 @@ import argparse
 import difflib
 import json
 import os
+import posixpath
 import re
 import sys
 import zipfile
+from pathlib import Path
 from datetime import datetime
 from xml.etree import ElementTree as ET
 from xml.sax.saxutils import escape
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] /
+                       "profile-types-and-content-section-configuration/scripts"))
+import profile_input_limits as input_limits
 
 
 CONSUMERS = (
@@ -29,37 +35,89 @@ LEVEL_FIELDS = (
     "numeric_rating", "review_point", "range_from", "range_to", "category",
     "distribution_min", "distribution_max",
 )
+# Presentation labels are separate from the normalized JSON/native field keys.
+# Accept legacy technical headers so previously delivered workbooks remain valid.
+LEGACY_LEVEL_LABELS = (
+    "Order in your scale", "Rating code", "Rating label", "Short meaning",
+    "Detailed meaning", "Numeric score (if used)", "Review points (if used)",
+    "Score range minimum (if used)", "Score range maximum (if used)",
+    "Rating category (if used)", "Minimum distribution % (if used)",
+    "Maximum distribution % (if used)",
+)
+LEVEL_LABELS = (
+    "Row order", "Rating code (unique ID)", "Rating name", "Short description",
+    "Detailed description", "Numeric rating (optional)",
+    "Calculation points (optional)", "Minimum calculated score (optional)",
+    "Maximum calculated score (optional)", "Rating category (optional)",
+    "Minimum share of ratings (%) (optional)",
+    "Maximum share of ratings (%) (optional)",
+)
+LEVEL_HEADER_KEYS = dict(zip(LEGACY_LEVEL_LABELS, LEVEL_FIELDS))
+LEVEL_HEADER_KEYS.update(zip(LEVEL_LABELS, LEVEL_FIELDS))
+LEVEL_HEADER_KEYS.update({field: field for field in LEVEL_FIELDS})
+LEVEL_TEXT_FIELDS = ("code", "name", "short_description", "full_description", "category")
 HANDOFF_FIELDS = (
     "consumer", "intended_usage", "required_association",
     "downstream_owned_configuration", "target_distribution_requirements",
     "test_cases", "open_decisions", "downstream_owner",
 )
+SHEET_FIELDS = {
+    "Review Points and Ranges": ("level_code", "review_point", "range_from", "range_to"),
+    "Rating Categories": ("level_code", "category"),
+    "Rating Distributions": ("owner", "level_code", "minimum", "maximum_or_percentage", "threshold"),
+    "Translations": ("language", "entity_type", "entity_code", "name", "short_description", "full_description"),
+    "Consumer Handoffs": HANDOFF_FIELDS,
+}
+SHEET_LABELS = {
+    "Field Guidance": ("Sheet", "Question or column", "When to complete", "What to enter", "Example only"),
+    "Review Points and Ranges": ("Rating code", "Calculation points", "Minimum calculated score", "Maximum calculated score"),
+    "Rating Categories": ("Rating code", "Rating category"),
+    "Rating Distributions": ("Where these percentages apply", "Rating code", "Minimum share of ratings (%)", "Maximum or target share of ratings (%)", "Distribution threshold"),
+    "Translations": ("Language code", "Translate model or rating level?", "Model or rating code", "Translated name", "Translated short description", "Translated detailed description"),
+    "Consumer Handoffs": ("Where the scale is used", "How the scale will be used", "Setup that must use this scale", "Settings handled by another team", "Target rating percentages", "How to test the setup", "Questions still to resolve", "Team responsible for next steps"),
+}
+
+
+def readable_sheet_headers(sheets):
+    for name, labels in SHEET_LABELS.items():
+        if name in sheets:
+            sheets[name][0] = list(labels)
+    return sheets
+
+
 SCHEMA_PATH = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
     "schemas", "profile-rating-model-requirements.schema.json",
 )
 MODEL_ROWS = (
-    ("schema_version", "schema_version"), ("operation", "operation"),
-    ("request_id", "request_id"), ("source.type", "source.type"),
-    ("source.name", "source.name"), ("source.version", "source.version"),
-    ("model.consumers", "model.consumers"),
-    ("model.business_purpose", "model.business_purpose"),
-    ("model.intended_population", "model.intended_population"),
-    ("model.code", "model.code"), ("model.name", "model.name"),
-    ("model.description", "model.description"),
-    ("model.effective_start_date", "model.effective_start_date"),
-    ("model.effective_end_date", "model.effective_end_date"),
-    ("model.languages", "model.languages"),
-    ("model.highest_number_is_best", "model.highest_number_is_best"),
-    ("performance.calculated_rating", "performance.calculated_rating"),
-    ("performance.calculation_method", "performance.calculation_method"),
-    ("performance.calculation_precision", "performance.calculation_precision"),
-    ("performance.rounding_policy", "performance.rounding_policy"),
-    ("talent_review.categories_required", "talent_review.categories_required"),
-    ("compensation.direct_distributions_required", "compensation.direct_distributions_required"),
-    ("compensation.distribution_threshold", "compensation.distribution_threshold"),
-    ("skills_center.numeric_progression_confirmed", "skills_center.numeric_progression_confirmed"),
+    ('Template version (managed automatically)', 'schema_version'),
+    ('Request action (managed automatically)', 'operation'),
+    ('Request reference', 'request_id'),
+    ('Source format (managed automatically)', 'source.type'),
+    ('Source file name', 'source.name'),
+    ('Source file version', 'source.version'),
+    ('Where will this rating scale be used?', 'model.consumers'),
+    ('What is this rating scale for?', 'model.business_purpose'),
+    ('Who or what will be rated?', 'model.intended_population'),
+    ('Rating model code (unique ID)', 'model.code'),
+    ('Rating model name', 'model.name'),
+    ('Rating model description', 'model.description'),
+    ('Start date', 'model.effective_start_date'),
+    ('End date (optional)', 'model.effective_end_date'),
+    ('Languages', 'model.languages'),
+    ('Does a higher number mean a better rating?', 'model.highest_number_is_best'),
+    ('Calculate an overall performance rating?', 'performance.calculated_rating'),
+    ('Performance calculation method', 'performance.calculation_method'),
+    ('Decimal places in the calculated rating', 'performance.calculation_precision'),
+    ('How should calculated ratings be rounded?', 'performance.rounding_policy'),
+    ('Use rating categories in Talent Review?', 'talent_review.categories_required'),
+    ('Set rating distribution limits for Compensation?', 'compensation.direct_distributions_required'),
+    ('Compensation distribution threshold', 'compensation.distribution_threshold'),
+    ('Confirm numeric progression for Skills Center?', 'skills_center.numeric_progression_confirmed'),
 )
+MODEL_LABEL_PATHS = dict(MODEL_ROWS)
+MODEL_LABEL_PATHS.update({path: path for _, path in MODEL_ROWS})
+MODEL_HEADERS = ["Question or setting", "Your answer", "Help"]
 MODEL_ARRAY_PATHS = ("model.consumers", "model.languages")
 MODEL_COERCED_PATHS = (
     "model.highest_number_is_best",
@@ -82,7 +140,7 @@ TEMPLATE_FIELD_GUIDANCE = (
     ("Model Requirements", "model.effective_end_date", "Optional", "End date in YYYY-MM-DD format, or leave blank.", ""),
     ("Model Requirements", "model.languages", "Always", "Semicolon-separated language codes, with the base language first.", "en; fr"),
     ("Model Requirements", "model.highest_number_is_best", "Always", "Whether higher numeric values mean stronger ratings: true or false.", "true"),
-    ("Rating Scale", "sequence", "Every level", "Consecutive order starting at 1.", "1"),
+    ("Rating Scale", "sequence", "Every level", "Number rows from 1 in your intended order. Keep best-to-worst or worst-to-best as supplied; this is not a numeric score or a Fusion display-order guarantee.", "1"),
     ("Rating Scale", "code", "Every level", "Stable unique level code.", "L1"),
     ("Rating Scale", "name", "Every level", "Business-facing level label.", "Foundational"),
     ("Rating Scale", "short_description", "Every level", "Short meaning shown near the rating.", "Needs regular guidance"),
@@ -94,6 +152,40 @@ TEMPLATE_FIELD_GUIDANCE = (
     ("Translations", "language and translated text", "Every non-base language", "Translate the model header and every level.", "fr / level / L1 / Fondamental"),
     ("Consumer Handoffs", "consumer and ownership", "Every selected consumer", "Document the association point, downstream owner, tests, and open decisions.", "Profile Management / Talent Ratings template"),
 )
+
+
+GUIDANCE_LABELS = {
+    "review_point/range_from/range_to": "Calculation points and score limits",
+    "category": "Rating category",
+    "owner and percentages": "Where percentages apply and rating limits",
+    "language and translated text": "Language and translated names or descriptions",
+    "consumer and ownership": "Intended use and responsible team",
+}
+GUIDANCE_LABELS.update({path: label for label, path in MODEL_ROWS})
+GUIDANCE_LABELS.update(zip(LEVEL_FIELDS, LEVEL_LABELS))
+
+
+MODEL_HELP = {row[1]: row[3] for row in TEMPLATE_FIELD_GUIDANCE if row[0] == "Model Requirements"}
+MODEL_HELP.update({
+    "schema_version": "Leave this value unchanged; it identifies the workbook format.",
+    "operation": "Leave this value unchanged; this form requests creation or reuse of a model.",
+    "source.type": "Leave this value unchanged; it identifies the input format.",
+    "source.name": "Name of the source workbook or requirements file.",
+    "source.version": "Version of the source file, for example 1.0.",
+    "model.highest_number_is_best": "Enter true or false only when numeric ratings are used. This does not change the order of your rows.",
+    "performance.calculated_rating": "For Performance Management only: true to calculate an overall rating; false otherwise.",
+    "performance.calculation_method": "For calculated performance ratings only. Review the method with the Performance setup owner.",
+    "performance.calculation_precision": "For calculated performance ratings only: number of decimal places.",
+    "performance.rounding_policy": "For calculated performance ratings only: describe the intended rounding rule.",
+    "talent_review.categories_required": "For Talent Review only: true if the scale needs rating categories; false otherwise.",
+    "compensation.direct_distributions_required": "For Compensation only: true if minimum or maximum rating percentages are needed.",
+    "compensation.distribution_threshold": "For Compensation distribution limits only: supply the reviewed threshold value.",
+    "skills_center.numeric_progression_confirmed": "For Skills Center only: confirm true when numeric levels increase with proficiency.",
+})
+
+
+def model_sheet(values):
+    return [list(MODEL_HEADERS)] + [[label, values.get(path, ""), MODEL_HELP.get(path, "")] for label, path in MODEL_ROWS]
 
 
 class WorkbookData(dict):
@@ -274,7 +366,7 @@ def write_xlsx(path, sheets):
     parent = os.path.dirname(os.path.abspath(path))
     if parent and not os.path.isdir(parent):
         os.makedirs(parent)
-    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
+    with zipfile.ZipFile(path, "x", zipfile.ZIP_DEFLATED) as archive:
         archive.writestr("[Content_Types].xml", "".join(content_types))
         archive.writestr("_rels/.rels", package_rels)
         archive.writestr("xl/workbook.xml", "".join(workbook))
@@ -288,31 +380,39 @@ def read_xlsx(path):
           "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
           "p": "http://schemas.openxmlformats.org/package/2006/relationships"}
     result = {}
-    with zipfile.ZipFile(path) as archive:
+    with input_limits.open_archive(path) as archive:
         shared = []
+        total_cells = 0
         if "xl/sharedStrings.xml" in archive.namelist():
-            root = ET.fromstring(archive.read("xl/sharedStrings.xml"))
+            root = input_limits.xml(archive, "xl/sharedStrings.xml")
             for item in root.findall("x:si", ns):
                 shared.append("".join(node.text or "" for node in item.findall(".//x:t", ns)))
-        workbook = ET.fromstring(archive.read("xl/workbook.xml"))
-        relations = ET.fromstring(archive.read("xl/_rels/workbook.xml.rels"))
+        workbook = input_limits.xml(archive, "xl/workbook.xml")
+        relations = input_limits.xml(archive, "xl/_rels/workbook.xml.rels")
         targets = {node.attrib["Id"]: node.attrib["Target"] for node in relations.findall("p:Relationship", ns)}
         for sheet in workbook.findall("x:sheets/x:sheet", ns):
             name = sheet.attrib["name"]
             relation = sheet.attrib["{%s}id" % ns["r"]]
             target = targets[relation]
-            member = "xl/" + target.lstrip("/")
-            root = ET.fromstring(archive.read(member))
-            rows = []
-            for row in root.findall("x:sheetData/x:row", ns):
+            member = posixpath.normpath(target.lstrip("/") if target.startswith("/") else "xl/" + target)
+            if not member.startswith("xl/"):
+                raise ValueError("Worksheet relationship must refer to a workbook part.")
+            root = input_limits.xml(archive, member)
+            if name in result:
+                raise ValueError("Duplicate worksheet name.")
+            rows, seen_rows = [], set()
+            for row_position, row in enumerate(root.findall("x:sheetData/x:row", ns), 1):
+                number = input_limits.row_number(row.get("r", row_position))
+                if number in seen_rows:
+                    raise ValueError("Duplicate worksheet row.")
+                seen_rows.add(number)
                 cells = {}
                 max_col = 0
                 for cell in row.findall("x:c", ns):
-                    reference = cell.attrib.get("r", "A1")
-                    letters = re.match(r"[A-Z]+", reference).group(0)
-                    column = 0
-                    for letter in letters:
-                        column = column * 26 + ord(letter) - 64
+                    reference = cell.attrib.get("r", "")
+                    cell_row, column = input_limits.coordinates(reference, max_column=64)
+                    if cell_row != number or column in cells:
+                        raise ValueError("Duplicate or mismatched worksheet coordinate.")
                     max_col = max(max_col, column)
                     kind = cell.attrib.get("t")
                     if kind == "inlineStr":
@@ -323,6 +423,9 @@ def read_xlsx(path):
                         if kind == "s" and value:
                             value = shared[int(value)]
                     cells[column] = value
+                total_cells += max_col
+                if total_cells > input_limits.MAX_DENSE_CELLS:
+                    raise ValueError("Workbook exceeds the dense output-cell budget.")
                 rows.append([cells.get(index, "") for index in range(1, max_col + 1)])
             result[name] = rows
     return result
@@ -339,11 +442,11 @@ def workbook_sheets(data):
     sheets["Instructions"] = [
         ["Profile Rating Model Requirements", "Version 1.0"],
         ["Rule", "One create-or-reuse model; do not update, delete, or configure downstream consumers."],
-        ["Selected consumers", _scalar(consumers)],
+        ["Where this scale is used", _scalar(consumers)],
         ["Resubmission", "Retain this source and create a new project artifact version for material corrections."],
     ]
-    sheets["Model Requirements"] = [["Field", "Value"]] + [[label, _scalar(_get(data, path, ""))] for label, path in MODEL_ROWS]
-    sheets["Rating Scale"] = [list(LEVEL_FIELDS)] + [[_scalar(level.get(field, "")) for field in LEVEL_FIELDS] for level in levels]
+    sheets["Model Requirements"] = model_sheet({path: _scalar(_get(data, path, "")) for _, path in MODEL_ROWS})
+    sheets["Rating Scale"] = [list(LEVEL_LABELS)] + [[_scalar(level.get(field, "")) for field in LEVEL_FIELDS] for level in levels]
     if review:
         sheets["Review Points and Ranges"] = [["level_code", "review_point", "range_from", "range_to"]] + [[level.get("code", ""), level.get("review_point", ""), level.get("range_from", ""), level.get("range_to", "")] for level in levels]
     if categories:
@@ -358,7 +461,7 @@ def workbook_sheets(data):
         sheets["Rating Distributions"] = rows
     sheets["Translations"] = [["language", "entity_type", "entity_code", "name", "short_description", "full_description"]] + [[item.get(field, "") for field in ("language", "entity_type", "entity_code", "name", "short_description", "full_description")] for item in data.get("translations", [])]
     sheets["Consumer Handoffs"] = [list(HANDOFF_FIELDS)] + [[_scalar(item.get(field, "")) for field in HANDOFF_FIELDS] for item in data.get("handoffs", [])]
-    return sheets
+    return readable_sheet_headers(sheets)
 
 
 def template_workbook_sheets(consumers=(), level_count=5, source_name="profile-rating-model-intake-template.xlsx"):
@@ -378,26 +481,25 @@ def template_workbook_sheets(consumers=(), level_count=5, source_name="profile-r
         "source.version": "1.0",
         "model.consumers": _scalar(selected_consumers),
     }
-    selection = _scalar(selected_consumers) or "Not selected; complete model.consumers in the workbook"
+    selection = _scalar(selected_consumers) or "Not selected; complete Where will this rating scale be used?"
     sheets = {
         "Instructions": [
             ["Profile Rating Model Fillable Template", "Version 1.0"],
-            ["Purpose", "Capture one create-or-reuse Profile Rating Model before discovery, validation, or implementation."],
-            ["Selected consumers", selection],
+            ["Purpose", "Describe one rating model and its intended use."],
+            ["Where this scale is used", selection],
             ["How to complete", "Enter values in Model Requirements, complete every intended Rating Scale row, and fill only applicable conditional sheets."],
-            ["Lists", "Separate multiple consumers and languages with semicolons."],
+            ["Lists", "Separate multiple uses or language codes with semicolons."],
             ["Dates", "Use YYYY-MM-DD."],
-            ["Conditional sheets", "Blank optional sheets do not assert a requirement. Complete them only when the selected business use needs them."],
+            ["Rating order", "Keep levels in your intended order and number them from 1. Order is separate from numeric scores; CSV row order does not guarantee Fusion display order."],
+            ["Optional sheets", "Leave optional sheets blank unless they apply to your intended use."],
             ["Examples", "Examples in Field Guidance are synthetic illustrations; replace them with your design."],
-            ["Next step", "Return the completed workbook for validation. This template generation performs no Fusion read or write."],
+            ["Next step", "Return the completed workbook for review before submission."],
         ],
         "Field Guidance": [
             ["Section", "Field or Columns", "Required When", "What to Enter", "Synthetic Example"]
-        ] + [list(row) for row in TEMPLATE_FIELD_GUIDANCE],
-        "Model Requirements": [["Field", "Value"]] + [
-            [label, initial_values.get(path, "")] for label, path in MODEL_ROWS
-        ],
-        "Rating Scale": [list(LEVEL_FIELDS)] + [
+        ] + [[row[0], GUIDANCE_LABELS.get(row[1], row[1]), *row[2:]] for row in TEMPLATE_FIELD_GUIDANCE],
+        "Model Requirements": model_sheet(initial_values),
+        "Rating Scale": [list(LEVEL_LABELS)] + [
             [sequence] + [""] * (len(LEVEL_FIELDS) - 1)
             for sequence in range(1, level_count + 1)
         ],
@@ -423,35 +525,41 @@ def template_workbook_sheets(consumers=(), level_count=5, source_name="profile-r
         [consumer] + [""] * (len(HANDOFF_FIELDS) - 1)
         for consumer in selected_consumers
     ]
-    return sheets
+    return readable_sheet_headers(sheets)
 
 
 def workbook_to_data(path):
     sheets = read_xlsx(path)
+    for name, keys in SHEET_FIELDS.items():
+        if sheets.get(name):
+            aliases = dict(zip(SHEET_LABELS[name], keys))
+            sheets[name][0] = [aliases.get(header, header) for header in sheets[name][0]]
     data = WorkbookData({"source": {}, "model": {}, "levels": [], "handoffs": [], "translations": []})
     data.workbook_issues = []
     model_rows = sheets.get("Model Requirements", [])
     for row in model_rows[1:]:
-        if len(row) < 2 or not row[0]:
+        if len(row) < 2 or not row[0] or row[1] is None or str(row[1]).strip() == "":
             continue
-        if row[0] in MODEL_ARRAY_PATHS:
+        path = MODEL_LABEL_PATHS.get(row[0], row[0])
+        if path in MODEL_ARRAY_PATHS:
             value = [item.strip() for item in str(row[1]).split(";") if item.strip()]
-        elif row[0] in MODEL_COERCED_PATHS:
+        elif path in MODEL_COERCED_PATHS:
             value = _coerce(row[1])
-        elif row[0] == "model.effective_end_date" and str(row[1]).strip() == "":
+        elif path == "model.effective_end_date" and str(row[1]).strip() == "":
             value = None
         else:
             value = str(row[1]).strip()
-        _put(data, row[0], value)
+        _put(data, path, value)
     rating = sheets.get("Rating Scale", [])
     if rating:
-        headers = rating[0]
+        headers = [LEVEL_HEADER_KEYS.get(header, header) for header in rating[0]]
         for row in rating[1:]:
             if not any(row):
                 continue
             item = {}
             for index, header in enumerate(headers):
-                item[header] = _coerce(row[index] if index < len(row) else "")
+                value = row[index] if index < len(row) else ""
+                item[header] = (str(value).strip() or None) if header in LEVEL_TEXT_FIELDS else _coerce(value)
             data["levels"].append(item)
 
     def find_level(code, sheet, row_number):
@@ -507,7 +615,7 @@ def workbook_to_data(path):
             seen.add(code)
             level = find_level(code, "Rating Categories", row_number)
             if level is not None:
-                level["category"] = _coerce(row[1] if len(row) > 1 else "")
+                level["category"] = (str(row[1]).strip() or None) if len(row) > 1 else None
 
     distribution_rows = sheets.get("Rating Distributions", [])
     if distribution_rows:
@@ -597,7 +705,8 @@ def validate(data):
     issues = []
     for item in getattr(data, "workbook_issues", []):
         _issue(issues, item["field"], item["issue"], item["impact"], item["correction"], item["sheet"], item["row"])
-    for field, message in _schema_violations(data, _requirements_schema()):
+    violations = _schema_violations(data, _requirements_schema())
+    for field, message in violations:
         sheet = "Model Requirements"
         row = None
         if field.startswith("levels"):
@@ -612,6 +721,14 @@ def validate(data):
                "The normalized request does not match the governed technical contract.",
                "Correct the value to satisfy profile-rating-model-requirements.schema.json.",
                sheet, row)
+    # Business checks assume the contract's types. Return actionable schema
+    # findings instead of crashing while inspecting malformed arrays/numbers.
+    if any(message.startswith("Expected type ") for _, message in violations):
+        return {"schema_version": "1.0", "status": "blocked", "issue_count": len(issues), "issues": issues}
+    start, end = _get(data, "model.effective_start_date", ""), _get(data, "model.effective_end_date", "")
+    if start and end and not any(field.startswith("model.effective_") for field, _ in violations) and end < start:
+        _issue(issues, "model.effective_end_date", "End date precedes start date.",
+               "The model and its levels would have an invalid effective interval.", "Use an end date on or after the start date, or leave it blank.")
     if data.get("operation") != "create_or_reuse":
         _issue(issues, "operation", "Only create_or_reuse is supported.", "An update or delete could change a shared model.", "Set create_or_reuse or route the request outside V1.")
     for path in ("request_id", "source.type", "source.name", "source.version", "model.business_purpose", "model.intended_population", "model.code", "model.name", "model.description", "model.effective_start_date"):
@@ -632,7 +749,7 @@ def validate(data):
     sequences = [level.get("sequence") for level in levels]
     codes = [level.get("code") for level in levels]
     if len(sequences) != len(set(str(item) for item in sequences)) or sequences != list(range(1, len(levels) + 1)):
-        _issue(issues, "levels.sequence", "Sequences must be unique and consecutive from 1.", "Level order is ambiguous.", "Renumber levels in intended low-to-high order.", "Rating Scale")
+        _issue(issues, "levels.sequence", "Sequences must be unique and consecutive from 1.", "Level order is ambiguous.", "Keep the intended row order and number it consecutively from 1; do not reverse the scale.", "Rating Scale")
     if len(codes) != len(set(codes)):
         _issue(issues, "levels.code", "Level codes must be unique.", "Read-back and downstream mapping are ambiguous.", "Assign one stable code per level.", "Rating Scale")
     for index, level in enumerate(levels, 2):
@@ -701,7 +818,7 @@ def validate(data):
 
 def inspect_mapping(path):
     sheets = read_xlsx(path)
-    expected = {"Model Requirements": ["Field", "Value"], "Rating Scale": list(LEVEL_FIELDS),
+    expected = {"Model Requirements": list(MODEL_HEADERS), "Rating Scale": list(LEVEL_LABELS),
                 "Translations": ["language", "entity_type", "entity_code", "name", "short_description", "full_description"],
                 "Consumer Handoffs": list(HANDOFF_FIELDS)}
     reviews = []
@@ -709,7 +826,14 @@ def inspect_mapping(path):
         candidates = difflib.get_close_matches(expected_sheet, list(sheets.keys()), n=3, cutoff=0.45)
         actual = expected_sheet if expected_sheet in sheets else (candidates[0] if len(candidates) == 1 else None)
         actual_headers = sheets.get(actual, [[]])[0] if actual and sheets.get(actual) else []
-        exact = actual == expected_sheet and actual_headers == headers
+        comparable = [LEVEL_HEADER_KEYS.get(header, header) for header in actual_headers] if expected_sheet == "Rating Scale" else actual_headers
+        if expected_sheet in SHEET_FIELDS:
+            aliases = dict(zip(SHEET_LABELS[expected_sheet], SHEET_FIELDS[expected_sheet]))
+            comparable = [aliases.get(header, header) for header in actual_headers]
+        expected_keys = list(LEVEL_FIELDS) if expected_sheet == "Rating Scale" else headers
+        exact = actual == expected_sheet and comparable == expected_keys
+        if expected_sheet == "Model Requirements" and actual == expected_sheet and actual_headers == ["Field", "Value"]:
+            exact = True
         reviews.append({"expected_sheet": expected_sheet, "candidate_sheet": actual,
                         "expected_headers": headers, "candidate_headers": actual_headers,
                         "status": "exact" if exact else "review_required"})
@@ -728,12 +852,12 @@ def write_json(path, value):
     parent = os.path.dirname(os.path.abspath(path))
     if parent and not os.path.isdir(parent):
         os.makedirs(parent)
-    with open(path, "w", encoding="utf-8") as stream:
+    with open(path, "x", encoding="utf-8") as stream:
         json.dump(value, stream, indent=2, sort_keys=True)
         stream.write("\n")
 
 
-def main(argv=None):
+def _main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="command")
     generate = subparsers.add_parser("generate", help="Generate the tailored requirements workbook.")
@@ -753,6 +877,11 @@ def main(argv=None):
     inspect.add_argument("--input", required=True)
     inspect.add_argument("--output", required=True)
     args = parser.parse_args(argv)
+    outputs = [os.path.abspath(value) for value in
+               (getattr(args, "output", None), getattr(args, "normalized_output", None)) if value]
+    if len(outputs) != len(set(outputs)) or any(os.path.lexists(path) for path in outputs):
+        sys.stderr.write("Use distinct new output files; existing inputs and artifacts are preserved.\n")
+        return 2
     if args.command == "generate":
         data = load_input(args.input)
         result = validate(data)
@@ -785,6 +914,15 @@ def main(argv=None):
         return 0
     parser.print_help()
     return 2
+
+
+def main(argv=None):
+    try:
+        return _main(argv)
+    except (ValueError, KeyError, ET.ParseError, zipfile.BadZipFile) as error:
+        sys.stderr.write(json.dumps({"status": "blocked", "failure_class": "input validation",
+                                    "message": str(error)}) + "\n")
+        return 2
 
 
 if __name__ == "__main__":

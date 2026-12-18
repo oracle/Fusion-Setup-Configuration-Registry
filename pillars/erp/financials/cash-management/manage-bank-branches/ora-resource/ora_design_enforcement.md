@@ -11,7 +11,7 @@
 | 1 | Scope | Keep the request to bank-branch create or update |
 | 2 | Identity | Resolve one parent bank and, for update, exactly one original branch row |
 | 3 | Validation | Apply requiredness, immutable fields, maximum lengths, enumerations, date syntax, BIC syntax, and conditional resolvers |
-| 4 | Package | Build one requested row in `CE_BRANCH_INFORMATION.csv` and preserve every package control |
+| 4 | Package | Build the requested row in `CE_BRANCH_INFORMATION.csv`, mirror creates in `BANK_BRANCH.csv`, and preserve every package control |
 | 5 | Handoff | Send the immutable candidate only to Core Data Loader preview and approval |
 
 ## Design Rules
@@ -25,7 +25,7 @@
 | BankBranchName change | Warn | find_branch_exact_current_export | The original selector is not retained separately | Use the original selector and display: Changing Bank Branch Name changes the portable matching key. The original selector is used to locate exactly one source row before the desired value is written. | Yes |
 | BranchNumber change | Warn | find_branch_exact_current_export | The original nullable selector is not retained separately | Use the original selector and display: Changing Branch Number changes the portable matching key. The original selector is used to locate exactly one source row before the desired value is written. | Yes |
 | Parent selector or StartDate update | Block |  | BankHomeCountry, BankName, BankNumber, or StartDate is changed | Preserve the original value | Yes |
-| Candidate construction | Block | qualify_branch_package | Exact package shape is unavailable or the requested row is written to `BANK_BRANCH.csv` | Rebuild from the qualified package and target only `CE_BRANCH_INFORMATION.csv` | Yes |
+| Candidate construction | Block | qualify_branch_package | Exact package shape is unavailable or the companion contents differ from the expected create rows | Rebuild from the qualified package using each member's own header | Yes |
 | BankCode supplied | Block | resolve_branch_bank_code | The value is absent from the country-specific Bank Code lookup used by the FSM import validator | Correct or omit the optional value | Yes |
 | Rfc supplied | Block | resolve_branch_rfc | The value is absent from the RFC Identifier lookup used by the FSM import validator | Correct or omit the optional value | Yes |
 | Any mutation | Block |  | Approval is missing, stale, or not bound to the immutable preview ID | Complete Core Data Loader preview and contextual approval | Yes |
@@ -36,7 +36,7 @@
 |---|---|
 | Row mode | Exactly one requested implementor row |
 | Target entity | `CE_BRANCH_INFORMATION` only |
-| Companion entity | `BANK_BRANCH` preserved with no requested business row |
+| Companion entity | `BANK_BRANCH` contains matching create rows and stays header-only for an update-only request |
 | Update preservation | Only requested fields change; every unspecified source value remains unchanged |
 | Determinism | Repeated builds from the same inputs produce the same contracted bytes and hashes |
 | Reconciliation | Verify requested identities and fields only; unrelated environment rows are not required |

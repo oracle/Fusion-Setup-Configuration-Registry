@@ -39,7 +39,7 @@
 | Included-worker create lacks PersonId or active AssignmentId | Invalid | Resolve the target worker and effective assignment; normalize absent CascadingLevel to `"0"` |
 | Included-worker CascadingLevel is outside the local allowed strings | Invalid | Return the value/meaning list in `ora_defaulting_rules.md`; do not call or infer a CascadingLevel LOV |
 | Included-worker CascadingLevel label is ambiguous (`All`) or unsupported | Invalid | Ask the consultant for one valid code and return the complete value/meaning list in `ora_defaulting_rules.md`; do not infer a code |
-| Included-worker requests a non-Self scope without advertised worker hierarchy evidence | Blocked | Keep default `"0"` executable; obtain current verified hierarchy evidence before accepting the requested non-Self scope |
+| Included-worker requests a supported non-Self scope | Valid selector | Save the selected person, active assignment and normalized CascadingLevel; do not require report retrieval or counts. ESS resolves the population during assignment |
 | Included-worker create includes ManagerAssignmentId | Invalid | Remove it. That field belongs only to `goalPlanAssignees` search filtering |
 | Included-worker public child is not exposed by current tenant OpenAPI | Blocked | Do not substitute ESS, an inferred ADF alias, or an undocumented child route |
 | Worker creation is requested | Out of scope | Route to GHR/HDL using synthetic non-production data |
@@ -103,13 +103,13 @@ Business-purpose text is not population evidence.
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| GOAL_PLANS.VALIDATE | decision | 20 | validate_input | read_item->GOAL_PLANS.READ;read_search->GOAL_PLANS.SEARCH;assignee_search->GOAL_PLANS.ASSIGNEE_SEARCH;csv->GOAL_PLANS.CSV_READY;hdl->GOAL_PLANS.HDL_VALIDATE;worker_create->GOAL_PLANS.WORKER_ROUTE;continue->GOAL_PLANS.DEPENDENCIES;invalid->GOAL_PLANS.BLOCKED | GOAL_PLANS.INTAKE | stop | Intake is complete and one operation is selected |
-| GOAL_PLANS.HDL_VALIDATE | step | 21 | validate_input | passed->GOAL_PLANS.HDL_READY;invalid->GOAL_PLANS.BLOCKED | GOAL_PLANS.VALIDATE | stop | A DAT/ZIP source and explicit HDL intent both exist |
+| GOAL_PLANS.VALIDATE | decision | 20 | validate_input | read_item->GOAL_PLANS.READ;read_search->GOAL_PLANS.SEARCH;assignee_search->GOAL_PLANS.ASSIGNEE_SEARCH;csv->GOAL_PLANS.CSV_READY;hdl->GOAL_PLANS.DEPENDENCIES;worker_create->GOAL_PLANS.WORKER_ROUTE;continue->GOAL_PLANS.DEPENDENCIES;invalid->GOAL_PLANS.BLOCKED | GOAL_PLANS.INTAKE | stop | Intake is complete and one operation is selected |
+| GOAL_PLANS.HDL_VALIDATE | step | 65 | validate_input | passed->GOAL_PLANS.HDL_READY;invalid->GOAL_PLANS.BLOCKED | GOAL_PLANS.DESIGN | stop | Generated or supplied native or FSCR loader source after shared business validation |
 | GOAL_PLANS.WRITE_ROUTE | decision | 95 | evaluate_result | create->GOAL_PLANS.CREATE_PREVIEW;update->GOAL_PLANS.UPDATE_PREVIEW;activate->GOAL_PLANS.ACTIVATE_PREVIEW;inactivate->GOAL_PLANS.INACTIVATE_PREVIEW;include_worker->GOAL_PLANS.INCLUDE_WORKER_PREVIEW;exclude_worker->GOAL_PLANS.EXCLUDE_WORKER_PREVIEW;associate_profile->GOAL_PLANS.ASSOCIATE_PROFILE_PREVIEW;remove_population->GOAL_PLANS.REMOVE_POPULATION_PREVIEW;functional_change->GOAL_PLANS.FUNCTIONAL_PREVIEW;no_change->GOAL_PLANS.NO_CHANGE;unsupported->GOAL_PLANS.BLOCKED | GOAL_PLANS.REST_PAYLOAD | stop | A mapped Goal Plan or regular-plan population write contract exists |
 
 ## HDL DAT Preflight
 
-Run this preflight only when a DAT/ZIP source and explicit HDL intent both
+Run this preflight only when a DAT/ZIP source and a policy-selected HDL route both
 exist. Require `GoalPlan.dat`; treat `GoalPlanTranslation.dat` and `Goal.dat`
 as optional. Accept parent-only input and supported `GoalPlan.dat` children:
 `GoalPlanDocTypes`, `MassRequest`, `MassRequestAssignment`,
@@ -151,7 +151,7 @@ operation outcomes, and any target-evidence gap as non-waivable errors.
 | Structured object | Business fields, dependency keys, and operation-specific intent | REST planning or preview |
 | Population table | Exact existing-worker selectors and inclusion/exclusion intent | Population planning |
 | FSM task ZIP | Task-level export/import ZIP and explicit CSV operation | CSV export or import |
-| HDL DAT/ZIP | Supplied `.dat` or flat `.zip` and explicit HDL intent; audit context is resolved internally | `core.data-loader` only after error-free prepared-copy preflight |
+| HDL DAT/ZIP | Supplied `.dat` or flat `.zip` and HDL selected by the routing policy; audit context is resolved internally | `core.data-loader` only after error-free prepared-copy preflight |
 
 ## Dependency Inputs
 
@@ -246,3 +246,14 @@ operation outcomes, and any target-evidence gap as non-waivable errors.
 | ESS | Show final selector, exact job contract, and execution approval |
 | Import | Validate ZIP and obtain separate import approval |
 | Partial failure | Preserve sanitized errors, re-read the parent and every affected child to detect orphan or partially-applied rows, and do not automatically retry uncertain writes |
+
+## Provider-aware loader validation
+
+For default create/update follow `../../goal-management-common/mutation-routing.md`
+(relative to the owning skill). Evaluate current native, FSCR, and REST capability
+evidence. HDL_VALIDATE/HDL_READY applies to both loader providers. For FSCR,
+validate the Core-captured registered sections, writable fields, RestAction, keys,
+parent/child relationships and all existing business rules. Do not apply native
+filename/component/enrichment constraints to an FSCR source. Native HDL retains
+its existing preflight. Pass the selected capability context through the shared
+loader guard and verify requested values after the load.

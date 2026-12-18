@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "card-mapping-installed-language-workflow-contract-v5",
+  "providerContract": {"path": "installed-language-source-contract.json", "sha256": "e7eed7d7dba197a29b2ab0618cf70e843e90b8711967c606455c70c5927526fd"},
+  "preflightSchema": "card-mapping-installed-language-refresh-preflight-v5",
+  "setupSource": {
+    "baselineRole": "retained-setup-source",
+    "setupFreshness": "not-attested",
+    "dependentUse": "reference-membership-only",
+    "setupSourceReceipt": "Project-relative path/sha256 of original COMPLETED exit0 task/environment completion receipt binding exact setup ZIP artifact path and sha256",
+    "publicSourceVerifier": {"entrypoint": "scripts/setup_source.py", "contract": "references/setup-export-source-contract.json", "function": "verify_setup_source", "policyFunction": "require_source_use"},
+    "setupSourceTime": "Exact source proof sourceTime {kind,startedAt,completedAt}: unknown/null/null or completion-observed/actualUTC/actualUTC. No arbitrary legacy capturedAt.",
+    "sourceUse": ["retained-reference-only", "actual-preparation"],
+    "constraint": "Shared verifier/policy owns normalized historical or automated observation. Actual preparation requires same-profile automated completion-observed window ending before capture start and age<=24h; legacy unknown only retained-reference/offline. setupFreshness remains not-attested. Do not infer DB snapshot time, retime language/setup, or relabel baselineSha256.",
+    "consumerRequirement": "Fresh workbook/candidate setup and eligible reference binding must be established separately. New language capturedAt describes only actual GET capture, not setup freshness or Create readiness."
+  },
+  "coreAuth": {"client": "get_access_token", "token_cache": "auto", "open_browser": false, "prerequisite": "selected core workflow trust/login readiness; no custom auth"},
+  "readPrivilegeAssessment": "authorized_probe",
+  "probe": {
+    "schemaVersion": "card-mapping-installed-language-read-probe-v1",
+    "operation": "GET",
+    "resourcePath": "/fscmRestApi/resources/11.13.18.05/languagesLOV",
+    "query": {"finder": "InstalledLanguageFinder", "onlyData": "true", "limit": "25", "offset": "0"},
+    "reuseFirstCapturePage": true,
+    "extraRequests": 0,
+    "capabilityEvidence": "Existing core standard GET returns actual HTTP 200 and strict page shape; first raw page path/hash retained. Injected fixtures explicitly provide no server capability evidence.",
+    "failure": "401/403 auth_authz; stop, no retry or complete snapshot"
+  },
+  "responsePersistence": {
+    "strictJson": "Reject duplicate keys at every depth and nonfinite constants in all parsed JSON artifacts",
+    "sensitiveKeys": "Percent-decode boundedly, casefold, retain alphanumerics and compare fixed exact token/accessToken/refreshToken/idToken/sessionToken/authToken/authorization/proxyAuthorization/cookie/setCookie/apiKey/xApiKey/clientSecret/password/passwd/secret set. Reject all depths before raw persistence; no broad substring pattern or LanguageCode rejection.",
+    "urls": "Only top-level links[].href may retain a validated inert HTTP URI in private raw evidence; reject HTTP URI-like values/keys everywhere else, including encoded/case/embedded forms. Never copy raw metadata URLs into inventory/workbook/portable resources or user output.",
+    "collectionLinks": {"maxItems": 16, "exactFields": ["href", "rel", "kind", "name"], "kind": "collection", "name": "languagesLOV", "relations": ["self", "canonical", "first", "next"], "origin": "Absolute HTTPS same hostname and effective port as selected credential-free profile origin; no userinfo", "path": "/fscmRestApi/resources/11.13.18.05/languagesLOV", "query": "Self/canonical may be queryless identity references. Otherwise exactly finder=InstalledLanguageFinder,onlyData=true,limit=25,offset; no duplicates/other keys. Self/canonical offset=current, first=0, next=current+actual items with hasMore true.", "syntax": "No whitespace/control/backslash/fragment, encoded path/traversal or unknown URL fields. No auth/session query keys or arbitrary parameter values.", "follow": false, "paginationAuthority": "Only validated items/hasMore and actual count; no collection link controls a GET"}
+  },
+  "derivedEvidence": "Actual one-read shape-only diagnostic located URI strings at top-level links[].href only; no actual href values were retained or qualified. Generic 26D onlyData documentation says no links, so it does not authorize the observed behavior. This is a separately reviewed bounded metadata allowance; unseen actual URL/rel/kind/name/query shapes still fail closed. Provider e7eed is unchanged.",
+  "offlineVerification": {
+    "entrypoint": "scripts/refresh_installed_languages.py",
+    "mode": "--verify-capture",
+    "requiredArguments": ["repo", "project", "properties", "environment", "baseline", "output"],
+    "proofSchema": "card-mapping-installed-language-capture-proof-v1",
+    "proofFields": ["schemaVersion", "status", "taskCode", "environment", "baselineSha256", "baselineRole", "setupFreshness", "sourceReceipt", "sourceUse", "setupSourceProofSha256", "providerId", "sourceContractSha256", "workflowContractSha256", "captureDirectory", "snapshotPath", "snapshotSha256", "captureResultSha256", "rawPageReceiptsSha256", "workflowPreflightSha256", "verifierScriptSha256", "serverReadCapabilityObserved", "inventorySha256", "languages", "pages", "transport", "authCalls", "networkCalls", "writes", "authority"],
+    "sourceReceipt": "Exact {path,sha256} project-relative source receipt reference, same as capture-result.setupSource.sourceReceipt; call shared verify_setup_source and require_source_use, compare canonical proof SHA to setupSourceProofSha256. No duplicated receipt parser or arbitrary supplied proof accepted.",
+    "rawPageReceiptsSha256": "SHA-256 of canonical ordered snapshot.pages JSON (sort_keys=true,separators=(',', ':'),ensure_ascii=false); every corresponding raw page is independently revalidated",
+    "consumerBoundary": "Actual preparation requires core_standard_rest plus literal true observed server read capability, exact snapshot/inventory/source/workflow/verifier bindings and raw replay/freshness. This is not authenticity, setup freshness, Create or upload authority. Injected tests stay synthetic. Operational absolute paths remain private, never copied to shipping resources/workbooks. Customer integration is a separately bound task stage."
+  },
+  "authority": "Proposed read-only workflow contract; no actual environment capture, Create readiness or upload authority. Provider contract is unchanged."
+}

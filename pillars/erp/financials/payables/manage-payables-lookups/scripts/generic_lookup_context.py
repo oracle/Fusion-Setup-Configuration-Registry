@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 from collections.abc import Mapping, Sequence
+import importlib.util
 import json
 from pathlib import Path
 from typing import Any
@@ -20,9 +21,31 @@ CONFIGURATION_LEVELS = {"U": "User", "E": "Extensible", "S": "System"}
 CONFIGURATION_LEVEL_SOURCE = "payables-generic-lookup-configuration-levels"
 
 
+def write_receipt(project_id, output, rendered):
+    """Use the common Payables project artifact guard for local lookup receipts."""
+    helper = Path(__file__).resolve().parents[2] / "scripts" / "loader_output_paths.py"
+    if helper.resolve(strict=True) != helper:
+        raise ValueError("The Payables artifact guard must retain its local source path.")
+    spec = importlib.util.spec_from_file_location("payables_lookup_receipt_paths", helper)
+    if spec is None or spec.loader is None:
+        raise ValueError("The Payables artifact guard is unavailable.")
+    paths = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(paths)
+    paths.write_project_receipt(project_id, output, rendered)
+
+
 def _integer(value: Any) -> bool:
     # bool is a Python int subclass, but is not a JSON integer identity/count.
     return type(value) is int
+
+
+def _response_application_id(value: Any) -> int | None:
+    """Normalize a Fusion response ID to an integer within the text format's precision."""
+    if _integer(value):
+        return value
+    if isinstance(value, str) and len(value) <= 18 and value.isascii() and value.isdecimal():
+        return int(value)
+    return None
 
 
 def _error(code: str, message: str, failure_class: str = "input_validation") -> dict[str, str]:
@@ -81,101 +104,130 @@ def check_generic_lookup_context(
         or lookup_type != lookup_type.strip()
         or any(ord(character) < 32 or ord(character) == 127 for character in lookup_type)
     ):
-        return fail("INVALID_LOOKUP_TYPE", "An exact non-empty LookupType without surrounding whitespace is required.")
+        return fail("INVALID_LOOKUP_TYPE", "Enter the exact lookup type name without spaces before or after it.")
     if discover_identity and view_application_id is not None:
-        return fail("DISCOVERY_VIEW_CONFLICT", "Discovery must not replace an explicitly selected ViewApplicationId.")
+        return fail("DISCOVERY_VIEW_CONFLICT", (
+            "Search within the view you selected. Searching across views would change the scope of your "
+            "request."
+        ))
     if not discover_identity and not _integer(view_application_id):
-        return fail("INVALID_VIEW_APPLICATION_ID", "An explicit integer ViewApplicationId is required.")
+        return fail("INVALID_VIEW_APPLICATION_ID", "Enter the numeric ID of the lookup view.")
     if any(delimiter in lookup_type for delimiter in (",", ";")):
         return fail(
             "UNREPRESENTABLE_FINDER_VALUE",
-            "LookupType contains a raw finder delimiter; documented escaping is required before a request can be represented.",
+            (
+                "The lookup type name contains a comma or semicolon that I couldn't use directly in the "
+                "search. I couldn't verify this lookup type."
+            ),
         )
     if not discover_identity:
         result["finder"] = (
             f"LookupTypeFinder;LookupType={lookup_type},ViewApplicationId={view_application_id}"
         )
     if not isinstance(response_pages, Sequence) or isinstance(response_pages, (str, bytes)) or not response_pages:
-        return fail("MISSING_RESPONSE_PAGES", "At least one ordered saved collection response page is required.")
+        return fail("MISSING_RESPONSE_PAGES", "I don't have the lookup search results needed to verify this type. Run the search again.")
 
     expected_offset = 0
     closed = False
     exact_matches: list[Mapping[str, Any]] = []
     for page in response_pages:
         if closed:
-            return fail("PAGES_AFTER_CLOSURE", "A response page appears after hasMore closed the collection.")
+            return fail("PAGES_AFTER_CLOSURE", "The saved results include an extra page after the search ended. Run the lookup again.")
         if not isinstance(page, Mapping):
-            return fail("INVALID_RESPONSE_PAGE", "Each saved response page must be a JSON object.", "fusion_api_error")
+            return fail("INVALID_RESPONSE_PAGE", "I couldn't read a page of the lookup results. Run the lookup again.", "fusion_api_error")
         result["evidence"]["page_count"] += 1
         items = page.get("items")
         if not isinstance(items, list):
-            return fail("INVALID_ITEMS", "Each collection page must contain an items array.", "fusion_api_error")
+            return fail("INVALID_ITEMS", "A page of the lookup response is missing its list of results. Run the lookup again.", "fusion_api_error")
         offset, count, limit, has_more = (
             page.get("offset"), page.get("count"), page.get("limit"), page.get("hasMore")
         )
         if not _integer(offset) or offset < 0 or offset != expected_offset:
-            return fail("INVALID_PAGE_OFFSET", "Page offsets must begin at zero and advance by the previous item count.", "fusion_api_error")
+            return fail("INVALID_PAGE_OFFSET", (
+                "The lookup result pages are missing or out of order. Run the lookup again and retrieve all "
+                "pages."
+            ), "fusion_api_error")
         if not _integer(count) or count < 0 or count != len(items):
-            return fail("INVALID_PAGE_COUNT", "Each page count must be a non-negative integer equal to its items length.", "fusion_api_error")
+            return fail("INVALID_PAGE_COUNT", (
+                "The number of results on a page doesn't match the count Fusion reported. Run the lookup "
+                "again."
+            ), "fusion_api_error")
         if not _integer(limit) or limit <= 0 or count > limit:
-            return fail("INVALID_PAGE_LIMIT", "Each page limit must be a positive integer at least as large as its count.", "fusion_api_error")
+            return fail("INVALID_PAGE_LIMIT", "Fusion returned an invalid page size for this lookup. Run the lookup again.", "fusion_api_error")
         if type(has_more) is not bool:
-            return fail("INVALID_HAS_MORE", "Each page hasMore must be an explicit JSON boolean.", "fusion_api_error")
+            return fail("INVALID_HAS_MORE", "Fusion didn't indicate whether there are more lookup results. Run the lookup again.", "fusion_api_error")
         if count == 0 and has_more:
-            return fail("NONADVANCING_PAGE", "A zero-count page cannot report hasMore=true.", "fusion_api_error")
+            return fail("NONADVANCING_PAGE", "Fusion returned an empty page but reported more results. Run the lookup again.", "fusion_api_error")
         result["evidence"]["item_count"] += count
         for item in items:
+            view = _response_application_id(item.get("ViewApplicationId")) if isinstance(item, Mapping) else None
             if (
                 not isinstance(item, Mapping)
                 or not isinstance(item.get("LookupType"), str)
                 or not item["LookupType"]
-                or not _integer(item.get("ViewApplicationId"))
+                or view is None
             ):
-                return fail("INVALID_ITEM_IDENTITY", "Every collection item must expose a string LookupType and integer ViewApplicationId.", "fusion_api_error")
-            if item["LookupType"] == lookup_type and (discover_identity or item["ViewApplicationId"] == view_application_id):
-                exact_matches.append(item)
+                return fail("INVALID_ITEM_IDENTITY", "A returned lookup type is missing a valid name or view ID. I couldn't verify the result.", "fusion_api_error")
+            if item["LookupType"] == lookup_type and (discover_identity or view == view_application_id):
+                exact_matches.append(dict(item, ViewApplicationId=view))
         expected_offset += count
         closed = not has_more
 
     result["evidence"]["exact_match_count"] = len(exact_matches)
     if not closed:
-        return fail("INCOMPLETE_PAGING", "The final saved page still reports hasMore=true; collection paging is incomplete.")
+        return fail("INCOMPLETE_PAGING", (
+            "The search still has more lookup results. I couldn't confirm the exact lookup type from the "
+            "pages available."
+        ))
     result["evidence"]["paging_complete"] = True
     if discover_identity:
         if result["evidence"]["item_count"] != len(exact_matches):
-            return fail("UNEXPECTED_COLLECTION_SCOPE", "Discovery returned other lookup types; resolve the request scope.", "fusion_api_error")
+            return fail("UNEXPECTED_COLLECTION_SCOPE", "The search returned other lookup types. Confirm which lookup type you want to use.", "fusion_api_error")
         seen = set()
         candidates = []
         for item in exact_matches:
             view = item["ViewApplicationId"]
             if view in seen:
-                return fail("DUPLICATE_IDENTITY", "Repeated type/view identity requires refreshed environment or sandbox context, not automatic selection.", "fusion_api_error")
+                return fail("DUPLICATE_IDENTITY", (
+                    "The search returned the same lookup type more than once in the same view. Refresh the "
+                    "results in the selected Fusion environment."
+                ), "fusion_api_error")
             seen.add(view)
-            app_id, app_name = item.get("ApplicationId"), item.get("ApplicationShortName")
-            if not _integer(app_id) or not isinstance(app_name, str) or not app_name.strip():
-                return fail("MISSING_APPLICATION_CONTEXT", "Discovery must retain authoritative ApplicationId and ApplicationShortName separately from ViewApplicationId.", "fusion_api_error")
+            app_id = _response_application_id(item.get("ApplicationId"))
+            app_name = item.get("ApplicationShortName")
+            if app_id is None or not isinstance(app_name, str) or not app_name.strip():
+                return fail("MISSING_APPLICATION_CONTEXT", (
+                    "Fusion didn't identify the application that owns this lookup type. I couldn't verify "
+                    "whether it belongs to Payables."
+                ), "fusion_api_error")
             candidates.append({"LookupType": lookup_type, "ViewApplicationId": view,
                                "ApplicationId": app_id, "ApplicationShortName": app_name})
         result["candidates"] = sorted(candidates, key=lambda candidate: candidate["ViewApplicationId"])
         if len(candidates) > 1:
             result["status"] = "AMBIGUOUS"
-            return fail("AMBIGUOUS_LOOKUP_IDENTITY", "Ask the user to choose among the returned identities; do not select the first or assume AP view 200.")
+            return fail("AMBIGUOUS_LOOKUP_IDENTITY", "I found this lookup type in more than one view. Which view do you want to use?")
         if not candidates:
-            return fail("NO_EXACT_MATCH", "No exact lookup type was found in the completely paged discovery response.")
+            return fail("NO_EXACT_MATCH", "I couldn't find an exact match for this lookup type in the search results.")
         view_application_id = candidates[0]["ViewApplicationId"]
     if not exact_matches:
-        return fail("NO_EXACT_MATCH", "No parent matches the exact requested LookupType and ViewApplicationId.")
+        return fail("NO_EXACT_MATCH", "I couldn't find this exact lookup type in the selected view.")
     if len(exact_matches) != 1:
-        return fail("AMBIGUOUS_EXACT_MATCH", "More than one parent matches the exact requested LookupType and ViewApplicationId.")
+        return fail("AMBIGUOUS_EXACT_MATCH", (
+            "I found more than one exact match for this lookup type in the selected view. I couldn't select a "
+            "unique row."
+        ))
     if result["evidence"]["item_count"] != 1:
         return fail(
             "UNEXPECTED_COLLECTION_SCOPE",
-            "The exact finder response also contains other parent identities; resolve the request scope before using this context.",
+            (
+                "The search returned other lookup types or views along with the requested one. I couldn't "
+                "verify the target."
+            ),
             "fusion_api_error",
         )
     level = exact_matches[0].get("CustomizationLevel")
     if not isinstance(level, str) or level not in CONFIGURATION_LEVELS:
-        return fail("UNRESOLVED_CONFIGURATION_LEVEL", "The exact parent must expose a known CustomizationLevel U, E, or S.")
+        return fail("UNRESOLVED_CONFIGURATION_LEVEL", "I couldn't verify whether this lookup type is System, Extensible, or User. No changes were made.")
 
     result["status"] = "RESOLVED"
     result["reference_context"] = {
@@ -245,6 +297,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Saved raw collection GET JSON response, repeated in page order.",
     )
     parser.add_argument("--output", type=Path, help="Create a context JSON receipt; existing files are not overwritten.")
+    parser.add_argument("--project-id", help="Selected implementation project, required with --output")
     return parser
 
 
@@ -261,13 +314,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             ))
         except OSError:
             load_error = _error(
-                "RESPONSE_PAGE_READ_FAILED", "A response page could not be read.",
+                "RESPONSE_PAGE_READ_FAILED", "I couldn't open a saved page of lookup results. Run the lookup again.",
                 "artifact_persistence",
             )
             break
         except (UnicodeError, ValueError, RecursionError):
             load_error = _error(
-                "RESPONSE_PAGE_READ_FAILED", "A response page must contain valid, unambiguous JSON.",
+                "RESPONSE_PAGE_READ_FAILED", "A saved lookup response has an invalid format. Run the lookup again.",
                 "input_validation",
             )
             break
@@ -283,13 +336,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     rendered = json.dumps(result, indent=2, sort_keys=True) + "\n"
     if args.output:
         try:
-            # Exclusive creation protects saved input files and existing receipts.
-            with args.output.open("x", encoding="utf-8") as output:
-                output.write(rendered)
-        except OSError:
+            write_receipt(args.project_id, args.output, rendered)
+        except (OSError, ValueError):
             result["status"] = "UNRESOLVED"
             result["reference_context"] = None
-            result["errors"].append(_error("OUTPUT_WRITE_FAILED", "The context output could not be created; use a new writable destination.", "artifact_persistence"))
+            result["errors"].append(_error("OUTPUT_WRITE_FAILED", (
+                "I couldn't save the validation result. Select the project and a new file name in its "
+                "artifacts folder."
+            ), "artifact_persistence"))
             print(json.dumps(result, indent=2, sort_keys=True))
             return 1
     else:

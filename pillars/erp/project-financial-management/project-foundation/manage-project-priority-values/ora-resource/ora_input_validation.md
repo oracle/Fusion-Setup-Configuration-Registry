@@ -1,44 +1,42 @@
-# Project Priority input validation
+# Project Priority Values Input Validation
 
 ## Required Groups
 
 | Requirement Group | Accepted Fields | If Missing | How to Resolve | Applies When | Resolver |
 |---|---|---|---|---|---|
-| Execution context | Exact task, project, configured target and requested operation | Missing context | Use the selected project workflow; service-default language requires no separate input | Every request | |
-| New priority | LookupCode and Meaning | Missing identity/label | Obtain the actual business values; do not derive Meaning | Create | |
-| Standard update | Exact existing LookupCode as locator and at least one non-key managed field | Missing identity or change | Obtain the unchanged code and explicit business-field changes; Meaning is a display label, not the key | Update | |
-| DFF-only update | Exact LookupCode and nonempty dff | Missing DFF intent | Resolve the requested deployed fields | update_dff | |
-| Parent text update | operation update_lookup_type and changes containing Meaning and/or Description | Missing requested parent fields | Obtain explicit parent-label intent, separate from code records | update_lookup_type | |
-| Parent REST access | operation update_lookup_security and changes containing only RestAccessSecured | Missing access choice | Obtain Anonymous, Authenticated or Secure explicitly; never choose a setting to repair an access error | update_lookup_security | |
+| Code request | Project and target plus one operation and nonempty records | Block preview | Resolve create, validate, update_code or update_dff | Code validation and maintenance | |
+| Read one code | Project and target plus the exact saved LookupCode | Block the read | Resolve one existing code in the complete collection and verify its item GET | Standalone code read | read_project_priority_item |
+| Code identity | Exact LookupCode. Create and validate also need Meaning | Block the request | Resolve the agreed code and Meaning. Update requires an existing code | All code rows | read_project_priority_codes |
+| Standard fields | Meaning, Description, EnabledFlag, StartDateActive, EndDateActive, DisplaySequence and Tag | Preserve omitted update fields | Require at least one field for update_code | Standard fields | |
+| Lookup type text | update_lookup_type with nonempty lookup_type containing Meaning, Description or both | Block preview | Resolve the intended text on the fixed parent | Lookup type update | resolve_project_priority_lookup |
+| DFF values | Nonempty dff object keyed by resolved segment API names. Context code can use __FLEX_Context | Block unresolved DFF intent | Resolve values and the unique deployed attributes before preview | DFF intent, required on each update_dff row | read_project_priority_dff_metadata |
+| Explicit native request | Select the documented native package or maintenance operation and its allowed business inputs | Block ambiguous route selection | Resolve the native intent before asking for an export or package | Explicit native maintenance only | |
 
 ## Field Validation
 
 | Check | What Happens | Applies When | Resolver |
 |---|---|---|---|
-| Code request shape | operation create/update/update_dff; channel auto/rest/fsm; delivery configuration/native-package; records 1–500; reject duplicate JSON keys and unknown properties | Code operations | |
-| Parent request shape | operation update_lookup_type/update_lookup_security; channel auto/rest/fsm; configuration or native-package delivery, except explicit REST cannot deliver a native package; service-default language; nonempty changes; no records, replacement identity or mixed parent/code effects | Parent operations | |
-| Scope and code | Optional LookupType must equal PJF_PROJECT_PRIORITY_CODE; code nonblank string at most 30 characters, no controls; code spelling/protection is design policy | Every record | |
-| Meaning | Nonblank string at most 80 characters; required on create | Supplied or required | |
-| Description | Nonblank text at most 240 characters, or explicit null/empty string on create to leave empty. Explicit null on code update or update_lookup_type requests a clear, subject to nullable target metadata and the selected route's clear contract | Supplied | |
-| Tag | Ordinary nonblank text at most 150 characters, preserve exact text; create accepts null/empty string to leave empty; explicit null allowed on update | Supplied | |
-| EnabledFlag | Business input accepts boolean or Y/N; normalized native value is Y/N; blank/null invalid | Supplied | |
-| Dates | Valid YYYY-MM-DD calendar dates, or null/empty string on create to leave empty; native separator normalization is representation-only; explicit null allowed on update | Supplied | |
-| DisplaySequence | Finite JSON number from 0 through 999999999999999999 inclusive; validate the original number against these bounds before discarding the fractional part toward zero to produce the native integer. Preserve original numeric input as exact decimal number text with its encoding when read from JSON, and record the normalized integer separately. Reject booleans, non-finite numbers, negative numbers and nonempty numeric strings. Null/empty string on create leaves empty; update null requests a clear; omission preserves current state. Presence/default rules belong to ora_defaulting_rules.md; native clear encoding belongs to ora_reference_lookups.md | Supplied | |
-| Presence | Create optional Description, Tag, dates and DisplaySequence accept explicit null or empty string; preserve supplied presence and original input. Whitespace-only text remains invalid. Update omissions preserve the current value; explicit null is distinct from omission and handling is field-specific | Every record | |
-| DFF shape | Nonempty dff object with exact resolved segment names and nonblank text values; update_dff excludes standard changes; unknown deployed attributes require resolution | DFF intent | resolve_project_priority_dff_metadata |
-| Parent allowlist | update_lookup_type accepts Meaning/Description only; update_lookup_security accepts the business access choice only; keys, Module, configuration level, code fields, DFFs and audits are excluded | Parent operations | |
-| Excluded input | Reject LookupCode or LookupType replacement, identity rename, delete, translations and project assignment. Parent fields are accepted only by their separate allowlisted parent operation; code requests cannot alter parent/security state | Every request | |
+| Exact code | Nonblank text up to 30 characters. Preserve case and existing identity. Block a new code with whitespace and ask for a confirmed replacement with underscores | Every code row | read_project_priority_codes |
+| Text length | Meaning at most 80 characters, Description at most 240, and Tag at most 150. Supplied text is nonblank and free of control characters. Preserve the supplied text | Standard code fields and supported parent text | |
+| Enabled | Accept the exact string Y or N | Supplied EnabledFlag | |
+| Effective dates | Accept valid YYYY-MM-DD values. End must be on or after start. Include the other saved date when only one date changes | Supplied dates | read_project_priority_codes |
+| Display Sequence | Accept whole numbers from 0 through 999999999999999999. Reject fractional or negative values, numeric strings, booleans and overflow. Ask for a whole nonnegative value | Supplied DisplaySequence | |
+| Request bounds | Reject duplicate request codes, duplicate requested Meanings, conflicting saved Meanings, unknown fields and mixed operations. A blocked row holds the request | All rows | read_project_priority_codes |
+| DFF shape and deployment | Accept writable format-only text supported by the resolved schema, the applicable enabled context and all required values. Apply the strictest deployed length. Reject empty values, protected keys and unsupported value sets | DFF intent | read_project_priority_dff_metadata |
+| Required DFF on create | Check every absent code for required global segments and segments in its resolved enabled context. Use the deployed mandatory indicator or FND_ACFF_IsRequired. Before preview, require supported explicit values or concrete validated deployed defaults. Identify the missing code and field and hold the whole request on any failure | Every new row in create or create validation, including rows without a dff object | read_project_priority_dff_metadata |
+| Required DFF on context selection | Require a supplied value for each segment marked mandatory or FND_ACFF_IsRequired in the newly selected context. Identify the code and missing field and hold the entire request before any PATCH preview | Each existing code changing from a verified blank DFF context to an enabled context | read_project_priority_dff_metadata |
 
 ## Dependency-Aware Validation
 
 | Applies When | Result | Next Action | Resolver |
 |---|---|---|---|
-| Shape or required input invalid | issues | Stop before dependent reads | |
-| Requested operation outside contract | unsupported | Return unsupported without alternate route | |
-| Input valid | valid | Resolve execution context and apply declared normalization | |
+| Exact parent is unavailable | Blocked | Resolve the target parent through the selected workflow | resolve_project_priority_lookup |
+| Code state is incomplete | Blocked | Finish the required collection and item reads | read_project_priority_codes |
+| Requested DFF is unresolved | Blocked | Read the deployed describe and matching context data | read_project_priority_dff_metadata |
 
 ## Task Nodes
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| PJFPR.INPUT | step | 10 | validate_input | valid->PJFPR.CONTEXT;issues->PJFPR.ISSUES;unsupported->PJFPR.UNSUPPORTED | none | stop | Every request; apply task-owned business input schema |
+| PJFPR.INPUT | step | 10 | validate_input | valid->PJFPR.DEFAULTS;invalid->PJFPR.BLOCKED | none | stop | Validate the selected operation, record shape and field values |
+| PJFPR.ROUTE | decision | 25 | evaluate_result | selected->PJFPR.PARENT;native->PJFPR.NATIVE_INPUT;issues->PJFPR.BLOCKED | PJFPR.DEFAULTS | stop | Select Apps Common Lookups for ordinary Standard Lookup and DFF requests. Select native only for documented explicit native intent |

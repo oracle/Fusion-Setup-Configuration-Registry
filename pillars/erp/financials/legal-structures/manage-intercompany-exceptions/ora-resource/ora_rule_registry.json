@@ -1,0 +1,231 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "XLE_MANAGE_INTERCOMPANY_EXCEPTIONS",
+      "task_name": "Manage Intercompany Exceptions",
+      "start_node": "ICEX.INPUT",
+      "nodes": [
+        {
+          "id": "ICEX.INPUT",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "ICEX.DEPENDENCIES",
+            "blocked": "ICEX.ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate requested intent and captured load before any mutation",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICEX.DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "ICEX.LOOKUPS",
+            "blocked": "ICEX.ISSUES"
+          },
+          "prerequisites": [
+            "ICEX.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Prerequisite evidence must be available to the selected workflow",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICEX.LOOKUPS",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "ICEX.DEFAULTS",
+            "blocked": "ICEX.ISSUES"
+          },
+          "prerequisites": [
+            "ICEX.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve identities and verify native association evidence",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 33
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICEX.DEFAULTS",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "ICEX.DESIGN",
+            "blocked": "ICEX.ISSUES"
+          },
+          "prerequisites": [
+            "ICEX.LOOKUPS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only applicable defaults and preserve explicit user intent",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 29
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICEX.DESIGN",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "compliant": "ICEX.GATE",
+            "blocked": "ICEX.ISSUES"
+          },
+          "prerequisites": [
+            "ICEX.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every requested pair and proposed outgoing row",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 41
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICEX.GATE",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "RETURN_SUCCESS",
+            "blocked": "ICEX.ISSUES"
+          },
+          "prerequisites": [
+            "ICEX.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "All applicable validation passed; return to caller preview, not execution",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 57
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICEX.ISSUES",
+          "node_type": "step",
+          "sequence": 70,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "recorded": "ICEX.BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "A declared blocked transition was reached; preserve original evidence",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 58
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICEX.BLOCKED",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "ICEX.ISSUES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return unresolved issues without a live mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 59
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RETURN_SUCCESS",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "ICEX.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return validated facts and proposed changes to the caller; this is not an import completion signal",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 60
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

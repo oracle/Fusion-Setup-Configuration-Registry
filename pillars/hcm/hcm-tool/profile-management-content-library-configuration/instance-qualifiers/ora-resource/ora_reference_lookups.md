@@ -1,5 +1,8 @@
 # Instance Qualifiers Reference Lookups
 
+> For FSM imports, [existing-record policy](../../../profile-types-and-content-section-configuration/references/fsm-existing-record-policy.md) governs duplicate-only checks and reporting: no duplicate-check exports, REST failures are advisory, and users may continue with existing records or optionally remove them. Older duplicate-only blocking rules in this resource are superseded; required payload/provider checks and non-FSM contracts still apply.
+
+
 ## Local Lookups
 
 | Resolver | Runs When | Source Values | Match Rule | Values to Fill | If No Match or Many Matches |
@@ -23,11 +26,9 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| IQ.CHECK_EXACT_EXISTING | decision | 3 | evaluate_result | exact->IQ.RETURN_EXACT_DUPLICATE;not_found->IQ.ENFORCE_DESIGN;multiple_exact->IQ.RETURN_BLOCKED;evidence_unavailable->IQ.RETURN_BLOCKED | IQ.CHECK_DEPENDENCIES | stop | A source-backed field contract and complete target-bound evidence are available |
+| IQ.CHECK_EXACT_EXISTING | decision | 4 | evaluate_result | exact->IQ.ENFORCE_DESIGN;not_found->IQ.ENFORCE_DESIGN;multiple_exact->IQ.ENFORCE_DESIGN;evidence_unavailable->IQ.ENFORCE_DESIGN | IQ.CHECK_DEPENDENCIES | stop | FSM duplicate-only check is advisory, including existing, ambiguous or unavailable evidence; no export is required solely for this check. Non-FSM routes retain their own identity gates. |
 
 ## Sources
 
-- [GROW-8154 FDD v3 AC1-AC7](https://confluence.oraclecorp.com/confluence/pages/viewpage.action?pageId=21882990113)
 
 - [Instance Qualifier Sets](https://docs.oracle.com/en/cloud/saas/human-resources/faucf/instance-qualifier-sets.html)
-- [GROW-8154](https://jira.oraclecorp.com/jira/browse/GROW-8154)

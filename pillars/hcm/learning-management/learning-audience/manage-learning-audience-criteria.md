@@ -59,3 +59,12 @@ Use this workflow when `dataloader_import_mode: "REST"` and a Fusion Data Loader
 ## Usage
 
 Use this metadata file when planning, sequencing, exporting, importing, or validating setup data for `Manage Learning Audience Criteria` under `Learning Audience`.
+
+## Shipped execution boundary
+
+This task supports review of the supplied definition shape, not live definition
+creation/update/deletion. The retained POST example does not establish the full
+filter grammar, definition identity or operation authorization. Return unsupported
+before preparing a definition import. Worker/learning-assignment list-name reads
+belong to User Groups selection and do not enable definition mutation. A complete
+rule registry means this boundary is explicit; it is not a successful load claim.

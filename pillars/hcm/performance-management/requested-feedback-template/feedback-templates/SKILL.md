@@ -18,7 +18,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "hybrid"
 owner_team: "HCM performance management pillar team"
-version: "0.1.8"
+version: "0.1.10"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -36,6 +36,7 @@ depends_on:
   - "hcm.hcm-tool.questionnaire.questionnaires"
   - "core.fusion-api.apps-common.lookups"
 uses_core:
+  - "core.data-loader"
   - "core.fusion-api.rest-api-client"
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
@@ -85,7 +86,7 @@ applicability:
   fusion_releases:
     - "Current Oracle Fusion Cloud release"
 side_effects:
-  - "Creates or updates Feedback Templates through explicitly approved REST POST or PATCH."
+  - "Delegates approved create/update exclusively to Core Data Loader; REST access is read-only."
 required_privileges:
   - "Authenticated target-tenant Feedback Templates read before preview; Fusion authorizes the selected POST or PATCH at dispatch."
 ---
@@ -141,60 +142,43 @@ See `ora-resource/ora_rest_execution.md` for the input contract.
 - Available: `Y`
 - Export/import supported: `N`
 - CSV export/import supported: `N`
-- Execution routing: `REST-only`
+- Execution routing: `HDL Data Loader writes; read-only REST`
 - Business Object: ``
 
-## Routing: REST-only Feedback Templates
+## Routing: HDL Data Loader first
 
-General Feedback Templates and Performance Goal Feedback Templates support only
-the GET, POST, and PATCH operations declared in
-[`ora-resource/ora_rest_execution.json`](ora-resource/ora_rest_execution.json).
-Read [`ora-resource/ora_rest_execution.md`](ora-resource/ora_rest_execution.md)
-and all applicable task-local validation, dependency, lookup, design, and error
-resources before preview or execution. Invoke requests through
-`core.fusion-api.rest-api-client` only.
+Default create/update uses `core.data-loader` through
+[the HDL handoff and shared validation contract](ora-resource/ora_loader_execution.md).
+Use `scripts/run_feedback_workflow.py` for transport selection and common business
+validation. If HDL cannot proceed, record the failure and stop; no direct
+REST write fallback is permitted. Use **HDL Data Loader** in user messages.
+REST requests are limited to GET operations. Read all applicable local rules.
 
-FSM/CSV import/export, HDL/HSDL, and Data Loader execution are unsupported for
-these two template types. Return `UNSUPPORTED_EXECUTION_CHANNEL` when requested;
-do not redirect an explicit unsupported-channel request into a REST write.
-CSV/workbooks may supply requirements for a separately requested REST plan.
-This restriction does not change questionnaire, profile-option, or runtime
-FeedbackRequest provider routes.
+FSM/CSV migration and HSDL remain unsupported (`UNSUPPORTED_EXECUTION_CHANNEL`).
+CSV/workbooks may supply requirements or a Core-validated registered loader
+source; their format alone never selects a transport. This change does not change questionnaire, profile-option,
+or runtime FeedbackRequest provider routes.
 
 ### Catalog discrepancy
 
-The external effective catalog currently advertises export/import and CSV
-support for `ORA_HRA_FEEDBACK_TEMPLATES`. The local `N` flags reflect the
-confirmed REST-only object scope. Record `catalog_mismatch` in project readiness;
-never use those external `Y` flags to enable an unsupported route. If a downstream
-workflow insists on FSM/Data Loader, stop that handoff instead of bypassing it.
-The external catalog correction is outside this folder-only change.
+External FSM/CSV flags do not establish registered loader capability. Retain the
+local `N` flags for FSM transfer, record `catalog_mismatch` where relevant and
+stop that handoff if it requires unsupported FSM execution. The HDL route needs
+its own exact live ADF_REST registration, template and operation evidence.
 
-### REST preflight, validation, and approval
+### Shared preflight and Data Loader approval
 
-Before any external operation, verify the configured environment identity,
-authenticated access to the declared target read, source inputs, and safe project
-artifact paths. Review any known authorization denial. The declared route has no
-read-only method-specific create/update privilege check: do not require or invent
-a separate write-privilege receipt. Fusion enforces authorization on the one
-approved POST or PATCH. A 401/403 response is an auth/authz failure, not a
-reason to retry the write automatically.
+Before external reads, verify configured environment identity, authenticated
+access, source inputs and safe project paths. Resolve questionnaire eligibility,
+identity, manager selection, lifecycle and applicable activation impact. Validate
+only declared fields and types through the shared business plan.
 
-Validate the selected method and relative path, allow only declared payload
-fields, require every declared required field, and enforce declared enums and
-field types. Resolve identity, questionnaire, manager-type, lifecycle, route
-supportability, and activation-impact evidence before preview.
-
-Task-local rules are evaluated by the executing agent and their results are
-persisted with the REST preview. This route does not invoke the Data Loader
-Task Hook or its archive-specific preview commands. Use the contract's JCS
-canonicalization and request-binding checks; absent tooling or unverifiable
-evidence blocks preview/write rather than permitting an invented digest.
-
-Declared GET operations run without consultant approval. Present the exact
-target, operation, path, payload, digest, and validation results; obtain fresh
-explicit approval immediately before one POST or PATCH. Recheck the approved
-request binding before dispatch. Never retry a write automatically.
+Declared GET operations run without consultant approval. Create/update requires
+the exact live registered Data Loader operation and field mapping, Core captured
+source validation, Task Hook checks and approval in the same retained session.
+Do not require a separate read-only write-privilege receipt or infer write access
+from a GET. Core and Fusion enforce the approved load's authorization. Never
+retry an uncertain write or use direct REST as a recovery path.
 
 ## Scope, prerequisites, and execution boundary
 
@@ -350,3 +334,13 @@ authorize automatic mutation retries.
 General Feedback custom creation uses the declared HRA eligible-subscriber policy plus current target-bound Questionnaire provider validation. The agent collects subscriber, strict live schema, reference, design, lifecycle and create-identity checks and records a `provider_validation` receipt bound to the complete provider specification. The resolver derives policy provenance from that receipt; do not request ordinary evidence from the user or require an ID/association for a not-yet-created questionnaire. Resolve subscriber/template restrictions and contrary evidence before handoff. This does not waive provider validation, import approval or post-creation content/association readback. Performance Goal Feedback retains its seeded-only rule.
 
 Manager selection All maps to `ShareWithManagers=ALL`; it is not a lookup code and must not be expanded into a snapshot of specific types. Specific selections use the declared commonLookupsLOV lookup for PER_SUPERVISOR_TYPE, complete pagination and exact code/meaning resolution. Keep enabled/effective checks where required. Supply `manager_selection` to the wrapper; it validates the outgoing value without silently changing the payload.
+
+## Load summaries and monitored continuation
+
+Follow [the owning loader contract](ora-resource/ora_loader_execution.md#project-monitoring-and-continuation)
+for the project monitoring choice and bounded continuation. Display the separate
+validated `businessSummary` immediately before every unchanged Core approval
+preview. Reuse the bound project's existing instruction; after authorized
+monitoring, verify the template's business outcome before preparing the next
+required operation/task. Questionnaire prerequisites retain their provider gates.
+Monitoring grants no submission or Run Book status-update approval.

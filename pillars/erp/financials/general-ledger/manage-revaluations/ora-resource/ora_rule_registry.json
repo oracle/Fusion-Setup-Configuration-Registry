@@ -1,0 +1,207 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "GL_CREATE_REVALUATION_DEFINITION",
+      "task_name": "Manage Revaluations",
+      "start_node": "RV.INPUT",
+      "nodes": [
+        {
+          "id": "RV.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "success": "RV.LOOKUPS",
+            "failure": "RV.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Always; apply only the source rows whose conditions hold",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 54
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RV.LOOKUPS",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "success": "RV.DEPENDENCIES",
+            "failure": "RV.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "RV.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Always; apply only the source rows whose conditions hold",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 68
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RV.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "success": "RV.DEFAULTS",
+            "failure": "RV.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "RV.LOOKUPS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Always; apply only the source rows whose conditions hold",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RV.DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "success": "RV.DESIGN",
+            "failure": "RV.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "RV.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Always; apply only the source rows whose conditions hold",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 26
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RV.DESIGN",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "success": "RV.GATE",
+            "failure": "RV.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "RV.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Always; apply only the source rows whose conditions hold",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RV.GATE",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "success": "RV.READY",
+            "failure": "RV.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "RV.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Always; apply only the source rows whose conditions hold",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 57
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RV.READY",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "RV.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Always; apply only the source rows whose conditions hold",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 58
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RV.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Always; apply only the source rows whose conditions hold",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 59
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

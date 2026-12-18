@@ -20,7 +20,7 @@
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Export preparation before immutable preview creation",
+          "applies_when": "Read-only preparation before Core preview or approved export execution",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
@@ -45,11 +45,11 @@
             "PU.LOOKUP_SETUP_TASK"
           ],
           "on_failure": "stop",
-          "applies_when": "Before preview creation",
+          "applies_when": "Read-only preparation before Core preview or approved export execution",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 46
+            "line": 30
           },
           "readiness": {
             "status": "ready",
@@ -70,11 +70,11 @@
             "PU.VALIDATE_CONTEXT"
           ],
           "on_failure": "stop",
-          "applies_when": "Before export POST or Data Loader import preview",
+          "applies_when": "Read-only preparation before Core preview or approved export execution",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 47
+            "line": 31
           },
           "readiness": {
             "status": "ready",
@@ -92,11 +92,11 @@
           },
           "prerequisites": [],
           "on_failure": "continue",
-          "applies_when": "Any lookup, validation, approval, authentication, submission, polling, process, or persistence failure",
+          "applies_when": "Read-only preparation before Core preview or approved export execution",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 78
+            "line": 30
           },
           "readiness": {
             "status": "ready",
@@ -114,11 +114,11 @@
             "PU.VALIDATE_OPERATION"
           ],
           "on_failure": "continue",
-          "applies_when": "The operation contract is ready for its preview",
+          "applies_when": "Read-only preparation before Core preview or approved export execution",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 79
+            "line": 31
           },
           "readiness": {
             "status": "ready",
@@ -134,11 +134,11 @@
           "transitions": {},
           "prerequisites": [],
           "on_failure": "continue",
-          "applies_when": "Unresolved issues remain",
+          "applies_when": "Read-only preparation before Core preview or approved export execution",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 80
+            "line": 32
           },
           "readiness": {
             "status": "ready",

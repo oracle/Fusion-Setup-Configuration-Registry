@@ -4,6 +4,14 @@
 
 Defines task-specific failure classification, disclosure, reconciliation, and retry boundaries.
 
+## Contents
+
+- [Error Situations](#error-situations)
+- [Error Classifications](#error-classifications)
+- [Disclosure Rules](#disclosure-rules)
+- [Refusal Rules](#refusal-rules)
+- [Task Nodes](#task-nodes)
+
 ## Error Situations
 
 | Error ID | Situation | Result Category | What Should Happen |
@@ -14,6 +22,8 @@ Defines task-specific failure classification, disclosure, reconciliation, and re
 | DOCT-01C | A required REST or Data Loader privilege is denied | Authorization | Stop and report the missing access without changing routes |
 | DOCT-02 | Read, edit, or delete returns zero or multiple exact targets | Input validation | Stop and request one precise business selector |
 | DOCT-03 | Create finds an exact existing Document Type | Input validation | Stop the duplicate create |
+| DOCT-DELETE | A delete handoff, workbook, DAT, or preview loses the delete operation or emits MERGE for a selected deletion row | Input validation | Stop before upload; regenerate through Core Data Loader with `--operation delete`, fresh exact keys, and DELETE actions. Never reinterpret as an update. |
+| DOCT-DELETE-VERIFY | Loader reports completion but a fresh exact read still finds the deleted target | Process failed | Persist sanitized status and readback evidence; do not report delete success or automatically retry. |
 | DOCT-04 | The Core Data Loader contract does not support the requested mutation | Catalog mismatch | Stop and report the unsupported operation without substituting browser, FSM, CSV, or another write route |
 | DOCT-05 | A mutation has no reviewed XLSX source | Artifact persistence | Generate the live DocumentType workbook through Core Data Loader and stop if it cannot validate. |
 | DOCT-06 | Source keys are partial, copied, caller-solicited, or lack deterministic supported provenance | Input validation | Stop; never ask the user for technical keys. Generate and collision-check a complete child pair only for a Data Loader create that requires it. |
@@ -90,10 +100,12 @@ Defines task-specific failure classification, disclosure, reconciliation, and re
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| DOCT.ROUTE | decision | 6 | execution_gate | read->DOCT.DONE;loader_ready->DOCT.LOADER_READY;rest_create_ready->DOCT.REST_CREATE_READY;attachment_rest_ready->DOCT.ATTACHMENT_REST_READY;mutation_blocked->DOCT.ERROR | DOCT.ENFORCE | stop | Select read completion, Core Data Loader, hierarchy-free REST create, or existing-parent attachment REST create |
-| DOCT.ERROR | step | 7 | error_handler | stopped->DOCT.BLOCKED | none | stop | A prior node returns invalid, missing, ambiguous, blocked, failed, partial, timed-out, uncertain, stale, or unverified |
-| DOCT.DONE | terminal | 8 | terminal | none | DOCT.ROUTE | continue | Read completed |
-| DOCT.LOADER_READY | terminal | 9 | terminal | none | DOCT.ROUTE | continue | Mutation rules passed; invoke Core Data Loader and follow it through immutable ZIP preview |
-| DOCT.ATTACHMENT_REST_READY | terminal | 10 | terminal | none | DOCT.ROUTE | continue | Existing-parent attachment checks passed; build the immutable REST preview and wait for standalone approval |
-| DOCT.REST_CREATE_READY | terminal | 11 | terminal | none | DOCT.ROUTE | continue | Hierarchy-free create checks passed; build the immutable REST create preview and wait for standalone approval |
-| DOCT.BLOCKED | terminal | 12 | terminal | none | none | stop | The request cannot safely continue without correction or reconciliation |
+| DOCT.BEST_PRACTICE_DECISION_REQUIRED | terminal | 8 | terminal | none | DOCT.BEST_PRACTICE_DECISION | stop | One or more applicable recommendation decisions are missing; return the evidence cards and safe resume context without treating the advisory as a failure or authorizing a mutation |
+| DOCT.BEST_PRACTICE_RESTART_REQUIRED | terminal | 9 | terminal | none | DOCT.BEST_PRACTICE_DECISION | continue | A recommendation changed the working request; return the exact changed business values and a new request fingerprint, then rerun this same task from its start node so all validation, dependency, lookup, defaulting, and design checks execute again before preview |
+| DOCT.ROUTE | decision | 10 | execution_gate | read->DOCT.DONE;loader_ready->DOCT.LOADER_READY;rest_create_ready->DOCT.REST_CREATE_READY;attachment_rest_ready->DOCT.ATTACHMENT_REST_READY;mutation_blocked->DOCT.ERROR | DOCT.ENFORCE | stop | Select read completion, Core Data Loader, hierarchy-free REST create, or existing-parent attachment REST create |
+| DOCT.ERROR | step | 11 | error_handler | stopped->DOCT.BLOCKED | none | stop | A prior node returns invalid, missing, ambiguous, blocked, failed, partial, timed-out, uncertain, stale, or unverified |
+| DOCT.DONE | terminal | 12 | terminal | none | DOCT.ROUTE | continue | Read completed |
+| DOCT.LOADER_READY | terminal | 13 | terminal | none | DOCT.ROUTE | continue | Mutation rules passed; invoke Core Data Loader and follow it through immutable ZIP preview |
+| DOCT.ATTACHMENT_REST_READY | terminal | 14 | terminal | none | DOCT.ROUTE | continue | Existing-parent attachment checks passed; build the immutable REST preview and wait for standalone approval |
+| DOCT.REST_CREATE_READY | terminal | 15 | terminal | none | DOCT.ROUTE | continue | Hierarchy-free create checks passed; build the immutable REST create preview and wait for standalone approval |
+| DOCT.BLOCKED | terminal | 16 | terminal | none | none | stop | The request cannot safely continue without correction or reconciliation |

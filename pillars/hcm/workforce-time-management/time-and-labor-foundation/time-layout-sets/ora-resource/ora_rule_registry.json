@@ -14,9 +14,9 @@
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
-            "supported": "TLS.CHECK_REST_CAPABILITY",
+            "supported": "TLS.FEATURE_AVAILABILITY",
             "unsupported": "TLS.RETURN_UNSUPPORTED_RELEASE",
-            "release_unavailable": "TLS.CHECK_REST_CAPABILITY",
+            "release_unavailable": "TLS.FEATURE_AVAILABILITY",
             "blocked": "TLS.HANDLE_ERROR",
             "lookup_failure": "TLS.HANDLE_ERROR"
           },
@@ -26,7 +26,34 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 37
+            "line": 140
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TLS.FEATURE_AVAILABILITY",
+          "node_type": "decision",
+          "sequence": 2,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "enabled": "TLS.CHECK_REST_CAPABILITY",
+            "not_enabled": "TLS.HANDLE_ERROR",
+            "unavailable": "TLS.HANDLE_ERROR",
+            "failed": "TLS.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "TLS.CHECK_RELEASE_SUPPORT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Verify ORA_HWM_ADMIN_LAYOUTSET_UI_ENABLED through verify_time_layout_sets_feature_enabled before all Time Layout Sets activity after the release gate; this is not an optional reuse lookup",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 145
           },
           "readiness": {
             "status": "ready",
@@ -45,14 +72,14 @@
             "lookup_failure": "TLS.HANDLE_ERROR"
           },
           "prerequisites": [
-            "TLS.CHECK_RELEASE_SUPPORT"
+            "TLS.FEATURE_AVAILABILITY"
           ],
           "on_failure": "stop",
-          "applies_when": "The environment release is 27A or later, or release details are unavailable",
+          "applies_when": "The release gate permits capability evaluation and the profile-option availability gate has passed",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 38
+            "line": 141
           },
           "readiness": {
             "status": "ready",
@@ -70,11 +97,11 @@
             "TLS.CHECK_RELEASE_SUPPORT"
           ],
           "on_failure": "stop",
-          "applies_when": "The environment release is before 27A and Time Layout Sets is unavailable through this skill",
+          "applies_when": "The environment release is before 27A; display the exact Unsupported release message from ora_error_handling.md Disclosure Rules",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 48
+            "line": 59
           },
           "readiness": {
             "status": "ready",
@@ -100,7 +127,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 81
+            "line": 88
           },
           "readiness": {
             "status": "ready",
@@ -115,11 +142,10 @@
           "execution_route": "fusion-rest",
           "transitions": {
             "resolved": "TLS.CHECK_DEPENDENCIES",
-            "no_equivalent": "TLS.CHECK_DEPENDENCIES",
+            "create_deferred": "TLS.CHECK_DEPENDENCIES",
             "single_match": "TLS.SEARCH_SINGLE_RESULT",
             "multiple_matches": "TLS.SEARCH_MULTIPLE_RESULTS",
             "no_matches": "TLS.SEARCH_NO_RESULTS",
-            "awaiting_create_choice": "TLS.AWAIT_DUPLICATE_CHOICE",
             "blocked": "TLS.HANDLE_ERROR",
             "lookup_failure": "TLS.HANDLE_ERROR"
           },
@@ -127,11 +153,11 @@
             "TLS.VALIDATE_INPUT"
           ],
           "on_failure": "stop",
-          "applies_when": "A criteria search is requested, an existing layout is updated or deleted using supplied criteria, or a new layout is checked for a similar existing layout",
+          "applies_when": "Search, update, or delete resolves current identity; for create return create_deferred without comparison until required resolution and defaulting complete",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 39
+            "line": 142
           },
           "readiness": {
             "status": "ready",
@@ -152,11 +178,11 @@
             "TLS.SEARCH_LAYOUT_SETS"
           ],
           "on_failure": "stop",
-          "applies_when": "A create, update, or delete request passed the criteria-search or duplicate-check gate",
+          "applies_when": "A create request deferred comparison, or an update or delete passed the strict criteria-search gate",
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 63
+            "line": 66
           },
           "readiness": {
             "status": "ready",
@@ -183,7 +209,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 40
+            "line": 143
           },
           "readiness": {
             "status": "ready",
@@ -197,18 +223,76 @@
           "action_type": "apply_default",
           "execution_route": "local",
           "transitions": {
-            "applied": "TLS.ENFORCE_DESIGN",
-            "not_applicable": "TLS.ENFORCE_DESIGN"
+            "applied": "TLS.COMPARE_CREATE_REUSE",
+            "not_applicable": "TLS.COMPARE_CREATE_REUSE"
           },
           "prerequisites": [
             "TLS.RESOLVE_LOOKUPS"
           ],
           "on_failure": "stop",
-          "applies_when": "New or incomplete layout is prepared",
+          "applies_when": "Apply required new-layout defaults before reuse comparison; preserve complete existing layouts for other operations",
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 43
+            "line": 53
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TLS.COMPARE_CREATE_REUSE",
+          "node_type": "step",
+          "sequence": 45,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "complete_match": "TLS.CHOOSE_CREATE_OR_REUSE",
+            "multiple_complete_matches": "TLS.CHOOSE_CREATE_OR_REUSE",
+            "partial_match": "TLS.ENFORCE_DESIGN",
+            "no_match": "TLS.ENFORCE_DESIGN",
+            "inconclusive": "TLS.ENFORCE_DESIGN",
+            "not_applicable": "TLS.ENFORCE_DESIGN",
+            "blocked": "TLS.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "TLS.APPLY_DEFAULTS"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Every create compares explicitly supplied business reuse criteria independently of new-name conflict checks; no defaulted or omitted property expands the criteria; incomplete reuse lookup is inconclusive and nonblocking; other operations return not_applicable; only required new-layout validation failures return blocked",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 144
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TLS.CHOOSE_CREATE_OR_REUSE",
+          "node_type": "decision",
+          "sequence": 46,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "awaiting_choice": "TLS.AWAIT_DUPLICATE_CHOICE",
+            "use_existing": "TLS.REUSE_SELECTED",
+            "create_separately": "TLS.ENFORCE_DESIGN",
+            "cancelled": "TLS.CANCELLED",
+            "blocked": "TLS.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "TLS.COMPARE_CREATE_REUSE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "A verified complete match or multiple complete matches requires a current explicit Use existing, Create separately, or Cancel choice; resume unchanged pending choices here",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 145
           },
           "readiness": {
             "status": "ready",
@@ -229,11 +313,11 @@
             "TLS.APPLY_DEFAULTS"
           ],
           "on_failure": "stop",
-          "applies_when": "Validation, lookup resolution, defaults, preservation, and Complete Summary generation have completed",
+          "applies_when": "Validate business design, reuse choice and readiness, then present the complete business summary in the final task response before provider handoff",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 71
+            "line": 144
           },
           "readiness": {
             "status": "ready",
@@ -255,11 +339,11 @@
             "TLS.ENFORCE_DESIGN"
           ],
           "on_failure": "stop",
-          "applies_when": "A valid business-only Complete Summary is present; provider execution and approval ownership remain unchanged",
+          "applies_when": "Verify task handoff readiness and delivery of the complete business summary, then pass configuration and summary to Data Loader; this node does not capture submission approval or execute the load",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 47
+            "line": 58
           },
           "readiness": {
             "status": "ready",
@@ -277,11 +361,11 @@
             "TLS.PROVIDER_APPROVAL"
           ],
           "on_failure": "stop",
-          "applies_when": "All summary, preview, and approval gates pass for handoff to the provider-owned approval process",
+          "applies_when": "Task validation and visible-summary gates passed; return validated configuration and summary for the provider-owned approval process without claiming creation or submission",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 49
+            "line": 60
           },
           "readiness": {
             "status": "ready",
@@ -301,7 +385,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 50
+            "line": 61
           },
           "readiness": {
             "status": "ready",
@@ -323,7 +407,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 51
+            "line": 62
           },
           "readiness": {
             "status": "ready",
@@ -345,7 +429,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 52
+            "line": 63
           },
           "readiness": {
             "status": "ready",
@@ -367,7 +451,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 53
+            "line": 64
           },
           "readiness": {
             "status": "ready",
@@ -382,14 +466,58 @@
           "execution_route": "local",
           "transitions": {},
           "prerequisites": [
-            "TLS.SEARCH_LAYOUT_SETS"
+            "TLS.CHOOSE_CREATE_OR_REUSE"
           ],
           "on_failure": "stop",
-          "applies_when": "A create request has a matching Time Layout Set and awaits the user's use-existing or create-new choice",
+          "applies_when": "Await explicit choice for verified complete matches; resume unchanged pending choice at TLS.CHOOSE_CREATE_OR_REUSE",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 54
+            "line": 65
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TLS.REUSE_SELECTED",
+          "node_type": "terminal",
+          "sequence": 85,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TLS.CHOOSE_CREATE_OR_REUSE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the verified selected existing layout without changes, upload, or import",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 66
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TLS.CANCELLED",
+          "node_type": "terminal",
+          "sequence": 86,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TLS.CHOOSE_CREATE_OR_REUSE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "User cancelled; end without side effects",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 67
           },
           "readiness": {
             "status": "ready",

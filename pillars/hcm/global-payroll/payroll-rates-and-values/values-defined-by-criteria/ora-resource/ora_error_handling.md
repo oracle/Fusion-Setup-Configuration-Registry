@@ -4,6 +4,7 @@
 
 | Situation | What Should Happen |
 |---|---|
+| Verified target release is below 11.13.27.01.0, or release verification is missing, invalid, or failed | Return RETURN_ISSUES. For a verified lower release, classify as input_validation and report status unavailable with detected and required versions. Unknown or invalid evidence returns status blocked with input_validation; classify retrieval failures under their actual auth/authz, transport/environment, Fusion API, or timeout failure class. Stop before task-specific reads, metadata, sample generation, export, validation, preparation, preview, approval, or import; no waiver or alternate route may bypass eligibility. |
 | Required input, target metadata, or prerequisite is missing | Stop preparation and identify the missing field, target evidence, or setup reference. |
 | A target lookup returns no match or multiple matches | Stop and report the supplied value and match result; do not choose a substitute. |
 | A hierarchy or calculation design is invalid | Stop and report the affected root, criterion, leaf, sequence, or payload rule. |

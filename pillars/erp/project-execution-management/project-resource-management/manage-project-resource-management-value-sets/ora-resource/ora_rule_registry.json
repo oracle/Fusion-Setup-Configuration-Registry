@@ -1,0 +1,229 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_PJR_MANAGE_VALUE_SETS",
+      "task_name": "Manage Project Resource Management Value Sets",
+      "start_node": "PJR.VS.INPUT",
+      "nodes": [
+        {
+          "id": "PJR.VS.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJR.VS.REFERENCES",
+            "issues": "PJR.VS.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every request; validate only inputs required by its selected action",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 75
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJR.VS.REFERENCES",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJR.VS.DEPENDENCIES",
+            "issues": "PJR.VS.ERROR"
+          },
+          "prerequisites": [
+            "PJR.VS.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate only applicable resolvers in the order below; export-only requests need no value-set lookup",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJR.VS.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "PJR.VS.DEFAULTS",
+            "issues": "PJR.VS.ERROR"
+          },
+          "prerequisites": [
+            "PJR.VS.REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate applicable prerequisites from the resolved evidence, without creating unrelated setup",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 37
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJR.VS.DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "PJR.VS.DESIGN",
+            "issues": "PJR.VS.ERROR"
+          },
+          "prerequisites": [
+            "PJR.VS.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only applicable preparation rules; do not rewrite supplied native packages or add defaults to read/export requests",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 62
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJR.VS.DESIGN",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJR.VS.HANDOFF",
+            "issues": "PJR.VS.ERROR"
+          },
+          "prerequisites": [
+            "PJR.VS.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every request; select the applicable route only after its PJR checks pass",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 57
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJR.VS.HANDOFF",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PJR.VS.DONE_VALIDATION",
+            "issues": "PJR.VS.ERROR"
+          },
+          "prerequisites": [
+            "PJR.VS.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Confirm request/artifact, applicable checks and selected core route; return findings without invoking a write",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 49
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJR.VS.DONE_VALIDATION",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJR.VS.HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return preparation/validation findings or verified no change; never report Fusion mutation success from this terminal",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 50
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJR.VS.ERROR",
+          "node_type": "step",
+          "sequence": 80,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "PJR.VS.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Any declared issue transition",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 51
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJR.VS.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return exact blockers, affected sets and safe next action without a mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 52
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

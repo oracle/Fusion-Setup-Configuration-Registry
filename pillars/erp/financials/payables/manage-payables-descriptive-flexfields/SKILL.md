@@ -48,6 +48,7 @@ depends_on:
   - "core.data-loader"
 uses_core:
   - "core.fusion-api.apps-common.descriptive-flexfields"
+  - "core.fusion-api.rest-api-client"
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
   - "core.project-mgmt.project-state-manager"
@@ -156,8 +157,8 @@ scope; never relabel unrelated export rows as application 200. Record this as
 The following base and interface tables document user DFF storage in their
 column metadata. Each table link supplies its column definitions.
 Use these documented codes to resolve an unambiguous requested business object.
-Confirm target task membership and current assignments through the current-data
-export or supplied current setup-page evidence before preparing a change. Evaluate column availability and any
+Resolve target task membership and assignments through the baseline rules in
+[reference lookups](ora-resource/ora_reference_lookups.md) before preparing a change. Evaluate column availability and any
 exported usage metadata under the Payables Column Selection Override below.
 
 | Business object / documented DFF name | Storage table | Documented DFF code |
@@ -257,12 +258,9 @@ When the user does not know the DFF code:
 3. Present evidenced candidates and documented business-object labels for an
    unambiguous selection at each requested level.
 4. When selected-DFF rows are omitted, use the documented mapping and Payables
-   application default to resolve identity, and derive parent fields under
-   Native parent metadata defaults below. Use supplied current setup-page
-   evidence for task membership and assignment coverage. Do not navigate a
-   browser or invent a metadata API; missing assignment evidence remains a gap.
-   Ask only for unresolved business scope or assignment evidence, not technical
-   identifiers or parent Name, Description and Delimiter.
+   application default to resolve identity. Apply the reference lookup rules for
+   supplied setup-page evidence or an eligible first-time empty-export baseline.
+   Resolve the native parent separately using the header fallback below.
 
 Reconcile supplied identities with current task-scoped evidence too. The Payables
 ApplicationId default and documented DFF-code mapping resolve technical inputs;
@@ -272,44 +270,159 @@ identities, blueprints and results for multi-DFF requests while following the
 authoritative task-package format. Export inspection is a workflow handoff,
 not a newly implemented metadata service.
 
+### Create request with no assignments in the export
+
+Run the [first-time empty-export rule](ora-resource/ora_reference_lookups.md)
+automatically for an unambiguous request to add a new global segment or context
+when the export has zero assignments for the selected DFF. This also applies
+when the DFF code was supplied, and when context-sensitive segments reference
+a context being created in the same design. The user can ask to add a segment
+without specifying that this is a first-time setup. An omitted parent row on
+its own does not establish an empty assignment baseline.
+
+When the rule resolves the baseline, show a draft blueprint with the assumption
+and the values that can be resolved. Use the established target environment,
+the documented Payables mapping and the seed header references if needed.
+Show any unresolved design fields, including the value set and display control,
+in the draft and ask for the remaining inputs together. If the segment data type
+is still needed, show the column as pending and explain which column the
+documented default would propose for a supported type.
+
+If the export also omits the parent, show the selected DFF's seed header
+references. Return the draft
+from available evidence while the Oracle Run Book is pending. Follow the project
+prevalidation and Run Book gates before any import handoff.
+
 ## Native parent metadata defaults
 
-For a selected DFF whose parent row is absent from the current export, derive
-Name from the exact matching row in Documented Payables DFF tables above: take
-the business-object label before ` — `, retaining its case and meaningful words.
-Derive Description from that Name and use the declared Delimiter below.
-The following machine-readable rules are the authority for the package helper:
+Use the exact exported Name and Segment Separator when the selected parent
+is present. If the export omits the parent, use the seeded Name listed here
+for the exact DFF code and resolve its saved Segment Separator using the
+[reference lookup rules](ora-resource/ora_reference_lookups.md).
+The catalog lists seeded names and descriptions for all 19 documented Payables
+DFFs. An empty description string represents an explicitly blank seeded value.
 
 ```json
 {
   "application_id": "200",
-  "name_source": "inventory_label_before_em_dash",
-  "description_template": "Fields for {Name} details.",
-  "delimiter": "."
+  "names": {
+    "AP_INVOICES": "Invoices",
+    "AP_INVOICE_LINES": "Invoice Lines",
+    "AP_INVOICE_DISTRIBUTIONS": "Invoice Distributions",
+    "AP_HOLDS": "Invoice Holds",
+    "AP_PAYMENT_SCHEDULES": "Invoice Payments",
+    "AP_CHECKS": "Payment Information",
+    "AP_DISTRIBUTION_SETS": "Distribution Sets",
+    "AP_DISTRIBUTION_SET_LINES": "Distribution Lines",
+    "AP_DISCOUNT_OFFERS_ASSIGN": "Discount Offers Assignment",
+    "AP_TERMS_B": "Payment Terms",
+    "AP_TERMS_LINES": "Payment Terms Details",
+    "AP_AGING_PERIODS": "Aging Periods",
+    "AP_AGING_PERIOD_LINES": "Aging Period Lines",
+    "AP_OTHER_PERIODS": "Periods for Payables modules",
+    "AP_OTHER_PERIOD_TYPES": "Period Type for Payables modules",
+    "AP_AWT_TAX_RATES": "Withholding Tax Rates",
+    "AP_TAX_CODES": "Tax Codes",
+    "AP_INVOICES_INTERFACE": "Invoice Gateway Header",
+    "AP_INVOICE_LINES_INTERFACE": "Invoice Gateway Lines"
+  },
+  "descriptions": {
+    "AP_INVOICES": "Fields for invoice details on the invoice page.",
+    "AP_INVOICE_LINES": "Fields for invoice lines details on the invoice lines region.",
+    "AP_INVOICE_DISTRIBUTIONS": "Fields for invoice distributions on the invoice distributions region.",
+    "AP_HOLDS": "Fields for hold details on invoices.",
+    "AP_PAYMENT_SCHEDULES": "Fields for Payment details on invoices, payments, and payment schedules pages.",
+    "AP_CHECKS": "",
+    "AP_DISTRIBUTION_SETS": "Fields for distribution sets details on the distribution set page.",
+    "AP_DISTRIBUTION_SET_LINES": "Fields for distribution details on the distribution set lines region.",
+    "AP_DISCOUNT_OFFERS_ASSIGN": "Fields for discount offers assignment on discount offers",
+    "AP_TERMS_B": "",
+    "AP_TERMS_LINES": "Fields for payment term line details on the payment terms lines region.",
+    "AP_AGING_PERIODS": "Fields for aging period details on the aging period page.",
+    "AP_AGING_PERIOD_LINES": "Fields for aging period details on the aging period lines region.",
+    "AP_OTHER_PERIODS": "",
+    "AP_OTHER_PERIOD_TYPES": "",
+    "AP_AWT_TAX_RATES": "Fields for withholding tax rates details on the withholding tax rates region.",
+    "AP_TAX_CODES": "Fields for tax details on the tax code region.",
+    "AP_INVOICES_INTERFACE": "Fields for invoice details on the invoice interface header page.",
+    "AP_INVOICE_LINES_INTERFACE": "Fields for invoice lines in the invoice interface lines region."
+  }
 }
 ```
 
-For `AP_DISCOUNT_OFFERS_ASSIGN`, this yields Name `Discount Offers Assignment`,
-Description `Fields for Discount Offers Assignment details.`, Delimiter `.`.
-Label these values `Derived — Payables SKILL.md parent metadata defaults`,
-not observed target metadata. Include them in the normal reviewed blueprint
-and import preview. Derived parent fields may update the existing DFF's header.
-When a current exported parent exists, preserve its actual values instead,
-including explicitly blank Description or Delimiter; do not replace them with
-these defaults. Missing or ambiguous inventory mappings block derivation.
+Label these names and descriptions as seed defaults in the blueprint. The registered DFF
+header Name is read-only, including during first-time segment or context
+setup. Label the Name as exported or seeded in the blueprint.
+Preserve unrequested fields in the exported parent row, including explicit blanks.
+When the export omits the parent, read Segment Separator in the authorized
+Fusion setup UI or obtain its exact saved value from the user for the selected
+DFF and environment. When reading Segment Separator in the UI, also capture
+the full saved Description, including an observed blank. Show the source of
+each value and keep the ZIP pending until the saved Segment Separator is available.
+Reject header rename requests and candidate rows that differ
+from the resolved parent. The DFF header Description is optional and editable.
+Show the seeded Description as a reference when requested or when the current
+value is unavailable. Use it in the package only when the user explicitly
+requests the seeded value for that DFF. An explicit request to restore a blank
+seeded value is a clear. Include the header Description column and its matching metadata when at least
+one selected DFF has a requested Description update. The shared column must
+contain a resolved value for every included parent row. Use each DFF's exact
+explicitly requested value when supplied, including an explicit clear or seed
+restore. For other included DFFs, and for an update requested without an
+explicit value, read the full saved Description in the authorized setup UI.
+Preserve an observed blank and stop before packaging if a required Description
+could not be verified. If no selected DFF requests a Description update, omit
+the column and its matching metadata. Description is then optional read-back
+evidence.
+
+## Update only the DFF header
+
+Accept explicit requests to update Description, Delimiter (Segment Separator),
+or both on one or more existing Payables DFFs. A Delimiter replacement must be a
+single nonblank character. Resolve the exact task, environment and
+registered parent using the [reference lookup rules](ora-resource/ora_reference_lookups.md).
+Show the current saved values, their sources, and the requested values in
+the blueprint. Compare a requested Delimiter with the saved value.
+Preserve Name and all unrequested header values. If the entire request only
+changes Delimiter, omit the Description column and its metadata entries. A requested Delimiter
+change can also accompany a context or segment operation. For header-only
+requests, skip context, segment, storage and value-set checks.
+
+Use the [header-only package workflow](references/parent-metadata-and-package.md)
+to prepare one native parent row per selected DFF in a shared CSV and
+headers-only files for all other CSV
+members. Use the shared FSM import workflow through Data Loader and wait for
+the approved import result. When Data Loader returns, continue with this
+Payables post-import workflow.
+
+After a successful import, check the FSM ProcessLog for each selected parent
+and verify the exact saved headers using a fresh export or the same saved
+header evidence route. Compare each included Description with its reviewed
+package value, including an explicitly requested blank or the UI value used
+for preservation. Verify each Name against the package when returned by the
+fresh export. Compare each preserved or requested Segment Separator with the
+saved result. Report any unavailable or differing read-back per DFF
+alongside the import result.
+
+Once the saved header is verified, complete a header-only request whose
+scope ends at import. Enter the core deployment workflow only if the user
+also requests deployment, with separate deployment approval.
 
 ## Parent metadata and native parent rows
 
 Before package preparation, run the declared
 [parent metadata and package workflow](references/parent-metadata-and-package.md).
-Preserve existing parent metadata from the current export; when omitted, derive
-Name, Description and Delimiter from Native parent metadata defaults above.
-Do not ask the user for these fields, use a browser fallback, improvise values
-outside these rules or invent a metadata API.
+Preserve existing parent metadata from the current export or the authoritative
+current-header evidence described in the package workflow. Keep the seed values
+distinct from current target metadata in the blueprint and preview.
 Include the required native parent row even for an export-omitted DFF, and run
 `scripts/prepare_native_parents.py` to check every child foreign-key group before
 Data Loader handoff. A parent-key or skipped-target warning prevents deployment,
 even when the data-set badge says Succeeded.
+
+Include the resolved `BIEnabledFlag` in the blueprint, package preview, and
+native segment CSV. Apply the [Payables defaulting rules](ora-resource/ora_defaulting_rules.md)
+for new rows and preserve the verified flag on updates without a requested BI change.
 
 ## Payables Column Selection Override
 
@@ -412,23 +525,25 @@ approved import and deployment to the core workflow.
   checks and candidate validation; pass this task's resolved column and override
   provenance as explicit inputs, including the Payables availability policy.
   Do not reintroduce a registration/usage-metadata blocker or request user
-  confirmation for metadata absent from the task export. Other missing required
-  evidence, such as unresolved DFF selection, parent metadata or segment-assignment coverage,
-  still blocks preparation.
+  confirmation for metadata absent from the task export. Unresolved DFF
+  selection blocks the blueprint. Resolve assignment coverage when required
+  by the requested context or segment operation.
 - Core delegates export to shared.setup-export.task-level-export and approved
   FSM CSV import to core.data-loader. Retain Data Loader validation, Task Hook,
   preview and exact-artifact approval. Apply shared setup/reference validation
   when selected by the project workflow.
-- Only after verified import success, follow core deployment for the same DFF
-  with separate operation approval and status handling. Report import,
+- When deployment is in scope, follow core deployment for the same DFF after
+  verified import success, with separate operation approval and status handling.
+  For header-only requests, follow the post-import workflow in
+  [Update only the DFF header](#update-only-the-dff-header). Report import,
   deployment and verification independently. Do not deploy after a failed or
   uncertain import or automatically replay an uncertain write.
 
 Changing DFF values on Payables transactions or setup-object records is outside
 this flexfield-definition setup task.
-BI, sandbox, SQL-default and additional product-specific requests require a
-supported workflow and evidence; do not invent executors or claim that ordinary
-import completes those operations.
+BI reporting configuration beyond the segment flag, sandbox, SQL-default and
+additional product-specific requests require a supported workflow and evidence.
+Do not invent executors or claim that ordinary import completes those operations.
 
 ## Persistence and Diagnostics
 
@@ -442,7 +557,8 @@ Preserve core failure classifications and safe next steps. Distinguish missing
 input/metadata, denied access, process failure and pending verification. If a
 required core capability or evidence source is unavailable, report the gap and
 stop, except for absent column-registration or usage metadata handled by the
-Payables availability policy above. Do not fall back to browser navigation.
+Payables availability policy above. The read-only setup UI lookup is limited
+to saved header evidence for the selected DFF.
 Parent metadata derivation does not establish task membership, empty scopes,
 assignment coverage, registration or usage metadata.
 

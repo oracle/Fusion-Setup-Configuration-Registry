@@ -1,5 +1,8 @@
 # Item Catalogs Error Handling and Approval Gates
 
+> For FSM imports, [existing-record policy](../../../profile-types-and-content-section-configuration/references/fsm-existing-record-policy.md) governs duplicate-only checks and reporting: no duplicate-check exports, REST failures are advisory, and users may continue with existing records or optionally remove them. Older duplicate-only blocking rules in this resource are superseded; required payload/provider checks and non-FSM contracts still apply.
+
+
 ## Error Situations
 
 | Situation | What Should Happen |
@@ -60,18 +63,26 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| IC.BUILD_REVIEW_PROPOSAL | decision | 5 | execution_gate | prepared->IC.RETURN_PROPOSAL;confirmation_or_execution_requested->IC.RETURN_UNSUPPORTED;blocked->IC.RETURN_BLOCKED | IC.ENFORCE_DESIGN | stop | A compliant review-only Item Catalogs proposal is ready to fingerprint |
-| IC.RETURN_PROPOSAL | terminal | 6 | terminal | none | IC.BUILD_REVIEW_PROPOSAL | stop | A fingerprinted review-only proposal is returned with no package or execution authorization |
-| IC.RETURN_EXACT_DUPLICATE | terminal | 7 | terminal | none | IC.CHECK_EXACT_EXISTING | stop | An exact existing catalog identifier is displayed; creation is blocked even when supplied values are equal |
-| IC.RETURN_QUESTION | terminal | 8 | terminal | none | IC.CAPTURE_CONFIGURATION | stop | One concise supplied-object mapping question is required |
-| IC.RETURN_BLOCKED | terminal | 9 | terminal | none | none | stop | Input, evidence, exactness, dependency, design, package, or persistence is blocked |
-| IC.RETURN_UNSUPPORTED | terminal | 10 | terminal | none | none | stop | The request is out of scope, uses unsupported rating-description or advanced child rows or mutation, or tries to bypass approval separation |
-| IC.RETURN_IMPORT_READY | terminal | 13 | terminal | none | IC.ENFORCE_FSM_IMPORT | stop | Task validation returns exact catalog-only, phase-one anchored Content Item, or explicit controlled new-set package evidence to `core.data-loader` for immutable preview; no upload is authorized |
-| IC.RETURN_IMPORT_BLOCKED | terminal | 14 | terminal | none | none | stop | The Item Catalog package or Data Loader handoff contract is invalid, stale, changed, or incomplete |
+| IC.BUILD_REVIEW_PROPOSAL | decision | 6 | execution_gate | prepared->IC.RETURN_PROPOSAL;confirmation_or_execution_requested->IC.RETURN_UNSUPPORTED;blocked->IC.RETURN_BLOCKED | IC.ENFORCE_DESIGN | stop | A compliant review-only Item Catalogs proposal is ready to fingerprint |
+| IC.RETURN_PROPOSAL | terminal | 7 | terminal | none | IC.BUILD_REVIEW_PROPOSAL | stop | A fingerprinted review-only proposal is returned with no package or execution authorization |
+| IC.RETURN_QUESTION | terminal | 9 | terminal | none | IC.CAPTURE_CONFIGURATION | stop | One concise supplied-object mapping question is required |
+| IC.RETURN_BLOCKED | terminal | 10 | terminal | none | none | stop | Input, evidence, exactness, dependency, design, package, or persistence is blocked |
+| IC.RETURN_UNSUPPORTED | terminal | 11 | terminal | none | none | stop | The request is out of scope, uses unsupported rating-description or advanced child rows or mutation, or tries to bypass approval separation |
+| IC.RETURN_IMPORT_READY | terminal | 14 | terminal | none | IC.ENFORCE_FSM_IMPORT | stop | Task validation returns exact catalog-only, phase-one anchored Content Item, or explicit controlled new-set package evidence to `core.data-loader` for immutable preview; no upload is authorized |
+| IC.RETURN_IMPORT_BLOCKED | terminal | 15 | terminal | none | none | stop | The Item Catalog package or Data Loader handoff contract is invalid, stale, changed, or incomplete |
 
 ## Sources
 
-- [GROW-8154 FDD v3, AC1–AC7](https://confluence.oraclecorp.com/confluence/pages/viewpage.action?pageId=21882990113)
 
-- [HCM Common Foundation Skill Baseline](https://fabuddy-apps.oraclecorp.com/hcm-product-setup-tree/hcm-common-foundation-skill-baseline/)
-- [GROW-8154](https://jira.oraclecorp.com/jira/browse/GROW-8154)
+
+## Native Execution Boundary
+
+Use the [shared native-source route](../../../profile-management-data-load-migration-and-maintenance/references/native-server-source-route.md). Honor explicit user conditions and actual required dependencies. Supplied native sources use current server support rather than a generated-package whitelist, fixed seeded IDs or missing readback certificates. Core owns live preview/approval and writes. Automatically monitor the accepted request every 30 seconds for up to 1800 seconds with user stop, inspect FSM ProcessLogs, and report saved-value verification separately.
+
+## Native Source Task Nodes
+
+| Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
+|---|---|---|---|---|---|---|---|
+| ORA_MANAGE_PROFILE_ITEM_CATALOG.NATIVE.GATE | step | 25 | execution_gate | ready->ORA_MANAGE_PROFILE_ITEM_CATALOG.NATIVE.READY;blocked->ORA_MANAGE_PROFILE_ITEM_CATALOG.NATIVE.BLOCKED | ORA_MANAGE_PROFILE_ITEM_CATALOG.NATIVE.VALIDATE | stop | Supplied native source only; resolve actual required checks/user conditions and known negative task capability before the same Core session approval |
+| ORA_MANAGE_PROFILE_ITEM_CATALOG.NATIVE.READY | terminal | 26 | terminal | none | ORA_MANAGE_PROFILE_ITEM_CATALOG.NATIVE.GATE | stop | Return native-rule findings to Core; this terminal grants no submission authority |
+| ORA_MANAGE_PROFILE_ITEM_CATALOG.NATIVE.BLOCKED | terminal | 27 | terminal | none | none | stop | Report the actual native validation failure without submission, fallback or automatic retry |

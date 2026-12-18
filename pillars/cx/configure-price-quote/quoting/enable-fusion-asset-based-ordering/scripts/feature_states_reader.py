@@ -67,6 +67,8 @@ REPO_ROOT = find_repo_root(Path(__file__).resolve())
 REST_CLIENT_SCRIPTS = REPO_ROOT / "core" / "fusion-api" / "rest-api-client" / "scripts"
 sys.path.insert(0, str(REST_CLIENT_SCRIPTS))
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import abo_artifacts  # noqa: E402
 import rest_client_common  # noqa: E402
 
 
@@ -501,6 +503,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    abo_artifacts.validate_output(args.output)
     oauth_options = OAuthOptions(
         redirect_url=args.redirect_url,
         auth_code=args.auth_code,
@@ -518,8 +521,7 @@ def main(argv: list[str] | None = None) -> int:
     rendered = json.dumps(result.as_dict(), indent=2, sort_keys=True)
     if args.output:
         output_path = Path(args.output)
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        output_path.write_text(rendered + "\n", encoding="utf-8")
+        abo_artifacts.write_output(output_path, rendered + "\n")
         print(f"Wrote {output_path}")
     else:
         print(rendered)

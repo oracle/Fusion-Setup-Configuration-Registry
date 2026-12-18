@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CAP available organization reference evidence",
+  "type": "object",
+  "required": ["schema_version", "kind", "scope", "target", "observed_at", "status", "items", "pagination_completed", "errors", "write_eligible"],
+  "properties": {
+    "schema_version": {"const": "1"},
+    "kind": {"enum": ["country", "department", "business_unit", "legal_employer"]},
+    "scope": {"const": "available_reference_values"},
+    "target": {"type": "object", "required": ["environment", "host"], "properties": {
+      "environment": {"type": "string", "minLength": 1}, "host": {"type": "string", "pattern": "^https://"}
+    }, "additionalProperties": false},
+    "observed_at": {"type": "string", "format": "date-time"},
+    "status": {"enum": ["complete", "partial", "failed"]},
+    "pagination_completed": {"type": "boolean"},
+    "errors": {"type": "array"},
+    "write_eligible": {"const": false},
+    "items": {"type": "array", "maxItems": 2000, "items": {
+      "type": "object", "required": ["id", "name", "eligibility"],
+      "properties": {"id": {"type": "string", "minLength": 1}, "name": {"type": "string", "minLength": 1},
+        "eligibility": {"enum": ["available_reference", "excluded"]}}
+    }}
+  },
+  "allOf": [{"if": {"properties": {"pagination_completed": {"const": true}}},
+    "then": {"properties": {"status": {"const": "complete"}, "errors": {"maxItems": 0}}}}]
+}

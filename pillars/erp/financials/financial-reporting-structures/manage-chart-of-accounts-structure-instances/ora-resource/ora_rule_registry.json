@@ -22,7 +22,7 @@
           "source": {
             "file": "ora_input_intake.md",
             "anchor": "task-nodes",
-            "line": 23
+            "line": 28
           },
           "readiness": {
             "status": "ready",
@@ -46,7 +46,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 33
+            "line": 59
           },
           "readiness": {
             "status": "ready",
@@ -70,7 +70,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 30
+            "line": 33
           },
           "readiness": {
             "status": "ready",
@@ -85,17 +85,17 @@
           "execution_route": "fusion-rest",
           "transitions": {
             "absent": "COAINS.DEFAULT",
-            "match": "COAINS.DONE_MATCH"
+            "match": "COAINS.COMPARE"
           },
           "prerequisites": [
             "COAINS.READY"
           ],
           "on_failure": "stop",
-          "applies_when": "Always",
+          "applies_when": "Always; absent allowed only for CREATE",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 14
+            "line": 23
           },
           "readiness": {
             "status": "ready",
@@ -103,69 +103,23 @@
           }
         },
         {
-          "id": "COAINS.DEFAULT",
-          "node_type": "step",
+          "id": "COAINS.COMPARE",
+          "node_type": "decision",
           "sequence": 5,
-          "action_type": "apply_default",
+          "action_type": "evaluate_result",
           "execution_route": "local",
           "transitions": {
-            "complete": "COAINS.BULK"
+            "create_match": "COAINS.DONE_MATCH",
+            "no_change": "COAINS.DONE_NOOP",
+            "change": "COAINS.UPDATE_DIFF"
           },
           "prerequisites": [
             "COAINS.LOOKUP"
           ],
           "on_failure": "stop",
-          "applies_when": "Object absent",
+          "applies_when": "One exact existing instance; apply operation comparison",
           "source": {
-            "file": "ora_defaulting_rules.md",
-            "anchor": "task-nodes",
-            "line": 39
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "COAINS.BULK",
-          "node_type": "step",
-          "sequence": 6,
-          "action_type": "process_bulk",
-          "execution_route": "local",
-          "transitions": {
-            "ready": "COAINS.GATE"
-          },
-          "prerequisites": [
-            "COAINS.DEFAULT"
-          ],
-          "on_failure": "stop",
-          "applies_when": "Object absent",
-          "source": {
-            "file": "ora_bulk_intake.md",
-            "anchor": "task-nodes",
-            "line": 21
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "COAINS.GATE",
-          "node_type": "step",
-          "sequence": 7,
-          "action_type": "error_handler",
-          "execution_route": "local",
-          "transitions": {
-            "pass": "COAINS.READY_IMPORT"
-          },
-          "prerequisites": [
-            "COAINS.BULK"
-          ],
-          "on_failure": "stop",
-          "applies_when": "Object absent",
-          "source": {
-            "file": "ora_error_handling.md",
+            "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
             "line": 24
           },
@@ -175,9 +129,81 @@
           }
         },
         {
+          "id": "COAINS.DEFAULT",
+          "node_type": "step",
+          "sequence": 6,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "complete": "COAINS.BULK"
+          },
+          "prerequisites": [
+            "COAINS.LOOKUP"
+          ],
+          "on_failure": "stop",
+          "applies_when": "CREATE and object absent",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 41
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "COAINS.BULK",
+          "node_type": "step",
+          "sequence": 7,
+          "action_type": "process_bulk",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "COAINS.GATE"
+          },
+          "prerequisites": [
+            "COAINS.DEFAULT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "CREATE and object absent",
+          "source": {
+            "file": "ora_bulk_intake.md",
+            "anchor": "task-nodes",
+            "line": 107
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "COAINS.GATE",
+          "node_type": "step",
+          "sequence": 8,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "COAINS.READY_IMPORT"
+          },
+          "prerequisites": [
+            "COAINS.BULK"
+          ],
+          "on_failure": "stop",
+          "applies_when": "CREATE and object absent",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 38
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
           "id": "COAINS.READY_IMPORT",
           "node_type": "terminal",
-          "sequence": 8,
+          "sequence": 9,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -185,11 +211,11 @@
             "COAINS.GATE"
           ],
           "on_failure": "stop",
-          "applies_when": "Readiness record passes",
+          "applies_when": "Creation readiness record passes",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 25
+            "line": 39
           },
           "readiness": {
             "status": "ready",
@@ -199,19 +225,111 @@
         {
           "id": "COAINS.DONE_MATCH",
           "node_type": "terminal",
-          "sequence": 9,
+          "sequence": 10,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
           "prerequisites": [
-            "COAINS.LOOKUP"
+            "COAINS.COMPARE"
           ],
           "on_failure": "stop",
-          "applies_when": "Existing definition matches",
+          "applies_when": "CREATE and existing definition matches",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 26
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "COAINS.UPDATE_DIFF",
+          "node_type": "step",
+          "sequence": 11,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "COAINS.UPDATE_GATE"
+          },
+          "prerequisites": [
+            "COAINS.COMPARE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "UPDATE_SHORTHAND_FLAG with differing valid current and desired flags",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 60
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "COAINS.UPDATE_GATE",
+          "node_type": "step",
+          "sequence": 12,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "COAINS.READY_UPDATE"
+          },
+          "prerequisites": [
+            "COAINS.UPDATE_DIFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "UPDATE_SHORTHAND_FLAG exclusive diff passes",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 41
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "COAINS.READY_UPDATE",
+          "node_type": "terminal",
+          "sequence": 13,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "COAINS.UPDATE_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Flag-only validation passes; live preview/approval still required",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 42
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "COAINS.DONE_NOOP",
+          "node_type": "terminal",
+          "sequence": 14,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "COAINS.COMPARE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "UPDATE_SHORTHAND_FLAG desired/current match after expected-current check; no import",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 43
           },
           "readiness": {
             "status": "ready",

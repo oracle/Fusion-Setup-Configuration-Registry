@@ -75,7 +75,7 @@ agent-owned validation step before the dependent external action.
 | Participant feedback in performance documents | Owning Performance Document provider | Keep separate from Requested Feedback Template setup |
 | Anytime feedback, check-in templates, performance roles, process flows, performance document types, performance templates, sections | Owning Performance Management task | Separate route and approval scope |
 | CSV/workbook requirements for Feedback Templates | Feedback Templates REST planning task | Source values only; no file upload/import |
-| Explicit template CSV/FSM import/export or HDL/HSDL request | Unsupported channel | Return `UNSUPPORTED_EXECUTION_CHANNEL`; preserve source evidence without executing |
+| Explicit template CSV/FSM migration or HSDL request | Unsupported channel | Return `UNSUPPORTED_EXECUTION_CHANNEL`; preserve source evidence without executing |
 
 ## Conflict handling
 
@@ -96,3 +96,6 @@ Never combine separate operations just because they were found in one document.
 Separate Feedback Templates, questionnaire lifecycle, runtime feedback,
 performance document, and other Performance Management work into independently
 approvable tasks.
+
+Default template create/update and explicit HDL requests select the task-local
+HDL Data Loader workflow. Do not mistake a source CSV for FSM migration.

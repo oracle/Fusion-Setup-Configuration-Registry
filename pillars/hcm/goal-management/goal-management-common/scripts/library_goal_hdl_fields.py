@@ -89,7 +89,15 @@ def resolve_rows(
                 alias(field, "PriorityCode")
                 continue
             matching = [semantic for semantic, spec in specifications.items() if spec["field"] == field]
-            alias(label, matching[0] if matching else field)
+            label_key = _token(label)
+            if matching:
+                alias(label, matching[0])
+            elif label_key not in candidates or all(candidate not in specifications for candidate in candidates[label_key]):
+                # Generic template labels such as Description or Start Date
+                # can occur on several physical fields. When the label already
+                # names a catalog semantic, do not let an unrelated physical
+                # field create a second candidate for that semantic.
+                alias(label, field)
     for name in TECHNICAL:
         alias(name, name)
 

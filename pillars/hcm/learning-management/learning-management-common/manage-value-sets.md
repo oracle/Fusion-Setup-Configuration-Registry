@@ -58,8 +58,8 @@ Use this task metadata when invoking those skills:
 
 Use this metadata file when planning, sequencing, exporting, importing, or validating setup data for `Manage Value Sets` under `Learning Management Common`.
 
-Guidance migrated from the offering setup workflow and PM FDD version 7;
-source review dates and limits are retained in [taxonomy and sources](references/taxonomy-and-sources.md).
+Use the packaged decision guidance and [public Oracle sources](references/taxonomy-and-sources.md).
+Implementation recommendations are distinct from product defaults and tenant evidence.
 Use [Common workflow](references/workflow.md) for intake, proposal, approval and
 reconciliation. This is task-specific guidance within the Common skill, not a
 new nested skill or a new executor.
@@ -68,7 +68,7 @@ new nested skill or a new executor.
 
 Use Oracle's [Manage Values (26C)](https://docs.oracle.com/en/cloud/saas/applications-common/26c/oaext/manage-values.html)
 and [Overview of Value Sets](https://docs.oracle.com/en/cloud/saas/human-resources/faucf/overview-of-value-sets.html),
-reviewed 2026-09-22. These describe product behavior and UI tasks, not a new
+reviewed 2026-09-25. These describe product behavior and UI tasks, not a new
 REST definition-creation capability or execution approval.
 
 Use **Setup and Maintenance > Tasks > Search > Manage Value Sets** for design

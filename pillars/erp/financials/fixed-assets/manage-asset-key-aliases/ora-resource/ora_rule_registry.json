@@ -1,0 +1,472 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_FA_MANAGE_ASSET_KEY_ALIAS",
+      "task_name": "Manage Asset Key Aliases",
+      "start_node": "KAA.VALIDATE_INPUT",
+      "nodes": [
+        {
+          "id": "KAA.VALIDATE_INPUT",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "KAA.RESOLVE_CONTEXT",
+            "missing": "KAA.REQUEST_INPUT",
+            "invalid": "KAA.HANDLE_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Apply Required Groups, Field Validation and Dependency-Aware Validation.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "KAA.REQUEST_INPUT",
+          "node_type": "step",
+          "sequence": 12,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "requested": "KAA.INPUT_PENDING"
+          },
+          "prerequisites": [
+            "KAA.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the missing initial business inputs identified by input validation.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 45
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "KAA.RESOLVE_CONTEXT",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "KAA.CHECK_DEPENDENCIES",
+            "missing_input": "KAA.REQUEST_CONTEXT",
+            "unverified": "KAA.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "KAA.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run the System Controls resolver first, then the structure, existing-alias and requested-language resolvers in Lookup Operations.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 89
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "KAA.REQUEST_CONTEXT",
+          "node_type": "step",
+          "sequence": 25,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "requested": "KAA.INPUT_PENDING"
+          },
+          "prerequisites": [
+            "KAA.RESOLVE_CONTEXT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return missing business inputs identified by structure/language resolvers.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 46
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "KAA.CHECK_DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "KAA.RESOLVE_VALUES",
+            "blocked": "KAA.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "KAA.RESOLVE_CONTEXT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply Dependency Rules, Instance Eligibility and Translation Readiness to the resolver results.",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "KAA.RESOLVE_VALUES",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "KAA.CLASSIFY_OPERATION",
+            "missing_input": "KAA.REQUEST_VALUES",
+            "unverified": "KAA.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "KAA.CHECK_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run the applicable component resolver in Lookup Operations.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 90
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "KAA.REQUEST_VALUES",
+          "node_type": "step",
+          "sequence": 45,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "requested": "KAA.INPUT_PENDING"
+          },
+          "prerequisites": [
+            "KAA.RESOLVE_VALUES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return missing business context identified by the component resolver.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 47
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "KAA.CLASSIFY_OPERATION",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "unchanged": "KAA.MATCHED",
+            "comparison_complete": "KAA.MATCHED",
+            "change": "KAA.APPLY_DEFAULTS",
+            "conflict": "KAA.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "KAA.RESOLVE_VALUES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply Operation Classification using the completed alias-state and value resolver results.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 92
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "KAA.APPLY_DEFAULTS",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "KAA.ENFORCE_DESIGN",
+            "blocked": "KAA.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "KAA.CLASSIFY_OPERATION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply Standard Defaults, Omitted Component Handling and Default Scope.",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "KAA.ENFORCE_DESIGN",
+          "node_type": "decision",
+          "sequence": 70,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "KAA.CHECK_ARTIFACT",
+            "blocked": "KAA.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "KAA.APPLY_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply Design Rules and return the accepted design to the parent artifact workflow.",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 24
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "KAA.CHECK_ARTIFACT",
+          "node_type": "decision",
+          "sequence": 80,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "KAA.FINAL_READINESS",
+            "unavailable_or_invalid": "KAA.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "KAA.ENFORCE_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run the package resolver on the parent-prepared artifact under the parent approval workflow.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 91
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "KAA.FINAL_READINESS",
+          "node_type": "decision",
+          "sequence": 90,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "KAA.HANDOFF",
+            "blocked": "KAA.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "KAA.CHECK_ARTIFACT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require all applicable dependency results and package resolver output to remain verified for the unchanged request.",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 41
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "KAA.HANDOFF",
+          "node_type": "decision",
+          "sequence": 100,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "KAA.READY",
+            "incomplete": "KAA.APPROVAL_PENDING"
+          },
+          "prerequisites": [
+            "KAA.FINAL_READINESS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require completed read-only FINAL_READINESS and the unchanged immutable artifact; return validated_for_import without requiring submission approval or an acceptance receipt. Data Loader obtains submission approval after task validation and its final preview.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 28
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "KAA.READY",
+          "node_type": "terminal",
+          "sequence": 810,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "KAA.HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return validated_for_import to the parent; this is not an import-completion result.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 29
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "KAA.MATCHED",
+          "node_type": "terminal",
+          "sequence": 850,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "KAA.CLASSIFY_OPERATION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the completed comparison result from Operation Classification.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 30
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "KAA.HANDLE_ISSUES",
+          "node_type": "step",
+          "sequence": 900,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "KAA.BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Apply Error Situations and Alias Result Disclosure; delegate shared failure handling to the parent.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 31
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "KAA.BLOCKED",
+          "node_type": "terminal",
+          "sequence": 920,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "KAA.HANDLE_ISSUES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return findings and the safe resume stage.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 32
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "KAA.APPROVAL_PENDING",
+          "node_type": "terminal",
+          "sequence": 930,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "KAA.HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the missing, stale or mismatched validation/artifact evidence. Do not request submission approval during task validation.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 33
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "KAA.INPUT_PENDING",
+          "node_type": "terminal",
+          "sequence": 950,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return the business inputs requested by the reached input-request node.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

@@ -5,8 +5,33 @@
     {
       "task_code": "ORA_ANC_MANAGE_LEAVE_AGREEMENTS",
       "task_name": "Leave Agreements",
-      "start_node": "LA.VALIDATE_INPUT",
+      "start_node": "LA.CHECK_REDWOOD_PROFILE",
       "nodes": [
+        {
+          "id": "LA.CHECK_REDWOOD_PROFILE",
+          "node_type": "decision",
+          "sequence": 5,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "enabled": "LA.VALIDATE_INPUT",
+            "not_enabled": "LA.HANDLE_ISSUE",
+            "unresolved": "LA.HANDLE_ISSUE",
+            "lookup_failed": "LA.HANDLE_ISSUE"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every invocation uses resolve_absence_redwood_site_profile before business reads, source preparation, execution or DFF delegation; only the exact configured Site Y result permits the selected task to continue",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 130
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
         {
           "id": "LA.VALIDATE_INPUT",
           "node_type": "step",
@@ -17,7 +42,9 @@
             "valid": "LA.NORMALIZE_EFFECTIVE_OF",
             "invalid": "LA.HANDLE_ISSUE"
           },
-          "prerequisites": [],
+          "prerequisites": [
+            "LA.CHECK_REDWOOD_PROFILE"
+          ],
           "on_failure": "stop",
           "applies_when": "A supported Create, Edit or Delete request is supplied; absent Redwood actions return unavailable with supported choices before this execution graph",
           "source": {
@@ -77,7 +104,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 146
+            "line": 150
           },
           "readiness": {
             "status": "ready",
@@ -105,7 +132,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 127
+            "line": 131
           },
           "readiness": {
             "status": "ready",
@@ -133,7 +160,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 128
+            "line": 132
           },
           "readiness": {
             "status": "ready",
@@ -161,7 +188,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 129
+            "line": 133
           },
           "readiness": {
             "status": "ready",
@@ -189,7 +216,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 130
+            "line": 134
           },
           "readiness": {
             "status": "ready",
@@ -203,8 +230,8 @@
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
-            "resolved": "LA.RESOLVE_STATUS",
-            "not_applicable": "LA.RESOLVE_STATUS",
+            "resolved": "LA.CHECK_FORMULA_DEPENDENCY",
+            "not_applicable": "LA.CHECK_FORMULA_DEPENDENCY",
             "not_found": "LA.HANDLE_ISSUE",
             "ambiguous": "LA.HANDLE_ISSUE",
             "lookup_failed": "LA.HANDLE_ISSUE"
@@ -217,7 +244,38 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 131
+            "line": 135
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LA.CHECK_FORMULA_DEPENDENCY",
+          "node_type": "decision",
+          "sequence": 55,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "not_required": "LA.RESOLVE_STATUS",
+            "resolved": "LA.RESOLVE_STATUS",
+            "missing": "LA.FORMULA_HANDOFF_REQUIRED",
+            "uncompiled": "LA.FORMULA_HANDOFF_REQUIRED",
+            "owner_work_requested": "LA.FORMULA_CREATE_AND_RESUME",
+            "ambiguous": "LA.HANDLE_ISSUE",
+            "incompatible": "LA.HANDLE_ISSUE",
+            "lookup_failed": "LA.HANDLE_ISSUE"
+          },
+          "prerequisites": [
+            "LA.RESOLVE_MANAGEMENT_TYPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Before existing formula attachment lookups, apply the shared contract for selected/changed/revalidated formulas; return not_required for unrelated work, unchanged references, plain View or History. Validate each component/attribute independently and retain owner evidence. Return owner_work_requested only after a successful complete missing lookup plus explicit creation intent, or for a persisted formula with requested compilation; preserve pending jobs and all completed attachments.",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "conditional-fast-formula-dependency-and-resume",
+            "line": 91
           },
           "readiness": {
             "status": "ready",
@@ -238,14 +296,14 @@
             "lookup_failed": "LA.HANDLE_ISSUE"
           },
           "prerequisites": [
-            "LA.RESOLVE_MANAGEMENT_TYPE"
+            "LA.CHECK_FORMULA_DEPENDENCY"
           ],
           "on_failure": "stop",
-          "applies_when": "Validate a supplied value or, for Create in Agreement and Conversion, the P candidate before defaulting; otherwise return not_applicable",
+          "applies_when": "Validate a supplied value or, for Create in Agreement and Conversion, the Active candidate before defaulting; otherwise return not_applicable",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 132
+            "line": 136
           },
           "readiness": {
             "status": "ready",
@@ -273,7 +331,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 133
+            "line": 137
           },
           "readiness": {
             "status": "ready",
@@ -301,7 +359,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 134
+            "line": 138
           },
           "readiness": {
             "status": "ready",
@@ -329,7 +387,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 135
+            "line": 139
           },
           "readiness": {
             "status": "ready",
@@ -357,7 +415,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 136
+            "line": 140
           },
           "readiness": {
             "status": "ready",
@@ -385,7 +443,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 137
+            "line": 141
           },
           "readiness": {
             "status": "ready",
@@ -413,7 +471,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 138
+            "line": 142
           },
           "readiness": {
             "status": "ready",
@@ -441,7 +499,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 139
+            "line": 143
           },
           "readiness": {
             "status": "ready",
@@ -469,7 +527,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 140
+            "line": 144
           },
           "readiness": {
             "status": "ready",
@@ -497,7 +555,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 141
+            "line": 145
           },
           "readiness": {
             "status": "ready",
@@ -525,7 +583,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 142
+            "line": 146
           },
           "readiness": {
             "status": "ready",
@@ -553,7 +611,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 143
+            "line": 147
           },
           "readiness": {
             "status": "ready",
@@ -581,7 +639,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 144
+            "line": 148
           },
           "readiness": {
             "status": "ready",
@@ -609,7 +667,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 145
+            "line": 149
           },
           "readiness": {
             "status": "ready",
@@ -634,7 +692,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 147
+            "line": 151
           },
           "readiness": {
             "status": "ready",
@@ -659,7 +717,7 @@
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 72
+            "line": 84
           },
           "readiness": {
             "status": "ready",
@@ -709,7 +767,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 59
+            "line": 70
           },
           "readiness": {
             "status": "ready",
@@ -734,7 +792,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 90
+            "line": 100
           },
           "readiness": {
             "status": "ready",
@@ -759,7 +817,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 130
+            "line": 142
           },
           "readiness": {
             "status": "ready",
@@ -781,7 +839,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 131
+            "line": 143
           },
           "readiness": {
             "status": "ready",
@@ -803,7 +861,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 132
+            "line": 144
           },
           "readiness": {
             "status": "ready",
@@ -825,7 +883,51 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 133
+            "line": 145
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LA.FORMULA_HANDOFF_REQUIRED",
+          "node_type": "terminal",
+          "sequence": 200,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "LA.CHECK_FORMULA_DEPENDENCY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "A selected formula is missing or not compiled-valid and owner work has not been requested; return the recovery offer and durable resume context.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "fast-formula-owner-recovery",
+            "line": 164
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LA.FORMULA_CREATE_AND_RESUME",
+          "node_type": "terminal",
+          "sequence": 201,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "LA.CHECK_FORMULA_DEPENDENCY"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Explicit owner work was requested for a missing formula after a successful complete lookup, or for a persisted formula requiring compilation; return confirmed owner dispatch, missing-input collection and automatic fresh-consumer resume context under the shared create-save-compile-attach contract. No direct formula write or inherited mutation approval.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "fast-formula-owner-recovery",
+            "line": 165
           },
           "readiness": {
             "status": "ready",

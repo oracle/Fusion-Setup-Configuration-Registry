@@ -1,5 +1,8 @@
 # Educational Establishments Design Enforcement
 
+> For FSM imports, [existing-record policy](../../../profile-types-and-content-section-configuration/references/fsm-existing-record-policy.md) governs duplicate-only checks and reporting: no duplicate-check exports, REST failures are advisory, and users may continue with existing records or optionally remove them. Older duplicate-only blocking rules in this resource are superseded; required payload/provider checks and non-FSM contracts still apply.
+
+
 ## Enforcement Order
 
 | Sequence | Step | What Must Happen |
@@ -34,12 +37,10 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| EE.ENFORCE_DESIGN | decision | 4 | design_enforcement | compliant->EE.BUILD_REVIEW_PROPOSAL;blocked->EE.RETURN_BLOCKED | EE.CHECK_DEPENDENCIES | stop | A preliminary or configuration-ready supplied-configuration review proposal is being prepared |
-| EE.ENFORCE_FSM_IMPORT | decision | 12 | design_enforcement | compliant->EE.RETURN_IMPORT_READY;blocked->EE.RETURN_IMPORT_BLOCKED | EE.VALIDATE_FSM_IMPORT | stop | The exact create-only Educational Establishments FSM package is being validated immediately before the Core Data Loader preview |
+| EE.ENFORCE_DESIGN | decision | 5 | design_enforcement | compliant->EE.BUILD_REVIEW_PROPOSAL;blocked->EE.RETURN_BLOCKED | EE.CHECK_DEPENDENCIES | stop | A preliminary or configuration-ready supplied-configuration review proposal is being prepared |
+| EE.ENFORCE_FSM_IMPORT | decision | 13 | design_enforcement | compliant->EE.RETURN_IMPORT_READY;blocked->EE.RETURN_IMPORT_BLOCKED | EE.VALIDATE_FSM_IMPORT | stop | The exact create-only Educational Establishments FSM package is being validated immediately before the Core Data Loader preview |
 
 ## Sources
 
-- [GROW-8154 FDD v3 AC1-AC7](https://confluence.oraclecorp.com/confluence/pages/viewpage.action?pageId=21882990113)
 
 - [Using Enhanced Talent Profiles](https://docs.oracle.com/en/cloud/saas/talent-management/fauep/using-enhanced-talent-profiles.pdf)
-- [GROW-8154](https://jira.oraclecorp.com/jira/browse/GROW-8154)

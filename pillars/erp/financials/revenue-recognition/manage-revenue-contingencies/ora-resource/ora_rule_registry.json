@@ -1,0 +1,181 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "AR_MANAGE_REVENUE_CONTINGENCIES",
+      "task_name": "Manage Revenue Contingencies",
+      "start_node": "ARCONT.INPUT",
+      "nodes": [
+        {
+          "id": "ARCONT.INPUT",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "ARCONT.DEPENDENCIES",
+            "invalid": "ARCONT.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Review identity and requested changes",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 20
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ARCONT.DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "ARCONT.REFERENCE",
+            "missing": "ARCONT.ERROR"
+          },
+          "prerequisites": [
+            "ARCONT.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Verify business context and availability of target evidence",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 20
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ARCONT.REFERENCE",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "ARCONT.DEFAULTS",
+            "unresolved": "ARCONT.ERROR"
+          },
+          "prerequisites": [
+            "ARCONT.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply the local baseline match within the confirmed scope",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 13
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ARCONT.DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "reviewed": "ARCONT.DESIGN"
+          },
+          "prerequisites": [
+            "ARCONT.REFERENCE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Disclose any default in the proposed design",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 11
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ARCONT.DESIGN",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "reviewed": "ARCONT.PLAN",
+            "blocked": "ARCONT.ERROR"
+          },
+          "prerequisites": [
+            "ARCONT.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Check scope and return the proposed design for review",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 21
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ARCONT.ERROR",
+          "node_type": "terminal",
+          "sequence": 60,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Report the blocking condition and its next action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 15
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ARCONT.PLAN",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "ARCONT.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the reviewed setup plan with its evidence and validation checkpoints",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 16
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

@@ -70,8 +70,10 @@ Defines task-specific failure classification, disclosure, reconciliation, and re
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| GLAD.ROUTE | decision | 6 | execution_gate | read->GLAD.DONE;create_or_edit_or_delete_ready->GLAD.LOADER_READY;not_ready->GLAD.ERROR | GLAD.ENFORCE | stop | Select read completion or the Core Data Loader handoff |
-| GLAD.ERROR | step | 7 | error_handler | stopped->GLAD.STOPPED | none | stop | A prior node returns invalid, missing, ambiguous, blocked, failed, partial, timed-out, uncertain, stale, unverified, or unsupported |
-| GLAD.DONE | terminal | 8 | terminal | none | GLAD.ROUTE | continue | Read completed |
-| GLAD.LOADER_READY | terminal | 9 | terminal | none | GLAD.ROUTE | continue | Mutation rules passed; invoke core.data-loader and follow it through immutable ZIP preview |
-| GLAD.STOPPED | terminal | 10 | terminal | none | none | stop | The request cannot safely continue without correction or reconciliation |
+| GLAD.BEST_PRACTICE_DECISION_REQUIRED | terminal | 8 | terminal | none | GLAD.BEST_PRACTICE_DECISION | stop | One or more applicable recommendation decisions are missing; return the evidence cards and safe resume context without treating the advisory as a failure or authorizing a mutation |
+| GLAD.BEST_PRACTICE_RESTART_REQUIRED | terminal | 9 | terminal | none | GLAD.BEST_PRACTICE_DECISION | continue | A recommendation changed the working request; return the exact changed business values and a new request fingerprint, then rerun this same task from its start node so all validation, dependency, lookup, defaulting, and design checks execute again before preview |
+| GLAD.ROUTE | decision | 10 | execution_gate | read->GLAD.DONE;create_or_edit_or_delete_ready->GLAD.LOADER_READY;not_ready->GLAD.ERROR | GLAD.ENFORCE | stop | Select read completion or the Core Data Loader handoff |
+| GLAD.ERROR | step | 11 | error_handler | stopped->GLAD.STOPPED | none | stop | A prior node returns invalid, missing, ambiguous, blocked, failed, partial, timed-out, uncertain, stale, unverified, or unsupported |
+| GLAD.DONE | terminal | 12 | terminal | none | GLAD.ROUTE | continue | Read completed |
+| GLAD.LOADER_READY | terminal | 13 | terminal | none | GLAD.ROUTE | continue | Mutation rules passed; invoke core.data-loader and follow it through immutable ZIP preview |
+| GLAD.STOPPED | terminal | 14 | terminal | none | none | stop | The request cannot safely continue without correction or reconciliation |

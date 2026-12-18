@@ -17171,17 +17171,6 @@
               "scopeAvailable": "Y"
             },
             {
-              "taskShortName": "ORA_MANAGE_SHIPPING_DOCUMENT_JOB_SET_RULES",
-              "taskListItemShortName": "300100021621810",
-              "displaySequence": "273",
-              "taskName": "Manage Shipping Document Job Set Rules",
-              "taskDescription": "Configure shipping document job set rules.",
-              "csvExportImportSupportedFlag": false,
-              "exportImportSupportedFlag": false,
-              "MandatoryFlag": false,
-              "scopeAvailable": "N"
-            },
-            {
               "taskShortName": "ORA_SHIPPING_DOCUMENT_OUTPUT_PREFERENCES",
               "taskListItemShortName": "ORA_WSH_DEFINE_SHIPPING_CONFIGURATION_ORA_SHIPPING_DOCUMENT_OUTPUT_PREFERENCES",
               "displaySequence": "274",
@@ -17193,7 +17182,7 @@
               "scopeAvailable": "Y"
             }
           ],
-          "taskCount": 18
+          "taskCount": 17
         },
         "CMR_RECEIPT_ACCOUNTING": {
           "functionalAreaShortName": "CMR_RECEIPT_ACCOUNTING",
@@ -20204,7 +20193,7 @@
         }
       },
       "functionalAreaCount": 31,
-      "taskCount": 584
+      "taskCount": 583
     },
     "PJF_PROJ_MNG": {
       "offeringShortName": "PJF_PROJ_MNG",
@@ -35607,9 +35596,20 @@
               "exportImportSupportedFlag": false,
               "MandatoryFlag": false,
               "scopeAvailable": "Y"
+            },
+            {
+              "taskShortName": "ORA_IBY_MANAGE_USER_DEFINED_RULES_FOR_EMP_BANK_ACCT_APPROVALS",
+              "taskListItemShortName": "ORA_IBY_MANAGE_USER_DEFINED_RULES_FOR_EMP_BANK_ACCT_APPROVALS",
+              "displaySequence": null,
+              "taskName": "Manage User-Defined Rules for Employee Bank Account Approvals",
+              "taskDescription": "",
+              "csvExportImportSupportedFlag": true,
+              "exportImportSupportedFlag": true,
+              "scopeAvailable": null,
+              "isCustom": false
             }
           ],
-          "taskCount": 19
+          "taskCount": 20
         },
         "ORA_CE_CASH_MGMT_BANK": {
           "functionalAreaShortName": "ORA_CE_CASH_MGMT_BANK",
@@ -42949,9 +42949,20 @@
               "exportImportSupportedFlag": true,
               "MandatoryFlag": false,
               "scopeAvailable": "Y"
+            },
+            {
+              "taskShortName": "ORA_MANAGE_WORKFLOW_RULES_IN_SPREADSHEET",
+              "taskListItemShortName": "ORA_MANAGE_WORKFLOW_RULES_IN_SPREADSHEET",
+              "displaySequence": null,
+              "taskName": "Manage Workflow Rules in Spreadsheet",
+              "taskDescription": "",
+              "csvExportImportSupportedFlag": false,
+              "exportImportSupportedFlag": false,
+              "scopeAvailable": null,
+              "isCustom": false
             }
           ],
-          "taskCount": 34
+          "taskCount": 35
         },
         "ORA_FIN_ARB_BILL_MANAGEMENT": {
           "functionalAreaShortName": "ORA_FIN_ARB_BILL_MANAGEMENT",
@@ -44125,7 +44136,7 @@
         }
       },
       "functionalAreaCount": 32,
-      "taskCount": 975
+      "taskCount": 977
     },
     "PIM_PROD_MNG": {
       "offeringShortName": "PIM_PROD_MNG",
@@ -91209,7 +91220,7 @@
   "counts": {
     "offerings": 54,
     "functionalAreas": 611,
-    "tasks": 7219,
+    "tasks": 7220,
     "errors": 0
   }
 }

@@ -20,11 +20,11 @@
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Every create/validation request; reject update/delete as out of scope before any lookup. Export-only discovery bypasses this graph.",
+          "applies_when": "Every create/validation request; reject Production creation and update/delete as out of scope before any lookup. Export-only discovery bypasses this graph.",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 211
+            "line": 267
           },
           "readiness": {
             "status": "ready",
@@ -46,7 +46,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 212
+            "line": 268
           },
           "readiness": {
             "status": "ready",
@@ -71,7 +71,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 439
+            "line": 507
           },
           "readiness": {
             "status": "ready",
@@ -96,7 +96,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 440
+            "line": 508
           },
           "readiness": {
             "status": "ready",
@@ -147,7 +147,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 441
+            "line": 509
           },
           "readiness": {
             "status": "ready",
@@ -174,7 +174,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 442
+            "line": 510
           },
           "readiness": {
             "status": "ready",
@@ -198,7 +198,7 @@
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 179
+            "line": 195
           },
           "readiness": {
             "status": "ready",
@@ -224,7 +224,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 437
+            "line": 505
           },
           "readiness": {
             "status": "ready",
@@ -249,7 +249,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 438
+            "line": 506
           },
           "readiness": {
             "status": "ready",
@@ -270,7 +270,7 @@
             "DEPM.RESOLVE_CREATE_EVIDENCE"
           ],
           "on_failure": "stop",
-          "applies_when": "New-definition package only: use current schema, complete absence evidence (an empty full-scope data export is valid) and the compatible maintained creation profile; no donor required. Existing-definition amendments cannot enter this node.",
+          "applies_when": "New-definition package only: use current schema, complete absence evidence (an empty full-scope data export is valid) and the compatible maintained creation profile; use verified subtype mappings without copying donor business values. Existing-definition amendments cannot enter this node.",
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
@@ -299,7 +299,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 84
+            "line": 91
           },
           "readiness": {
             "status": "ready",
@@ -324,7 +324,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 85
+            "line": 86
           },
           "readiness": {
             "status": "ready",
@@ -346,7 +346,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 86
+            "line": 87
           },
           "readiness": {
             "status": "ready",
@@ -368,7 +368,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 87
+            "line": 88
           },
           "readiness": {
             "status": "ready",
@@ -390,7 +390,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 88
+            "line": 89
           },
           "readiness": {
             "status": "ready",
@@ -412,7 +412,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 89
+            "line": 90
           },
           "readiness": {
             "status": "ready",
@@ -434,7 +434,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 90
+            "line": 91
           },
           "readiness": {
             "status": "ready",
@@ -456,7 +456,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 91
+            "line": 92
           },
           "readiness": {
             "status": "ready",
@@ -478,7 +478,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 92
+            "line": 93
           },
           "readiness": {
             "status": "ready",
@@ -500,7 +500,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 93
+            "line": 94
           },
           "readiness": {
             "status": "ready",
@@ -522,7 +522,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 94
+            "line": 95
           },
           "readiness": {
             "status": "ready",
@@ -542,7 +542,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 95
+            "line": 96
           },
           "readiness": {
             "status": "ready",

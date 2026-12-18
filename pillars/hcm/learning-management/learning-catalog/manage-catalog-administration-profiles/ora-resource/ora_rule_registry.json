@@ -21,15 +21,28 @@
             "prepare": "CAP-CREATE-VALIDATE",
             "update_prepare": "CAP-UPDATE-VALIDATE",
             "batch_update": "CAP-BATCH-INPUT",
+            "native_file": "CAP-NATIVE-INPUT",
+            "person_add": "CAP-PERSON-INPUT",
+            "person_remove": "CAP-PERSON-INPUT",
+            "person_load": "CAP-PDL-INPUT",
+            "person_verify": "CAP-PDV-INPUT",
+            "organization_read": "CAP-ORG-INPUT",
+            "security_assess": "CAP-SEC-INPUT",
+            "security_handoff": "CAP-SECH-INPUT",
+            "security_complete": "CAP-SECC-INPUT",
+            "lifecycle_loader_qualification": "CAP-LQ-INPUT",
+            "lifecycle_prepare": "CAP-LIFE-INPUT",
+            "lifecycle_submit": "CAP-LIFES-INPUT",
+            "lifecycle_verify": "CAP-LIFEV-INPUT",
             "write": "CAP-WRITE-BLOCK"
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Dedicated create/loader-update or shared-REST basic-attribute batch preparation; raw mutations still select refusal",
+          "applies_when": "Dedicated operation preparation; raw mutations still select refusal",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 9
+            "line": 14
           },
           "readiness": {
             "status": "ready",
@@ -53,7 +66,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 12
+            "line": 24
           },
           "readiness": {
             "status": "ready",
@@ -101,7 +114,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 8
+            "line": 14
           },
           "readiness": {
             "status": "ready",
@@ -123,7 +136,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 11
+            "line": 26
           },
           "readiness": {
             "status": "ready",
@@ -147,7 +160,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 13
+            "line": 25
           },
           "readiness": {
             "status": "ready",
@@ -195,7 +208,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 11
+            "line": 19
           },
           "readiness": {
             "status": "ready",
@@ -220,7 +233,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 12
+            "line": 20
           },
           "readiness": {
             "status": "ready",
@@ -242,7 +255,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 12
+            "line": 27
           },
           "readiness": {
             "status": "ready",
@@ -264,7 +277,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 13
+            "line": 28
           },
           "readiness": {
             "status": "ready",
@@ -288,7 +301,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 14
+            "line": 26
           },
           "readiness": {
             "status": "ready",
@@ -336,7 +349,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 13
+            "line": 21
           },
           "readiness": {
             "status": "ready",
@@ -360,7 +373,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 14
+            "line": 22
           },
           "readiness": {
             "status": "ready",
@@ -382,7 +395,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 16
+            "line": 31
           },
           "readiness": {
             "status": "ready",
@@ -402,11 +415,11 @@
             "CAP-SELECT"
           ],
           "on_failure": "stop",
-          "applies_when": "Raw cap_workflow mutation requests stop; create/update use separate preparation and approved submission contracts; lifecycle and child writes unavailable",
+          "applies_when": "Raw cap_workflow mutations stop; create/update/direct-person/lifecycle use separate exact-approved contracts; unqualified child and lifecycle operations remain unavailable",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 14
+            "line": 29
           },
           "readiness": {
             "status": "ready",
@@ -428,7 +441,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 15
+            "line": 30
           },
           "readiness": {
             "status": "ready",
@@ -448,11 +461,11 @@
             "CAP-SELECT"
           ],
           "on_failure": "stop",
-          "applies_when": "cap_create_handoff validates one root DAT POST, intended fields, current evidence integrity and target/project/task identity; no approval or submission",
+          "applies_when": "cap_create_session evaluates captured root POST rows, intended fields, current evidence integrity and target/project/task identity; setId uses cap_set_policy with current effective profiles, conditional default or accessible Set plus loader mapping; no approval or submission",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 15
+            "line": 27
           },
           "readiness": {
             "status": "ready",
@@ -472,7 +485,7 @@
             "CAP-CREATE-VALIDATE"
           ],
           "on_failure": "stop",
-          "applies_when": "Require verified registration/template/writable fields, identity/defaults/dates/contributor-free access, complete duplicate check, pending-processing acceptance and active Run Book; privileges use verified grants or attributed shared-enforcement assessment with no known denial; shared preflight must pass before preview, unproven grants remain a warning",
+          "applies_when": "Require verified registration/template/writable fields, identity/defaults/dates and contributor omission contract, complete duplicate check, pending-processing disclosure and active Run Book; disclose access uncertainty without user attestation; privileges use verified grants or attributed shared-enforcement assessment with no known denial; shared preflight must pass before preview, unproven grants remain a warning",
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
@@ -496,11 +509,11 @@
             "CAP-CREATE-EVIDENCE"
           ],
           "on_failure": "stop",
-          "applies_when": "Validate exact shared-prepared archive with cap_create_validation and bind inputs/evidence/source/task/target/Run Book; evaluate Task Hook resource results before building unapproved preview; no uploader execution",
+          "applies_when": "Validate captured records with cap_create_session and cap_create_validation; bind current evidence/task/target/Run Book; return ordered rule results for the live Core preview; no adapter upload",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 17
+            "line": 32
           },
           "readiness": {
             "status": "ready",
@@ -522,7 +535,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 18
+            "line": 33
           },
           "readiness": {
             "status": "ready",
@@ -546,7 +559,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 11
+            "line": 23
           },
           "readiness": {
             "status": "ready",
@@ -594,7 +607,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 10
+            "line": 18
           },
           "readiness": {
             "status": "ready",
@@ -616,7 +629,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 10
+            "line": 25
           },
           "readiness": {
             "status": "ready",
@@ -640,7 +653,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 16
+            "line": 28
           },
           "readiness": {
             "status": "ready",
@@ -688,7 +701,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 9
+            "line": 15
           },
           "readiness": {
             "status": "ready",
@@ -708,11 +721,11 @@
             "CAP-UPDATE-DESIGN"
           ],
           "on_failure": "stop",
-          "applies_when": "Validate one PATCH row and final shared ZIP; bind baseline/input/identity/evidence/target/Run Book and evaluate Task Hook results; no upload",
+          "applies_when": "cap_update_session validates captured sparse PATCH rows; bind current baseline/input/identity/evidence/target/Run Book and return ordered rule findings to Core; no adapter upload",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 19
+            "line": 34
           },
           "readiness": {
             "status": "ready",
@@ -730,11 +743,11 @@
             "CAP-UPDATE-ARTIFACT"
           ],
           "on_failure": "stop",
-          "applies_when": "Await exact-load approval with write eligibility false; later submission verifies frozen shared approval and refuses repeat attempts",
+          "applies_when": "Await exact-load approval with write eligibility false; Core owns same-process preview approval and upload; saved approvals never resume execution",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 20
+            "line": 35
           },
           "readiness": {
             "status": "ready",
@@ -758,7 +771,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 10
+            "line": 22
           },
           "readiness": {
             "status": "ready",
@@ -782,7 +795,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 9
+            "line": 17
           },
           "readiness": {
             "status": "ready",
@@ -806,7 +819,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 7
+            "line": 13
           },
           "readiness": {
             "status": "ready",
@@ -825,6 +838,966 @@
           ],
           "on_failure": "stop",
           "applies_when": "Retain unapproved batch preview; later exact consent before shared REST POST, then part verification and independent readback; no Data Loader approval reuse",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 24
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-PERSON-INPUT",
+          "node_type": "step",
+          "sequence": 390,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CAP-PERSON-OBSERVE"
+          },
+          "prerequisites": [
+            "CAP-SELECT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "cap_direct_person: add with one explicit selector or remove_person with exact criteria_id and person_id from complete baseline; stable CAP number; no file changes, email or caller URL",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 21
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-PERSON-OBSERVE",
+          "node_type": "step",
+          "sequence": 400,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CAP-PERSON-DESIGN"
+          },
+          "prerequisites": [
+            "CAP-PERSON-INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Add uses shared workersLov PublicPerson lookup; removal uses exact criteria_id/person_id equality from complete contributorCriteria without requiring current worker eligibility. Both require current parent canonical key and child metadata; removal requires item DELETE advertisement. Metadata-only inspect_lookup_contract stops before write design; see references/direct-person-contributors.md",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 16
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-PERSON-DESIGN",
+          "node_type": "step",
+          "sequence": 410,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CAP-PERSON-READY"
+          },
+          "prerequisites": [
+            "CAP-PERSON-OBSERVE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "One ORA_PERSON add or exact criterion removal, current operation-specific privilege assessment and project binding; no-op stops; freeze private exact payload and baseline; preserve other sources; replacements sequence separately approved actions, never atomic",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 12
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-PERSON-READY",
+          "node_type": "terminal",
+          "sequence": 420,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CAP-PERSON-DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Private preview only; exact immediate approval before dedicated shared REST contributor submit; durable attempt marker and readback; effective membership remains separately unverified",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 23
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-PDL-INPUT",
+          "node_type": "step",
+          "sequence": 430,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CAP-PDL-OBSERVE"
+          },
+          "prerequisites": [
+            "CAP-SELECT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Existing active non-default CAPs with explicit per-parent person selections; batch_plan/evaluate_batch combine compatible CAPs in one session; up to twenty CAPs, twenty selectors per CAP and twenty new rows per load; private input; no new parent, files, removal or root changes",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 20
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-PDL-OBSERVE",
+          "node_type": "step",
+          "sequence": 440,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CAP-PDL-DESIGN"
+          },
+          "prerequisites": [
+            "CAP-PDL-INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Reuse direct-person shared inspection for fresh selection and complete parent/criteria baseline; shared load_business_object_schema without fallback must qualify contributor PARENT/LOCAL mapping and number-only canonical key",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 15
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-PDL-DESIGN",
+          "node_type": "step",
+          "sequence": 450,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CAP-PDL-READY"
+          },
+          "prerequisites": [
+            "CAP-PDL-OBSERVE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "cap_contributor_session.evaluate_batch validates every captured child-to-CAP mapping, current binding and per-parent privileges in one session; evaluate preserves single-CAP callers; deduplicate within each CAP, retain cross-CAP associations and report existing criteria; all-no-op stops; private transient source, no approval transfer or per-CAP fallback",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 11
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-PDL-READY",
+          "node_type": "terminal",
+          "sequence": 460,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CAP-PDL-DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Current captured-row evaluation with cap_contributor_session; exact same-process Core preview approval before one contributor loader attempt; no automatic retry or combined new-parent creation; initiation is not effective membership",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 22
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-PDV-INPUT",
+          "node_type": "step",
+          "sequence": 470,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CAP-PDV-READ"
+          },
+          "prerequisites": [
+            "CAP-SELECT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Integrity-checked private contributor preview, exact bound existing CAP and expected identities; read authorization only",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 19
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-PDV-READ",
+          "node_type": "step",
+          "sequence": 480,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "observed": "CAP-PDV-DONE"
+          },
+          "prerequisites": [
+            "CAP-PDV-INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "cap_contributor_verification reuses shared direct-person inspection then canonical contributorPersonList describe/GET through shared client; personId and status string metadata; onlyData=false retains opaque @context.key row identity, never decoded or used as a person ID; hidden learnRelationRecordId is not requested; complete bounded pages and unique context keys required; root processingStatus separately read; no job/role/access inference",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 14
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-PDV-DONE",
+          "node_type": "terminal",
+          "sequence": 490,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CAP-PDV-READ"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Sanitized criterion/member counts and baseline preservation; missing metadata or partial read is incomplete, not zero; NEEDS_PROCESSING pending; uncorrelated root success not job completion",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 21
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-ORG-INPUT",
+          "node_type": "step",
+          "sequence": 500,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CAP-ORG-READ"
+          },
+          "prerequisites": [
+            "CAP-SELECT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "cap_organization_discovery validates country/department/business_unit/legal_employer, exact optional name, shared configured target and existing project binding; no arbitrary paths, payloads, date overrides or write readiness; no new Run Book required",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 18
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-ORG-READ",
+          "node_type": "step",
+          "sequence": 510,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "observed": "CAP-ORG-DONE"
+          },
+          "prerequisites": [
+            "CAP-ORG-INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Shared GET only: documented /hcmRestApi/resources/11.13.18.05/hcmCountriesLov, departmentsLov, hcmBusinessUnitsLOV, legalEmployersLov; provider schema checked on returned fields; bounded100/page20pages2000rows120seconds, unique IDs; partial/unknown not complete; references/organization-discovery.md owns mappings and selection semantics",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 13
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-ORG-DONE",
+          "node_type": "terminal",
+          "sequence": 520,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CAP-ORG-READ"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return available-reference choices and complete/partial/failed status; no customer-footprint claim; explicit selected IDs feed local proposal only, never Data Loader validation or write approval; no raw restricted reference persistence",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 20
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-SEC-INPUT",
+          "node_type": "step",
+          "sequence": 530,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CAP-SEC-ASSESS"
+          },
+          "prerequisites": [
+            "CAP-SELECT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "cap_security_plan validates explicit security choice, confirmed target, proposal revision, pseudonymous accounts and scopes; CAP-only bypasses contributor-security evidence; no external reads",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 15
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-SEC-ASSESS",
+          "node_type": "step",
+          "sequence": 540,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CAP-SEC-DONE"
+          },
+          "prerequisites": [
+            "CAP-SEC-INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "cap_security_plan distinguishes existing, qualified missing, unknown and overbroad access; inherited duties and required capabilities; complete attributed evidence only; broader/direct-duty roles refused; no writes",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 10
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-SEC-DONE",
+          "node_type": "terminal",
+          "sequence": 550,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CAP-SEC-ASSESS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return sanitized not_requested/no_assignments_required/ready_for_handoff/blocked plan; unknown never means absent; write eligibility false",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 16
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-SECH-INPUT",
+          "node_type": "step",
+          "sequence": 560,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CAP-SECH-PREPARE"
+          },
+          "prerequisites": [
+            "CAP-SELECT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "cap_security_handoff reassesses fresh qualified missing assignments, exact active private identities and current additive UserRole contract; no source creation on unresolved input",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 16
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-SECH-PREPARE",
+          "node_type": "step",
+          "sequence": 570,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CAP-SECH-DONE"
+          },
+          "prerequisites": [
+            "CAP-SECH-INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Prepare only additive User.dat and unapproved Common handoff in owner-only external transient storage; no ZIP, import, grant, polling or approval transfer; Common/core gates remain authoritative",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 17
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-SECH-DONE",
+          "node_type": "terminal",
+          "sequence": 580,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CAP-SECH-PREPARE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return sanitized private-handoff receipt only; validate retained bytes and fresh evidence before selecting Common Bulk User Role Provisioning; Common owns exact immutable import approval, submission and LDAP follow-up",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 18
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-SECC-INPUT",
+          "node_type": "step",
+          "sequence": 590,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CAP-SECC-DONE"
+          },
+          "prerequisites": [
+            "CAP-SELECT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "cap_security_completion checks frozen decision integrity, fresh target-bound stage reports, exact source receipt and actual contributor persona suite; no status queries, polling or probes",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 17
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-SECC-DONE",
+          "node_type": "terminal",
+          "sequence": 600,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CAP-SECC-INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Separate configuration, membership, provisioning and functional access outcomes; preserve configuration success on security failure; no silent downgrade or import retry",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 19
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-LIFE-INPUT",
+          "node_type": "step",
+          "sequence": 610,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CAP-LIFE-OBSERVE"
+          },
+          "prerequisites": [
+            "CAP-SELECT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Explicit activate/deactivate/delete intent, exact stable number, confirmed configured target and optional expected state/replacement; no raw status, mixed changes, headers or caller URL",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 11
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-LIFE-OBSERVE",
+          "node_type": "step",
+          "sequence": 620,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CAP-LIFE-DESIGN"
+          },
+          "prerequisites": [
+            "CAP-LIFE-INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "inspect_cap_lifecycle reads current root metadata, complete exact-number and returned canonical item, optional exact destination; active deactivation or nondeleted deletion also reads the advertised exact-parent userActionHints contract and rechecks baseline; hints never establish grants, provider absence or atomic protection; qualified owner evidence is assessed separately",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 11
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-LIFE-DESIGN",
+          "node_type": "step",
+          "sequence": 630,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CAP-LIFE-READY"
+          },
+          "prerequisites": [
+            "CAP-LIFE-OBSERVE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Status-only activate/deactivate without owner evidence uses fresh native metadata and baseline, deactivation CAN_DEACTIVATE and no provider contradiction; Fusion enforces authorization; preflight is not atomic protection; confirm response plus independent status and preserved-settings readback. Explicit owner evidence selects legacy strict qualification. Unused native delete requires fresh CAN_DELETE, nondefault, no provider contradiction and zero native metrics, direct status-only item PATCH and correlated 204 plus independent deleted/hidden readback. Used delete and explicit legacy evidence retain qualified replacement/migration and atomic checks. Freeze private one-part update only",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 9
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-LIFE-READY",
+          "node_type": "terminal",
+          "sequence": 640,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CAP-LIFE-DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "No-op/blocked or unapproved private preview; exact lifecycle target/payload consent before any execution; no read-to-write promotion",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 12
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-LIFES-INPUT",
+          "node_type": "step",
+          "sequence": 650,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CAP-LIFES-EXECUTE"
+          },
+          "prerequisites": [
+            "CAP-SELECT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Integrity-checked owner-only private lifecycle preview and exact immediate approval; source/project binding and five-minute expiry; no approval transfer",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 12
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-LIFES-EXECUTE",
+          "node_type": "step",
+          "sequence": 660,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CAP-LIFES-DONE"
+          },
+          "prerequisites": [
+            "CAP-LIFES-INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "After exact consent and frozen checks, repeat the declared lifecycle preparation reader and policy; require unchanged source/replacement, canonical key and metadata, fresh qualification, then recheck approval and binding before one shared REST update: native unused deletion uses canonical item PATCH and requires HTTP204; other lifecycle routes use ADF batch; exclusive approval-instance attempt and unresolved profile lock; no guessed preconditions, private transport or automatic replay",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 13
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-LIFES-DONE",
+          "node_type": "terminal",
+          "sequence": 670,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CAP-LIFES-EXECUTE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Part response confirmation is submitted only; retain uncertain markers and independently verify status, processing and migration before releasing profile lock",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 14
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-LIFEV-INPUT",
+          "node_type": "step",
+          "sequence": 680,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CAP-LIFEV-CHECK"
+          },
+          "prerequisites": [
+            "CAP-SELECT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Original private lifecycle preview and saved attempt; expired approval may verify but never submit; fresh attributed reports bound to this original operation",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 13
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-LIFEV-CHECK",
+          "node_type": "step",
+          "sequence": 690,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CAP-LIFEV-DONE"
+          },
+          "prerequisites": [
+            "CAP-LIFEV-INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "inspect_cap_lifecycle performs independent current source readback; positive deletion and processing/migration reports must bind original attempt; absence is not deletion and old root success is not correlation",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 12
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-LIFEV-DONE",
+          "node_type": "terminal",
+          "sequence": 700,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CAP-LIFEV-CHECK"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Separate submission/state/preserved-settings/processing/migration/business-effects stages; full verified resolution releases only this instance lock; no resubmission or automatic rollback",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 15
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-LQ-INPUT",
+          "node_type": "step",
+          "sequence": 710,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CAP-LQ-OBSERVE"
+          },
+          "prerequisites": [
+            "CAP-SELECT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Explicit user disposable-only qualification waiver bound to exact environment, number, stable ID and name; activate/deactivate/unused-delete only; no default/provider-bound CAP, replacement, mixed edit or general rollout",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 10
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-LQ-OBSERVE",
+          "node_type": "step",
+          "sequence": 720,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CAP-LQ-DESIGN"
+          },
+          "prerequisites": [
+            "CAP-LQ-INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Reuse declared lifecycle inspection GETs and refresh before freezing: complete canonical baseline, writable status, positive current native hints and zero usage for delete; retain source-attributed loader mapping evidence; no GET-to-write promotion",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 10
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-LQ-DESIGN",
+          "node_type": "step",
+          "sequence": 730,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CAP-LQ-ARTIFACT"
+          },
+          "prerequisites": [
+            "CAP-LQ-OBSERVE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "General queued lifecycle remains blocked without server protection. Only explicit user allowReadinessOverride true for this disposable target may override that one finding; record overridden resource and warning, preserve native policy, no-op, provider/default/usage restrictions and one status-only PATCH with verified RangeMode=UPDATE",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 8
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-LQ-ARTIFACT",
+          "node_type": "step",
+          "sequence": 740,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CAP-LQ-READY"
+          },
+          "prerequisites": [
+            "CAP-LQ-DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "cap_lifecycle_session evaluates captured one-row status PATCH with scoped authorization, current eligibility, target/Run Book and profile reservation. Core owns exact same-process preview approval and upload; session verification checks correlated loader outcome and independent root readback before releasing only this attempt lock",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 10
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-LQ-READY",
+          "node_type": "terminal",
+          "sequence": 750,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CAP-LQ-ARTIFACT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return unapproved disposable-only preview; initiation alone is not verification, no general lifecycle rollout or migration claim",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 11
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-NATIVE-INPUT",
+          "node_type": "step",
+          "sequence": 760,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CAP-NATIVE-OBSERVE"
+          },
+          "prerequisites": [
+            "CAP-SELECT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Native file qualification only: exact active CAP number, confirmed target, selected canonical person IDs, person-number or work-email kind; private headerless CSV and no replacement",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 9
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-NATIVE-OBSERVE",
+          "node_type": "step",
+          "sequence": 770,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CAP-NATIVE-DESIGN"
+          },
+          "prerequisites": [
+            "CAP-NATIVE-INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "cap_native_file_workflow inspects selected canonical people and exact parent/criteria, embedded attachment metadata, fixed Common tracker/upload describe; shared GET only; declared exact criterion/attachment and enclosure readback",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 9
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-NATIVE-DESIGN",
+          "node_type": "step",
+          "sequence": 780,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CAP-NATIVE-READY"
+          },
+          "prerequisites": [
+            "CAP-NATIVE-OBSERVE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Exact file bytes and complete baseline; current attributed native/attachment privilege assessment; separate immutable transfer and criterion previews; source and Run Book binding; preserve roots and other criteria",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CAP-NATIVE-READY",
+          "node_type": "terminal",
+          "sequence": 790,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CAP-NATIVE-DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Stop at each exact preview. Later explicit stage approval permits one shared Common transfer or one shared REST child create after fresh baseline, expiry and binding checks; durable no-replay marker; independent linked attachment byte readback; no access inference",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",

@@ -14,8 +14,8 @@ For FSM import, DESIGN and the owning pre-submission gate must reacquire the
 complete native setup-data snapshot through shared.setup-export.task-level-export,
 then invoke the task CLI scripts/verify_fsm_snapshot.py against the preparation
 baseline. Require snapshot_matches across every parent/child cell and schema,
-not only requested targets. Repeat immediately before approval in the same live
-owning Data Loader session. Record actual export process IDs, target, task,
+not only requested targets. Repeat immediately before approval through the
+installed owning Data Loader workflow. Record actual export process IDs, target, task,
 timestamps and hashes. Any added/removed/changed row, including an unrelated
 retained Description or audit value, blocks the whole submission. Cancel before
 upload and rebuild a new original candidate from a fresh independent baseline

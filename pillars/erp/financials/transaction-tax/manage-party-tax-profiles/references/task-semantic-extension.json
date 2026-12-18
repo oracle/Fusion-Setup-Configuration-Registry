@@ -1,0 +1,985 @@
+{
+  "schemaVersion": "ptp-task-semantic-extension-v1",
+  "taskCode": "ORA_ZX_MANAGE_PARTY_TAX_PROFILES",
+  "rootOverlay": {
+    "creationBaselinePolicy": {
+      "verifiedZeroRowLegalEntity": {
+        "helper": "scripts/prepare_le_create.py",
+        "scopeKey": "LegalEntityIdentifier",
+        "evidence": [
+          "same-task current export metadata",
+          "matching ESS process log",
+          "explicit zero LE detail rows",
+          "no failed objects",
+          "matched template schema"
+        ],
+        "candidateMetadata": "unchanged matched template metadata",
+        "rawCurrentExport": "preserved unchanged",
+        "owningLEReference": "resolved by FSM import; missing owner skips profile row",
+        "taskModeAttributesNotRowPredicates": [
+          "TaxQuickSetupFlag"
+        ]
+      }
+    }
+  },
+  "entityOverlays": {
+    "ZX_BUSINESS_UNIT_TAX_PROFILE": {
+      "createDefaults": {
+        "UseLeAsSubscriberFlag": {
+          "sourceKind": "user-provided-default",
+          "reason": "Only omitted/null/blank input receives this default; preserve valid supplied values. NULL is an empty CSV cell."
+        },
+        "WhtUseLeAsSubscriberFlag": {
+          "sourceKind": "user-provided-default",
+          "reason": "Only omitted/null/blank input receives this default; preserve valid supplied values. NULL is an empty CSV cell."
+        },
+        "CollectingAuthorityFlag": {
+          "sourceKind": "user-provided-default",
+          "reason": "Only omitted/null/blank input receives this default; preserve valid supplied values. NULL is an empty CSV cell."
+        },
+        "CustomerFlag": {
+          "sourceKind": "user-provided-default",
+          "reason": "Only omitted/null/blank input receives this default; preserve valid supplied values. NULL is an empty CSV cell."
+        },
+        "FirstPartyLeFlag": {
+          "reason": "Fixed BU/LE create context. Omitted/null/blank resolves to the fixed code; conflicting explicit codes are rejected and retained in source evidence.",
+          "sourceKind": "user-provided-fixed-create-value"
+        },
+        "LegalEstablishmentFlag": {
+          "reason": "Fixed BU/LE create context. Omitted/null/blank resolves to the fixed code; conflicting explicit codes are rejected and retained in source evidence.",
+          "sourceKind": "user-provided-fixed-create-value"
+        },
+        "ProcessForApplicabilityFlag": {
+          "sourceKind": "user-provided-default",
+          "reason": "Only omitted/null/blank input receives this default; preserve valid supplied values. NULL is an empty CSV cell."
+        },
+        "ReportingAuthorityFlag": {
+          "sourceKind": "user-provided-default",
+          "reason": "Only omitted/null/blank input receives this default; preserve valid supplied values. NULL is an empty CSV cell."
+        },
+        "SiteFlag": {
+          "sourceKind": "user-provided-default",
+          "reason": "Only omitted/null/blank input receives this default; preserve valid supplied values. NULL is an empty CSV cell."
+        },
+        "SupplierFlag": {
+          "sourceKind": "user-provided-default",
+          "reason": "Only omitted/null/blank input receives this default; preserve valid supplied values. NULL is an empty CSV cell."
+        },
+        "InclusiveTaxFlag": {
+          "sourceKind": "user-provided-default",
+          "reason": "Only omitted/null/blank input receives this default; preserve valid supplied values. NULL is an empty CSV cell."
+        },
+        "SelfAssessFlag": {
+          "sourceKind": "user-provided-default",
+          "reason": "Only omitted/null/blank input receives this default; preserve valid supplied values. NULL is an empty CSV cell."
+        },
+        "AllowOffsetTaxFlag": {
+          "sourceKind": "user-provided-default",
+          "reason": "Only omitted/null/blank input receives this default; preserve valid supplied values. NULL is an empty CSV cell."
+        }
+      },
+      "createFields": {
+        "UseLeAsSubscriberFlag": {
+          "evidenceReference": "references/bu-le-fixed-create-flags.md",
+          "supportBasis": "standing-user-default-and-omission-policy",
+          "supportBoundary": "User-authorized optional FSM CREATE input. Validate and retain supplied values in the candidate. Product writability is not established by this policy. Apply only the scoped persisted-blank acceptance.",
+          "nativeAcceptanceVerified": false
+        },
+        "LegalEstablishmentFlag": {
+          "evidenceReference": "references/bu-le-fixed-create-flags.md",
+          "fixedCreateValue": "N",
+          "nativeAcceptanceVerified": false,
+          "supportBasis": "user-specified-fixed-create-context"
+        },
+        "FirstPartyLeFlag": {
+          "evidenceReference": "references/bu-le-fixed-create-flags.md",
+          "fixedCreateValue": "N",
+          "nativeAcceptanceVerified": false,
+          "supportBasis": "user-specified-fixed-create-context"
+        },
+        "PartyTypeCode": {
+          "purpose": "Fixed BU discriminator OU; explicit FSM CSV value required by target import176291; not a mutable business setting."
+        },
+        "WhtUseLeAsSubscriberFlag": {
+          "evidenceReference": "references/bu-le-fixed-create-flags.md",
+          "supportBoundary": "User-authorized optional FSM CREATE input. Validate and retain supplied values in the candidate. Product writability is not established by this policy. Apply only the scoped persisted-blank acceptance.",
+          "supportBasis": "standing-user-default-and-omission-policy",
+          "nativeAcceptanceVerified": false
+        },
+        "SupplierFlag": {
+          "evidenceReference": "references/bu-le-fixed-create-flags.md",
+          "supportBasis": "standing-user-default-and-omission-policy",
+          "supportBoundary": "User-authorized optional FSM CREATE input. Validate and retain supplied values in the candidate. Product writability is not established by this policy. Apply only the scoped persisted-blank acceptance.",
+          "reviewedMetadataRestriction": "BU service VO and/or specialized EO marks this field IsUpdateable=false; no reviewed import override of that restriction.",
+          "nativeAcceptanceVerified": false
+        },
+        "CustomerFlag": {
+          "evidenceReference": "references/bu-le-fixed-create-flags.md",
+          "supportBasis": "standing-user-default-and-omission-policy",
+          "supportBoundary": "User-authorized optional FSM CREATE input. Validate and retain supplied values in the candidate. Product writability is not established by this policy. Apply only the scoped persisted-blank acceptance.",
+          "reviewedMetadataRestriction": "BU service VO and/or specialized EO marks this field IsUpdateable=false; no reviewed import override of that restriction.",
+          "nativeAcceptanceVerified": false
+        },
+        "SiteFlag": {
+          "evidenceReference": "references/bu-le-fixed-create-flags.md",
+          "supportBasis": "standing-user-default-and-omission-policy",
+          "supportBoundary": "User-authorized optional FSM CREATE input. Validate and retain supplied values in the candidate. Product writability is not established by this policy. Apply only the scoped persisted-blank acceptance.",
+          "reviewedMetadataRestriction": "BU service VO and/or specialized EO marks this field IsUpdateable=false; no reviewed import override of that restriction.",
+          "nativeAcceptanceVerified": false
+        },
+        "ProcessForApplicabilityFlag": {
+          "evidenceReference": "references/bu-le-fixed-create-flags.md",
+          "supportBasis": "standing-user-default-and-omission-policy",
+          "supportBoundary": "User-authorized optional FSM CREATE input. Validate and retain supplied values in the candidate. Product writability is not established by this policy. Apply only the scoped persisted-blank acceptance.",
+          "reviewedMetadataRestriction": "BU service VO and/or specialized EO marks this field IsUpdateable=false; no reviewed import override of that restriction.",
+          "nativeAcceptanceVerified": false
+        },
+        "InclusiveTaxFlag": {
+          "evidenceReference": "references/bu-le-fixed-create-flags.md",
+          "supportBasis": "standing-user-default-and-omission-policy",
+          "supportBoundary": "User-authorized optional FSM CREATE input. Validate and retain supplied values in the candidate. Product writability is not established by this policy. Apply only the scoped persisted-blank acceptance.",
+          "reviewedMetadataRestriction": "BU service VO and/or specialized EO marks this field IsUpdateable=false; no reviewed import override of that restriction.",
+          "nativeAcceptanceVerified": false
+        },
+        "ReportingAuthorityFlag": {
+          "evidenceReference": "references/bu-le-fixed-create-flags.md",
+          "supportBasis": "standing-user-default-and-omission-policy",
+          "supportBoundary": "User-authorized optional FSM CREATE input. Validate and retain supplied values in the candidate. Product writability is not established by this policy. Apply only the scoped persisted-blank acceptance.",
+          "reviewedMetadataRestriction": "BU service VO and/or specialized EO marks this field IsUpdateable=false; no reviewed import override of that restriction.",
+          "nativeAcceptanceVerified": false
+        },
+        "CollectingAuthorityFlag": {
+          "evidenceReference": "references/bu-le-fixed-create-flags.md",
+          "supportBasis": "standing-user-default-and-omission-policy",
+          "supportBoundary": "User-authorized optional FSM CREATE input. Validate and retain supplied values in the candidate. Product writability is not established by this policy. Apply only the scoped persisted-blank acceptance.",
+          "reviewedMetadataRestriction": "BU service VO and/or specialized EO marks this field IsUpdateable=false; no reviewed import override of that restriction.",
+          "nativeAcceptanceVerified": false
+        },
+        "SelfAssessFlag": {
+          "evidenceReference": "references/bu-le-fixed-create-flags.md",
+          "supportBasis": "standing-user-default-and-omission-policy",
+          "supportBoundary": "User-authorized optional FSM CREATE input. Validate and retain supplied values in the candidate. Product writability is not established by this policy. Apply only the scoped persisted-blank acceptance.",
+          "reviewedMetadataRestriction": "BU service VO and/or specialized EO marks this field IsUpdateable=false; no reviewed import override of that restriction.",
+          "nativeAcceptanceVerified": false
+        },
+        "AllowOffsetTaxFlag": {
+          "evidenceReference": "references/bu-le-fixed-create-flags.md",
+          "supportBasis": "standing-user-default-and-omission-policy",
+          "supportBoundary": "User-authorized optional FSM CREATE input. Validate and retain supplied values in the candidate. Product writability is not established by this policy. Apply only the scoped persisted-blank acceptance.",
+          "reviewedMetadataRestriction": "BU service VO and/or specialized EO marks this field IsUpdateable=false; no reviewed import override of that restriction.",
+          "nativeAcceptanceVerified": false
+        }
+      },
+      "valueContracts": {
+        "UseLeAsSubscriberFlag": {
+          "sourceKind": "user-provided-domain-and-default",
+          "allowedValues": [
+            {
+              "code": "Y",
+              "label": "Yes"
+            },
+            {
+              "code": "N",
+              "label": "No"
+            }
+          ],
+          "nullable": true,
+          "domainSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "nullDefault": "",
+          "missingDefault": "",
+          "defaultSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "nullRepresentation": "NULL is an empty adapter string/CSV cell; nonblank defaults apply only to omitted/null/blank input."
+        },
+        "LegalEstablishmentFlag": {
+          "sourceKind": "user-provided-fixed-create-value",
+          "allowedValues": [
+            {
+              "code": "N",
+              "label": "No"
+            }
+          ],
+          "defaultSource": "USER-BU-LE-FIXED-FLAGS-20261116",
+          "domainSource": "USER-BU-LE-FIXED-FLAGS-20261116",
+          "missingDefault": "N",
+          "nullDefault": "N",
+          "nullRepresentation": "Null/blank input is replaced by the fixed create value; the final create CSV must contain that code.",
+          "nullable": true
+        },
+        "FirstPartyLeFlag": {
+          "sourceKind": "user-provided-fixed-create-value",
+          "allowedValues": [
+            {
+              "code": "N",
+              "label": "No"
+            }
+          ],
+          "defaultSource": "USER-BU-LE-FIXED-FLAGS-20261116",
+          "domainSource": "USER-BU-LE-FIXED-FLAGS-20261116",
+          "missingDefault": "N",
+          "nullDefault": "N",
+          "nullRepresentation": "Null/blank input is replaced by the fixed create value; the final create CSV must contain that code.",
+          "nullable": true
+        },
+        "PartyTypeCode": {
+          "allowedValues": [
+            {
+              "code": "OU",
+              "label": "OU"
+            }
+          ]
+        },
+        "WhtUseLeAsSubscriberFlag": {
+          "sourceKind": "user-provided-domain-and-default",
+          "nullable": true,
+          "allowedValues": [
+            {
+              "code": "Y",
+              "label": "Yes"
+            },
+            {
+              "code": "N",
+              "label": "No"
+            }
+          ],
+          "domainSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "nullDefault": "",
+          "missingDefault": "",
+          "defaultSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "nullRepresentation": "NULL is an empty adapter string/CSV cell; nonblank defaults apply only to omitted/null/blank input."
+        },
+        "SupplierFlag": {
+          "sourceKind": "user-provided-domain-and-default",
+          "nullable": true,
+          "allowedValues": [
+            {
+              "code": "Y",
+              "label": "Yes"
+            },
+            {
+              "code": "N",
+              "label": "No"
+            }
+          ],
+          "domainSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "nullRepresentation": "NULL is an empty adapter string/CSV cell; nonblank defaults apply only to omitted/null/blank input.",
+          "defaultSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "missingDefault": "N",
+          "nullDefault": "N"
+        },
+        "CustomerFlag": {
+          "sourceKind": "user-provided-domain-and-default",
+          "nullable": true,
+          "allowedValues": [
+            {
+              "code": "Y",
+              "label": "Yes"
+            },
+            {
+              "code": "N",
+              "label": "No"
+            }
+          ],
+          "domainSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "nullRepresentation": "NULL is an empty adapter string/CSV cell; nonblank defaults apply only to omitted/null/blank input.",
+          "defaultSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "missingDefault": "N",
+          "nullDefault": "N"
+        },
+        "SiteFlag": {
+          "sourceKind": "user-provided-domain-and-default",
+          "nullable": true,
+          "allowedValues": [
+            {
+              "code": "Y",
+              "label": "Yes"
+            },
+            {
+              "code": "N",
+              "label": "No"
+            }
+          ],
+          "domainSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "nullRepresentation": "NULL is an empty adapter string/CSV cell; nonblank defaults apply only to omitted/null/blank input.",
+          "defaultSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "missingDefault": "N",
+          "nullDefault": "N"
+        },
+        "ProcessForApplicabilityFlag": {
+          "sourceKind": "user-provided-domain-and-default",
+          "nullable": true,
+          "allowedValues": [
+            {
+              "code": "Y",
+              "label": "Yes"
+            },
+            {
+              "code": "N",
+              "label": "No"
+            }
+          ],
+          "domainSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "nullRepresentation": "NULL is an empty adapter string/CSV cell; nonblank defaults apply only to omitted/null/blank input.",
+          "defaultSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "missingDefault": "Y",
+          "nullDefault": "Y"
+        },
+        "InclusiveTaxFlag": {
+          "sourceKind": "user-provided-domain-and-default",
+          "nullable": true,
+          "allowedValues": [
+            {
+              "code": "Y",
+              "label": "Yes"
+            },
+            {
+              "code": "N",
+              "label": "No"
+            }
+          ],
+          "domainSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "nullRepresentation": "NULL is an empty adapter string/CSV cell; nonblank defaults apply only to omitted/null/blank input.",
+          "missingDefault": "",
+          "nullDefault": "",
+          "defaultSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117"
+        },
+        "ReportingAuthorityFlag": {
+          "sourceKind": "user-provided-domain-and-default",
+          "nullable": true,
+          "allowedValues": [
+            {
+              "code": "Y",
+              "label": "Yes"
+            },
+            {
+              "code": "N",
+              "label": "No"
+            }
+          ],
+          "domainSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "nullRepresentation": "NULL is an empty adapter string/CSV cell; nonblank defaults apply only to omitted/null/blank input.",
+          "defaultSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "missingDefault": "N",
+          "nullDefault": "N"
+        },
+        "CollectingAuthorityFlag": {
+          "sourceKind": "user-provided-domain-and-default",
+          "nullable": true,
+          "allowedValues": [
+            {
+              "code": "Y",
+              "label": "Yes"
+            },
+            {
+              "code": "N",
+              "label": "No"
+            }
+          ],
+          "domainSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "nullRepresentation": "NULL is an empty adapter string/CSV cell; nonblank defaults apply only to omitted/null/blank input.",
+          "defaultSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "missingDefault": "N",
+          "nullDefault": "N"
+        },
+        "SelfAssessFlag": {
+          "sourceKind": "user-provided-domain-and-default",
+          "nullable": true,
+          "allowedValues": [
+            {
+              "code": "Y",
+              "label": "Yes"
+            },
+            {
+              "code": "N",
+              "label": "No"
+            }
+          ],
+          "domainSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "nullRepresentation": "NULL is an empty adapter string/CSV cell; nonblank defaults apply only to omitted/null/blank input.",
+          "missingDefault": "N",
+          "nullDefault": "N",
+          "defaultSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117"
+        },
+        "AllowOffsetTaxFlag": {
+          "sourceKind": "user-provided-domain-and-default",
+          "nullable": true,
+          "allowedValues": [
+            {
+              "code": "Y",
+              "label": "Yes"
+            },
+            {
+              "code": "N",
+              "label": "No"
+            }
+          ],
+          "domainSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "nullRepresentation": "NULL is an empty adapter string/CSV cell; nonblank defaults apply only to omitted/null/blank input.",
+          "missingDefault": "N",
+          "nullDefault": "N",
+          "defaultSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117"
+        }
+      },
+      "readOnlyCreateFields": {},
+      "ignoredInputFields": {
+        "TaxGrossNetFlag": {
+          "reason": "Later-added flag ignored for BU/LE per user direction",
+          "sourceId": "USER-BU-LE-IGNORE-GROSS-20261115",
+          "preserveOriginalInEvidence": true,
+          "serializePopulatedValue": false
+        }
+      },
+      "fsmCreateOmissionPolicy": {
+        "mode": "allow-blank-only",
+        "fields": [
+          "SupplierFlag",
+          "CustomerFlag",
+          "SiteFlag",
+          "ProcessForApplicabilityFlag",
+          "InclusiveTaxFlag",
+          "ReportingAuthorityFlag",
+          "CollectingAuthorityFlag",
+          "SelfAssessFlag",
+          "AllowOffsetTaxFlag"
+        ],
+        "sourceIds": [
+          "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117"
+        ],
+        "evidenceReference": "references/bu-le-fixed-create-flags.md",
+        "candidateValuesMustMatch": true,
+        "targetRowRequired": true,
+        "nonblankMismatchAllowed": false
+      }
+    },
+    "ZX_LEGAL_ENTITY_TAX_PROFILE": {
+      "createDefaults": {
+        "CustomerTrnDefaultFlag": {
+          "sourceKind": "user-provided-default",
+          "reason": "Standing user policy: omitted/null/blank Receivables assignment input resolves to N; not an EO default"
+        },
+        "PartyTypeCode": {
+          "sourceKind": "source-declared-fixed-discriminator",
+          "reason": "Serialize the fixed LE discriminator explicitly; blank CSV context caused native TC15 null PartyTypeCode failure."
+        },
+        "RoundingLevelCode": {
+          "sourceKind": "source-declared-default",
+          "reason": "Reviewed specialized LE entity default; validate effective canonical code through the declared target lookup."
+        },
+        "RoundingRuleCode": {
+          "sourceKind": "source-declared-default",
+          "reason": "Reviewed specialized LE entity default; validate effective canonical code through the declared target lookup."
+        },
+        "CollectingAuthorityFlag": {
+          "sourceKind": "user-provided-default",
+          "reason": "Only omitted/null/blank input receives this default; preserve valid supplied values. NULL is an empty CSV cell."
+        },
+        "CustomerFlag": {
+          "sourceKind": "user-provided-default",
+          "reason": "Only omitted/null/blank input receives this default; preserve valid supplied values. NULL is an empty CSV cell."
+        },
+        "FirstPartyLeFlag": {
+          "reason": "Fixed BU/LE create context. Omitted/null/blank resolves to the fixed code; conflicting explicit codes are rejected and retained in source evidence.",
+          "sourceKind": "user-provided-fixed-create-value"
+        },
+        "LegalEstablishmentFlag": {
+          "reason": "Fixed BU/LE create context. Omitted/null/blank resolves to the fixed code; conflicting explicit codes are rejected and retained in source evidence.",
+          "sourceKind": "user-provided-fixed-create-value"
+        },
+        "ProcessForApplicabilityFlag": {
+          "sourceKind": "user-provided-default",
+          "reason": "Only omitted/null/blank input receives this default; preserve valid supplied values. NULL is an empty CSV cell."
+        },
+        "ReportingAuthorityFlag": {
+          "sourceKind": "user-provided-default",
+          "reason": "Only omitted/null/blank input receives this default; preserve valid supplied values. NULL is an empty CSV cell."
+        },
+        "SiteFlag": {
+          "sourceKind": "user-provided-default",
+          "reason": "Only omitted/null/blank input receives this default; preserve valid supplied values. NULL is an empty CSV cell."
+        },
+        "SupplierFlag": {
+          "sourceKind": "user-provided-default",
+          "reason": "Only omitted/null/blank input receives this default; preserve valid supplied values. NULL is an empty CSV cell."
+        },
+        "InclusiveTaxFlag": {
+          "sourceKind": "user-provided-default",
+          "reason": "Only omitted/null/blank input receives this default; preserve valid supplied values. NULL is an empty CSV cell."
+        },
+        "SelfAssessFlag": {
+          "sourceKind": "user-provided-default",
+          "reason": "Only omitted/null/blank input receives this default; preserve valid supplied values. NULL is an empty CSV cell."
+        },
+        "AllowOffsetTaxFlag": {
+          "sourceKind": "user-provided-default",
+          "reason": "Only omitted/null/blank input receives this default; preserve valid supplied values. NULL is an empty CSV cell."
+        },
+        "UseLeAsSubscriberFlag": {
+          "sourceKind": "user-provided-default",
+          "reason": "Only omitted/null/blank input receives this default; preserve valid supplied values. NULL is an empty CSV cell."
+        },
+        "WhtUseLeAsSubscriberFlag": {
+          "sourceKind": "user-provided-default",
+          "reason": "Only omitted/null/blank input receives this default; preserve valid supplied values. NULL is an empty CSV cell."
+        }
+      },
+      "createFields": {
+        "CustomerTrnDefaultFlag": {
+          "evidenceReference": "references/le-receivables-assignment-create-support.md",
+          "supportBoundary": "LE-only inherited writable attribute; user Y/N domain and N default; target acceptance requires approved FSM import and fresh readback."
+        },
+        "PartyTypeCode": {
+          "supportKind": "fixed-discriminator-create-context",
+          "evidenceReference": "references/le-discriminator-create-context.md",
+          "supportBoundary": "Only the source-declared FIRST_PARTY discriminator for LE create initialization; specialized EO/VO are read-only. No general writable or update field; native target acceptance must be verified."
+        },
+        "RoundingLevelCode": {
+          "evidenceReference": "references/le-rounding-inclusive-create-support.md",
+          "supportBoundary": "Writable LE service/entity create input through reviewed generic import path; current target lookup validation and native persisted-state verification required."
+        },
+        "RoundingRuleCode": {
+          "evidenceReference": "references/le-rounding-inclusive-create-support.md",
+          "supportBoundary": "Writable LE service/entity create input through reviewed generic import path; current target lookup validation and native persisted-state verification required."
+        },
+        "InclusiveTaxFlag": {
+          "evidenceReference": "references/bu-le-fixed-create-flags.md",
+          "supportBoundary": "User-authorized optional FSM CREATE input. Validate and retain supplied values in the candidate. Product writability is not established by this policy. Apply only the scoped persisted-blank acceptance.",
+          "supportBasis": "standing-user-default-and-omission-policy",
+          "nativeAcceptanceVerified": false
+        },
+        "CollectingAuthorityFlag": {
+          "evidenceReference": "references/bu-le-fixed-create-flags.md",
+          "nativeAcceptanceVerified": false,
+          "supportBasis": "standing-user-default-and-omission-policy",
+          "supportBoundary": "User-authorized optional FSM CREATE input. Validate and retain supplied values in the candidate. Product writability is not established by this policy. Apply only the scoped persisted-blank acceptance."
+        },
+        "CustomerFlag": {
+          "evidenceReference": "references/bu-le-fixed-create-flags.md",
+          "nativeAcceptanceVerified": false,
+          "supportBasis": "standing-user-default-and-omission-policy",
+          "supportBoundary": "User-authorized optional FSM CREATE input. Validate and retain supplied values in the candidate. Product writability is not established by this policy. Apply only the scoped persisted-blank acceptance."
+        },
+        "FirstPartyLeFlag": {
+          "evidenceReference": "references/bu-le-fixed-create-flags.md",
+          "fixedCreateValue": "Y",
+          "nativeAcceptanceVerified": false,
+          "supportBasis": "user-specified-fixed-create-context"
+        },
+        "LegalEstablishmentFlag": {
+          "evidenceReference": "references/bu-le-fixed-create-flags.md",
+          "fixedCreateValue": "N",
+          "nativeAcceptanceVerified": false,
+          "supportBasis": "user-specified-fixed-create-context"
+        },
+        "ProcessForApplicabilityFlag": {
+          "evidenceReference": "references/bu-le-fixed-create-flags.md",
+          "nativeAcceptanceVerified": false,
+          "supportBasis": "standing-user-default-and-omission-policy",
+          "supportBoundary": "User-authorized optional FSM CREATE input. Validate and retain supplied values in the candidate. Product writability is not established by this policy. Apply only the scoped persisted-blank acceptance."
+        },
+        "ReportingAuthorityFlag": {
+          "evidenceReference": "references/bu-le-fixed-create-flags.md",
+          "nativeAcceptanceVerified": false,
+          "supportBasis": "standing-user-default-and-omission-policy",
+          "supportBoundary": "User-authorized optional FSM CREATE input. Validate and retain supplied values in the candidate. Product writability is not established by this policy. Apply only the scoped persisted-blank acceptance."
+        },
+        "SiteFlag": {
+          "evidenceReference": "references/bu-le-fixed-create-flags.md",
+          "nativeAcceptanceVerified": false,
+          "supportBasis": "standing-user-default-and-omission-policy",
+          "supportBoundary": "User-authorized optional FSM CREATE input. Validate and retain supplied values in the candidate. Product writability is not established by this policy. Apply only the scoped persisted-blank acceptance."
+        },
+        "SupplierFlag": {
+          "evidenceReference": "references/bu-le-fixed-create-flags.md",
+          "nativeAcceptanceVerified": false,
+          "supportBasis": "standing-user-default-and-omission-policy",
+          "supportBoundary": "User-authorized optional FSM CREATE input. Validate and retain supplied values in the candidate. Product writability is not established by this policy. Apply only the scoped persisted-blank acceptance."
+        },
+        "SelfAssessFlag": {
+          "evidenceReference": "references/bu-le-fixed-create-flags.md",
+          "supportBasis": "standing-user-default-and-omission-policy",
+          "supportBoundary": "User-authorized optional FSM CREATE input. Validate and retain supplied values in the candidate. Product writability is not established by this policy. Apply only the scoped persisted-blank acceptance.",
+          "nativeAcceptanceVerified": false
+        },
+        "AllowOffsetTaxFlag": {
+          "evidenceReference": "references/bu-le-fixed-create-flags.md",
+          "supportBasis": "standing-user-default-and-omission-policy",
+          "supportBoundary": "User-authorized optional FSM CREATE input. Validate and retain supplied values in the candidate. Product writability is not established by this policy. Apply only the scoped persisted-blank acceptance.",
+          "nativeAcceptanceVerified": false
+        },
+        "UseLeAsSubscriberFlag": {
+          "evidenceReference": "references/bu-le-fixed-create-flags.md",
+          "supportBasis": "standing-user-default-and-omission-policy",
+          "supportBoundary": "User-authorized optional FSM CREATE input. Validate and retain supplied values in the candidate. Product writability is not established by this policy. Apply only the scoped persisted-blank acceptance.",
+          "nativeAcceptanceVerified": false
+        },
+        "WhtUseLeAsSubscriberFlag": {
+          "evidenceReference": "references/bu-le-fixed-create-flags.md",
+          "supportBasis": "standing-user-default-and-omission-policy",
+          "supportBoundary": "User-authorized optional FSM CREATE input. Validate and retain supplied values in the candidate. Product writability is not established by this policy. Apply only the scoped persisted-blank acceptance.",
+          "nativeAcceptanceVerified": false
+        }
+      },
+      "fieldConstraints": {
+        "RoundingLevelCode": {
+          "maxLength": 30,
+          "lengthUnit": "characters",
+          "sourceIds": [
+            "SRC-CODE-LE-VO",
+            "SRC-CODE-LE-EO",
+            "SRC-CODE-PTP-BASE-EO",
+            "SRC-CODE-LE-AMIMPL"
+          ],
+          "evidenceReference": "references/le-rounding-inclusive-create-support.md"
+        },
+        "RoundingRuleCode": {
+          "maxLength": 30,
+          "lengthUnit": "characters",
+          "sourceIds": [
+            "SRC-CODE-LE-VO",
+            "SRC-CODE-LE-EO",
+            "SRC-CODE-PTP-BASE-EO",
+            "SRC-CODE-LE-AMIMPL"
+          ],
+          "evidenceReference": "references/le-rounding-inclusive-create-support.md"
+        },
+        "InclusiveTaxFlag": {
+          "maxLength": 1,
+          "lengthUnit": "characters",
+          "sourceIds": [
+            "SRC-CODE-LE-VO",
+            "SRC-CODE-LE-EO",
+            "SRC-CODE-PTP-BASE-EO",
+            "SRC-CODE-LE-AMIMPL"
+          ],
+          "evidenceReference": "references/le-rounding-inclusive-create-support.md"
+        }
+      },
+      "valueContracts": {
+        "CustomerTrnDefaultFlag": {
+          "sourceKind": "user-provided-domain",
+          "nullable": true,
+          "allowedValues": [
+            {
+              "code": "Y",
+              "label": "Yes"
+            },
+            {
+              "code": "N",
+              "label": "No"
+            }
+          ],
+          "domainSource": "USER-PTP-RETAINAGE-AR-FLAGS-20261115",
+          "nullDefault": "N",
+          "missingDefault": "N",
+          "defaultSource": "USER-PTP-RETAINAGE-AR-FLAGS-20261115"
+        },
+        "PartyTypeCode": {
+          "sourceKind": "fixed-discriminator",
+          "nullable": false,
+          "allowedValues": [
+            {
+              "code": "FIRST_PARTY",
+              "label": "FIRST_PARTY"
+            }
+          ]
+        },
+        "CollectingAuthorityFlag": {
+          "allowedValues": [
+            {
+              "code": "Y",
+              "label": "Yes"
+            },
+            {
+              "code": "N",
+              "label": "No"
+            }
+          ],
+          "defaultSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "domainSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "missingDefault": "",
+          "nullDefault": "",
+          "nullRepresentation": "NULL is an empty adapter string/CSV cell; nonblank defaults apply only to omitted/null/blank input.",
+          "nullable": true,
+          "sourceKind": "user-provided-domain-and-default"
+        },
+        "CustomerFlag": {
+          "allowedValues": [
+            {
+              "code": "Y",
+              "label": "Yes"
+            },
+            {
+              "code": "N",
+              "label": "No"
+            }
+          ],
+          "defaultSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "domainSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "missingDefault": "",
+          "nullDefault": "",
+          "nullRepresentation": "NULL is an empty adapter string/CSV cell; nonblank defaults apply only to omitted/null/blank input.",
+          "nullable": true,
+          "sourceKind": "user-provided-domain-and-default"
+        },
+        "FirstPartyLeFlag": {
+          "allowedValues": [
+            {
+              "code": "Y",
+              "label": "Yes"
+            }
+          ],
+          "defaultSource": "USER-BU-LE-FIXED-FLAGS-20261116",
+          "domainSource": "USER-BU-LE-FIXED-FLAGS-20261116",
+          "missingDefault": "Y",
+          "nullDefault": "Y",
+          "nullRepresentation": "Null/blank input is replaced by the fixed create value; the final create CSV must contain that code.",
+          "nullable": true,
+          "sourceKind": "user-provided-fixed-create-value"
+        },
+        "LegalEstablishmentFlag": {
+          "allowedValues": [
+            {
+              "code": "N",
+              "label": "No"
+            }
+          ],
+          "defaultSource": "USER-BU-LE-FIXED-FLAGS-20261116",
+          "domainSource": "USER-BU-LE-FIXED-FLAGS-20261116",
+          "missingDefault": "N",
+          "nullDefault": "N",
+          "nullRepresentation": "Null/blank input is replaced by the fixed create value; the final create CSV must contain that code.",
+          "nullable": true,
+          "sourceKind": "user-provided-fixed-create-value"
+        },
+        "ProcessForApplicabilityFlag": {
+          "allowedValues": [
+            {
+              "code": "Y",
+              "label": "Yes"
+            },
+            {
+              "code": "N",
+              "label": "No"
+            }
+          ],
+          "defaultSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "domainSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "missingDefault": "",
+          "nullDefault": "",
+          "nullRepresentation": "NULL is an empty adapter string/CSV cell; nonblank defaults apply only to omitted/null/blank input.",
+          "nullable": true,
+          "sourceKind": "user-provided-domain-and-default"
+        },
+        "ReportingAuthorityFlag": {
+          "allowedValues": [
+            {
+              "code": "Y",
+              "label": "Yes"
+            },
+            {
+              "code": "N",
+              "label": "No"
+            }
+          ],
+          "defaultSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "domainSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "missingDefault": "",
+          "nullDefault": "",
+          "nullRepresentation": "NULL is an empty adapter string/CSV cell; nonblank defaults apply only to omitted/null/blank input.",
+          "nullable": true,
+          "sourceKind": "user-provided-domain-and-default"
+        },
+        "SiteFlag": {
+          "allowedValues": [
+            {
+              "code": "Y",
+              "label": "Yes"
+            },
+            {
+              "code": "N",
+              "label": "No"
+            }
+          ],
+          "defaultSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "domainSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "missingDefault": "",
+          "nullDefault": "",
+          "nullRepresentation": "NULL is an empty adapter string/CSV cell; nonblank defaults apply only to omitted/null/blank input.",
+          "nullable": true,
+          "sourceKind": "user-provided-domain-and-default"
+        },
+        "SupplierFlag": {
+          "allowedValues": [
+            {
+              "code": "Y",
+              "label": "Yes"
+            },
+            {
+              "code": "N",
+              "label": "No"
+            }
+          ],
+          "defaultSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "domainSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "missingDefault": "",
+          "nullDefault": "",
+          "nullRepresentation": "NULL is an empty adapter string/CSV cell; nonblank defaults apply only to omitted/null/blank input.",
+          "nullable": true,
+          "sourceKind": "user-provided-domain-and-default"
+        },
+        "InclusiveTaxFlag": {
+          "sourceKind": "user-provided-domain-and-default",
+          "nullable": true,
+          "missingDefault": "",
+          "nullDefault": "",
+          "defaultSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "nullRepresentation": "NULL is an empty adapter string/CSV cell; nonblank defaults apply only to omitted/null/blank input.",
+          "sourceIds": [
+            "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117"
+          ],
+          "constraintKind": "target-lookup",
+          "domainSource": "ZX_INCLUSIVE_TAX",
+          "environmentVerificationRequired": true
+        },
+        "SelfAssessFlag": {
+          "sourceKind": "user-provided-domain-and-default",
+          "nullable": true,
+          "missingDefault": "",
+          "nullDefault": "",
+          "defaultSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "nullRepresentation": "NULL is an empty adapter string/CSV cell; nonblank defaults apply only to omitted/null/blank input.",
+          "domainSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "allowedValues": [
+            {
+              "code": "Y",
+              "label": "Yes"
+            },
+            {
+              "code": "N",
+              "label": "No"
+            }
+          ]
+        },
+        "AllowOffsetTaxFlag": {
+          "sourceKind": "user-provided-domain-and-default",
+          "nullable": true,
+          "missingDefault": "",
+          "nullDefault": "",
+          "defaultSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "nullRepresentation": "NULL is an empty adapter string/CSV cell; nonblank defaults apply only to omitted/null/blank input.",
+          "domainSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "allowedValues": [
+            {
+              "code": "Y",
+              "label": "Yes"
+            },
+            {
+              "code": "N",
+              "label": "No"
+            }
+          ]
+        },
+        "UseLeAsSubscriberFlag": {
+          "sourceKind": "user-provided-domain-and-default",
+          "nullable": true,
+          "missingDefault": "",
+          "nullDefault": "",
+          "defaultSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "nullRepresentation": "NULL is an empty adapter string/CSV cell; nonblank defaults apply only to omitted/null/blank input.",
+          "domainSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "allowedValues": [
+            {
+              "code": "Y",
+              "label": "Yes"
+            },
+            {
+              "code": "N",
+              "label": "No"
+            }
+          ]
+        },
+        "WhtUseLeAsSubscriberFlag": {
+          "sourceKind": "user-provided-domain-and-default",
+          "nullable": true,
+          "missingDefault": "",
+          "nullDefault": "",
+          "defaultSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "nullRepresentation": "NULL is an empty adapter string/CSV cell; nonblank defaults apply only to omitted/null/blank input.",
+          "domainSource": "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117",
+          "allowedValues": [
+            {
+              "code": "Y",
+              "label": "Yes"
+            },
+            {
+              "code": "N",
+              "label": "No"
+            }
+          ]
+        }
+      },
+      "lookupValidation": {
+        "RoundingRuleCode": {
+          "sourceKind": "lookup_type",
+          "lookupType": "ZX_ROUNDING_RULE",
+          "constraintKind": "target-lookup",
+          "environmentVerificationRequired": true,
+          "sourceIds": [
+            "USER-LE-PROFILE-LOOKUPS-20261115"
+          ],
+          "validationContract": "references/legal-entity-lookup-validation.md"
+        },
+        "RoundingLevelCode": {
+          "sourceKind": "lookup_type",
+          "lookupType": "ZX_ROUNDING_LEVEL",
+          "constraintKind": "target-lookup",
+          "environmentVerificationRequired": true,
+          "sourceIds": [
+            "USER-LE-PROFILE-LOOKUPS-20261115"
+          ],
+          "validationContract": "references/legal-entity-lookup-validation.md"
+        },
+        "InclusiveTaxFlag": {
+          "sourceKind": "lookup_type",
+          "lookupType": "ZX_INCLUSIVE_TAX",
+          "constraintKind": "target-lookup",
+          "environmentVerificationRequired": true,
+          "sourceIds": [
+            "USER-LE-PROFILE-LOOKUPS-20261115"
+          ],
+          "validationContract": "references/legal-entity-lookup-validation.md"
+        }
+      },
+      "ignoredInputFields": {
+        "TaxGrossNetFlag": {
+          "reason": "Later-added flag ignored for BU/LE per user direction",
+          "sourceId": "USER-BU-LE-IGNORE-GROSS-20261115",
+          "preserveOriginalInEvidence": true,
+          "serializePopulatedValue": false
+        }
+      },
+      "fsmCreateOmissionPolicy": {
+        "mode": "allow-blank-only",
+        "fields": [
+          "SupplierFlag",
+          "CustomerFlag",
+          "SiteFlag",
+          "ProcessForApplicabilityFlag",
+          "InclusiveTaxFlag",
+          "ReportingAuthorityFlag",
+          "CollectingAuthorityFlag",
+          "SelfAssessFlag",
+          "AllowOffsetTaxFlag",
+          "UseLeAsSubscriberFlag",
+          "WhtUseLeAsSubscriberFlag"
+        ],
+        "sourceIds": [
+          "USER-BU-LE-FLAG-DEFAULTS-OMISSIONS-20261117"
+        ],
+        "evidenceReference": "references/bu-le-fixed-create-flags.md",
+        "candidateValuesMustMatch": true,
+        "targetRowRequired": true,
+        "nonblankMismatchAllowed": false
+      }
+    }
+  }
+}

@@ -11,6 +11,7 @@ from typing import Any, Callable, IO, Optional
 
 from data_loader_handoff import stamp_run_id
 from runbook_client import (
+    AllocationResolutionError,
     ApiError,
     IndeterminateWriteError,
     RunbookClient,
@@ -711,6 +712,14 @@ def create_runbook(
             "automatically.",
             unknown_result,
         ) from error
+    except AllocationResolutionError as error:
+        partial_result.update(error.result)
+        partial_result["selectionActivated"] = False
+        partial_result["error"] = str(error)
+        raise PartialCreationError(
+            "Run Book creation was accepted, but allocation is unresolved; do not retry creation.",
+            partial_result,
+        ) from error
     except SuccessResponseError as error:
         partial_result["error"] = str(error)
         raise PartialCreationError(
@@ -736,6 +745,9 @@ def create_runbook(
         partial_result["error"] = message
         raise PartialCreationError(message, partial_result)
 
+    if "ChecklistActionOccurrenceId" in response:
+        partial_result["checklistActionOccurrenceId"] = str(response["ChecklistActionOccurrenceId"])
+        partial_result["allocationStatus"] = response.get("AllocationStatus")
     journey_id = str(worker_journey_id).strip()
     partial_result["workerJourneyId"] = journey_id
     server_url = response.get("ServerUrl")
@@ -792,6 +804,9 @@ def create_runbook(
     }
     if "serverUrl" in partial_result:
         result["serverUrl"] = partial_result["serverUrl"]
+    for key in ("checklistActionOccurrenceId", "allocationStatus"):
+        if key in partial_result:
+            result[key] = partial_result[key]
     return result
 
 

@@ -11,14 +11,42 @@ REPORT_HEADING = re.compile(r"^\s*Plan Copy Report\s*$", re.IGNORECASE)
 OBJECT_HEADING = re.compile(
     r"^\s*Object Name\s*-\s*No\.?\s+of\s+rows\s*$", re.IGNORECASE
 )
-OBJECT_ROW = re.compile(r"^\s*([A-Za-z][A-Za-z0-9_ ]*)\s*-\s*(\d+)\s*$")
+OBJECT_NAME = re.compile(r"[A-Za-z][A-Za-z0-9_ ]*")
 SEPARATOR = re.compile(r"^[-\s]*$")
 SUPPORT_OBJECTS = frozenset({"PlanCopyMap", "BenIntegrationKeyMap"})
+# Bound work before any report matching or integer conversion. These limits
+# allow large multi-object reports without accepting unbounded log input.
+MAX_IMPORT_LOG_BYTES = 8 * 1024 * 1024
+MAX_REPORT_LINE_CHARS = 4096
+MAX_COUNT_DIGITS = 20
+
+
+class ReportValidationError(ValueError):
+    """An import log exceeded the report parser's input limits."""
+
+
+def _object_row(line: str) -> tuple[str, int] | None:
+    """Parse a bounded row without overlapping whitespace quantifiers."""
+    name, delimiter, count = line.partition("-")
+    if not delimiter:
+        return None
+    name, count = name.strip(), count.strip()
+    if not OBJECT_NAME.fullmatch(name) or not count.isdecimal():
+        return None
+    if len(count) > MAX_COUNT_DIGITS:
+        raise ReportValidationError("Import report count exceeds the digit limit.")
+    return name, int(count)
 
 
 def import_log_objects(log_text: str) -> tuple[dict[str, int], str]:
     """Read only the Plan Copy Report table, never unrelated warning tables."""
+    # Check character count first to avoid encoding an arbitrarily large string.
+    if (len(log_text) > MAX_IMPORT_LOG_BYTES
+            or len(log_text.encode("utf-8")) > MAX_IMPORT_LOG_BYTES):
+        raise ReportValidationError("Import log exceeds the size limit.")
     lines = log_text.splitlines()
+    if any(len(line) > MAX_REPORT_LINE_CHARS for line in lines):
+        raise ReportValidationError("Import log line exceeds the length limit.")
     sections = [index for index, line in enumerate(lines) if REPORT_HEADING.fullmatch(line)]
     if len(sections) != 1:
         return {}, "missing_or_ambiguous_report"
@@ -35,12 +63,12 @@ def import_log_objects(log_text: str) -> tuple[dict[str, int], str]:
     for line in lines[header + 1:]:
         if SEPARATOR.fullmatch(line):
             continue
-        row = OBJECT_ROW.fullmatch(line)
+        row = _object_row(line)
         if row is None:
             break
-        name = row.group(1).strip()
+        name, count = row
         if name not in SUPPORT_OBJECTS:
-            counts[name] = counts.get(name, 0) + int(row.group(2))
+            counts[name] = counts.get(name, 0) + count
     return counts, "reported" if counts else "no_object_rows"
 
 
@@ -78,7 +106,7 @@ def build_object_report(
         "planNames": export_summary["planNames"],
         "importStatus": import_status,
         "objectVerification": verification,
-        "beforeSource": export_summary["objectCountSource"],
+        "beforeSource": export_summary.get("exportReportName", export_summary["objectCountSource"]),
         "afterSource": "RequestLogs / Plan Copy Report",
         "afterLogStatus": log_status,
         "importLogSha256": hashlib.sha256(import_log_text.encode("utf-8")).hexdigest(),

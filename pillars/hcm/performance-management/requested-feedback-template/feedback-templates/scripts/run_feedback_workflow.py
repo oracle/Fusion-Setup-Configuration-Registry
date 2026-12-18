@@ -1,26 +1,34 @@
 #!/usr/bin/env python3
-"""Request Feedback task entry point: provider handoff, preview, one approved write.
+"""Request Feedback validation and Core Data Loader handoff; no direct writes.
 
-Default/dry-run is offline. --live-read adds declared GETs. --execute requires a
-saved preview, matching approval and an unused attempt file; no automatic retry.
-Questionnaire loads remain exclusively owned by the Questionnaire/Data Loader
-workflow. This wrapper never submits questionnaire CRUD or an HDL load.
+Default/dry-run is offline. --live-read performs declared GET checks only.
+Core owns its live-session validation, approval and submission. The historical
+--execute entry point rejects every request before authentication or side effects.
+Questionnaire lifecycle remains owned by the Questionnaire provider.
 """
 import argparse
 import copy
 import hashlib
+import html
 import json
 import re
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
+from feedback_activation import activation_impact
 
 from resolve_questionnaire_compatibility import (
-    CONTRACT, CoreClient, WorkflowError, check_provenance, digest, literal, require, resolve, plan_requirements, channel_guidance, resolve_manager_selection,
+    CONTRACT, REPO_ROOT, CoreClient, WorkflowError, check_provenance, digest, literal, require, resolve, plan_requirements, channel_guidance, resolve_manager_selection,
 )
 
 PROVIDER = "hcm.hcm-tool.questionnaire.questionnaires"
 CHECKS = ("inputs", "identity", "authenticated_access", "catalog", "manager_type",
           "route_capability", "artifact_paths", "lifecycle")
+
+
+def questionnaire_provider_availability():
+    path = REPO_ROOT / "pillars/hcm/hcm-tool/questionnaire/questionnaires/SKILL.md"
+    return {"provider": PROVIDER, "available": path.is_file(),
+            "execution_blocker": None if path.is_file() else "PROVIDER_SKILL_UNAVAILABLE"}
 
 
 def component_scope(provider_spec):
@@ -97,7 +105,7 @@ def strong_etag_header(value):
     return '"' + opaque + '"'
 
 
-def plan(spec, client=None, now=None, manager_snapshot=None):
+def _business_plan(spec, client=None, now=None, manager_snapshot=None, transport="rest"):
     """Recompute association compatibility or bind an ordinary update to current state."""
     spec = copy.deepcopy(spec)
     action = spec.get("action")
@@ -114,7 +122,8 @@ def plan(spec, client=None, now=None, manager_snapshot=None):
                       "before_questionnaire_creation" if action == "questionnaire_handoff" else "before_association")
     require(spec.get("stage") == expected_stage, "STAGE_MISMATCH", "Compatibility stage must match the requested operation.")
     outcome = spec.get("provider_outcome")
-    if action == "associate" and (spec.get("questionnaire_intent") == "create" or outcome is not None):
+    created_association = action == "associate" and (spec.get("questionnaire_intent") == "create" or outcome is not None)
+    if created_association:
         check_provenance(outcome, spec.get("context"), now)
         require(outcome.get("provider") == PROVIDER and
                 outcome.get("candidate_code") == spec.get("candidate", {}).get("code"),
@@ -190,13 +199,19 @@ def plan(spec, client=None, now=None, manager_snapshot=None):
         require(spec.get("requested_component_scope") == scope, "PROVIDER_COMPONENT_SCOPE_MISMATCH",
                 "Requested component scope must match the preserved provider design.")
         result.update(status="handoff_ready", handoff={
-            "provider": PROVIDER, "context": context, "template_type": spec["template_type"],
+            "provider": PROVIDER, "provider_availability": questionnaire_provider_availability(),
+            "context": context, "template_type": spec["template_type"],
             "provider_specification": provider_spec, "specification_sha256": digest(provider_spec),
             "requested_component_scope": scope, "questionnaire_task_context": task_context,
             "readiness": {"consumer_compatibility": "passed", "provider_validation": "pending",
                           "import_validation": "pending", "creation": "not_started"},
             "compatibility_input_sha256": resolution["compatibility"]["input_sha256"],
             "approval_scope": "Provider validation only; Data Loader preview and approval remain required."})
+        if not result["handoff"]["provider_availability"]["available"]:
+            result.update(status="blocked", resolution_outcome="SKILL_LIMITATION", errors=[{
+                "code": "PROVIDER_SKILL_UNAVAILABLE",
+                "message": "The Questionnaire provider is unavailable in this checkout. Retain the reviewed design; do not execute the handoff."}])
+            result["handoff"]["readiness"]["provider_validation"] = "unavailable"
         return result
 
     contract = json.loads(CONTRACT.read_text())
@@ -218,12 +233,13 @@ def plan(spec, client=None, now=None, manager_snapshot=None):
                 "MANAGER_PAYLOAD_MISMATCH", "Payload must match the resolved manager selection.")
         preflight.setdefault("checks", {})["manager_type"] = True
         result["manager_resolution"] = managers
-    require(all(preflight.get("checks", {}).get(k) is True for k in CHECKS),
+    required_checks = CHECKS if transport == "rest" else tuple(k for k in CHECKS if k != "route_capability")
+    require(all(preflight.get("checks", {}).get(k) is True for k in required_checks),
             "PREFLIGHT_INCOMPLETE", "Complete task validation, authenticated target read, and route-capability checks first.")
     operation = spec.get("operation")
     require(operation in ("create_general_feedback_template", "create_performance_goal_feedback_template", "patch_feedback_template"),
             "UNSUPPORTED_OPERATION", "Only declared POST/PATCH association operations are supported.")
-    operation_contract = contract["operations"][operation]
+    operation_contract = contract["loader_operations"][operation]
     require(operation_contract.get("enabled") is True, "UNSUPPORTED_OPERATION", "Operation is disabled.")
     payload = spec.get("payload")
     body_hash = payload_digest(payload)
@@ -241,7 +257,7 @@ def plan(spec, client=None, now=None, manager_snapshot=None):
     collection = contract["operations"]["list_templates"]["path"]
     require(preflight.get("collection_path") == collection, "ROUTE_MISMATCH", "Preflight must cover the declared route.")
     current = preflight.get("current_template", {})
-    method = operation_contract["method"]
+    method = operation_contract["action"]
     headers = {}
     if method == "PATCH":
         require(isinstance(current, dict) and isinstance(current.get("InUseFlag"), bool) and
@@ -258,7 +274,9 @@ def plan(spec, client=None, now=None, manager_snapshot=None):
                 "UNSUPPORTED_OPERATION", "This wrapper handles association changes; use the existing route for unrelated edits.")
         path = canonical_path(current, context["base_url"], collection)
         etag = current.get("@context", {}).get("headers", {}).get("ETag")
-        if etag:
+        require(not spec.get("require_atomic_concurrency") or bool(etag),
+                "CONCURRENCY_UNAVAILABLE", "An explicitly requested atomic update requires a current version token.")
+        if etag and (transport == "rest" or spec.get("require_atomic_concurrency") is True):
             headers["If-Match"] = strong_etag_header(etag)
         require(any(current.get(k) != v for k, v in payload.items()), "NO_CHANGE", "The requested values already match.")
     else:
@@ -275,8 +293,7 @@ def plan(spec, client=None, now=None, manager_snapshot=None):
         require(isinstance(attrs, str) and bool(attrs.strip()),
                 "GOAL_ATTRIBUTES_UNKNOWN", "Resolve source-mapped goal attributes before approval.")
     if effective_type == "ORA_PERF_GOAL" and payload.get("StatusCode") == "A":
-        require(preflight.get("goal_activation_impact_reviewed") is True,
-                "ACTIVATION_IMPACT_UNKNOWN", "Goal activation requires the existing impact review.")
+        result["activation_impact"] = activation_impact(spec, client, now)
     request = {"target_environment_alias": preflight.get("target_environment_alias"),
                "resolved_base_url": context["base_url"], "method": method,
                "relative_path": path, "query": {}, "conditional_headers": headers,
@@ -288,6 +305,17 @@ def plan(spec, client=None, now=None, manager_snapshot=None):
     if not ordinary_update:
         result["milestones"]["questionnaire_creation"] = "existing_identity_verified"
     content = spec.get("content_verification") if not ordinary_update else None
+    if created_association:
+        provider_spec = spec.get("provider_specification")
+        require(isinstance(provider_spec, dict) and bool(provider_spec) and
+                outcome.get("specification_sha256") == digest(provider_spec) and
+                str(outcome.get("candidate_id")) == str(candidate.get("id")),
+                "PROVIDER_RESULT_BINDING_MISMATCH",
+                "Provider completion must match the reviewed questionnaire design and resolved identity.")
+        require(isinstance(content, dict) and bool(content), "CONTENT_VERIFICATION_REQUIRED",
+                "Verify the new questionnaire content before Feedback Template preview or association.")
+        require(content.get("specification_sha256") == outcome["specification_sha256"],
+                "CONTENT_DESIGN_CHANGED", "Content readback must cover the same reviewed questionnaire design.")
     if content:
         check_provenance(content, context, now)
         require(content.get("candidate_id") == candidate.get("id") and
@@ -301,55 +329,102 @@ def plan(spec, client=None, now=None, manager_snapshot=None):
     return result
 
 
-def exact_template(client, spec):
-    contract = json.loads(CONTRACT.read_text())
-    definition = contract["operations"]["get_template_by_exact_name"]
-    name = spec["preflight"].get("current_template", {}).get("Name") or spec["payload"]["Name"]
-    query = {"q": "Name=" + literal(name), "fields": definition["query"]["fields"], "limit": "2"}
-    data = client.request("GET", definition["path"], query)
-    require(isinstance(data.get("items"), list) and data.get("hasMore") is False,
-            "IDENTITY_AMBIGUOUS", "Exact template read is incomplete.")
-    return data["items"]
+def _business_summary(spec, business):
+    """Informational sidecar after live business and captured-source validation.
+
+    The mapped request equals Core's captured row at this point. Never read files,
+    change the Core preview, or treat this summary as approval or load success.
+    """
+    def cell(value):
+        text = html.escape(str(value), quote=False).replace("\n", " ").replace("\r", " ")
+        return re.sub(r"([\\|`*_[\]{}()])", r"\\\1", text)
+
+    labels = {"Name": "Template name", "Comments": "Description",
+              "TemplateType": "Template type", "QuestionnaireId": "Questionnaire",
+              "StatusCode": "Status", "ShareWithManagers": "Share with managers",
+              "IncludeInPerfDocumentFlag": "Include in performance document",
+              "GoalAttributeList": "Goal attributes"}
+    current = spec["preflight"].get("current_template") or {}
+    payload = business["request"]["payload"]
+    method = business["request"]["method"]
+    action = "Create feedback template" if method == "POST" else (
+        "Update questionnaire association" if spec["action"] == "associate" else "Update feedback template")
+
+    def display(field, value, proposed=False):
+        if value is None or value == "":
+            return "Blank"
+        if field == "StatusCode":
+            return {"I": "Inactive", "A": "Active"}.get(value, str(value))
+        if field == "TemplateType":
+            return {"ORA_GENERAL": "General Feedback", "ORA_PERF_GOAL": "Performance Goal Feedback"}.get(value, str(value))
+        if field == "QuestionnaireId":
+            candidate = spec.get("candidate", {})
+            if proposed and str(candidate.get("id")) == str(value) and candidate.get("name"):
+                return str(candidate["name"]) + " (" + str(value) + ")"
+            if not proposed and current.get("QuestionnaireName"):
+                return str(current["QuestionnaireName"]) + " (" + str(value) + ")"
+        if isinstance(value, bool):
+            return "Yes" if value else "No"
+        return str(value)
+
+    lines = ["**Load summary: " + action + "**", "",
+             "Environment: " + cell(spec["context"]["base_url"]),
+             "Template: " + cell(payload.get("Name", current.get("Name", "Unnamed template"))),
+             "Business records: 1", "",
+             "| Field | Value / current → proposed |", "|---|---|"]
+    for field, value in payload.items():
+        # Only declared business fields; no loader keys, tokens or raw evidence.
+        if field not in labels:
+            continue
+        shown = display(field, value, proposed=True)
+        if method == "PATCH" and field in current:
+            shown = display(field, current[field]) + " → " + shown
+        lines.append("| " + labels[field] + " | " + cell(shown) + " |")
+    lines.extend(["", "Prepared change; application is verified after the load completes.",
+                  "In Core's following validation table, Passed and Errors: None mean the checks succeeded; submission still awaits your approval."])
+    return "\n".join(lines)
 
 
-def execute(spec, preview, approval, client, attempt_file, now=None):
-    # Verify approval binding offline before any connection, then refresh reads.
-    offline_client = None
-    if spec.get("action") == "associate" and "lookup_evidence" not in spec:
-        # A live preview retains normalized, reviewed selection evidence. Replay
-        # those facts for offline binding, then independently repeat live reads.
-        resolution = preview.get("resolution", {})
-        evidence = resolution.get("evidence", {})
-        candidate = evidence.get("candidate", {})
-        check_provenance(candidate, spec.get("context"), now)
-        require(candidate.get("id") == spec.get("candidate", {}).get("id") and
-                candidate.get("code") == spec.get("candidate", {}).get("code") and
-                candidate.get("active") is True and candidate.get("latest") is True,
-                "PREVIEW_CHANGED", "Approved selection evidence differs from the candidate.")
-        class ApprovedSelectionSnapshot:
-            def request(self, method, path, query):
-                if path.endswith("/commonLookupsLOV"):
-                    return {"items": preview.get("manager_resolution", {}).get("matches", []), "hasMore": False}
-                require(method == "GET" and path.endswith("/questionnairesLOV") and
-                        query.get("q") == resolution.get("selection_query") and query.get("offset") == "0",
-                        "PREVIEW_CHANGED", "Offline selection does not match the approved lookup.")
-                return {"items": [{"QuestionnaireId": candidate["id"], "QuestionnaireCode": candidate["code"],
-                                   "SubscriberCode": candidate["subscriber_code"], "Status": "A", "LatestVersion": "Y"}],
-                        "hasMore": False}
-        offline_client = ApprovedSelectionSnapshot()
-    expected = plan(spec, offline_client, now=now, manager_snapshot=preview.get("manager_resolution"))
-    require(expected.get("status") == "approval_required" and preview == expected,
-            "PREVIEW_CHANGED", "Saved preview must match the current specification and evidence.")
-    check_provenance(approval, spec["context"], now)
-    require(approval.get("approved") is True and approval.get("preview_sha256") == expected["preview_sha256"],
-            "APPROVAL_MISMATCH", "Approval must cover this exact preview.")
-    require(str(Path(attempt_file).resolve()) == str(Path(spec["attempt_file"]).resolve()),
-            "ATTEMPT_PATH_CHANGED", "Attempt-file path differs from the approved specification.")
-    require(not Path(attempt_file).exists(), "ATTEMPT_ALREADY_EXISTS", "Reconcile the previous attempt before fresh approval.")
-    fresh = plan(spec, client, now)
-    require(fresh == expected, "EVIDENCE_CHANGED", "Current target questionnaire selection differs from the preview.")
+def plan(spec, client=None, now=None, manager_snapshot=None, loader_event=None):
+    """Choose transport, then reuse the same business validation for both routes."""
+    from feedback_loader_route import select_route, loader_handoff, validate_captured_source
+    rejected = channel_guidance(spec)
+    if rejected is not None:
+        return rejected
+    if spec.get("action") in ("plan_requirements", "questionnaire_handoff"):
+        return _business_plan(spec, client, now, manager_snapshot)
+    require(spec.get("action") in ("associate", "update_template"), "INVALID_ACTION",
+            "Select requirement planning, questionnaire handoff, association or ordinary update.")
+    selected = select_route(spec, now)
+    if selected.get("route") != "data_loader":
+        return selected
+    business = _business_plan(spec, client, now, manager_snapshot, selected["route"])
+    if business.get("status") != "approval_required":
+        return business
+    if client is not None:
+        refresh_identity(spec, client, business)
+    try:
+        handoff = loader_handoff(spec, business, now)
+    except WorkflowError as exc:
+        if not exc.code.startswith("LOADER_"):
+            raise
+        failed_spec = copy.deepcopy(spec)
+        failed_spec["loader_evidence"].update(state="failed", reason=str(exc),
+                                             failure_class="catalog_mismatch", stage="capability_validation")
+        choice = select_route(failed_spec, now)
+        return {**choice, "loader_evidence": failed_spec["loader_evidence"]}
+    if loader_event is not None:
+        require(client is not None, "LIVE_REFRESH_REQUIRED",
+                "Refresh questionnaire, manager and template evidence before validating captured HDL session data.")
+        handoff = validate_captured_source(handoff, loader_event)
+        handoff["businessSummary"] = _business_summary(spec, business)
+    return handoff
+
+
+def refresh_identity(spec, client, business):
+    """Shared last-moment create/update identity and concurrency check."""
     rows = exact_template(client, spec)
-    request = fresh["request"]
+    request = business["request"]
     if request["method"] == "POST":
         require(not rows, "IDENTITY_CONFLICT", "Template name now exists.")
     else:
@@ -359,62 +434,27 @@ def execute(spec, preview, approval, client, attempt_file, now=None):
                 canonical_path(rows[0], spec["context"]["base_url"], spec["preflight"]["collection_path"]) == request["relative_path"] and
                 rows[0].get("@context", {}).get("headers", {}).get("ETag") == current.get("@context", {}).get("headers", {}).get("ETag"),
                 "IDENTITY_CHANGED", "Template fields or concurrency token changed after preview.")
-    # Exclusive marker is written before dispatch, including for uncertain outcomes.
-    try:
-        with Path(attempt_file).open("x", encoding="utf-8") as stream:
-            json.dump({"preview_sha256": fresh["preview_sha256"], "state": "dispatch_started"}, stream)
-    except FileExistsError as exc:
-        raise WorkflowError("ATTEMPT_ALREADY_EXISTS", "Reconcile the previous attempt; automatic write retry is disabled.") from exc
-    result = {"status": "partial", "milestones": copy.deepcopy(fresh["milestones"]),
-              "preview_sha256": fresh["preview_sha256"]}
-    ordinary_update = spec.get("action") == "update_template"
-    write_milestone = "template_update" if ordinary_update else "association"
-    readback_milestone = "template_update_readback" if ordinary_update else "association_readback"
-    try:
-        client.request(request["method"], request["relative_path"], request["query"],
-                       request["payload"], request["conditional_headers"])
-        result["milestones"][write_milestone] = "accepted"
-        verification_spec = copy.deepcopy(spec)
-        if request["method"] == "PATCH" and "Name" in request["payload"]:
-            verification_spec["preflight"]["current_template"]["Name"] = request["payload"]["Name"]
-        verified = exact_template(client, verification_spec)
-        require(len(verified) == 1 and all(verified[0].get(k) == v for k, v in request["payload"].items()),
-                "READBACK_MISMATCH", "Template readback differs from the approved fields.")
-        if request["method"] == "PATCH":
-            excluded = {"links", "@context"}
-            if not ordinary_update:
-                excluded.update(("QuestionnaireName", "GoalAttributeListCount"))
-            elif "GoalAttributeList" in request["payload"]:
-                excluded.add("GoalAttributeListCount")
-            require(all(verified[0].get(k) == v for k, v in spec["preflight"]["current_template"].items()
-                        if k not in request["payload"] and k not in excluded),
-                    "READBACK_MISMATCH", "Unchanged template fields were not preserved.")
-        if spec["template_type"] == "ORA_PERF_GOAL":
-            attrs = request["payload"].get("GoalAttributeList", spec["preflight"].get("current_template", {}).get("GoalAttributeList"))
-            require(isinstance(attrs, str) and verified[0].get("GoalAttributeList") == attrs and
-                    int(verified[0].get("GoalAttributeListCount", -1)) == len([a for a in attrs.split(",") if a]),
-                    "READBACK_MISMATCH", "Goal attributes/count were not verified.")
-        result["milestones"][readback_milestone] = "verified"
-        result["status"] = ("completed" if ordinary_update or
-                            result["milestones"]["content_verification"] in ("verified", "not_required")
-                            else "association_verified_content_pending")
-    except Exception as exc:
-        result["errors"] = [{"code": getattr(exc, "code", "WRITE_OR_READBACK_UNCERTAIN"),
-                             "message": str(exc) if isinstance(exc, WorkflowError) else "Inspect sanitized core diagnostics; reconcile before any retry."}]
-        authorization_failed = getattr(exc, "code", None) in ("AUTHENTICATION_FAILED", "AUTHORIZATION_DENIED")
-        if authorization_failed:
-            result["failure_class"] = "auth/authz"
-        if result["milestones"][write_milestone] == "not_started":
-            if authorization_failed:
-                result["status"] = "blocked"
-                result["milestones"][write_milestone] = "rejected"
-            else:
-                result["milestones"][write_milestone] = "uncertain_or_failed"
-    return result
+
+
+def exact_template(client, spec):
+    contract = json.loads(CONTRACT.read_text())
+    definition = contract["operations"]["get_template_by_exact_name"]
+    name = spec["preflight"].get("current_template", {}).get("Name") or spec["payload"]["Name"]
+    query = {"q": "Name=" + literal(name), "fields": definition["query"]["fields"], "onlyData": "false", "limit": "2"}
+    data = client.request("GET", definition["path"], query)
+    require(isinstance(data.get("items"), list) and data.get("hasMore") is False,
+            "IDENTITY_AMBIGUOUS", "Exact template read is incomplete.")
+    return data["items"]
+
+
+def execute(spec, preview, approval, client, attempt_file, now=None):
+    """Retired direct executor: never read a target, write a marker or mutate Fusion."""
+    raise WorkflowError("DIRECT_REST_MUTATION_UNSUPPORTED",
+                        "Feedback Template writes require the Core Data Loader live session and approval.")
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Validate Feedback Templates and prepare a Core Data Loader handoff; direct execution is unsupported.")
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--dry-run", action="store_true", help="Offline preview; no external calls (default).")
     parser.add_argument("--live-read", action="store_true", help="Refresh declared GET evidence when preparing a preview.")
@@ -432,17 +472,15 @@ def main():
         if rejected is not None:
             result = rejected
         elif args.execute:
-            require(args.preview and args.approval and args.attempt_file and not args.live_read,
-                    "APPROVAL_MISSING", "Execution requires saved preview, approval and a new attempt file.")
-            result = execute(spec, json.loads(args.preview.read_text()), json.loads(args.approval.read_text()),
-                             CoreClient(spec["context"]["base_url"]), args.attempt_file)
+            result = execute(spec, None, None, None, None)
         else:
             result = plan(spec, CoreClient(spec["context"]["base_url"]) if args.live_read else None)
     except Exception as exc:
         result = {"status": "blocked", "errors": [{"code": getattr(exc, "code", "WORKFLOW_FAILED"),
                   "message": str(exc) if isinstance(exc, WorkflowError) else "Workflow failed; inspect sanitized local/core diagnostics."}]}
     print(json.dumps(result, indent=2))
-    return 0 if result["status"] in ("requirements_ready", "handoff_ready", "approval_required", "completed", "association_verified_content_pending") else 2
+    return 0 if result["status"] in ("requirements_ready", "handoff_ready", "approval_required", "completed", "association_verified_content_pending",
+                                      "loader_preflight_required", "data_loader_handoff") else 2
 
 
 if __name__ == "__main__":

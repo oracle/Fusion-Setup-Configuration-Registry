@@ -118,9 +118,11 @@ It imports OAuth helpers from:
 core/auth/fusion-oauth-authentication/scripts/fusion_auth.py
 ```
 
-If the cached token is missing, expired, or rejected by Fusion with HTTP 401 or
-403, the script invokes `core.auth.fusion-oauth-authentication` to obtain a
-fresh token, saves it to the requested cache, and retries the ESS API call once.
+If the cached token is missing or expired, the script obtains a token through
+`core.auth.fusion-oauth-authentication` before dispatch. If Fusion rejects the
+managed token with HTTP 401 or 403 during a status or recent-request read, the
+script refreshes it once and retries the read. It never replays the submission
+POST after an error.
 
 ## Inputs
 
@@ -163,9 +165,10 @@ Script-level adapter inputs (internal mapping from the validated envelope):
 Script-level outputs:
 
 - Structured JSON with `execution_result`, `diagnostics`, and `audit_summary`.
-- When `--output` is supplied, the submitter writes a redacted structured
-  failure result even when it cannot obtain an ESS request ID. Callers must
-  collect that artifact before classifying an outcome as indeterminate.
+- When `--output` is supplied, the submitter writes and closes the result JSON
+  before returning its exit code. Handled execution errors produce a redacted
+  failure result. A polling error preserves the known request ID and leaves the
+  terminal outcome unknown.
 - `execution_result.requestId` contains the ESS request identifier.
 - `execution_result.status` contains a compact status summary with state,
   process phase, cause, completion time, elapsed time, ECID, and any error or
@@ -174,6 +177,13 @@ Script-level outputs:
   when no wait was requested.
 - Exit code `3`: wait timeout elapsed before a terminal ESS status.
 - Exit code `4`: Fusion reported a terminal unsuccessful ESS status.
+
+Use an execution client that exposes the actual child exit code and captures
+stdout and stderr. Treat launch and progress events as pending collection.
+After child exit, parse the configured result file. If the result file is
+unavailable after local reconciliation, retain redacted stdout and stderr
+as diagnostics and preserve any verified request ID. An absent artifact leaves
+the ESS submission or outcome unverified.
 
 Status classification accepts `SUCCEEDED` or `SUCCESS` (case-insensitive) as
 success even when `cause`, `completedTime`, or `jobDefinitionId` is null or

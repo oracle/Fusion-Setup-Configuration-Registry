@@ -145,10 +145,11 @@ Use this task metadata when invoking those skills:
 
 ## Native FSM Import Contract
 
-The mandatory `core.data-loader` workflow validates the immutable FSM ZIP and
-creates the Task Hook approval envelope. After one explicit approval for the
-exact environment, ZIP path, and SHA-256, it may release only this task-local
-adapter:
+Use one retained interactive process for validation, preview, approval, and
+submission. The task-local adapter uses Core Data Loader's Task Hook and Run
+Book gates, retains the immutable FSM ZIP bytes in memory, accepts ordered
+`rules`, `preview`, and matching `approve` commands, and then releases only
+this native adapter:
 
 ```text
 cx.customer-data-management.trading-community-foundation.manage-additional-identifier-types.native-fsm-import
@@ -172,11 +173,22 @@ POST.
 
 ```bash
 python3 pillars/cx/customer-data-management/trading-community-foundation/manage-additional-identifier-types/scripts/import_manage_additional_identifier_types.py \
+  --interactive-session \
   --zip-file <approved-zip> \
-  --task-validation-envelope <approved-envelope> \
+  --task-context project/<project_id>/artifacts/shared/runbook/current/task-context.json \
+  --sequence <task-sequence> \
   --token-cache auto \
   --output-dir project/<project_id>/artifacts/shared/setup-import/task-level-import/manage-additional-identifier-types/
 ```
+
+Keep that process and stdin open across turns. At `awaiting_task_rules`,
+evaluate every returned rule resource against the retained source and send one
+`{"command":"rules","ruleResults":[...]}` command. After `rulesAccepted`, send
+`{"command":"preview"}` and display the returned Markdown. Following contextual
+user approval, send `{"command":"approve","previewId":"<pending-id>"}` to the
+same process. A changed ZIP, target, task context, lost process, cancellation,
+or mismatched preview ID requires a fresh session and approval. Never persist
+or replay an approval envelope.
 
 
 
@@ -189,9 +201,10 @@ Before releasing the native FSM adapter, verify the target Fusion environment,
 the caller's setup-task import privileges, and that the output directory stays
 under `project/<project_id>/`. Verify that the ZIP contains exactly one
 `ASM_SETUP_CSV_METADATA.xml` member whose `ObjectShortName` is
-`HZ_MANAGE_ADDITIONAL_IDENTIFIER_TYPES`, and that the Task Hook approval
-envelope matches the exact ZIP SHA-256. Stop before any Fusion request when a
-check fails.
+`HZ_MANAGE_ADDITIONAL_IDENTIFIER_TYPES`. Keep the same process and stdin open
+through `rules`, `preview`, approval, and submission. Require the matching
+preview ID, retained ZIP SHA-256, target environment, adapter, and active Run
+Book binding. Stop before any Fusion request when a check fails.
 
 ### Failure Handling
 

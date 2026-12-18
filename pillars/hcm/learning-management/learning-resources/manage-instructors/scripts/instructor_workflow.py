@@ -2,37 +2,36 @@
 """Thin instructor read/handoff adapter over unchanged FSCR CLIs (Python 3.11+).
 
 No private HTTP/auth client and no upload entry point. Shared Data Loader owns
-preflight, approval, upload, initiation, and separately requested status checks.
+preflight, approval, upload, initiation, and status checks.
 """
 from __future__ import annotations
 
+import sys as _learning_sys
+from pathlib import Path as _LearningPath
+_learning_sys.path.insert(0, str(_LearningPath(__file__).resolve().parents[3] / 'learning-management-common/scripts'))
+import learning_security
+
+
 import argparse
-import csv
-import io
 import json
+import re
+from datetime import datetime, timezone
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import time
-import zipfile
 
 from instructor_validation import (BUSINESS_OBJECT, InstructorError, candidate_set,
                                   ensure_no_existing, fail, fingerprint, identifier,
                                   normalize_request, resolve_exact, search_text,
-                                  verify_proposal, verify_readback)
+                                  verify_proposal, verify_readback, resolve_supplier, discover_supplier)
 
-SKILL = Path(__file__).resolve().parents[1]
-ROOT = SKILL.parents[4]
-REST_CLIENT = ROOT / "core/fusion-api/rest-api-client/scripts/fusion_rest_client.py"
-PLANNER = ROOT / "pillars/hcm/learning-management/learning-management-common/scripts/rule_plan.py"
-BASE = "/hcmRestApi/resources/11.13.18.05/"
-PATHS = {"people": BASE + "workersLov", "instructors": BASE + BUSINESS_OBJECT,
-         "people_metadata": BASE + "workersLov/describe", "instructor_metadata": BASE + BUSINESS_OBJECT + "/describe"}
-FIELDS = "PersonId,DisplayName,PersonNumber,DepartmentName,LocationName,JobName,BusinessUnitName,AssignmentStatusType"
-FINDER = ("findByWord;AssignmentType=E C N,PrimaryAssignmentOnly=true,"
-          "AssignmentStatusType=ACTIVE SUSPENDED,DataSecurityPrivilege=PublicPerson,"
-          "FilterAttributes=DisplayName PersonNumber DepartmentName")
+from instructor_endpoints import (SKILL, ROOT, REST_CLIENT, PLANNER, BASE, PATHS,
+    SET_PROFILE, SET_EFFECTIVE_QUERY, PROFILE_ROUTES, EFFECTIVE_ROUTES, FIELDS, FINDER, resource_sets)
+from instructor_configuration import (assess_flexfield_metadata, inspect_prerequisites,
+    inspect_set_filter, validate_configuration)
+from instructor_capture import inspect_archive, inspect_captured
 
 
 def readiness():
@@ -50,8 +49,8 @@ def readiness():
 
 def read_readiness(reader, expected_environment, operation):
     """Discovery eligibility only; never a Task Hook/create validation result."""
-    if operation not in {"lookup", "check-existing"}:
-        fail("unsupported", "Read readiness permits only person lookup and duplicate inspection.")
+    if operation not in {"lookup", "lookup-supplier", "check-existing", "inspect-vilt", "list-vilt-providers"}:
+        fail("unsupported", "Read readiness permits only the declared instructor reference and metadata reads.")
     if not expected_environment or not reader.expected_origin:
         fail("target_mismatch", "Confirm environment and origin before requesting data.")
     props = reader._target()
@@ -70,6 +69,7 @@ class SharedReads:
         self.properties = Path(properties).resolve()
         self.expected_origin = expected_origin.rstrip("/")
         self.run = run
+        self.timings = []
 
     def _target(self):
         # Shared parsing and URL policy; authentication still belongs to its CLI.
@@ -77,15 +77,32 @@ class SharedReads:
         if path not in sys.path:
             sys.path.insert(0, path)
         import rest_client_common as shared
-        props = shared.read_properties(self.properties)
+        props = learning_security.checked_properties(shared.read_properties(self.properties))
         if props.get("restBaseUrl", "").rstrip("/") != self.expected_origin:
             fail("target_mismatch", "Configured Fusion target differs from the selected environment.")
         shared.build_url(props, PATHS["people"], {})
         return props
 
+    def loader_attributes(self):
+        """Read the registered Core schema for this exact environment."""
+        sys.path.insert(0, str(ROOT / 'core/data-loader/scripts'))
+        import data_loader_metadata as metadata
+        self._target()
+        config = learning_security.checked_config(metadata.read_config(self.properties, token_cache='auto', open_browser=False))
+        schema = metadata.load_business_object_schema(BUSINESS_OBJECT, config, allow_aliases=False,
+            sample_attribute_lookup=True, allow_attribute_schema_fallback=True)
+        if schema.discriminator != BUSINESS_OBJECT:
+            fail('catalog_mismatch', 'Instructor loader object mismatch.')
+        return schema.sections_by_discriminator[BUSINESS_OBJECT].attribute_names
+
     def get(self, resource, query, timeout=60):
         if resource not in PATHS:
             fail("unsupported", "Unknown instructor read route.")
+        if resource in PROFILE_ROUTES and query:
+            fail("input_validation", "Set discovery requires the exact profile definition GET without query overrides.")
+        expected_query = SET_EFFECTIVE_QUERY if resource == "set_effective" else resource_sets.effective_query(EFFECTIVE_ROUTES.get(resource, ""))
+        if resource in EFFECTIVE_ROUTES and query != expected_query:
+            fail("input_validation", "Effective Set discovery requires the fixed exact-profile finder.")
         self._target()
         command = [sys.executable, str(REST_CLIENT), PATHS[resource], "--method", "GET",
                    "--properties", str(self.properties), "--header", "REST-Framework-Version=9",
@@ -96,14 +113,26 @@ class SharedReads:
             # Separate response bytes from shared authentication/status messages.
             with tempfile.TemporaryDirectory(prefix="fscr-instructor-read-") as directory:
                 output = Path(directory) / "response.json"
-                result = self.run([*command, "--output", str(output)], cwd=ROOT,
-                                  capture_output=True, text=True, timeout=max(1, timeout))
+                started = time.monotonic()
+                try:
+                    result = self.run([*command, "--output", str(output)], cwd=ROOT,
+                                      capture_output=True, text=True, timeout=max(1, timeout))
+                finally:
+                    self.timings.append({"stage": resource, "elapsedSeconds": round(time.monotonic() - started, 3),
+                                         "measurement": "shared_client_wall_time_including_auth"})
                 content = output.read_text(encoding="utf-8") if result.returncode == 0 and output.is_file() else ""
         except subprocess.TimeoutExpired:
             fail("process_timeout", "Shared GET exceeded its time bound; no complete result.")
         if result.returncode:
             # Shared stderr may contain personal query values or authentication URLs.
             text = result.stderr or ""
+            expected_error = "Error: HTTP 404 calling " + self.expected_origin + PATHS[resource] + ":"
+            if resource in PROFILE_ROUTES and re.search(r"(?m)^" + re.escape(expected_error) + r"(?:\s|$)", text):
+                return {"evidenceType": "profile_option_lookup", "method": "GET",
+                        "profileOptionCode": PROFILE_ROUTES[resource],
+                        "path": PATHS[resource], "httpStatus": 404,
+                        "target": self.expected_origin, "scope": "SITE",
+                        "observedAt": datetime.now(timezone.utc).isoformat()}
             code = "auth_authz" if any(s in text for s in ("401", "403")) else "transport_environment"
             if "CERTIFICATE_VERIFY_FAILED" in text:
                 fail("transport_tls", "Shared GET failed certificate verification; TLS verification remains enabled.")
@@ -117,139 +146,10 @@ class SharedReads:
         return value
 
 
-def assess_flexfield_metadata(body):
-    """Evaluate exposed DFF attributes, independently of Set functionality.
-
-    A describe response is not evidence of child-omission/default semantics.
-    Never turn this result into a Task Hook or create-ready attestation.
-    """
-    result = {"status": "blocked", "requiredCustomFields": [],
-              "optionalCustomFields": [], "unknownFields": [],
-              "createReady": False, "omissionVerified": False}
-    try:
-        attributes = body["Resources"][BUSINESS_OBJECT]["children"]["resourcesDFF"]["attributes"]
-    except (KeyError, TypeError):
-        return {**result, "reason": "dff_metadata_missing"}
-    if not isinstance(attributes, list) or not attributes:
-        return {**result, "reason": "dff_metadata_missing"}
-    names = set()
-    for attribute in attributes:
-        if not isinstance(attribute, dict):
-            return {**result, "reason": "dff_metadata_malformed"}
-        name = attribute.get("name")
-        if not isinstance(name, str) or not name or name in names:
-            return {**result, "reason": "dff_metadata_malformed"}
-        names.add(name)
-        # These are technical identity/type/display fields, not custom inputs.
-        if name in {"ResourceId", "ResourceType", "__FLEX_Context_DisplayValue"}:
-            continue
-        mandatory = attribute.get("mandatory")
-        # Do not coerce strings, missing flags or conflicting declarations.
-        if type(mandatory) is not bool or (
-            "required" in attribute and attribute["required"] is not mandatory
-        ) or ("nullable" in attribute and attribute["nullable"] is not (not mandatory)):
-            result["unknownFields"].append(name)
-        elif mandatory:
-            result["requiredCustomFields"].append(name)
-        else:
-            result["optionalCustomFields"].append(name)
-    if result["unknownFields"]:
-        return {**result, "reason": "dff_requiredness_unknown"}
-    if result["requiredCustomFields"]:
-        return {**result, "reason": "required_dff_input_or_mapping_needed"}
-    return {**result, "status": "exposed_fields_optional",
-            "reason": "dff_context_defaults_and_child_omission_unverified"}
 
 
-def inspect_prerequisites(reader, expected_environment):
-    """Independent metadata-only readiness; never a create-validation verdict.
-
-    User-selected inspection route authorizes this one fixed describe GET. No
-    graph override, person records, arbitrary paths, response-link following,
-    registration changes, or deployment jobs are available here.
-    """
-    if not expected_environment or not reader.expected_origin:
-        fail("target_mismatch", "Metadata inspection requires the selected environment and origin.")
-    props = reader._target()
-    if props.get("environment") != expected_environment:
-        fail("target_mismatch", "Configured environment name differs from the inspection target.")
-    if not REST_CLIENT.is_file():
-        fail("catalog_mismatch", "The declared shared REST client is unavailable.")
-    body = reader.get("instructor_metadata", {})
-    declarations = []
-
-    def visit(value, path=(), in_dff=False):
-        if isinstance(value, dict):
-            is_dff = in_dff or value.get("name") == "resourcesDFF"
-            if is_dff:
-                flags = {k: value[k] for k in ("required", "mandatory", "nullable", "updatable", "insertable")
-                         if type(value.get(k)) is bool or (k == "required" and isinstance(value.get(k), list))}
-                if flags:
-                    declarations.append({"metadataPath": "/".join(path),
-                                         "name": value.get("name"), **flags})
-            for key, child in value.items():
-                visit(child, (*path, key), is_dff or key == "resourcesDFF")
-        elif isinstance(value, list):
-            for index, child in enumerate(value):
-                visit(child, (*path, str(index)), in_dff)
-
-    visit(body)
-    return {"status": "metadata_inspected", "environment": expected_environment,
-            "origin": reader.expected_origin, "method": "GET", "resource": PATHS["instructor_metadata"],
-            "responseFingerprint": fingerprint(body), "topLevelKeys": sorted(body),
-            "dffDeclarations": declarations, "dffRequiredness": "unverified",
-            "flexfieldAssessment": assess_flexfield_metadata(body),
-            "createReady": False,
-            "limitation": "Observed describe flags only. Missing fields, child/context metadata or defaults do not establish optionality or safe omission. This result is not Data Loader validation."}
 
 
-def validate_configuration(reader, expected_environment, scope):
-    """Narrow root-only configuration preflight; no approval or write authority."""
-    if not isinstance(scope, dict) or set(scope) != {"setFiltering", "decisionReference"}:
-        fail("input_validation", "Supply only setFiltering and the recorded user decisionReference.")
-    if scope["setFiltering"] != "deferred" or not isinstance(scope["decisionReference"], str) or not scope["decisionReference"].strip():
-        fail("unsupported", "Set-enabled creation is not implemented; explicit project scope deferral is required.")
-    if not expected_environment or not reader.expected_origin or reader._target().get("environment") != expected_environment:
-        fail("target_mismatch", "Configuration check requires the selected environment and origin.")
-    if not REST_CLIENT.is_file():
-        fail("catalog_mismatch", "Shared REST client is unavailable.")
-    body = reader.get("instructor_metadata", {})
-    assessment = assess_flexfield_metadata(body)
-    if assessment["status"] != "exposed_fields_optional":
-        fail("configuration", assessment["reason"])
-    dff = body["Resources"][BUSINESS_OBJECT]["children"]["resourcesDFF"]
-    properties = dff.get("properties", {})
-    if properties.get("FND_ACFF_ApplicationID") != "10503" or properties.get("FND_ACFF_Type") != "DFF":
-        fail("configuration", "Unexpected resource flexfield contract.")
-    custom = []
-    context = None
-    identity = None
-    for attr in dff["attributes"]:
-        name = attr["name"]
-        if name == "ResourceId":
-            identity = attr
-        elif name == "__FLEX_Context":
-            context = attr
-        elif name not in {"ResourceType", "__FLEX_Context_DisplayValue"}:
-            custom.append(attr)
-    if identity is None or identity.get("hasDefaultValueExpression") is not True or context is None:
-        fail("configuration", "Missing parent identity default or optional context declaration.")
-    if str(len(custom)) != properties.get("FlexMetaShownGlobalNum"):
-        fail("configuration", "Global segment count is incomplete or inconsistent.")
-    for attr in [*custom, context]:
-        if attr.get("hasDefaultValueExpression", False) is not False or any(
-            key in attr for key in ("defaultValue", "default", "defaultValueExpression")
-        ):
-            fail("configuration", "Custom/context default requires an additional supported mapping.")
-        if attr is not context and attr.get("properties", {}).get("FND_ACFF_IsGlobal") != "true":
-            fail("configuration", "Non-global segment requires context-specific validation.")
-    return {"status": "configuration_validated", "environment": expected_environment,
-            "origin": reader.expected_origin, "operation": "root_only_create",
-            "setFiltering": "deferred", "decisionReference": scope["decisionReference"],
-            "dffInputRequired": False, "customFields": [a["name"] for a in custom],
-            "responseFingerprint": fingerprint(body), "scopeFingerprint": fingerprint(scope),
-            "createReady": False, "runtimeOmissionVerified": False,
-            "limitation": "Source and live metadata support omitting optional DFF inputs. Loader validation, task checks, privileges, exact approval and post-load verification remain required."}
 
 
 def collect_pages(get, resource, query, *, key, page_size=100, max_pages=20,
@@ -322,54 +222,43 @@ def instructor_rows(reader, person_id):
                          {"q": "personId=" + identifier(person_id), "onlyData": "true"}, key="instructorId")
 
 
-def inspect_archive(archive, proposal):
-    """Business cross-check AFTER shared conversion/validation, not a DAT template.
 
-    Deliberately only the minimal root/personId route. A newly required Set/DFF
-    mapping needs verified authoring before this function can accept those fields.
-    """
-    body = verify_proposal(proposal)
-    try:
-        with zipfile.ZipFile(archive) as zipped:
-            infos = zipped.infolist()
-            if len(infos) != 1 or infos[0].filename != BUSINESS_OBJECT + ".dat" or infos[0].file_size > 1024 * 1024:
-                fail("input_validation", "Expected one bounded instructor DAT member, no child or path entries.")
-            lines = list(csv.reader(io.StringIO(zipped.read(infos[0]).decode("utf-8-sig")), delimiter="|", quoting=csv.QUOTE_NONE))
-    except (OSError, zipfile.BadZipFile, UnicodeError):
-        fail("artifact_persistence", "Could not read instructor archive.")
-    if not lines or len(lines[0]) != 4 or lines[0][:2] != ["METADATA", BUSINESS_OBJECT] or set(lines[0][2:]) != {"personId", "RestAction"}:
-        fail("unverified_contract", "Archive is not the minimal verified-schema handoff shape; do not discard additional fields.")
-    fields, actual = lines[0][2:], []
-    for row in lines[1:]:
-        if len(row) != 4 or row[:2] != ["MERGE", BUSINESS_OBJECT]:
-            fail("input_validation", "Archive contains a non-create or malformed row.")
-        values = dict(zip(fields, row[2:]))
-        if values.pop("RestAction") != "POST":
-            fail("unsupported", "Only explicit create RestAction POST is allowed.")
-        identifier(values["personId"])
-        actual.append(values)
-    expected = [r["inputs"] for r in body["rows"]]
-    if actual != expected or not actual or len({r["personId"] for r in actual}) != len(actual):
-        fail("stale_proposal", "Archive rows do not exactly match the current proposed people and order.")
-    import hashlib
-    return {"archiveSha256": hashlib.sha256(Path(archive).read_bytes()).hexdigest(),
-            "proposalFingerprint": proposal["fingerprint"], "operation": "create",
-            "environment": body["environment"], "rowCount": len(actual),
-            "businessObject": BUSINESS_OBJECT}
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["readiness", "inspect-prerequisites", "validate-configuration", "validate-request", "lookup", "check-existing", "readback", "check-archive"])
-    parser.add_argument("--input", type=Path, help="Private input JSON; never put real people in project records.")
+    parser.add_argument("command", choices=["readiness", "inspect-prerequisites", "inspect-vilt", "list-vilt-providers", "validate-configuration", "validate-request", "lookup", "lookup-supplier", "check-existing", "readback", "check-archive", "check-captured"])
+    inputs = parser.add_mutually_exclusive_group()
+    inputs.add_argument("--input", type=Path, help="Private input JSON; never put real people in project records.")
+    inputs.add_argument("--input-stdin", action="store_true", help="Current Core event and proposal for check-captured; never persist session captures.")
     parser.add_argument("--archive", type=Path)
     parser.add_argument("--properties", type=Path, default=ROOT / "core/auth/fusionEnv.properties")
     parser.add_argument("--expected-origin")
     parser.add_argument("--expected-environment")
     args = parser.parse_args(argv)
+    started = time.monotonic()
     try:
-        if args.command == "readiness":
+        if args.command == 'check-captured':
+            if not args.input_stdin:
+                fail('input_validation', 'check-captured requires --input-stdin; do not save Core captures to disk.')
+            value = json.load(sys.stdin)
+            result = inspect_captured(value['event'], value['proposal'])
+        elif args.input_stdin:
+            fail('input_validation', '--input-stdin is supported only for check-captured.')
+        elif args.command == "readiness":
             result = readiness()
+        elif args.command == "list-vilt-providers":
+            reader = SharedReads(args.properties, args.expected_origin or '')
+            read_readiness(reader, args.expected_environment, args.command)
+            result = collect_pages(reader.get, 'providers', {
+                'fields': 'providerType,providerTypeMeaning,categoryType,providerStatus,status',
+                'onlyData': 'false'}, key='providerType')
+        elif args.command == "inspect-vilt":
+            reader = SharedReads(args.properties, args.expected_origin or '')
+            read_readiness(reader, args.expected_environment, args.command)
+            result = {'status': 'metadata_inspected', 'createReady': False,
+                      'providers': reader.get('providers_metadata', {}),
+                      'instructors': reader.get('instructor_metadata', {})}
         elif args.command == "inspect-prerequisites":
             if not args.expected_origin or not args.expected_environment:
                 fail("target_mismatch", "Confirm environment and origin before metadata inspection.")
@@ -393,11 +282,19 @@ def main(argv=None):
                 if not args.expected_origin or not args.expected_environment:
                     fail("target_mismatch", "Confirm environment and origin before requesting data.")
                 reader = SharedReads(args.properties, args.expected_origin)
-                if args.command in {"lookup", "check-existing"}:
+                if args.command in {"lookup", "lookup-supplier", "check-existing"}:
                     read_readiness(reader, args.expected_environment, args.command)
                 else:
                     readiness()  # Post-create verification retains its existing graph gate.
-                if args.command == "lookup":
+                if args.command == "lookup-supplier":
+                    row = normalize_request(value)["rows"]
+                    if len(row) != 1 or "trainingSupplier" not in row[0]:
+                        fail("input_validation", "Supply exactly one row with a supplier reference.")
+                    found = collect_pages(reader.get, "suppliers", {"onlyData": "true"}, key="trainingSupplierId")
+                    result = {**discover_supplier(row[0]["trainingSupplier"], found["items"], complete=found["complete"]),
+                              "supplierLookup": {"items": found["items"], "complete": found["complete"],
+                              "environment": {"origin": args.expected_origin, "environment": args.expected_environment}}}
+                elif args.command == "lookup":
                     row = normalize_request(value)["rows"]
                     if len(row) != 1:
                         fail("input_validation", "Resolve one row at a time.")
@@ -409,13 +306,23 @@ def main(argv=None):
                         ensure_no_existing(value["personId"], rows["items"], complete=rows["complete"])
                         result = {"status": "no_accessible_existing_instructor"}
                     else:
-                        result = verify_readback(value["personId"], rows["items"], complete=rows["complete"])
+                        result = verify_readback(value["personId"], rows["items"], complete=rows["complete"],
+                                                 expected_supplier_id=value.get("trainingSupplierId"),
+                                                 expected_set_id=value.get('setId'))
+                result["readTimings"] = reader.timings
+        result["elapsedSeconds"] = round(time.monotonic() - started, 3)
         print(json.dumps(result, indent=2))
-        if result.get("verified") is False or result.get("pagination", {}).get("complete") is False:
+        if result.get("verified") is False or result.get('complete') is False or result.get("pagination", {}).get("complete") is False:
             return 2
         return 0
+    except resource_sets.SetAccessBlocked as error:
+        print(json.dumps(error.recovery))
+        return 2
     except InstructorError as error:
-        print(json.dumps({"status": "blocked", "failure_class": error.code, "message": str(error)}))
+        result = {"status": "blocked", "failure_class": error.code, "message": str(error)}
+        if error.existing_instructors is not None:
+            result.update(existingInstructors=error.existing_instructors, createAllowed=False)
+        print(json.dumps(result))
         return 2
     except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired):
         print(json.dumps({"status": "blocked", "failure_class": "input_or_artifact", "message": "Invalid input, artifact, or incomplete planner response; inspect privately."}))

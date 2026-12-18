@@ -4,12 +4,13 @@
 
 | Sequence | Step | What Must Happen |
 |---|---|---|
+| 0 | Verify profile-option prerequisite | For every create or edit, invoke Manage Administrator Profile Values for ORA_PER_PUBLIC_WORKER_ACCESS_ENABLED; stop unless the effective value is verified as Y or M |
 | 1 | Confirm Configuration Name availability | Require no exact existing Name match for a create, or exactly one exact unchanged Name match for an update. |
 | 2 | Confirm scenario compatibility | Reject criteria that conflict with the selected inclusion scenario |
 | 3 | Confirm enterprise scope | Confirm the design is appropriate for enterprise-wide behavior |
 | 4 | Confirm security alignment | Review public person security profile alignment when Connections is used |
 | 5 | Confirm one-package workflow | Require the current template, one complete parent-and-child preview, and approval before submission |
-| 6 | Apply the requested PWA design | Require an active unassigned role for a role-based package; prohibit roles for an enterprise-level package. A profile lookup may be used to explain the current mode but is not required first |
+| 6 | Apply the requested PWA design | Require an active unassigned role for a role-based package; prohibit roles for an enterprise-level package. First require verified effective Y or M. Require Y for Enterprise or M for Role Based; stop and report the prerequisite for a design/value mismatch. Continue with the matching prerequisite and remaining validations |
 | 7 | Confirm advanced-filter compatibility | Require a Rule Builder expression or filter and prohibit incompatible security options |
 | 8 | Confirm nested FSM structure and linkage | Use the current Fusion task template and documented child view-instance names. Build the parent and child rows in one package, and require each child to reference the exact parent Name before approval |
 
@@ -42,7 +43,7 @@
 | Resolver | When Required | Values Needed | Source File |
 |---|---|---|---|
 | verify_pwa_configuration_name_availability | Before package preparation for a create, update, or delete | Configuration Name availability and existing-configuration evidence | ora_reference_lookups.md |
-| verify_public_worker_access_profile_option | When the user asks to view or confirm the current PWA mode | Effective and site-level values plus verification status | ora_reference_lookups.md |
+| verify_public_worker_access_profile_option | For every create or edit, or when the user asks to view or confirm the current PWA mode | Effective and site-level values plus verification status | ora_reference_lookups.md |
 | resolve_business_unit_by_exact_name | Before a business-unit package row | BusinessUnitId | ora_reference_lookups.md |
 | resolve_department_by_name_and_set | Before a department package row | OrganizationId | ora_reference_lookups.md |
 | resolve_grade_by_exact_name | Before a grade package row | GradeId | ora_reference_lookups.md |
@@ -54,6 +55,26 @@
 | resolve_assignee_by_exact_role_name | Before a role-assignment package row | AssigneeId from RoleId | ora_reference_lookups.md |
 | verify_role_unassigned_for_pwa | After exact active-role resolution and before a role-assignment package row | Role assignment availability | ora_reference_lookups.md |
 | verify_dff_search_index_publication | Before a DFF-based Rule Builder package change | Published attribute and request ID | ora_reference_lookups.md |
+
+## Common Applications Provider References
+
+| Provider | Product and Team | FSCR API Skill | Provider Route | Payload Field | Identifier Status | Identifier | FSM Source References |
+|---|---|---|---|---|---|---|---|
+| Application Profile Option Foundation Skill | Common Applications / ApplCore | core.fusion-api.apps-common.profile-options | manage-profile-options | profileOptionCode | Confirmed exact profile option code | ORA_PER_PUBLIC_WORKER_ACCESS_ENABLED | Manage Profile Options; Manage Administrator Profile Values |
+
+The profile prerequisite continues through the existing Manage Administrator
+Profile Values handoff and verify_public_worker_access_profile_option resolver.
+The resolver owns provider invocation details in ora_reference_lookups.md.
+Retain the existing effective-value rules: Y for Enterprise and M for Role Based.
+Provider execution, CRUD behavior, and setup-task ownership remain with Common
+Applications / ApplCore; this task does not implement provider operations.
+
+## Provider Confirmation Gaps
+
+| Item | Status | Required Confirmation |
+|---|---|---|
+| ORA_PER_PUBLIC_WORKER_ACCESS_ENABLED | Confirmed exact identifier | Pass the code unchanged in profileOptionCode when the provider exposes an API route |
+| manage-profile-options | Requested route; API exposure not declared in the checked provider manifest | ApplCore confirms the named route contract; retain the existing provider-owned skill verification workflow until then |
 
 ## Task Nodes
 

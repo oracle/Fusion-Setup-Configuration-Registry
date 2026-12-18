@@ -1,64 +1,50 @@
-# Dunning errors and execution boundary
-
-Execution-blocked static task guidance. Field, dependency and execution holds remain. Compiler completeness does not qualify candidate preparation or import.
+# Dunning error handling
 
 ## Error Situations
 
 | Situation | What Should Happen |
 |---|---|
-| IEX:::IEX_ATTR_NOT_EXISTS_TARGET_INS | Report the exact surfaced reference diagnostics; the hook may remove input rows and retain recoverable errors. Not every child missing-set/bucket path explicitly rejects. Do not claim all-row rollback or successful preservation. |
-| IEX:::NO_AGING_BUCKET; IEX:::POSITIVE_STAGE_REQUIRED; IEX:::POSITIVE_DAYS_REQUIRED; IEX:::NO_LETTER_NAME; IEX:::DUPE_DUNNING; IEX:::DUNNING_DETAILS_REQUIRED | Use the validation/design owner for the exact input or policy rule; disclose the actual message without inventing additional product constraints. |
-| Report list empty or UI service error | Do not conclude that a target report/template is absent solely from an empty list or caught access/operation/parameter exception. |
-| Accepted, running, partial, warning or unknown import status | Keep initiation, terminal process result and fresh persisted-state reconciliation separate; stop before retry. |
-| Fresh read-back unavailable | Remain unverified; retain permitted process identity and request current-state evidence through the selected read/export route. |
-| Blank clear fails mandatory/key/history/type/operation validation | Reject before candidate generation with the affected field/rule; retain the user's clear intent and do not convert it to omission or a default. |
-| Read-back changes an omitted detail/translation row | Treat as preservation failure; do not report success, retry automatically or infer that restoring/deleting rows is supported. |
-| Remaining operation/evidence gaps | Return evidence_unresolved with the exact entity/field, intended operation, omitted-versus-clear intent, unanswered question, evidence source/owner and next check. Preserve the original request and affected candidate hold; no automatic candidate, direct REST/browser write or submit fallback. |
+| Package, task, source binding, type or identity mismatch | Stop before creating a candidate and return the exact affected contract |
+| Evidence-unresolved field/reference | Disclose the exact field/mapping. Block only the affected request unless the exact eligible governed update choice is accepted. Do not call a missing contract a product prohibition. |
+| Reference failures during native execution | Retain row errors and processing diagnostics, inspect partial outcomes and reconcile all requested/untouched rows. Never infer success from initiation or status substrings. |
+| Timeout, lost response or failed import | Do not retry automatically. Preserve the original accepted identity and reconcile before a new business decision. |
+| Unsafe output or existing artifact | Do not overwrite; use the guarded project-output workflow and retain any reported partial artifacts |
 
 ## Error Classifications
 
 | Result Category | When Used | Next Action |
 |---|---|---|
-| Evidence unresolved | Required source/target contract unqualified | Obtain exact evidence; do not label product unsupported |
-| Application failure | Actual process/row error observed | Establish persisted state before a fresh approved attempt |
-| Unknown outcome | Response/status cannot establish result | Stop; never resubmit automatically |
-
-## Disclosure Rules
-
-| Gate | What Must Be Shown |
-|---|---|
-| Static readiness | Show unresolved task caller/field/reference contracts, incomplete registry nodes and missing runtime/adapter/live qualification separately from passing static checks. MigratorHelper and the exact ApplCore SetIdSetPVO/SetIdSetCodeKey remain trusted dependencies; do not report their definitions as missing task evidence. |
-| Future business design | Complete normalized design and unresolved eligibility; separate business confirmation |
-| Future execution | Active core environment/task, immutable preview and candidate/session-specific approval; only one submission |
-| Future verification | Terminal zero-failure result plus fresh exact-task export and requested/preservation reconciliation; outcome limits remain visible |
-
-## Refusal Rules
-
-| Situation | What Must Not Happen |
-|---|---|
-| This static draft | Do not submit setup, create operational jobs, generate/send correspondence, or infer create/update/end-date/delete support |
-| Missing identity, key/audit or preservation controls | Do not use a readiness override or application-validation uncertainty acceptance to bypass a hard control |
-| Partial or unknown outcome | Do not replay an approval/session or automatically retry |
-| Cleanup | Do not assume physical deletion/restoration is supported; cancelling a strategy task does not stop scheduled letter delivery |
+| input_validation | Malformed package, type, key or field contract | Correct exact inputs and prepare again |
+| evidence_unresolved | Applicable source/value contract is incomplete | Obtain the named evidence or exact eligible informed update decision |
+| approval_blocker | Mutation or retry lacks native approval | Return the immutable preview through the owning workflow |
+| artifact_persistence | Fresh project artifact cannot be retained safely | Stop and preserve diagnostic paths |
+| process_failed_or_timeout | Native attempt is unsuccessful or uncertain | Inspect the original attempt and reconcile; no automatic resubmission |
 
 ## Task Nodes
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| DUN.EXECUTION_BOUNDARY | step | 60 | execution_gate | blocked->DUN.RETURN_ISSUES | DUN.DESIGN | stop | All requests; static draft has no execution-success branch |
-| DUN.RETURN_ISSUES | terminal | 70 | terminal | none | none | stop | Return exact unresolved issues to the invoking workflow |
+| DUN.EXECUTION_BOUNDARY | decision | 60 | execution_gate | prepared->DUN.RETURN_PREVIEW;blocked->DUN.RETURN_ISSUES | DUN.DESIGN | stop | Selected Dunning task and applicable request |
+| DUN.RETURN_PREVIEW | terminal | 70 | terminal | none | DUN.EXECUTION_BOUNDARY | stop | Selected Dunning task and applicable request |
+| DUN.RETURN_ISSUES | terminal | 80 | terminal | none | none | stop | Selected Dunning task and applicable request |
 
 ## Evidence
 
 | Source ID | Location / revision | Supported claim |
 |---|---|---|
-| DUN-SRC-AMIMPL | fusionapps/fin/components/receivables/iex/correspondence/model/src/oracle/apps/financials/collections/correspondence/dunningService/applicationModule/DunningServiceAMImpl.java | Reviewed 626-line class. Import resolves set and aged bucket/line references, removes unresolved nodes with recoverable row errors, updates primary keys by AltKey and calls shared readXML then root commit. Export emits IEX_DUNNING.xml. |
-| DUN-SRC-TEMPLATE-IMPL | fusionapps/fin/components/receivables/iex/correspondence/model/src/oracle/apps/financials/collections/correspondence/model/view/DunningTemplateVOImpl.java (logical view read; 261119.0600.S) | executeQueryForCollection calls BIPUtil.getReportService(null).getReportDefinition(/Financials/Collections/Correspondence/SendDunningBatchProcess.xdo); list of template IDs populates TemplateName and TemplateNameDisplay. Exceptions are logged/caught; no deployment/readiness success inferred. |
-| DUN-DOC-TASK-STATUS | https://docs.oracle.com/en/cloud/saas/financials/26d/faofc/collections-task.html | An open automatic Dunning Letters strategy task can mean Send Dunning Letters is already scheduled; cancelling the task does not stop letter sending. Do not use task cancellation as delivery cleanup. |
+| DUN-SRC-AM | fin/components/receivables/iex/correspondence/model/src/oracle/apps/financials/collections/correspondence/dunningService/applicationModule/DunningServiceAM.xml | Observed complete AM definition wires plan, detail, translation, set and aging VOs and child links; exposes import/export hooks. Service CRUD flags alone do not prove FSM operation support. |
+| DUN-SRC-AMIMPL | fin/components/receivables/iex/correspondence/model/src/oracle/apps/financials/collections/correspondence/dunningService/applicationModule/DunningServiceAMImpl.java | Reviewed 626-line class. Import resolves set and aged bucket/line references, removes unresolved nodes with recoverable row errors, updates primary keys by AltKey and calls shared readXML then root commit. Export emits IEX_DUNNING.xml. |
+| DUN-SRC-DUNNINGPLANVO | fin/components/receivables/iex/correspondence/model/src/oracle/apps/financials/collections/correspondence/dunningService/view/DunningPlanVO.xml | Plan transport maps to DunningPlanEO and joined set/aging reference entities; AltKey delegates to DunningPlanEONameKey. |
+| DUN-SRC-DUNCONFDETAILVO | fin/components/receivables/iex/correspondence/model/src/oracle/apps/financials/collections/correspondence/dunningService/view/DunConfDetailVO.xml | Detail transport maps to DunConfDetailEO and joined aging line/bucket/set entities; AltKey delegates to detail EO. |
+| DUN-SRC-DUNNINGPLANTRANSLATIONVO | fin/components/receivables/iex/correspondence/model/src/oracle/apps/financials/collections/correspondence/dunningService/view/DunningPlanTranslationVO.xml | Translation transport maps to DunningPlanTranslationEO; carries Name/Description/Language/SourceLang and audit fields. |
+| DUN-SRC-DUNNINGPLANEO | fin/components/receivables/iex/correspondence/model/src/oracle/apps/financials/collections/correspondence/model/entity/DunningPlanEO.xml | Entity metadata declares Name-only uniqueness, aged-bucket validation and enabled-plan detail validation callback. Annotation precision is not an import contract or a proven byte/character limit. |
+| DUN-SRC-DUNCONFDETAILEO | fin/components/receivables/iex/correspondence/model/src/oracle/apps/financials/collections/correspondence/model/entity/DunConfDetailEO.xml | Entity metadata defines StageNumber/DunningPlanId/AgingBucketLineId AltKey; positive stage; aged line required; staged WaitDays required and nonnegative; TemplateName required; callback Y requires positive CallbackDays. |
+| DUN-SRC-DUNNINGPLANTRANSLATIONEO | fin/components/receivables/iex/correspondence/model/src/oracle/apps/financials/collections/correspondence/model/entity/DunningPlanTranslationEO.xml | Translation entity identifies DunningPlanId+Language and history-owned audit metadata; no inferred omission or clearing semantics. |
+| DUN-SRC-UI-PLAN | fin/components/receivables/iex/correspondence/model/src/oracle/apps/financials/collections/correspondence/uiModel/view/DunningPlanVO.xml | Create UI plan VO: AgedStagedFlag -> IEX_AGED_STAGED, EnabledFlag -> IEX_YES_NO, set and aging LOV bindings; does not establish FSM omission/default semantics. |
+| DUN-SRC-UI-DETAIL | fin/components/receivables/iex/correspondence/model/src/oracle/apps/financials/collections/correspondence/uiModel/view/DunConfDetailVO.xml | Create UI detail VO: TemplateName -> DunningTemplateVO, callback -> IEX_YES_NO, aging-line display -> ReportHeading1; UI XdoTemplateId not-null differs from EO optional annotation. |
+| DUN-SRC-UI-BEAN | fin/components/receivables/iex/correspondence/ui/src/oracle/apps/financials/collections/correspondence/ui/bean/SearchPanelBean.java | detailCreateActionListener creates/inserts UI row; UI processDelete refuses SEED_DATA_FROM_APPLICATION-created plans. This does not establish FSM delete support or a general seeded-update restriction. |
+| DUN-SRC-DETAIL-IMPL | fin/components/receivables/iex/correspondence/model/src/oracle/apps/financials/collections/correspondence/model/entity/DunConfDetailEOImpl.java | Task entity lifecycle/setter implementation; only reviewed source behavior, not live qualification |
 
-Source code evidence is scoped to FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64, label 261119.0600.S where stated. Deployed-source and target-release parity remain unverified. A source link is a navigation pointer, not proof of a fresh search.
+## Program audit metadata
 
-<!-- E2E-DISCOVERY:DUN-QUAL-PARTIAL-002 -->
-## Observed partial failure and audit history
-
-A native failed import has been observed to persist requested Description changes and native last-update history changes. Treat failure as a failed attempt, not proof of rollback. Obtain fresh whole-task readback and reconcile requested and untouched rows before designing a separately approved recovery. Copying fresh audit inputs does not guarantee unchanged server-managed last-update outputs. Never backdate audit fields or carry an acceptance of exact historical changes into a future drift waiver.
+ProgramUpdateDate is not a business-editable field. Reject an explicit Create or Update value and any attempt to authorize it through evidence-unresolved acceptance. Preserve existing transport values and leave new-row cells blank for the native service. Source: DUN-SRC-FOLLOWUP-IEX_DUNNING_PLANS_B, PROGRAM_UPDATE_DATE definition, and DUN-SRC-PLAN-IMPL. Other field-specific governed validation remains unchanged.

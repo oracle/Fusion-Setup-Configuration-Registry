@@ -90,6 +90,10 @@ required_privileges: []
 
 # Generate Data Dictionary Time Attributes Setup Task Guidance
 
+## Mandatory Restriction Gate
+
+Before task processing, read [Mandatory Restrictions](ora-resource/ora_design_enforcement.md) and its Restriction Sources. Apply that pre-execution gate to every requested update, field clear and deletion, including direct invocation, prepared-artifact handoff and resumed work. Recheck before preparation and execution when intent, target or evidence changes. Keep the existing graph, release-first order, declared evidence reads and provider approval ownership; passing this gate grants no additional operation or route. Follow its blocked-request disclosure without silently omitting any requested change.
+
 ## Purpose
 
 Provides task-specific setup planning, routing, export, import, and validation guidance for `Generate Data Dictionary Time Attributes` under `WFM Processes`.
@@ -166,21 +170,29 @@ OAuth flow, or polling implementation.
 
 | Scheduler parameter | Task input | Rule |
 |---|---|---|
-| `submit.argument1` | Include Payroll Time Type | Required. Accept only `Y` or `N`; default an omitted value to `Y`. |
-| `submit.argument4` | Legislative Data Group | The LDG scope decision is required: explicitly choose all LDGs or one specific LDG. For all LDGs, omit this argument. For a specific LDG, resolve the selected LOV value through the current target environment's `GET {HCM_BASE}/legislativeDataGroupsLOV` response and send the resolved ID. Do not hard-code an ID. |
+| `submit.argument1` | Include Payroll Time Type | Required. Use `paramType: STRING`. Accept only `Y` or `N`; default an omitted value to `Y`. |
+| `submit.argument4` | Legislative Data Group | Default to All LDGs when no scope or LDG value is supplied; do not ask for a scope choice. A supplied LDG name or ID implies specific scope unless it conflicts with explicit all scope. Always include this argument with `paramType: STRING`. For all LDGs, send JSON `value: null` (not the string `"null"` or an empty string). For a specific LDG, resolve the selected LOV value through the current target environment's `GET {HCM_BASE}/legislativeDataGroupsLOV` response and send the resolved ID as a string value. Do not hard-code an ID. |
 
 Do not send `submit.argument2` or `submit.argument3`: no supported task input
-maps to them. Do not manufacture blank parameters or any additional arguments.
+maps to them. Do not manufacture blank parameters or any additional arguments. The explicit null value for `submit.argument4` in All LDGs scope is required.
 
 ### Approval, submission, and monitoring
 
-1. Validate Include Payroll Time Type, then require an explicit Legislative
-   Data Group scope decision before building a payload: all LDGs, or one
-   specific LDG. Omit `submit.argument4` only after the user chooses all LDGs;
-   otherwise resolve the selected Legislative Data Group ID.
-2. Preview the target environment, job definition, application, product,
-   immediate schedule behavior, and a redacted resolved payload. If a
-   specific LDG was selected, show its resolved display value and ID.
+1. Validate Include Payroll Time Type and apply the LDG scope rules. With no
+   scope or LDG value, default to All LDGs without asking and include
+   `submit.argument4` with `paramType: STRING` and JSON `value: null`. A supplied LDG name or ID implies specific scope and
+   must resolve uniquely in the target environment. Ask only for missing
+   specific values, invalid or ambiguous selections, or conflicting inputs.
+   Never fall back to All LDGs after a specific selection fails.
+2. Show a business-only approval preview: target environment, Job: Generate
+   Data Dictionary Time Attributes, Include Payroll Time Type as Yes or No,
+   Legislative Data Group by display name, and Schedule: Immediately, once.
+   Label applied defaults; for defaulted scope, show Legislative Data Group:
+   All LDGs (default). Keep the JSON request, payload fields, Scheduler
+   arguments, job-definition URI, application/product codes, internal IDs,
+   and approval hashes internal; do not display or link technical request
+   artifacts in the end-user preview. Validate and retain the exact resolved
+   payload internally so approval still binds to the request being submitted.
 3. Require explicit approval immediately before the first live submission.
    Revalidate the payload if an editable value or target environment changes.
 4. Invoke `core.fusion-api.ess-job-submitter` once with the approved payload.
@@ -195,26 +207,29 @@ maps to them. Do not manufacture blank parameters or any additional arguments.
 
 ### ESS acceptance criteria
 
-Task-local pure-payload tests are in
-`tests/test_time_attribute_ess_payload.py`. Run them with:
-
-```text
-python -m unittest pillars/hcm/workforce-time-management/wfm-processes/generate-data-dictionary-time-attributes/tests/test_time_attribute_ess_payload.py
-```
-
-The tests cover task-owned payload construction. Verify the following during
+Verify the following during
 implementation review; do not add product-specific submitter or polling code:
 
 - An omitted Include Payroll Time Type defaults to `Y`; supplied values other
   than `Y` and `N` block payload preview.
-- Payload construction blocks until the user explicitly chooses all LDGs or a
-  specific LDG. The all-LDG choice omits `submit.argument4`; a specific choice
-  requires a resolved ID.
+- The invoking workflow defaults omitted scope and LDG to All LDGs without a
+  scope question and includes `submit.argument4` with `paramType: STRING`
+  and JSON `value: null`. A supplied LDG implies specific
+  scope and requires a resolved ID. Invalid scopes, empty IDs, and conflicting
+  inputs block preview.
 - A selected Legislative Data Group resolves through
   `GET {HCM_BASE}/legislativeDataGroupsLOV`; zero or multiple matches block
-  submission, and the resolved ID is used instead of a hard-coded value.
-- The preview presents the exact target environment and redacted resolved
-  request immediately before explicit approval.
+  submission, and the resolved ID is sent as a string with `paramType: STRING`
+  instead of a hard-coded value.
+- Both `submit.argument1` and `submit.argument4` are present exactly once with
+  `paramType: STRING`; a different type or an omitted LDG argument blocks preview.
+- The preview presents the exact target environment, business job name,
+  Include Payroll Time Type as Yes or No, Legislative Data Group display name
+  or All LDGs, applied defaults, and immediate schedule before explicit
+  approval. It exposes no raw JSON, technical request fields, job-definition
+  URI, application/product codes, internal IDs, hashes, or request-artifact
+  links. The complete resolved payload remains validated and approval-bound
+  internally.
 - The shared ESS submitter returns and preserves one request ID for a
   successful submission.
 - Terminal polling and subsequent status checks use that same request ID.

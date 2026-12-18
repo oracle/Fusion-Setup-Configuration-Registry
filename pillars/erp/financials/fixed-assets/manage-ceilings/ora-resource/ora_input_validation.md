@@ -24,7 +24,7 @@ already supplied in the request or attachments before asking for them again.
 |---|---|---|
 | Ceiling name | Every create, update or existence check | Require one nonblank name; resolve it with the selected reference data set. |
 | Reference data set | Every identity check | Accept the business selection; apply Defaulting Rules before asking about an omitted create selection. Resolve its code internally. Preserve the existing selection on update; do not ask for SetId or a duplicate child reference. |
-| Description | New ceiling header | Require supplied nonblank text; preserve verified current description when omitted on update. |
+| Description | New ceiling header | Require nonblank supplied text or the Defaulting Rules create proposal; preserve verified current description when omitted on update. |
 | Ceiling type | New ceiling header | Accept Cost or Expense; apply an omitted-field proposal only through Defaulting Rules. |
 | Currency | New ceiling header | Require the intended monetary currency; resolve eligibility internally. Preserve the existing currency for updates. |
 | Amount schedule | New ceiling, new amount row or requested amount change | Require one or more rows with from date placed in service and amount; Expense also requires year of life. Do not request unchanged rows again when verified current state can preserve them. |
@@ -63,7 +63,7 @@ metadata XML values or generic Attribute column positions as business inputs.
 
 | Check | What Happens | Applies When | Resolver |
 |---|---|---|---|
-| Name and description | Both are required on create. Name precision is 30 and description precision is 80. Preserve supplied text; do not truncate. | Create or changed description | |
+| Name and description | Both are required on create; an omitted description uses Defaulting Rules before required-input questions. Name precision is 30 and description precision is 80, including proposed text. Preserve supplied text; do not truncate. | Create or changed description | |
 | Reference data set | Resolve the supplied business set to its exact code. Set is part of the ceiling identity; do not use a numeric identifier or a display name as its code. | Identity | resolve_ceiling_set |
 | Ceiling type | Accept Cost or Expense business intent and verify its package value. Do not expose ITC from table or extract metadata alone. | Create | resolve_ceiling_type |
 | Currency | Require an eligible monetary currency; code precision is 15. | Create | resolve_ceiling_currency |
@@ -79,7 +79,8 @@ metadata XML values or generic Attribute column positions as business inputs.
 
 Show the Definition Proposal Preview from Defaulting Rules. Apply permitted
 create proposals before required-input questions. Ask for remaining missing
-name, description, currency or amount details in one focused question. Do not
+name, currency or amount details in one focused question. Do not ask for an
+omitted create description when the valid name-based proposal applies. Do not
 ask for an omitted create set when its documented default applies; on update resolve
 the existing selected identity without changing its set.
 The user supplies the ceiling once; child parent-reference columns are filled
@@ -99,4 +100,4 @@ bulk requests. A reply supplies input; it does not approve an import.
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| CEIL.VALIDATE_INPUT | decision | 10 | validate_input | valid->CEIL.RESOLVE_REFERENCES;missing->CEIL.HANDLE_INPUT;invalid->CEIL.HANDLE_INPUT | none | stop | Apply Operation Scope, Required Client Inputs and Field Validation to the selected task only. Return the Design Enforcement blocker for amount/end-date updates before reference retrieval; do not infer usage eligibility. |
+| CEIL.VALIDATE_INPUT | decision | 10 | validate_input | valid->CEIL.RESOLVE_REFERENCES;missing->CEIL.HANDLE_INPUT;invalid->CEIL.HANDLE_INPUT | none | stop | Apply Operation Scope, Required Client Inputs and Field Validation to the selected task only. Apply eligible local create proposals from Defaulting Rules before missing-input questions, including description from a valid ceiling name. Return the Design Enforcement blocker for amount/end-date updates before reference retrieval; do not infer usage eligibility. |

@@ -1,5 +1,7 @@
 # Goal Plan Design Enforcement
 
+For default create/update, use the owning skill's `../../goal-management-common/mutation-routing.md` contract. Native DAT filenames, components and enrichment rules in this resource apply only to native HDL. FSCR uses its exact registered schema with the same business checks. Resolve capability evidence through the declared Core Data Loader metadata and owner REST read routes before selecting a provider.
+
 ## Enforcement Order
 
 | Sequence | Step | What Must Happen |
@@ -46,7 +48,7 @@ date-bound post-goal-setting-period add/edit/cancel/delete restrictions.
 | GP.ELPRO.REQUIRED | Multiple Eligibility Profiles | Blocker | eligibility_profile_lookup | Required flags are missing or worker fails any required profile | Mark required profiles explicitly and apply AND semantics | Yes |
 | GP.DOC.TYPE.RANGE | Performance integration is used | Blocker | performance_document_type_lookup | Type is inactive or does not cover plan dates | Select a compatible active type | Yes |
 | GP.WORKER.EXISTING | Explicit included-worker maintenance | Blocker | worker_assignment_lookup | Unique active assignment is absent | Route worker creation to GHR/HDL or disambiguate | Yes |
-| GP.INCLUDED.WORKER.CONTRACT | Include worker | Blocker | worker_assignment_lookup | PersonId, active AssignmentId, normalized local CascadingLevel, or advertised public child is absent; supplied CascadingLevel is invalid; a non-Self scope lacks advertised hierarchy evidence; or ManagerAssignmentId is mapped | Default absent CascadingLevel to `"0"`; validate supplied values through `ora_defaulting_rules.md`; resolve hierarchy only from an advertised worker read; remove ManagerAssignmentId and do not substitute ESS | Yes |
+| GP.INCLUDED.WORKER.CONTRACT | Include worker | Blocker | worker_assignment_lookup | PersonId, active AssignmentId, normalized local CascadingLevel, or advertised public child is absent; supplied CascadingLevel is invalid; ManagerAssignmentId is mapped | Default absent CascadingLevel to `"0"`; validate supplied values through `ora_defaulting_rules.md`; save one configured selector; leave population expansion to ESS; remove ManagerAssignmentId and do not substitute ESS | Yes |
 | GP.TEMPLATE.GOAL.CONTEXT | Existing-plan template goal create/update | Blocker | goal_plan_goal_lookup | Exact plan MassRequestId, authenticated caller, active primary admin assignment, or resolver-selected create contract is missing | Re-read exact plan and current admin context, then rebuild the selected child-create or batch payload. Resolve a same-host batch root only when batch is selected. | Yes |
 | GP.ESS.CONTRACT | Assignment | Blocker | assign_goal_plans_job_lookup | Job definition or parameters are current_metadata_required | Obtain current authoritative evidence | Yes |
 | GP.ESS.IMPACT | Assignment | Blocker |  | Configured selector evidence or execution approval is missing, stale or bound to another target | Run validate_assignment_impact for selector evidence and environment/plan/date binding. ESS computes eligibility; no advance count is required. If an explicit hard cap is required, resolve a supported bounded route | Yes |
@@ -76,7 +78,7 @@ date-bound post-goal-setting-period add/edit/cancel/delete restrictions.
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| GOAL_PLANS.DESIGN | decision | 60 | design_enforcement | rest->GOAL_PLANS.REST_DESCRIBE;assignment->GOAL_PLANS.ASSIGNMENT_PREVIEW;blocked->GOAL_PLANS.BLOCKED | GOAL_PLANS.DEFAULTS | stop | Dependencies and defaults are ready |
+| GOAL_PLANS.DESIGN | decision | 60 | design_enforcement | rest->GOAL_PLANS.REST_DESCRIBE;assignment->GOAL_PLANS.ASSIGNMENT_PREVIEW;hdl->GOAL_PLANS.HDL_VALIDATE;blocked->GOAL_PLANS.BLOCKED | GOAL_PLANS.DEFAULTS | stop | Dependencies and defaults are ready |
 
 
 ---
@@ -117,3 +119,11 @@ date-bound post-goal-setting-period add/edit/cancel/delete restrictions.
 | ESS contract is unverified | Return assignment plan with a blocking current_metadata_required; do not submit |
 | Primary plan is requested | Apply Primary-only field/dependency rules and skip population/ESS routes |
 | Delete or Review Period change is requested | Read current assignee/approval state, explain the blocker, and use a separately approved guided route unless exact REST metadata exists |
+
+## HDL design outcome
+
+For policy-selected HDL create/update/delete, apply every applicable business
+policy above, including identity, duplicates, usage, dependencies, current
+metadata and lifecycle restrictions. Return `hdl` only after these checks pass.
+Keep the existing REST and assignment outcomes unchanged. HDL validation is
+additional transport validation; it does not replace shared policy checks.

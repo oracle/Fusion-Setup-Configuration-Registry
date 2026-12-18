@@ -6,6 +6,8 @@ Sources: Performance Roles REST contract and Performance Roles Frontend Validati
 
 | Situation | What Should Happen |
 |---|---|
+| A named reference or update/delete target is missing or ambiguous | Stop reference resolution and report the result. Do not switch to create, choose a similar role, provision permissions, or change manager assignments. |
+| Role creation succeeds but a downstream association is unresolved | Return the verified role result and pending consumer work separately. Preserve the created role; do not claim association success or automatically replay/delete the role. |
 | An FSM CSV member uses blanket quoting | Stop before approval or import; remove quotes from headers and values that do not require CSV escaping, preserve quotes only for values containing a comma, double quote, carriage return, or line feed, then rebuild and revalidate the ZIP. |
 | Required role data is missing, invalid, or violates the date range rule | Stop and correct the request before preview or mutation. |
 | Manager or participant field restrictions are violated | Stop and correct the type-specific fields. |

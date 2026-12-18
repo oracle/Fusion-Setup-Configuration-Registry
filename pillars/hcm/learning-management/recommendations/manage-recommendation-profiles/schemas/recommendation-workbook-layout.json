@@ -1,0 +1,109 @@
+{
+  "version": "1.2",
+  "headerRow": 5,
+  "firstDataRow": 6,
+  "sheets": {
+    "Profiles": {
+      "Profile key": "profileKey",
+      "Include": "include",
+      "Name": "name",
+      "Type": "type",
+      "Category": "category",
+      "Recommend as": "recommendAs",
+      "Processing rule": "processingRule",
+      "Start date": "startDate",
+      "Stop date": "stopDate",
+      "Summary": "summary",
+      "Comments": "comments",
+      "Priority": "priority",
+      "Recipient notes (not available for upload)": "notes"
+    },
+    "Selections": {
+      "Profile key": "profileKey",
+      "Selection purpose": "kind",
+      "Resource type": "resourceType",
+      "Reference": "reference",
+      "Choice": "choice"
+    },
+    "Audiences": {
+      "Profile key": "profileKey",
+      "Method": "method",
+      "Reference": "reference",
+      "Person-list handling": "representation",
+      "Saved-list verification": "audienceAssurance"
+    },
+    "Matching rules": {
+      "Profile key": "profileKey",
+      "Uncurated role skills": "uncuratedRoleSkills",
+      "Uncurated resource skills": "uncuratedResourceSkills",
+      "Curated outcomes": "curatedOutcomes",
+      "Required role skills": "requiredRoleSkills",
+      "Search resource catalog": "searchResourceCatalog",
+      "Skill synonyms": "skillSynonyms"
+    },
+    "Withdrawals": {
+      "Request key": "requestKey",
+      "Include": "include",
+      "Recommendation reference": "reference",
+      "Reason": "reason",
+      "Comments": "comments"
+    }
+  },
+  "guideSheets": [
+    "Start here",
+    "Field guide",
+    "Choices"
+  ],
+  "explanatoryHeaders": [
+    "Explanation",
+    "Instructions"
+  ],
+  "requiredHeaders": {
+    "Profiles": [
+      "Profile key",
+      "Include"
+    ],
+    "Selections": [
+      "Profile key"
+    ],
+    "Audiences": [
+      "Profile key"
+    ],
+    "Matching rules": [
+      "Profile key"
+    ],
+    "Withdrawals": [
+      "Request key",
+      "Include"
+    ]
+  },
+  "headerAliases": {
+    "Selections": {
+      "Kind": "Selection purpose"
+    },
+    "Audiences": {
+      "Representation": "Person-list handling",
+      "Audience assurance": "Saved-list verification"
+    },
+    "Profiles": {
+      "Notes to recipients": "Recipient notes (not available for upload)"
+    }
+  },
+  "valueAliases": {
+    "Selections": {
+      "kind": {
+        "Automatic resource scope": "Resource type"
+      }
+    },
+    "Audiences": {
+      "representation": {
+        "Keep as file": "native_file",
+        "Expand to individual people": "expanded_people"
+      },
+      "audienceAssurance": {
+        "Use saved-list checks": "native",
+        "Verify list members": "strict"
+      }
+    }
+  }
+}

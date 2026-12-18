@@ -1,0 +1,17 @@
+Synthetic authoring fixture. Complete replacement configuration for FinApInvoiceApproval.
+
+Requester step: In Invoice Request Approval Rules, the Requester block routes to
+Invoice Header.Requester Name with no additional conditions. Leave the native
+single-block participant expression empty.
+
+Main step: In Invoice Approval Rules, run Purchasing and Compliance in parallel.
+Purchasing has two rules. First, for invoices with line country of supply in
+Regions (India and Japan) and a sum of Item line amounts >=10000, route through
+the supervisory hierarchy. Levels come from the AmountLevels dataset, start at
+Manager of Invoice Submitter, and stop at SYNTHETIC_TOP. AmountLevels maps invoice
+amount Between 0 to 10000 to 1 level and 10001 to 50000 to 2 levels. Preserve these
+bands as written. Second, auto approve when the lowercase line description equals
+synthetic. Compliance sends FYI to Invoice Header.Requester Name with no additional
+conditions. All four rules are enabled with medium priority.
+
+This fixture exercises native authoring representation, not runtime policy simulation.

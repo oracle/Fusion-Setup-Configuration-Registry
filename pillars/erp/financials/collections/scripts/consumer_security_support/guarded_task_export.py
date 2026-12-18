@@ -144,7 +144,10 @@ class _ConsumerDestination:
                 os.close(original_cwd)
         self.verify_visible()
         result = Path(result)
-        if result.is_absolute() or len(result.parts) != 1:
+        if result.is_absolute():
+            if result.parent != self.path:
+                raise ExportGuardError("The shared writer returned an unexpected artifact path.")
+        elif len(result.parts) != 1:
             raise ExportGuardError("The shared writer returned an unexpected artifact path.")
         name = _component(result.name, "Artifact name")
         if os.listdir(self.run_fd) != [name]:

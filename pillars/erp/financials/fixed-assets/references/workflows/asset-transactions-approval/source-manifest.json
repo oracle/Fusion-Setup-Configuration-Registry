@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "workflowName": "FinFaAssetTransactionsApproval",
+  "files": [
+    {
+      "path": "enablement.md",
+      "sha256": "c90e3eaa185c38ba6f72f8bb525f3c134e04af61deb71004b9d371c10fa32c13",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-addition-creator.md",
+      "sha256": "7337000870a88c8ca65ad26aca2c7dd90e965317f6694476e349967cdb8b139d",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-addition-preparer.md",
+      "sha256": "e230ef6341fb335c155060d5944f4cdea0ed7a8a44d25bcae3931def2a7c63ed",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-addition-submitter.md",
+      "sha256": "8f856751cc3179c9882ef14d42b7892a83181c5f398d14b06f78eca6816b9e80",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-adjustment-creator.md",
+      "sha256": "baf6046ac34612fa5780bbbb864af5002df6b820f96b9d52d9be4547c7cfdc49",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-adjustment-preparer.md",
+      "sha256": "49c78cdf7bc0d6ab31072f79f53c4c4ac7b41be0c5f6397b9738e849f5161f92",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-adjustment-submitter.md",
+      "sha256": "88c09f0d55554abb4d6004fa173cb5f29bbff43bd59425e71c53443c2a12411f",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-cost-center.md",
+      "sha256": "ad98369e48660976af137a3a9212a9b748e10ce64b9d28d46874e93b3fceb1c1",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-destination-cost-center.md",
+      "sha256": "5f62c829e3b1feafd3db788e811247eefd8e1c973e795ffdf6ba6917555d4773",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-destination-employee.md",
+      "sha256": "bd1726d74da8c500fe1044ba4f8d0bb7eafa78ca452f32dcfae2bbea71bad5b8",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-employee.md",
+      "sha256": "3a46254d8ae7fc469d4a2ff44b85fe5fee1d511d9d2cbc85b1588718fe2a8657",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-enterprise-context.md",
+      "sha256": "2db737007d343903cce07bef4ac3ef3a84bfd30a97c7a1d1e9f4bbe2683ed0bf",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-mass-transaction-creator.md",
+      "sha256": "c1825c9abe5b9beccb6480a1e50702734ede6d1563b948e18064921b2780c4ea",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-mass-transaction-preparer.md",
+      "sha256": "f726f02d0f3b32cd76c98f93b38e8807f86fe5a69c8e163d80df2449f0eaa50e",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-mass-transaction-submitter.md",
+      "sha256": "7f6250c48ddd663bf78dfd0db8dea1465e0800fd94a59ef28528a4a1ca3954fd",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-retirement-creator.md",
+      "sha256": "4aa3e031ebe8ef4bef5cdb30246c02759e0a891d2acf92d4dd8543498909d54a",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-retirement-preparer.md",
+      "sha256": "b50fdecc4789b41283f50aec50143aca13b889c5949ccc343d3b47c349040a92",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-retirement-submitter.md",
+      "sha256": "ab02e841eff49f5d6812dc3521f5400840b05373f74409b5074aa47f1d7dcbce",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-transfer-creator.md",
+      "sha256": "e1d3b152cc17fcf95bf729f944fb848785a8c10ba8cd354d4006f7938016439f",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-transfer-preparer.md",
+      "sha256": "387fe6f6390f760e09afb0d09645175be0dcc7f51c80cfaa792b1111894c208d",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-transfer-submitter.md",
+      "sha256": "1e645177215581537230c8247d298c03694605ed86814d50a9cb984831c36ab7",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "flexfields/dff.md",
+      "sha256": "dc0fde217705ee1a09c36da873e170877446dfc00dc643f2d35ed8a6d347fb73",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "flexfields/kff.md",
+      "sha256": "cab7952dc7b9870986734e12aefae9da8a4d08a33552f88972843d2dbb4b5333",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/associations.md",
+      "sha256": "9d3b1b8232aa76f830382fc7a75f1ad34f067d3f50675c391180ebc1cc960c7d",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/attributes/src-addition-transaction-details.md",
+      "sha256": "8ea61fdb08664f1752f1220e5faac9e577d0daed1d0f1d90aa7a018be0b5ed8d",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/attributes/src-adjustment-details.md",
+      "sha256": "73a02958259ac877fc760418df1b047d17ca6f250cfb6f009ede4fed140df45b",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/attributes/src-asset-assignments.md",
+      "sha256": "8303b981d823b40abf6811fdbe91960ce057626f08f86a52da492f3c830ce685",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/attributes/src-asset-details.md",
+      "sha256": "f4f019ba59fcbfd6e4f2874fa6fb75e464adc7aff5f62b2f894ca838593c9b24",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/attributes/src-asset-source-details.md",
+      "sha256": "8f0825953d137171bf59d8bbac57445b4505f650a8686da53484ba4fb1246205",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/attributes/src-destination-asset-assignments.md",
+      "sha256": "64d229e67ebbabb9472cdf41a10084af14f0396b5d3514248346dde38e54e14a",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/attributes/src-mass-addition-amounts.md",
+      "sha256": "2d76699e0068738139edc57033d9e945acb41d7675b6705d45e73f018a765c21",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/attributes/src-mass-adjustment-details.md",
+      "sha256": "2458e4c284dcc2ca8c62d16e6fc026ffe8ebd4fa760ecbb7ed4dd83b388cd2b9",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/attributes/src-mass-asset-selection-criteria.md",
+      "sha256": "9e1ecd91b886005098e2face064989bf8e373b094f944c44532f48274cbeedbf",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/attributes/src-mass-retirement-amounts.md",
+      "sha256": "a49f08123f90be8e721497e838c9579a906ab8ee1e5d43dc56b74ae800b969c0",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/attributes/src-mass-retirement-details.md",
+      "sha256": "d5f43eb5f906619e80389e310e9114e0d761a6c26ac02c8aa1117568bfb5378c",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/attributes/src-mass-transaction-details.md",
+      "sha256": "3aaff0e83d8d9ccda4fea3ad30f4e0eb1abc218c62cc90c750f1210dea75eef1",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/attributes/src-retirement-details.md",
+      "sha256": "8c6ad0ce709bd92b53a8c2115519cd58fd216d9944d8111cd8a28d2db1a4dcae",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/attributes/src-transfer-details.md",
+      "sha256": "4012979f48c5019a687521caefbe241b9b06a10de52c77e804a8df6c0f248e22",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/objects.md",
+      "sha256": "7c3351391d2f3a7d45b51c7d491ceb9709495361964dc6517eab7b019bcfcf7c",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "template-contract.md",
+      "sha256": "483cc1f47e5f892f0a61ff40f7bf2a5d57359d5716f7951cd1cd302b1d6ec635",
+      "authority": "Navigation and inspection evidence only; not runtime certification"
+    },
+    {
+      "path": "seeded-templates/AssetApprovalRulesTemplate-Basic.xlsm",
+      "sha256": "df67ea123372a311246d68139b3080c730cc57f85da53cba8ffce6ffb5b9e827",
+      "authority": "Bundled derivative with unresolved printer-driver data removed. Pre-cleanup workbook SHA-256 cc1398b55788e56e20a357900e63e714e2c15c48bd729945f4f728627c94e238. Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "test-cases/acceptance-cases.md",
+      "sha256": "d8d2403e5a08bb6ef089a9bdd24563cf9571c6b49b36fdb4b675fb70cea82e5a",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "policy-interpretation.md",
+      "sha256": "b953fdcad2266ea7a7ba04a9f36b807da0ed90ca20b24e13482b9d216c296917",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "workflow-exceptions.md",
+      "sha256": "8810f5673d4b31022cb411971aa27ea0d6b4b2f3ed7e6ce3c6fd8fc18f5be3e0",
+      "authority": "Navigation and inspection evidence only; not runtime certification"
+    }
+  ],
+  "pathBase": "workflow-directory"
+}

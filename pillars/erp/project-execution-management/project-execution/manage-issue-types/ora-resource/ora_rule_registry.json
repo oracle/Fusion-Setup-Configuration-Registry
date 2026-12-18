@@ -1,0 +1,156 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJE_MANAGE_ISSUE_TYPES",
+      "task_name": "Manage Issue Types",
+      "start_node": "PJE.IT.CHECK_OPERATION",
+      "nodes": [
+        {
+          "id": "PJE.IT.CHECK_OPERATION",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "supported": "PJE.IT.CHECK_CONTEXT",
+            "held": "PJE.IT.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Select local validation, task export, single-type create or supported update, or independent readback. Only Data Loader can approve or initiate a live skill load.",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJE.IT.CHECK_CONTEXT",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "PJE.IT.CHECK_INPUT",
+            "blocked": "PJE.IT.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJE.IT.CHECK_OPERATION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Confirm the exact task, applicable artifact scope and export receipt. A package preparation or Task Hook check requires one verified target enterprise and complete base and translation evidence.",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJE.IT.CHECK_INPUT",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJE.IT.CHECK_OMISSIONS",
+            "invalid": "PJE.IT.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJE.IT.CHECK_CONTEXT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run the applicable task-local command. During preparation, verify that the local CSV reader can parse the generated members before publication. At the Data Loader Task Hook, run check on the exact final artifact against the same verified baseline and confirm its digest. Return each row finding before approval.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 96
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJE.IT.CHECK_OMISSIONS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "preserved": "PJE.IT.RETURN_VALIDATION"
+          },
+          "prerequisites": [
+            "PJE.IT.CHECK_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Confirm that preparation follows the omission and initial-language rules. Validation of a finalized ZIP does not rewrite it.",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 18
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJE.IT.RETURN_VALIDATION",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJE.IT.CHECK_OMISSIONS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return VALIDATED for local checks or the Task Hook result for the selected Data Loader workflow. A passing package check does not establish submission or saved state.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 37
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJE.IT.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 100,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return BLOCKED or VALIDATION_FAILED with evidence and the affected checks. For an input conflict stop the entire batch before preview or approval.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 38
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

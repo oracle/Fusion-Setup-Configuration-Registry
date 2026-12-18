@@ -23,7 +23,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 82
+            "line": 89
           },
           "readiness": {
             "status": "ready",
@@ -46,11 +46,11 @@
             "QLIB.VALIDATE-INPUT"
           ],
           "on_failure": "stop",
-          "applies_when": "Resolve every applicable local and live reference; when an eligible business reference has zero exact matches, propose approval-bound exact catalog candidates; when Answer rows exist, run resolve_live_question_answer_code_uniqueness for every submitted AnswerCode after local DAT-wide uniqueness passes",
+          "applies_when": "Resolve every applicable local and live reference; discover owner candidates only from bounded supplied worker details and exact-revalidate the chosen PersonNumber; when an eligible business reference has zero exact matches, propose approval-bound exact catalog candidates; when Answer rows exist, run resolve_live_question_answer_code_uniqueness for every submitted AnswerCode after local DAT-wide uniqueness passes",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 151
+            "line": 170
           },
           "readiness": {
             "status": "ready",
@@ -76,7 +76,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 53
+            "line": 62
           },
           "readiness": {
             "status": "ready",
@@ -101,7 +101,7 @@
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 29
+            "line": 31
           },
           "readiness": {
             "status": "ready",
@@ -126,7 +126,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 63
+            "line": 68
           },
           "readiness": {
             "status": "ready",
@@ -144,11 +144,11 @@
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Any validation, lookup, dependency, defaulting, or design check fails or requires explicit user approval before continuation",
+          "applies_when": "Any validation, lookup, dependency, defaulting, or design check fails, returns multiple owner candidates requiring explicit selection, or requires other explicit user approval before continuation",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 65
+            "line": 74
           },
           "readiness": {
             "status": "ready",
@@ -170,7 +170,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 66
+            "line": 75
           },
           "readiness": {
             "status": "ready",
@@ -192,7 +192,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 67
+            "line": 76
           },
           "readiness": {
             "status": "ready",

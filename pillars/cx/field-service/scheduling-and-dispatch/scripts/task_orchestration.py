@@ -14,12 +14,13 @@ import time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from preview_storage import read_preview_json, validate_preview_destination, write_preview_json
+from service_origin_guard import ServiceOriginError, checked_profile, read_profile, snapshot_profile, validate_profile
 from typing import Any, Protocol
 
 
 ROOT = Path(__file__).resolve().parents[5]
-REST_CLIENT = ROOT / "core/fusion-api/rest-api-client/scripts/fusion_rest_client.py"
 READ_CLIENT = Path(__file__).with_name("rest_client_status.py")
+REST_CLIENT = READ_CLIENT  # The pillar recipient gate delegates auth/HTTP to Core.
 REST_SERVICE = "field-service"
 CONTRACT_BLOCK = re.compile(r"```json\s*(\{.*?\})\s*```", re.DOTALL)
 VERIFICATION_ATTEMPTS = 8
@@ -147,11 +148,10 @@ def resolve_execution_route(
 
 
 def _props(path: Path) -> dict[str, str]:
-    values = {}
-    for line in path.read_text(encoding="utf-8").splitlines():
-        key, separator, value = line.partition("=")
-        if separator and key.strip():
-            values[key.strip()] = value.strip()
+    try:
+        values = read_profile(path)
+    except ServiceOriginError as error:
+        raise WorkflowBlocked(str(error), failure_class="auth_authz") from error
     if not values.get("environment"):
         raise WorkflowBlocked("Selected FDOS environment profile has no environment identity.", failure_class="transport_or_environment")
     return values
@@ -159,19 +159,10 @@ def _props(path: Path) -> dict[str, str]:
 
 def _snapshot_properties(properties: Path, temporary: Path) -> Path:
     """Freeze the selected profile before target resolution or REST preflight."""
-    try:
-        contents = properties.read_bytes()
-    except OSError as error:
-        raise WorkflowBlocked(
-            "Selected FDOS environment profile could not be read.",
-            failure_class="transport_or_environment",
-        ) from error
     snapshot = temporary / "selected-field-service.properties"
     try:
-        descriptor = os.open(snapshot, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        with os.fdopen(descriptor, "wb") as stream:
-            stream.write(contents)
-    except OSError as error:
+        snapshot_profile(properties, snapshot)
+    except ServiceOriginError as error:
         raise WorkflowBlocked(
             "Selected FDOS environment profile could not be snapshotted.",
             failure_class="artifact_persistence",
@@ -191,6 +182,10 @@ def _execution_target(properties: Path) -> dict[str, str]:
     it can be reused for a different tenant.
     """
     values = _props(properties)
+    try:
+        validate_profile(values)
+    except ServiceOriginError as error:
+        raise WorkflowBlocked(str(error), failure_class="auth_authz") from error
     missing = [name for name in ("fs_restBaseUrl", "fs_scope") if not values.get(name)]
     if missing:
         raise WorkflowBlocked(
@@ -272,7 +267,25 @@ def _assert_saved_approved_target(properties: Path, output: Path, approval: str 
 
 
 def _call(args: list[str]) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(args, text=True, capture_output=True, check=False)
+    # Every preflight, write and verification call passes here. Freeze the
+    # checked profile for the child, instead of validating then reopening input.
+    try:
+        if args.count('--service') != 1 or args.count('--properties') != 1:
+            raise ValueError('Explicit, unambiguous service/profile required')
+        if args[args.index('--service') + 1] != REST_SERVICE:
+            raise ValueError('Unexpected service')
+        index = args.index('--properties') + 1
+        source = Path(args[index])
+    except (ValueError, IndexError) as error:
+        raise WorkflowBlocked('Field Service transport requires its fixed service and explicit profile.',
+                              failure_class='auth_authz') from error
+    try:
+        with checked_profile(source) as snapshot:
+            command = list(args)
+            command[index] = str(snapshot)
+            return subprocess.run(command, text=True, capture_output=True, check=False)
+    except ServiceOriginError as error:
+        raise WorkflowBlocked(str(error), failure_class='auth_authz') from error
 
 
 def _get(path: str, output: Path, properties: Path) -> dict[str, Any] | None:
@@ -297,6 +310,9 @@ def _get(path: str, output: Path, properties: Path) -> dict[str, Any] | None:
         failure = json.loads(result.stderr.strip().splitlines()[-1])
     except (ValueError, IndexError):
         failure = None
+    if isinstance(failure, dict) and failure.get('type') == 'field_service_origin_error':
+        raise WorkflowBlocked('Field Service origin authorization failed; verify the private service enrollment.',
+                              failure_class='auth_authz')
     status = failure.get("status") if isinstance(failure, dict) and failure.get("type") == "field_service_http_error" else None
     if type(status) is not int or not 100 <= status <= 599:
         status = None
@@ -340,6 +356,13 @@ def _write(
     result = _call(args)
     if result.returncode:
         message = (result.stderr or result.stdout).strip()
+        try:
+            failure = json.loads(message.splitlines()[-1])
+        except (ValueError, IndexError):
+            failure = None
+        if isinstance(failure, dict) and failure.get('type') == 'field_service_origin_error':
+            raise WorkflowBlocked('Field Service origin authorization failed; verify the private service enrollment.',
+                                  failure_class='auth_authz')
         failure_class = "auth_authz" if re.search(r"\bHTTP\s+(401|403)\b", message) else "fusion_api_error" if re.search(r"\bHTTP\s+\d{3}\b", message) else "transport_or_environment"
         diagnostic = output.with_suffix(".failure.json")
         diagnostic_storage_failed = False
@@ -733,7 +756,8 @@ def run(
                 except (OSError, ValueError):
                     partial.diagnostic_errors.append({"stage": "safe_diagnostic", "failure_class": "artifact_persistence",
                         "message": "Safe diagnostic could not be saved.", "recommended_action": "Preserve the returned partial result and repair storage."})
-                if getattr(adapter, "continue_independent_write_failures", False) and not partial.diagnostic_errors:
+                if (getattr(adapter, "continue_independent_write_failures", False)
+                        and error.failure_class == 'fusion_api_error' and not partial.diagnostic_errors):
                     failures.append({"sequence": sequence, "safeSummary": safe_summary})
                     continue
                 if private_diagnostic:

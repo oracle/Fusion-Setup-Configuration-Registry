@@ -88,8 +88,10 @@ Defines task-specific failure classification, disclosure, reconciliation, and re
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| SEN.ROUTE | decision | 7 | execution_gate | read->SEN.DONE;create_or_update_or_delete_ready->SEN.LOADER_READY;mutation_blocked->SEN.ERROR | SEN.ENFORCE | stop | For create, update, or delete, require the complete preview, standalone approval, immediate fresh revalidation, one Core Data Loader submission, and fresh verification. A delete source uses `RestAction=DELETE` and fresh primary key `SeniorityDateSetupId`. |
-| SEN.ERROR | step | 8 | error_handler | stopped->SEN.BLOCKED | none | stop | A prior node returns invalid, missing, ambiguous, blocked, failed, partial, timed-out, uncertain, stale, or unverified |
-| SEN.DONE | terminal | 9 | terminal | none | SEN.ROUTE | continue | Read completed |
-| SEN.LOADER_READY | terminal | 10 | terminal | none | SEN.ROUTE | continue | Create, update, or delete rules passed; invoke Core Data Loader, bind standalone approval to the immutable preview, submit once after revalidation, and reconcile through a fresh current-state read |
-| SEN.BLOCKED | terminal | 11 | terminal | none | none | stop | The request cannot safely continue without correction or reconciliation |
+| SEN.BEST_PRACTICE_DECISION_REQUIRED | terminal | 9 | terminal | none | SEN.BEST_PRACTICE_DECISION | stop | One or more applicable recommendation decisions are missing; return the evidence cards and safe resume context without treating the advisory as a failure or authorizing a mutation |
+| SEN.BEST_PRACTICE_RESTART_REQUIRED | terminal | 10 | terminal | none | SEN.BEST_PRACTICE_DECISION | continue | A recommendation changed the working request; return the exact changed business values and a new request fingerprint, then rerun this same task from its start node so all validation, dependency, lookup, defaulting, and design checks execute again before preview |
+| SEN.ROUTE | decision | 11 | execution_gate | read->SEN.DONE;create_or_update_or_delete_ready->SEN.LOADER_READY;mutation_blocked->SEN.ERROR | SEN.ENFORCE | stop | For create, update, or delete, require the complete preview, standalone approval, immediate fresh revalidation, one Core Data Loader submission, and fresh verification. A delete source uses `RestAction=DELETE` and fresh primary key `SeniorityDateSetupId`. |
+| SEN.ERROR | step | 12 | error_handler | stopped->SEN.BLOCKED | none | stop | A prior node returns invalid, missing, ambiguous, blocked, failed, partial, timed-out, uncertain, stale, or unverified |
+| SEN.DONE | terminal | 13 | terminal | none | SEN.ROUTE | continue | Read completed |
+| SEN.LOADER_READY | terminal | 14 | terminal | none | SEN.ROUTE | continue | Create, update, or delete rules passed; invoke Core Data Loader, bind standalone approval to the immutable preview, submit once after revalidation, and reconcile through a fresh current-state read |
+| SEN.BLOCKED | terminal | 15 | terminal | none | none | stop | The request cannot safely continue without correction or reconciliation |

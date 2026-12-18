@@ -1,17 +1,27 @@
 # Learning Resources Dependency Handoffs
 
-Source: [Learning Management Guide Skill Baseline](https://fabuddy-apps.oraclecorp.com/hcm-product-setup-tree/learning-guide-skill-baseline/), Learning Resources Setup Skill (`OLC-116674`).
+Applicable behavior and dependencies are defined in the local operational contracts.
 
 ## Baseline Dependency Map
 
+Read [Foundation assessment](foundation-assessment.md) for the applicable profile-option,
+lookup, DFF and security preflight. This baseline map supplies provider handoffs,
+not evidence that a provider ran. No foundation changes are implicit in resource
+creation approval.
+
 | Baseline dependency | Current FDOS provider | Status | Activation condition | Evidence required before Learning Resources resumes |
 |---|---|---|---|---|
-| Application Value Set Foundation Skill | `core.fusion-api.apps-common.value-sets` | Enabled | A selected resource field or configured flexfield depends on a value set | Resolved value-set code and validated value evidence |
-| Application Flexfield Foundation Skill | `core.fusion-api.apps-common.descriptive-flexfields` | Enabled | A resource DFF context or segment is configured, required, or supplied | Deployed context, segment metadata, requiredness, and accepted value evidence |
-| HCM Security Profile Setup Skill | `hcm.hcm-security.hcm-security-profile` | Manual baseline handoff | Required worker, resource, or reference data is hidden by HCM data security | Applicable profile identifier, scope, validation result, and accessible read-back |
-| Locations Setup Skill | `hcm.global-human-resources.locations.manage-locations` | Manual baseline handoff | A Classroom row has no exact accessible active HCM Location with address details | LocationId or LocationCode, name, address, Active status, and successful `locationsLov` read-back |
+| Application Value Set Foundation Skill | `core.fusion-api.apps-common.value-sets` | Reads and supported child-value writes; no root-definition creation/update | An applicable resource DFF segment references a value set | Resolved value-set code, validation metadata and accepted value evidence; shared-use impact before change |
+| Application Flexfield Foundation Skill | `core.fusion-api.apps-common.descriptive-flexfields` | Eligible FSM setup export/import and separately approved deployment | A resource DFF context or segment is configured, required, or supplied | Exact catalog-eligible setup task, deployed context, segment metadata, loader mapping and accepted value evidence |
+| HCM Security Profile Setup Skill | `hcm.hcm-security.hcm-security-profile` | Manual baseline handoff | Instructor person visibility, or a supplied optional contact/owner is outside approved person scope | Approved Public Person scope and accessible person/assignment readback; not a remedy for location or Set access |
+| Locations Setup Skill | `hcm.global-human-resources.locations.manage-locations` | Assisted discovery; separately approved creation | Every classroom location search or explicit reusable-location request | Same-target/project selected or exact-key identity; active/effective accessible location with usable address and fresh locationsLov readback |
 | Visual Builder and Redwood Extension Foundation Skill | No exact provider skill delivered | Manual baseline gap | The requested outcome changes Redwood page properties, layouts, or business rules | Explicitly selected manual provider route and verified deployed behavior; do not substitute another skill automatically |
-| HCM Data Role Setup Skill | `hcm.hcm-security.hcm-data-role.assign-security-profiles-to-role` | Enabled | A completed security profile must be assigned to the implementation or integration role | Role, assigned security profiles, effective user assignment, and access validation |
+| HCM Data Role Setup Skill | `hcm.hcm-security.hcm-data-role.assign-security-profiles-to-role` | Local security facade assesses existing access; provider owns separately approved remediation | Every create preflight assesses existing access; remediation activates only when access is missing | Current SCIM user-role assignment and verified delivered Learning Specialist resource-access evidence, or exact assigned-role resolution, mapping action and expanded profile readback for custom/explicit scope paths. Every instructor and supplied contact needs separate person visibility. After remediation refresh all evidence. This is not user-role provisioning. |
+
+The baseline site's dependency and `Cleared` labels select these routes only;
+they do not attest to any tenant user's current access. The two access assessors
+must run before `functional_access` is resolved. Data Role evidence cannot
+satisfy Set-filtering or DFF requirements.
 
 ## Handoff Rules
 
@@ -21,16 +31,14 @@ Source: [Learning Management Guide Skill Baseline](https://fabuddy-apps.oracleco
 4. A manual dependency requires an explicit routed subflow; it is not permission for the consuming skill to mutate the provider's setup.
 5. Resume the consuming task only after the provider returns the evidence in the table and the consuming task independently reads back the resolved reference.
 6. Record unavailable providers as a blocker with one concrete next action. Do not replace a missing provider with a similarly named skill or direct REST mutation.
+7. Follow the [provider handoff gates](foundation-assessment.md#provider-handoff-gates)
+   for DFF import/deployment, value-set limits and explicit security selections.
+   Provider declarations alone do not establish a callable implementation.
 
 ## Classroom-to-Location Handoff
 
-`Manage Classrooms` owns the classroom request; `Manage Locations` owns location creation or correction.
+`Manage Classrooms` owns the preserved classroom request. `Manage Locations` owns discovery and separately approved reusable-location creation.
 
-1. `Manage Classrooms` searches `locationsLov` using the supplied location ID, code, or name and completes all pages needed for an exact match.
-2. When one accessible active location with address details resolves, the classroom proceeds without invoking the provider skill.
-3. When no eligible location resolves, the classroom row becomes blocked and is handed to `hcm.global-human-resources.locations.manage-locations` with the requested location details and project context.
-4. Location setup follows its own validation and approval workflow.
-5. After location completion, `Manage Classrooms` repeats `locationsLov`; provider output alone is not sufficient.
-6. The classroom resumes only when exactly one eligible location is returned. Ambiguous, inactive, inaccessible, or addressless locations remain blocked.
+Follow [Classroom location handoff](classroom-location-handoff.md) for discovery, numbered selection, refinement, creation and return. Invoke the provider for discovery even when matches exist. Classroom independently verifies the chosen identity through locationsLov before resuming.
 
-An ad hoc classroom address is not a substitute for this dependency in the `learningClassrooms` Data Loader route.
+An ad hoc classroom address is not permission to create a reusable location. Preserve it and require the user's explicit choice of that separate alternative.

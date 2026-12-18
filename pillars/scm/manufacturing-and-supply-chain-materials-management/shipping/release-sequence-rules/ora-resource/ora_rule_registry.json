@@ -26,21 +26,8 @@
             "line": 26
           },
           "readiness": {
-            "status": "incomplete",
-            "blocking_reasons": [
-              {
-                "file": "ora_input_validation.md",
-                "line": 10,
-                "column": "Resolver",
-                "message": "Resolver `core.data-loader` generated sample must match ^[a-z][a-z0-9_]*$; use a stable lowercase snake_case name that describes the lookup business purpose"
-              },
-              {
-                "file": "ora_input_validation.md",
-                "line": 12,
-                "column": "Resolver",
-                "message": "Resolver FSM export template must match ^[a-z][a-z0-9_]*$; use a stable lowercase snake_case name that describes the lookup business purpose"
-              }
-            ]
+            "status": "ready",
+            "blocking_reasons": []
           }
         },
         {
@@ -240,23 +227,8 @@
         }
       ],
       "readiness": {
-        "status": "incomplete",
-        "blocking_reasons": [
-          {
-            "node_id": "RSR.VALIDATE_UI_INPUT",
-            "file": "ora_input_validation.md",
-            "line": 10,
-            "column": "Resolver",
-            "message": "Resolver `core.data-loader` generated sample must match ^[a-z][a-z0-9_]*$; use a stable lowercase snake_case name that describes the lookup business purpose"
-          },
-          {
-            "node_id": "RSR.VALIDATE_UI_INPUT",
-            "file": "ora_input_validation.md",
-            "line": 12,
-            "column": "Resolver",
-            "message": "Resolver FSM export template must match ^[a-z][a-z0-9_]*$; use a stable lowercase snake_case name that describes the lookup business purpose"
-          }
-        ]
+        "status": "ready",
+        "blocking_reasons": []
       }
     }
   ]

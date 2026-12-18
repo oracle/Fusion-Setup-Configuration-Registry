@@ -1,0 +1,206 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "GL_MANAGE_HISTORICAL_RATES",
+      "task_name": "Manage Historical Rates",
+      "start_node": "MHR-005-APPLY-DEFAULTS",
+      "nodes": [
+        {
+          "id": "MHR-005-APPLY-DEFAULTS",
+          "node_type": "step",
+          "sequence": 5,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "defaulted": "MHR-010-VALIDATE-INPUT"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Apply documented structural defaults only to new named-value candidates before field checks; supplied CSV/ZIP pass through unchanged",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 43
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MHR-010-VALIDATE-INPUT",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "MHR-020-RESOLVE-REFERENCES",
+            "invalid": "MHR-070-RETURN-ISSUES"
+          },
+          "prerequisites": [
+            "MHR-005-APPLY-DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Always; validate all required fields after structural defaults for constructed rows; validate supplied CSV/ZIP without modifying bytes",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 162
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MHR-020-RESOLVE-REFERENCES",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "MHR-030-CHECK-DEPENDENCIES",
+            "unresolved": "MHR-070-RETURN-ISSUES"
+          },
+          "prerequisites": [
+            "MHR-010-VALIDATE-INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Candidate passes local checks; resolve all ledger, period and currency lookups in documented dependency order",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 86
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MHR-030-CHECK-DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "MHR-050-ENFORCE-DESIGN",
+            "blocked": "MHR-070-RETURN-ISSUES"
+          },
+          "prerequisites": [
+            "MHR-020-RESOLVE-REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Verify references, delegated access and audit evidence; reconcile prior loads and report capability gaps; no dependency mutation occurs in Task Hook",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 106
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MHR-050-ENFORCE-DESIGN",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "compliant": "MHR-060-VALIDATION-GATE",
+            "blocked": "MHR-070-RETURN-ISSUES"
+          },
+          "prerequisites": [
+            "MHR-030-CHECK-DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate pre-preview candidate and reference rules; preserve later execution obligations without waiting for approval",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 70
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MHR-060-VALIDATION-GATE",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "MHR-080-VALIDATED",
+            "blocked": "MHR-070-RETURN-ISSUES"
+          },
+          "prerequisites": [
+            "MHR-050-ENFORCE-DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Verify all applicable candidate/dependency/design evidence and complete default/source/readiness record; approval/upload/import are later workflow steps",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 111
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MHR-070-RETURN-ISSUES",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "A reached node reports invalid, unresolved, blocked or failed",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 112
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MHR-080-VALIDATED",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "MHR-060-VALIDATION-GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Task validation passed; return evidence for the enclosing Data Loader preview, not an approval or import-success claim",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 113
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

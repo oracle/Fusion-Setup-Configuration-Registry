@@ -1,7 +1,7 @@
 ---
 skill_id: "hcm.benefits-configuration.benefits-eligibility.eligibility-profiles"
 name: "Eligibility Profiles"
-description: "Collects an end-user XLSX workbook and converts its participant eligibility, Postal Code Ranges, Service Areas, and maintained derived-factor tabs into a validated Plan Copy package and imports it through an approval-gated Fusion workflow. Use for eligibility-profile setup, eligibility criteria, service-area setup, or Benefits derived-factor imports."
+description: "Captures an end-user XLSX workbook, validates its participant eligibility and supporting tabs in memory, and imports the resulting Plan Copy package through the core live-session approval workflow. Use for eligibility-profile setup, eligibility criteria, service-area setup, or Benefits derived-factor imports."
 layer: "pillar"
 pillar: "HCM"
 offering: "Benefits Configuration"
@@ -19,7 +19,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "import"
 execution_mode: "hybrid"
 owner_team: "HCM benefits configuration pillar team"
-version: "1.19.7"
+version: "1.21.11"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -126,7 +126,7 @@ side_effects:
   - "Writes a local ten-batch Plan Copy ZIP when eligibility package generation succeeds."
   - "Performs read-only Fusion lookup GET requests for lookup-backed workbook meanings."
   - "Uses the selected target environment's OAuth configuration for every Fusion lookup and import request."
-  - "After immutable Task Hook approval, may create a Plan Copy import with RequestSource FDOS, upload its ZIP enclosure, submit the combined mapping/import action, and monitor its ESS request."
+  - "After one-time approval on the retained core session, may create a Plan Copy import with RequestSource FDOS, upload its ZIP enclosure, submit the combined mapping/import action, and monitor its ESS request."
   - "After separate post-import approval, may create and execute one eligibility evaluation request per imported profile."
 required_privileges:
   - "GET access to /fscmRestApi/resources/11.13.18.05/commonLookupsLOV"
@@ -153,9 +153,19 @@ required_privileges:
 
 # Eligibility Profiles
 
+## Shared Benefits Knowledge
+
+For requirements, design or validation guidance, read the applicable checks in
+[Benefits base practices](../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/benefits-base-practices.md) and use the
+[Benefits reference index](../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/reference.md) for Oracle sources.
+Select practices relevant to this task; record findings with their IDs and
+supporting evidence in the task's existing output when applicable. Shared
+knowledge is advisory: retain this skill's implemented scope, validation,
+execution route and approval gates. Placeholder capabilities remain unsupported.
+
 ## Purpose
 
-Converts the end-user-supplied XLSX workbook, using the `Fusion_Elpro_Setup.xlsx` template structure, into the ten batches required by the eligibility Plan Copy workflow and—only after explicit approval—creates eligibility profiles, Postal Code Ranges, Service Areas, and all maintained derived factors in Fusion. The import uses an explicit effective date and defaults to the current date. Benefit Group and Benefit Balance references must already exist in the target pod.
+Captures the end-user-supplied XLSX workbook using the `Fusion_Elpro_Setup.xlsx` template structure, validates its data and target references in memory, and—only after approval on the retained live session—builds the ten-batch Plan Copy package and creates the setup objects in Fusion. The import uses an explicit effective date and defaults to the current date. Benefit Group and Benefit Balance references must already exist in the target pod.
 
 ## Setup Task Skill Contract
 
@@ -186,7 +196,10 @@ Before workbook-based creation, conversion, or package generation, obtain
    path. If neither is supplied, link the included
    [sample workbook](references/Fusion_Elpro_Setup.xlsx) and say: "Make a copy
    of this sample workbook, replace its example rows with your own data, then
-   upload your completed copy or provide its full local path." Stop workbook processing
+   upload your completed copy or provide its full local path." Also link
+   [How to fill the Excel workbook](references/eligibility-reference.md#fill-workbook)
+   and explain the first profile row, continuation rows, and supporting tabs
+   relevant to the user's criteria. Stop workbook processing
    until the file is available; do not start Fusion lookups or generate a package.
 2. Use the file already supplied for the current request without asking for it
    again. Reuse a previous workbook only when the user explicitly requests it
@@ -216,20 +229,49 @@ Providing a workbook is not import approval; retain the existing validation,
 preview, and approval gates. This intake does not require a new workbook for
 monitoring an existing import or submitting an already approved immutable ZIP.
 
+### Help the end user complete the workbook
+
+For workbook preparation questions, read
+[How to fill the Excel workbook](references/eligibility-reference.md#fill-workbook).
+Use its column guide and small example to explain which `Name` identifies the
+profile and which identifies a criterion value, how continuation rows work,
+and how to reference supporting setup tabs. Tailor the explanation to the
+criteria the user needs; offer guidance before a completed workbook is available.
+
+Check [UI criteria coverage](references/eligibility-reference.md#ui-criteria-coverage)
+before promising that a UI criterion is present in the sample or supported by
+the converter. The updated sample demonstrates all 32 supported criterion types;
+the source UI contains additional unsupported criteria. Use `Quartile in Range` and `People Manager` as the preferred workbook
+labels; `Quartile in Grade` and `Manager` remain compatibility aliases.
+Translate other UI labels using that table, and identify unsupported criteria or assignment options as
+workflow gaps. Adding a row or changing Profile Usage does not add support.
+The profile header now accepts all 12 active `BEN_ASMT_TO_USE` choices by name
+or code, including `Specific assignment` (`APS`); see
+[Assignment to Use values](references/eligibility-reference.md#assignment-to-use-values).
+Preserve the user's chosen scope. This does not change the separate FTE
+derived-factor assignment options.
+
 ### Script entry points
 
-All conversion, package generation, preview, and import logic is in
-`scripts/eligibility.py`:
+Use `scripts/eligibility.py` as the entry point for conversion, package
+generation, preview, and import:
 
-- `eligibility.py`: governed preview and approved import.
+- `eligibility.py`: persistent native session; include `--interactive-session` for an import.
 - `eligibility.py generate`: eligibility package generation only.
-- `eligibility.py import`: immutable approval preview, import, and monitoring.
+- `eligibility.py import`: the same in-memory session, approval, import, and verification.
+- `eligibility_session.py`: Benefits adapter that reuses existing core session
+  services and owns the Plan Copy approval dispatch. Do not modify central
+  `core/` components to extend this workflow.
 - `eligibility.py evaluate`: read-only person/profile resolution, evaluation preview,
   separately approved execution, and result summary.
 
-The file keeps conversion and REST compatibility components in named isolated
-namespaces. Plan Configuration imports those components
-from this same file. Focused conversion subcommands are documented below.
+The entry point statically imports the converter, package, import, and evaluator
+modules in the same `scripts/` directory; keep those modules with the skill when
+copying or installing it. `benefits_rest_client_compat.py` retains the existing
+Benefits-owned adapter over core REST services. Plan Configuration continues to
+reuse the component exports from `eligibility.py`. No component source strings
+are compiled or executed at runtime. Focused conversion subcommands are
+documented below.
 
 ## Reference guide
 
@@ -239,7 +281,17 @@ Offer it to the end user as a template when needed; use their completed copy
 as the input selected above. Do not modify the packaged reference workbook or
 automatically import its sample setup values.
 
-All supporting Markdown guidance is consolidated in
+Benefit Group and Benefit Balance setup tabs are not supported. Populated tabs
+for these objects are rejected; use their dedicated setup skills instead. Keep
+the `Benefit Groups` eligibility criterion and the Compensation/Hours Worked
+balance references: these resolve existing target objects and do not create them.
+
+For user instructions, start with
+[How to fill the Excel workbook](references/eligibility-reference.md#fill-workbook);
+for sample completeness, use
+[UI criteria coverage](references/eligibility-reference.md#ui-criteria-coverage).
+
+Workbook, mapping, lookup, and import guidance is consolidated in
 [Eligibility Reference](references/eligibility-reference.md). Its contents
 links separate conversion, import/recovery, mapping, lookup, and evaluation
 guidance. Follow the section links below for the current operation.
@@ -253,21 +305,31 @@ Loose custom contract files and CSV overrides still take precedence.
 
 When evaluating profiles for import, read
 [Eligibility best practices and evaluation](references/eligibility-reference.md#eligibility-best-practices).
-It contains the supplied Oracle Benefits document's 30 practices and the review
+Load the canonical [30 eligibility practices](../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/eligibility-profiles-best-practices.md)
+from shared Benefits knowledge; the task-local reference owns the review
 procedure. Review the exact input workbook and available business/test evidence
 before requesting import approval. Report profile/row-specific findings with
 practice numbers; distinguish recommendations and missing evidence from
 converter errors. Do not change configuration automatically or claim that an
 API success proves eligibility outcomes. Keep the existing approval gate.
-In the approval response, show the generated import preview and the design
-findings directly to the user; artifact links alone do not satisfy this step.
-Include the target environment, operation, effective date, immutable archive
-identity, every profile to be imported, setup-object counts, and all review
-findings with their dispositions and recommended actions. Call out missing
-source or test evidence explicitly. Link the saved preview and review artifacts
-as supporting records, then request approval only after this information is
-visible. If validation blocks the preview, show the blocker instead of an
-approval request.
+Show the best-practice findings in the same user-facing response that asks for
+import approval, immediately before the detailed native preview. Earlier progress updates,
+internal rule results, and artifact links do not replace this review. For each
+finding show the affected profile and worksheet/rows, BP or BEN-BP ID,
+observed evidence, disposition, impact, and recommended action. Group identical
+findings only when all affected profiles/rows remain identifiable. Call out
+missing source or test evidence explicitly. If no recommendations were found,
+state the reviewed scope and any unverified checks; do not imply full readiness.
+Render the complete native preview verbatim: target, effective date, each
+profile and its criterion count, and total setup records, followed by the
+unchanged core Business Object Validation table
+and its single final approval question. The Benefits adapter renders this from
+captured session data; do not substitute a validation-only table or add execution
+fingerprints. Omit the per-object setup-count breakdown from the approval
+preview; the full inventory remains validated and approval-bound internally. Keep
+the preview and approval only in the retained process; do not save or link a
+preview artifact. If validation blocks the preview, show the blocker instead
+of an approval request.
 
 ## Task Resource Rules
 
@@ -283,8 +345,8 @@ The host-neutral REST definition is the OpenAPI 3.1.2 document
 `references/plan-copy.openapi.json`. It declares the reviewed
 `benefitPlanCopyParameters` and ESS paths, operations, media types, parameters,
 responses, and schemas. It contains no environment URL, runtime date,
-credential, token, script, or workstation file path. The importer validates
-and hashes this document before preview and approved execution.
+credential, token, script, or workstation file path. The native session validates and captures this document during setup; approval
+uses the retained contract without rereading it.
 
 ## Final import summary and optional person evaluation
 
@@ -292,8 +354,9 @@ After the native Data Loader route verifies a terminal `SUCCESS`, end the
 user-facing response with an import summary assembled from the verified result
 and the immutable approval preview. Show the target environment, Plan Copy
 name, effective date, final status, each imported profile and its criterion
-count, and total setup-object count and counts by object type. Link the approved
-package, preview, and project result record when available. Include outstanding
+count, and total setup-object count and counts by object type. Link the sanitized
+project result record when available; do not persist a session package or preview
+to create a link. Include outstanding
 design findings or missing expected-versus-actual test evidence; a successful
 import does not establish eligibility outcomes or activation readiness. Do not
 stop at the route's short `planCopyName`/`status` JSON result or display internal
@@ -301,10 +364,20 @@ Plan Copy IDs, ESS request IDs, or raw statuses. On failure, timeout, or an
 unverified result, report the failure and recovery action instead of a success
 summary.
 
-If eligibility profiles were imported, close the successful response with an offer to evaluate the imported
-profiles for a person, asking for the person's display name if they want that
-follow-up. The import approval does not authorize evaluation. If the user
-accepts, read [Post-import eligibility evaluation](references/eligibility-evaluation.md),
+If eligibility profiles were imported, close the successful response with a
+direct question: "Would you like to evaluate the imported eligibility profiles
+for a person? If yes, provide the person's display name." Preserve this question
+when summarizing the native result; a passive suggestion or a statement that
+testing remains outstanding is not a substitute. If the person was already
+supplied, name that person in the question without asking for the name again.
+Do not offer imported-profile evaluation after a supporting-objects-only import
+or an unsuccessful/unverified import. The import approval does not authorize evaluation. If the user
+accepts, read [Post-import eligibility evaluation](references/eligibility-evaluation.md).
+For an in-memory native import, pass each name from its verified SUCCESS
+`importResult.setupInventory.eligibilityProfiles` as a repeated `--profile-name`;
+the evaluator resolves those names in the selected target. A saved native ZIP
+can still be supplied with `--zip`. Never read the sample workbook to infer
+which profiles were imported. Then
 obtain the display name if it was not already supplied, and run
 `eligibility.py evaluate` without `--approve-evaluation`. Show the resolved
 person, primary assignment, effective date, and profile names, then obtain
@@ -485,129 +558,109 @@ The outer ZIP contains ten ordered batch ZIPs plus `MIGRATOR_PROPERTIES.xml`: Pl
 
 ## Submit and Monitor the Eligibility Plan Copy Import
 
-The Benefits-owned native adapter is
+Use the Benefits-owned native route
 `pillars/hcm/benefits-configuration/benefits-common/scripts/benefits_plan_copy.py`.
-This skill declares that adapter as its Benefits Plan Copy project import
-route after package generation. The adapter delegates task-context and
-package validation to this skill and the core Data Loader Task Hook, and
-uses the maintained core OAuth, REST, and ESS clients for execution.
-Do not require a native Plan Copy route in the ordinary core Data Loader
-uploader or report its absence as a catalog or metadata mismatch. This is
-a Benefits-owned REST import route, not an HDL/DAT upload route. Retain
-the preview, immutable-artifact checks, and existing import approval gates.
-Pass the existing `--zip`, explicit `--effective-date`, generated
-`--task-context` and its `--sequence`, OAuth `--properties` and `--token-cache`,
-and `--preview-output`. This route supplies the maintained OpenAPI contract
-and delegates native package validation and Task Hook preview to this skill.
-Do not send the nested package through the ordinary DAT/UCM uploader.
-After a later standalone approval, use the same native route and unchanged
-archive/date with `--approve-upload --approval-preview <saved-preview>`.
-Do not regenerate the package or use the combined workbook launcher for that
-approved submission. The native route verifies approval-bound integrity and
-Run Book context without repeating reference lookups. The legacy standalone
-launcher examples below remain compatibility documentation, not an alternate
-project import entry point.
+It delegates eligibility imports to `scripts/eligibility_session.py`, which
+inherits the core Data Loader session's rules, preview integrity, one-time
+approval, connection checks, cancellation and expiry. Plan Copy retains its
+native REST operations; never send this package to the DAT/UCM uploader.
 
-Read `references/eligibility-reference.md#import-and-recovery` and the
-`references/plan-copy.openapi.json` OpenAPI document before execution. Invoke
-`scripts/eligibility.py` for the combined generation and import
-workflow, or invoke `scripts/eligibility.py import` in preview mode when the ZIP
-already exists.
-
-The reusable launcher accepts the workbook directly:
+Read `core/data-loader/SKILL.md` and its `references/session-protocol.md` before
+starting a session. Select the existing active project, matching target and
+Eligibility Profiles task-context sequence. Start one persistent process with
+an open stdin/stdout connection, using the caller's selected workbook:
 
 ```bash
-/usr/bin/python3.11 \
-  pillars/hcm/benefits-configuration/benefits-eligibility/eligibility-profiles/scripts/eligibility.py \
+/usr/bin/python3.11 -B \
+  pillars/hcm/benefits-configuration/benefits-common/scripts/benefits_plan_copy.py \
+  --interactive-session \
   --input "<end-user-workbook.xlsx>" \
-  --effective-date "<YYYY-MM-DD; defaults to today>" \
-  --work-dir "<work-directory>" \
+  --effective-date "<YYYY-MM-DD>" \
+  --task-context "<existing-project-task-context.json>" \
+  --sequence "<Eligibility Profiles sequence>" \
   --properties "core/auth/fusionEnv.properties" \
-  --token-cache auto \
-  --task-context "<existing-task-context.json>"
+  --token-cache auto
 ```
 
-The launcher requires `--work-dir` (or `BENEFITS_WORK_DIR`) and writes all
-generated artifacts beneath that caller-selected directory. It consumes the bundled convention-named XML sample directory, mapping
-references, and Plan Copy OpenAPI document from this skill. The launcher
-derives the target origin from the OAuth properties `restBaseUrl`. An optional
-`--target-origin` must match that configured origin. Existing generated artifacts block replacement unless the caller
-supplies `--force` after reviewing the overwrite.
+For an existing native ZIP, replace `--input` with `--zip <archive.zip>`.
+Both source modes capture bytes once. Workbook mode validates local schemas,
+resolves target lookups and retains converted XML and the object inventory in
+memory. It creates no ZIP before approval. Native ZIP mode validates and retains
+the supplied bytes unchanged. The session captures the OpenAPI contract,
+effective date, target, import metadata, task plan and Run Book binding before
+preview. Do not reread the original files to evaluate task rules.
 
-The importer validates the OpenAPI document,
-the exact nested ZIP, OAuth target identity, and the existing Run Book task
-context, then routes through the required Data Loader Task Hook to write an
-immutable local approval preview. Preview mode sends no Fusion request.
+At `awaiting_task_rules`, review the returned captured records and preflight
+evidence against the exact planned resource files. Review the applicable shared
+Benefits and eligibility practices using supplied business/test evidence. Keep
+design recommendations and missing evidence separate from validation blockers.
+Send the ordered `rules` command, then `preview`, on the same connection. In the
+approval response, show the best-practice findings described above, followed by
+the complete detailed native preview Markdown and final question. The core validation table
+reports technical validation only; it does not replace the best-practice review.
+Approval to migrate this
+adapter or supplying a workbook is not approval to import its data.
 
-Stop after preview and require a later standalone user message exactly
-`approve`. Only then rerun with `--approve-upload` and the exact saved preview.
-Because the approved run deterministically regenerates the local package, add
-`--force` to authorize replacement of the previously generated local XML and
-ZIP files. Reuse every target, input, and authentication argument from the
-preview command.
-The importer revalidates the OpenAPI and archive hashes before its first
-write. It then displays a concise summary containing the exact target, ZIP name,
-size and SHA-256, import name, effective date, eligibility profile, Postal Code
-Range, Service Area, Age factor, and Compensation factor names,
-per-profile criterion counts, criterion object types and counts, supporting
-Plan Copy mapping-row count, all six derived-factor inventories, and complete import action. The same object
-inventory is stored in the immutable preview. The importer requires the user to
-type exactly `approve`; any other input stops before any Plan Copy POST or PUT.
-After approval it creates metadata with `RequestSource: "FDOS"`, uploads the
-ZIP enclosure, and submits `generateMappings`. For this request source, that
-single ESS request performs mapping generation and the import; never call
-`submitImport`. After the ESS request completes, verify that no source mapping
-is unresolved and refresh the final Plan Copy parent through REST. ESS success
-is necessary but is not the final application result. The
-importer reports success only when the REST parent reaches
-`ImportPlDesign=12`; `ImportPlDesign=10` is an application error even when the
-ESS request says `SUCCEEDED`. After the parent is terminal, it downloads
-`enclosure/RequestLogs`, which exposes the consolidated import log stored in
-`BEN_PL_COPY_PARAMS.PARAM_ATTRIBUTE_BLOB2`. Any recognized log error overrides
-ESS or parent success, and an empty log cannot confirm success. User-facing
-progress and results show the approved Plan Copy name instead of its internal
-ID, omit the ESS request ID and status, and expose only a `SUCCESS` or `ERROR`
-status derived from `MappingRequestStatus`. Failed results also include the
-sanitized error details extracted from `RequestLogs`. Server-issued IDs and
-raw statuses remain internal recovery evidence. The importer sends REST
-framework version 9 on all Fusion requests.
+After a later contextual affirmative, send
+`{"command":"approve","previewId":"<current pending ID>"}` to that retained
+process. The Benefits adapter checks captured-plan and preview integrity using
+the existing core helpers and consumes approval before serialization or any
+write. Its Plan Copy dispatch is Benefits-local; the central Data Loader stays
+unchanged. Workbook mode now builds and
+validates the nested ZIP entirely in memory and confirms its inventory matches
+the approved XML. Execution uses the captured configuration and shared OAuth
+transport without repeating lookups or rereading sources, task files or
+environment properties. Guard each request against cancellation or connection
+loss. Any change, expired session or lost handle requires fresh validation and
+approval; never replay an approval into a new process.
 
-The selected target environment's OAuth `restBaseUrl` supplies the runtime origin; the REST
-contract is deliberately host-neutral. The ZIP must have been generated using
-lookups from that same environment. Mapping PATCH is not part of the contract:
-unresolved mappings are a blocking catalog mismatch and are never auto-patched.
+Legacy `--approve-upload`, `--approval-preview`, `--preview-output` and saved
+approval JSON are not supported by this import entry point. Standalone
+`generate` and conversion commands remain explicit artifact-preparation tools;
+they do not authorize an import. The old file-based approval helpers remain
+rejected by core.
 
-### Import Error Handling
+The approved native route creates metadata with `RequestSource=FDOS`, uploads
+the PackageContent enclosure, and calls only `generateMappings`. Its combined
+ESS request performs mapping and import; never call `submitImport`. Preserve
+the existing read-only monitoring and verify zero unresolved mappings, final
+Plan Copy application status, and the consolidated RequestLogs result before
+reporting `SUCCESS`. An ESS success alone is insufficient. Send REST framework
+version 9 and never retry POST, PUT or action writes automatically. A failed or
+uncertain submission requires read-only status reconciliation, not a replacement import.
 
-The importer classifies failures using the repository taxonomy, preflights all
-inputs before the first write, preserves every available Plan Copy and ESS
-request ID, and reports a recommended recovery action. Its default wait is 1800
-seconds with a 10-second poll interval; timeout exits without resubmission.
-Live POST and PUT calls are never retried automatically. A read-only GET may
-refresh a rejected cached OAuth token once. Output redacts authorization,
-password, client-secret, and access-token values and never emits the ZIP body.
+Plan Copy setup import is all-or-nothing: a confirmed application failure rolls
+back the imported setup changes. Do not report that supporting setup objects
+were partially created or require partial-setup reconciliation after such a
+failure. Import metadata, uploaded content and job/log records may remain;
+these are not imported setup objects. After the user corrects the workbook and
+requests a retry, start a fresh validation session and obtain approval of its
+new preview. A timeout, connection loss or uncertain action result is not proof
+of rollback: resolve the existing request's status before any replacement.
 
-On an application error, retrieve the consolidated log through the Plan Copy
-`RequestLogs` REST enclosure and show its recognized error lines with the final
-error. Use the REST child log collection as supplemental detail. If REST does
-not expose enough evidence, a configured read-only database diagnostic connector may be used
-only as an explicit diagnostic follow-up. It must be a strict read-only connection,
-not an import dependency. In `BEN_PL_COPY_PARAMS`, `PARAM_ATTRIBUTE_BLOB1` is
-the uploaded ZIP package and `PARAM_ATTRIBUTE_BLOB2` is the consolidated import
-log; never attempt to change either value.
-
-ESS terminal and success states are normalized case-insensitively. Preserve the
-Plan Copy ID and mapping/import ESS request ID internally after a partial
-failure, but do not display them in conversational progress or results. Do not
-create a replacement import without a new preview and explicit approval.
-
-Exit codes are `0` for preview/live success, `1` for validation, auth,
-transport, Fusion API, approval, or persistence failure, `2` for OpenAPI or
-mapping mismatch, `3` for polling timeout, and `4` for terminal process
-failure. After any partial live failure, retain the reported IDs and do not
-submit a replacement without a new immutable preview and approval.
+The JSON-line result includes the sanitized import outcome and setup inventory.
+Terminal failure events also retain a sanitized `recovery` object containing
+the target, import name, known Plan Copy/ESS IDs and confirmed write stages.
+The Benefits output adapter adds this field while delegating the session
+lifecycle and approval protocol to the unchanged core Data Loader services.
+Use it for read-only reconciliation, including after connection loss or an
+unexpected local failure. It cannot restore approval or authorize a retry.
+Redact credentials, OAuth tokens, person identifiers, and raw Fusion response
+payloads from errors and diagnostics before displaying or persisting them;
+report only the safe operation context, status, and recovery action.
+Use it for the user-facing summary and optional, separately approved person
+evaluation. Do not persist source snapshots, converted XML, generated ZIPs,
+approval envelopes, credentials, or raw diagnostic/person data from a session.
+Project run records may retain sanitized workflow status and unresolved gaps.
 
 ## Inputs
+
+Use only the selected OAuth properties file's `restBaseUrl` as the environment
+URL for imports and lookups. Preserve the required `environment` property as the
+independently enrolled core OAuth trust-profile name; it is not a target URL.
+Core authentication validates the profile's client and Fusion-origin pins. Keep
+HTTPS validation and the selected project/Run Book target match; never fall back
+to `environment` when `restBaseUrl` is missing or invalid.
 
 - `implementation_objective`
 - `project_context`

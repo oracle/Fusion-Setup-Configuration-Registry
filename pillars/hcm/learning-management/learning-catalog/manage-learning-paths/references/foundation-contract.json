@@ -1,0 +1,243 @@
+{
+  "schemaVersion": 1,
+  "task": "manage-learning-paths",
+  "source": "task behavior contract",
+  "requirements": [
+    {
+      "id": "duplicate_title",
+      "when": "operation:create",
+      "provider": "learning-catalog.manage-learning-paths",
+      "route": "learning_path_duplicate_check.collect_observation; current target Describe and bounded exact-title collection GET through core REST",
+      "kind": "learning_path_duplicate_title",
+      "source": "Current-target queryable learningItemTitle Describe and task-local duplicate-title contract",
+      "failure": "Complete the current-target exact-title search; present existing matches and require a different title or explicit create-another decision before immutable-artifact approval."
+    },
+    {
+      "id": "required_dff",
+      "when": "operation:create,update",
+      "provider": "core.fusion-api.apps-common.descriptive-flexfields",
+      "route": "deployed resource Describe; no setup import or deployment",
+      "kind": "dff",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "contexts": [
+        "WLF_LEARNING_ITEM",
+        "WLF_LI_SPECIALIZATION"
+      ]
+    },
+    {
+      "id": "loader_registration",
+      "when": "mutation",
+      "provider": "core.data-loader",
+      "route": "load_business_object_schema; existing task operation/template validator",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "exact_registration",
+        "operation_supported",
+        "all_fields_mapped"
+      ]
+    },
+    {
+      "id": "person_data_scope",
+      "when": "person_references",
+      "provider": "hcm.hcm-security.hcm-data-role",
+      "route": "documented role/security-profile mappings and exact person read; never functional grants",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "exact_person_scope"
+      ]
+    },
+    {
+      "id": "learner_audience",
+      "when": "private_audience",
+      "provider": "learning-catalog.manage-learning-paths",
+      "route": "learning_path_audience.collect; optional exact Person number/name/email and active User Group name/number resolution, learning_path_audience_access.assess and standalone learningItemAudiences Core Data Loader schema validation",
+      "kind": "learning_path_audience",
+      "source": "references/catalog-visibility-and-audience.md",
+      "failure": "For supplied selections only, resolve exact people/groups, audience access and current standalone Data Loader mapping before preparing audience rows; never substitute direct REST writes or require audiences when omitted."
+    },
+    {
+      "id": "reconciliation",
+      "when": "reconciliation",
+      "provider": "learning-catalog",
+      "route": "task-local dependency backlog",
+      "kind": "unsupported",
+      "source": "task behavior contract",
+      "failure": "LC-RECONCILE: no supported assignment reconciliation execution/verification contract."
+    },
+    {
+      "id": "assignment_impact",
+      "when": "assignment_impact",
+      "provider": "learning-catalog.manage-learning-paths",
+      "route": "documented metrics, where-used and change-request reads",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "complete_impact",
+        "history_preservation",
+        "explicit_decision"
+      ]
+    },
+    {
+      "id": "unified_listing",
+      "when": "unified_listing",
+      "provider": "core.fusion-api.apps-common.profile-options",
+      "route": "effective profileValues and profileOptions Site value child; CAP read workflow",
+      "kind": "profile",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "codes": [
+        "ORA_WLF_SINGLE_CATALOG_LISTING_REDWOOD"
+      ]
+    },
+    {
+      "id": "cap_readiness",
+      "when": "cap_reference",
+      "provider": "hcm.learning-management.learning-catalog.manage-catalog-administration-profiles",
+      "route": "cap_workflow.execute retrieve; default selection through supported owner read",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "exact_profile",
+        "usable_state",
+        "default_when_requested"
+      ]
+    },
+    {
+      "id": "other_references",
+      "when": "other_references",
+      "provider": "shared.validation.reference-data-validator",
+      "route": "task-local exact documented reference routes; no generic executable resolver assumed",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "exact_identity",
+        "active_state",
+        "compatible_scope"
+      ]
+    },
+    {
+      "id": "migration",
+      "when": "enablement",
+      "provider": "learning-catalog.manage-learning-paths",
+      "route": "migration and assignment-management prerequisite owners; profile reads alone insufficient",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "migration_complete",
+        "assignment_management_ready"
+      ]
+    },
+    {
+      "id": "child_eligibility",
+      "when": "new_children",
+      "provider": "learning-catalog.manage-learning-paths",
+      "route": "learning_path_activity_resolver.collect_observation; Course owner exact-title GET and Learning Path selector title POST through core REST",
+      "kind": "learning_path_item_selection",
+      "source": "Developer-supplied endpoints and VBCS edit-learning-path-page creation selector",
+      "failure": "Resolve one exact existing Course/Self-Paced/Event item per title, verify complete selector evidence, and reject duplicate selected items. Retain loader linkage and exact-artifact gates."
+    },
+    {
+      "id": "content_readiness",
+      "when": "content_readiness",
+      "provider": "learning-catalog.manage-learning-paths",
+      "route": "existing content/status/processing reads and task checker",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "content_type_supported",
+        "content_usable"
+      ]
+    },
+    {
+      "id": "lifecycle",
+      "when": "lifecycle",
+      "provider": "learning-catalog.manage-learning-paths",
+      "route": "existing task lifecycle and current-state checker",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "transition_supported",
+        "current_state",
+        "usage_safety"
+      ]
+    },
+    {
+      "id": "path_graph",
+      "when": "mutation",
+      "provider": "learning-catalog.manage-learning-paths",
+      "route": "existing path graph validator; explicit emptyDraft policy",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "graph_complete_or_explicit_empty_draft",
+        "no_cycles",
+        "completion_feasible"
+      ]
+    },
+    {
+      "id": "section_delete_safety",
+      "when": "operation:delete_section",
+      "provider": "learning-catalog.manage-learning-paths",
+      "route": "Current exact section self link and complete graph, metrics, where-used/change-request reads; published child DELETE mapping",
+      "kind": "evaluation",
+      "source": "references/section-deletion-evidence.md",
+      "failure": "Resolve the failed or missing deletion safety check before the single Data Loader approval.",
+      "checks": [
+        "exact_path_and_section_identity",
+        "remaining_section_preserved",
+        "no_surviving_predecessor_references",
+        "zero_learner_and_enrollment_counts",
+        "empty_usage_and_change_requests",
+        "published_delete_mapping",
+        "referenced_catalog_identities_preserved"
+      ]
+    },
+    {
+      "id": "section_add_safety",
+      "when": "operation:create_section",
+      "provider": "learning-catalog.manage-learning-paths",
+      "route": "Current path/sections/activities read and task graph checker; published child POST mapping",
+      "kind": "evaluation",
+      "source": "ora-resource/ora_input_validation.md#add-a-section-to-an-existing-path",
+      "failure": "Resolve missing or failed addition checks before the single Data Loader approval.",
+      "checks": [
+        "exact_existing_path",
+        "section_title_absent",
+        "activity_not_already_in_path",
+        "section_order_and_access_valid",
+        "required_activity_completion_valid",
+        "existing_structure_preserved",
+        "published_post_mapping_and_import_linkage"
+      ]
+    },
+    {
+      "id": "evaluation",
+      "when": "learning_path_evaluation",
+      "provider": "learning-catalog.manage-learning-paths",
+      "kind": "learning_path_evaluation",
+      "route": "learning_path_evaluation.collect; current Describe, loader registration, active WFL questionnaires and advertised lookup GETs through Core",
+      "source": "Target-qualified learnerFeedback mapping; shared Self-Paced evaluation contract",
+      "failure": "Preserve requested evaluation; block unsupported operations, ambiguous questionnaires or missing feedback registration. Never substitute direct writes."
+    }
+  ],
+  "final_checks": [
+    "input",
+    "capability",
+    "payload",
+    "current_state",
+    "dependencies",
+    "path_graph"
+  ]
+}

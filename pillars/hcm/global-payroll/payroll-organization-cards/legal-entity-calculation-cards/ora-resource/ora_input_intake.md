@@ -70,4 +70,4 @@ Source scope is limited to task metadata, effective catalog support flags, the r
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| LEC.COLLECT | step | 1 | collect_input | complete->LEC.VALIDATE | none | stop | Every Legal Entity Calculation Cards request |
+| LEC.COLLECT | step | 3 | collect_input | complete->LEC.VALIDATE | LEC.CHECK_RELEASE | stop | Every Legal Entity Calculation Cards request |

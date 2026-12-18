@@ -78,7 +78,7 @@ applicability:
   countries:
     - "All"
   fusion_releases:
-    - "Current Oracle Fusion Cloud release"
+    - "11.13.27.01.0 or later"
 side_effects: []
 required_privileges: []
 ---
@@ -105,6 +105,23 @@ Provides task-specific setup planning, routing, export, import, and validation g
 - businessObject: `Event Group`
 - source_catalog: `knowledge/setup-task-catalog/effective/setupTasksAll.json`
 
+## Minimum Release Availability
+
+This task requires the exact target environment's current release to be
+**11.13.27.01.0 or later**, inclusive. Before every task-specific operation,
+including event and reference reads, metadata requests, sample generation,
+export, validation, preparation, preview, or import, execute EVENT_GROUP.LOOKUP_RELEASE
+and EVENT_GROUP.CHECK_RELEASE from the compiled ora-resource graph. The lookup contract
+is owned by ora-resource/ora_reference_lookups.md; eligibility policy is owned
+by ora-resource/ora_design_enforcement.md.
+
+A lower release makes the task unavailable. Missing, invalid, or failed release
+verification blocks execution. Both paths stop at EVENT_GROUP.RELEASE_BLOCKED; no waiver,
+alternate route, or registry-readiness override may bypass eligibility.
+Informational help may explain availability without executing the task. This
+controls FSCR task availability and does not change Fusion server-side API
+permissions.
+
 ## Usage
 
 Use this skill when planning, sequencing, exporting, importing, or validating setup data for `Event Group` under `Payroll Events and Retroactivity`.
@@ -122,12 +139,34 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 
 ## CSV Export, Import, and Validation Workflow
 
+First pass the Minimum Release Availability gate for the exact target environment.
+
 `CSVExportImportSupportedFlag` is `N`, so this task is not marked as CSV export/import supported in the effective setup-task catalog.
 
 Do not route CSV export work to `shared.setup-export.task-level-export` or CSV import work to `core.data-loader` unless live Fusion metadata or Oracle guidance confirms support. Use `shared.validation.setup-data-validator` only when a setup data artifact is available for review. Use `shared.validation.reference-data-validator` when the task depends on cross-pillar reference data.
 
 
 Use the `Event Group` business object with the HDL import route. Confirm its registration and current attribute metadata before generating a load file; the routing metadata alone does not authorize a Fusion import.
+
+## Monitored Entity Resolution
+
+For each monitored entity supplied by name, run resolve_event_group_entity during
+EVENT_GROUP.RESOLVE_REFERENCES after the release gate. Its authoritative live
+lookup and selection rules are in
+[ora-resource/ora_reference_lookups.md](ora-resource/ora_reference_lookups.md).
+One returned entity proceeds without an additional entity confirmation; an
+ambiguous result requires the user's choice. The Data Loader's final approval
+still applies to every load.
+
+The optional local helper
+[scripts/resolve_event_entity.py](scripts/resolve_event_entity.py) builds the
+supported lookup query with build_lookup_query and evaluates captured results.
+It performs no HTTP calls. The host runs the declared GET through the core REST
+client and passes complete response pages to the helper. From this skill folder,
+run python3 -B scripts/resolve_event_entity.py --input-stdin and send one JSON
+line with entityName and pages. Supply a 1-based selectedIndex only after the user
+explicitly chooses from those same captured rows. Handle its resolved,
+selection_required, not_found, or blocked status according to the resolver.
 
 ## Inputs
 

@@ -1,5 +1,15 @@
 # Leave Agreements Error Handling
 
+## Execution scope
+
+This resource describes Absence business-object data. Apply the
+[execution routing boundaries](../../../absence/references/execution-routing.md) before selecting an executor.
+Data Loader instructions here do not route profile-option, lookup/value-set
+definition, or flexfield-definition/deployment changes through an Absence
+business object; enter the selected Apps Common provider for those operations.
+Setting values in already-deployed business-record DFF/DDF segments remains
+part of the owning Absence object workflow.
+
 Use business-facing labels and display values in requester-visible errors and corrective actions. Keep raw Data Loader or REST attribute names, stored codes, surrogate identifiers, resolver names, lookup types, and endpoints internal unless the requester explicitly asks for technical details or the diagnostic requires implementation-owner action.
 
 For an AC1 list, zero or multiple matches are valid. Do not report ambiguity
@@ -11,11 +21,13 @@ incomplete portion; do not claim a complete list or a blank child collection.
 
 | Situation | What Should Happen |
 |---|---|
+| The Redwood Site profile prerequisite returns not_enabled | Notify the requester of the exact profile, target environment and observed Site value or verified missing Site record. Keep this Absence task stopped. Follow ../../../absence/references/redwood-profile-prerequisite.md to verify Site enabled/updatable capability and manage-profile-values privilege before offering a separate exact Site=Y approval through core.fusion-api.apps-common.profile-options. A decline leaves the task blocked; after an approved provider write, reread the configured Site value and rerun the prerequisite. No profile mutation occurs in this lookup graph, and business-data approval does not approve a profile change |
+| The Redwood Site profile prerequisite returns unresolved or lookup_failed | Stop with the owning input/catalog, authorization, transport or Fusion API classification and one corrective action. A missing definition, unsupported Site, ambiguous or malformed response, incomplete read or read failure does not authorize enablement. Do not substitute an effective, Product or User value, invent a definition, bypass the prerequisite or retry an uncertain profile write |
 | A dated Update, Correction, End date, Delete changes, or caller-selected ZAP operation is requested | Explain that this Redwood template has one current version and the requested operation is unavailable. Present applicable View, Create, Edit, or Delete choices without performing a substitute action or marking the supported task unavailable. Internal date-free ZAP remains the loader mapping for current whole-object Delete |
 | An applicable create field, exact existing identity, or changed-field dependency is missing | Name only the missing applicable business value and stop the affected preparation. Create may need Name, Pattern, Legislation, Start Date and plan mappings; plain parent Edit/Delete require exact current identity and full before state rather than a new operation date or replacement child plan IDs |
 | Full before state or an affected child cannot be retrieved for Edit/Delete | Report the unavailable parent field or child section and block only that execution; do not substitute an identity-only result or an empty collection for missing evidence |
 | A selected Edit/Delete action or changed field lacks current adapter support | Report the supported business operation and the specific missing action/field mapping. Preserve the draft and obtain the current contract through its declared metadata path; do not invent date controls or declare Edit/Delete functionally unavailable |
-| Fusion reports ANC-3405183 or says valid plan information is required | Compare the action and source with the full configuration and current section contract. For Create or new/changed entitlements, collect the missing Target Plan or Conversion mapping. For a plain parent Edit, inspect lost parent/child binding or an unsupported source shape before asking for replacement plan IDs; rebuild and revalidate before a new preview |
+| Fusion reports ANC-3405183 or says valid plan information is required | Compare the action and source with the full configuration and current section contract. For Create or new/changed entitlements, collect the missing Target Plan or Conversion mapping. For a plain parent Edit, inspect lost parent/child binding or an unsupported source shape before asking for replacement plan IDs; rebuild and revalidate before a new preview; known issue: removing the sole Target Plan mapping from the verified US Pending Childbirth or placement agreement was rejected with ANC-3405183. Stop that known-invalid draft when the full before state establishes this exact resulting configuration. Preserve other supported child maintenance; the evidence does not establish a universal minimum-plan rule across agreement patterns. An executable resulting-state guard needs complete current-mapping and agreement-pattern provenance; do not invent a replacement mapping or replay the failed load |
 | An exact Target Plan search returns no match after applying the Agreement plan type, active status, legislation, and effective-date filters | Report the requested Target Plan, Legislation, and effective business date; request a corrected exact Target Plan name and stop before Data Loader preparation. Do not broaden or remove any resolver filter |
 | An exact Target Plan search returns multiple matches | Report the ambiguity without choosing the first row; request corrected business context or a plan identifier using business-facing wording and stop before Data Loader preparation |
 | A Target Plan resolves with a non-Agreement plan type, inactive status, different legislation, or incompatible effective date | Classify a lookup-resolution failure and request a compatible active Agreement Target Plan; do not reuse a plan found under another type, status, legislation, or date |
@@ -131,3 +143,23 @@ incomplete portion; do not claim a complete list or a blank child collection.
 | LA.HANDLE_ISSUE | step | 170 | error_handler | handled->LA.RETURN_ISSUES | none | stop | Classify an applicable input, lookup, dependency, metadata, approval, transport, Fusion, process or persistence failure, or disclose a retired intent as unsupported with available choices |
 | LA.RETURN_ISSUES | terminal | 180 | terminal | none | LA.HANDLE_ISSUE | stop | The specific execution issue or unavailable intent was disclosed without marking unrelated supported operations blocked |
 | LA.DONE_VALIDATED | terminal | 190 | terminal | none | LA.READINESS_GATE | stop | Leave Agreements source is validated for the separate core.data-loader workflow |
+
+## Fast Formula Owner Recovery
+
+Follow the [dependency and resume contract](../../../absence/references/fast-formula-dependency.md).
+Keep the full absence request and each exact attachment while handing control
+to the existing Payroll owner skill. FORMULA_HANDOFF_REQUIRED offers owner work
+only when it has not been requested. FORMULA_CREATE_AND_RESUME returns the
+confirmed owner-work dispatch and resume context to orchestration; continue
+input collection, preparation, separately approved save and compilation, owner
+verification and fresh consumer invocation without another handoff question.
+Neither terminal performs a formula mutation itself. The original compound
+request authorizes continuation, not any live mutation. Do not claim completion
+from a source file or accepted job, or recreate/recompile a successful formula
+when consumer attachment validation fails. Record partial completion and the
+specific owner or consumer blocker.
+
+| Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
+|---|---|---|---|---|---|---|---|
+| LA.FORMULA_HANDOFF_REQUIRED | terminal | 200 | terminal | none | LA.CHECK_FORMULA_DEPENDENCY | stop | A selected formula is missing or not compiled-valid and owner work has not been requested; return the recovery offer and durable resume context. |
+| LA.FORMULA_CREATE_AND_RESUME | terminal | 201 | terminal | none | LA.CHECK_FORMULA_DEPENDENCY | continue | Explicit owner work was requested for a missing formula after a successful complete lookup, or for a persisted formula requiring compilation; return confirmed owner dispatch, missing-input collection and automatic fresh-consumer resume context under the shared create-save-compile-attach contract. No direct formula write or inherited mutation approval. |

@@ -197,14 +197,7 @@ not require a mutation token.
 
 ## Validation and Qualification
 
-Run the focused offline handoff regression check from the repository root:
-
-```bash
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s pillars/erp/financials/payables/noship/tests/manage-payables-profile-options/tests -v
-```
-
-This check exercises the existing Core client with mocked authentication and
-transport. Record live qualification separately by level and operation branch:
+Record live qualification separately by level and operation branch:
 a same-value update does not prove a differing-value transition, an existing
 User upsert does not prove absent-record creation, and a Site or User test does
 not qualify Product scope. Report unavailable effective-session observations

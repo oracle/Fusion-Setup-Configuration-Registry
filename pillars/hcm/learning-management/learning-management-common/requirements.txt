@@ -1,0 +1,7 @@
+# Learning validation and rich XLSX template serialization.
+jsonschema==4.25.1
+openpyxl==3.1.5
+# Needed by the existing Windows private-workbook/ACL adapters. Native FILE
+# creation itself keeps source data in memory and does not stage a workbook.
+pywin32==311; sys_platform == "win32"
+tzdata==2025.2; sys_platform == "win32"

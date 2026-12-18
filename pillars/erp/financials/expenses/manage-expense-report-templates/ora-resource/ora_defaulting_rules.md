@@ -4,7 +4,8 @@
 
 Do not propose archetypes or seed input. Required blanks remain issues;
 optional blanks for new records mean no value. Blanks for existing records preserve the target value.
-Only the explicitly defined cash-only assumptions below are automatic.
+Apply the defaults below only when the corporate-card contract does not
+supply an explicit value.
 
 ## Standard Defaults
 
@@ -16,12 +17,12 @@ Only the explicitly defined cash-only assumptions below are automatic.
 | Field-behavior `Blank` | Treat as an unentered field-behavior value | Any intake mode | No | |
 | Explicit Clear | Null, only if nullable and supported | Implementor clears an existing-record field | No | |
 | Optional target-resolved new-record blank | No value, as disclosed in intake instructions | Completed create intake | No | |
-| New template card mapping and receipt flags | N; related threshold/default type null | Cash-only create | No | |
-| New type card receipt flag | N; threshold/program null | Cash-only create | No | |
-| Selected card-enabled template/type | Outside cash-only scope; block without changing card configuration | Edit baseline conflicts with cash-only assumptions | No | |
+| New template card mapping and receipt flags | Mapping N; omitted receipt flag N and threshold null | Create | Receipt values only | |
+| New type card receipt flag | Omitted flag N; omitted threshold null | Create | Receipt values only | |
+| Selected card-enabled template/type | Preserve retained card values | Explicit card receipt, template card control or eligible mapping change | Apply only supplied supported fields | Builder |
 | Policy | No assignment on Create; preserve existing association on Edit | Policy is outside captured scope | No | |
 | Itemization display | Disabled, Enabled, Required | Intake presentation | No | |
 | Legacy itemization labels | Not required becomes Disabled; Optional becomes Enabled | Reading older seed labels | No | |
 | Account | Required for every created type; blank Edit preserves; supplied account number resolves the BU primary ledger and maps to Segment1 | Every imported expense type | No guessed ledger or account; missing Create account blocks packaging | Destination BU/ledger REST evidence |
-| Tax and Projects | Tax values null; Projects Disabled; project receipt No; default expenditure type null | Every v1.5 imported expense type | Yes, fixed scope default | Builder |
+| Tax and Projects | New types leave tax blank and Projects disabled unless supplied. Omitted edit fields preserve existing values | v1.5 imported expense type | Verified tax classification and type-level Projects values | Builder |
 | Internal IDs, WHO and optimistic-lock data | Generated/resolved or preserved by authorized importer/Fusion | Save/verification | No | |

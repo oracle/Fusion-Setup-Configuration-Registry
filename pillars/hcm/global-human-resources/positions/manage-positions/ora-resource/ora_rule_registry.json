@@ -25,7 +25,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 127
+            "line": 142
           },
           "readiness": {
             "status": "ready",
@@ -50,7 +50,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 50
+            "line": 52
           },
           "readiness": {
             "status": "ready",
@@ -80,7 +80,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 51
+            "line": 53
           },
           "readiness": {
             "status": "ready",
@@ -109,7 +109,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 52
+            "line": 54
           },
           "readiness": {
             "status": "ready",
@@ -138,7 +138,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 53
+            "line": 55
           },
           "readiness": {
             "status": "ready",
@@ -168,7 +168,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 54
+            "line": 56
           },
           "readiness": {
             "status": "ready",
@@ -198,7 +198,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 55
+            "line": 57
           },
           "readiness": {
             "status": "ready",
@@ -228,7 +228,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 56
+            "line": 58
           },
           "readiness": {
             "status": "ready",
@@ -255,11 +255,11 @@
             "POS.LOCATION"
           ],
           "on_failure": "stop",
-          "applies_when": "Resolve every other supplied lookup, foreign reference, context, or segment through resolve_position_field_value",
+          "applies_when": "Resolve every other supplied lookup, foreign reference, context, or segment through resolve_position_field_value and evaluate resolve_job_grade_defaulting_recommendation for create or edit with a selected Job",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 57
+            "line": 59
           },
           "readiness": {
             "status": "ready",
@@ -286,7 +286,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 67
+            "line": 68
           },
           "readiness": {
             "status": "ready",
@@ -313,7 +313,7 @@
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 52
+            "line": 53
           },
           "readiness": {
             "status": "ready",
@@ -327,8 +327,8 @@
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
-            "passed": "POS.ROUTE",
-            "not_required": "POS.ROUTE",
+            "passed": "POS.BEST_PRACTICE",
+            "not_required": "POS.BEST_PRACTICE",
             "blocked": "POS.ERROR"
           },
           "prerequisites": [
@@ -339,7 +339,104 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 90
+            "line": 207
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "POS.BEST_PRACTICE",
+          "node_type": "decision",
+          "sequence": 13,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "decision_required": "POS.BEST_PRACTICE_DECISION",
+            "not_applicable": "POS.ROUTE"
+          },
+          "prerequisites": [
+            "POS.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Present applicable pre-existing Warning rows as nonblocking guidance, then evaluate the Best-practice Recommendations rows in table order after blocking design checks pass; render one evidence card per applicable recommendation and require one decision per Recommendation ID",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 208
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "POS.BEST_PRACTICE_DECISION",
+          "node_type": "decision",
+          "sequence": 14,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "change_selected": "POS.BEST_PRACTICE_RESTART_REQUIRED",
+            "preserve_selected": "POS.ROUTE",
+            "skip": "POS.ROUTE",
+            "decision_missing": "POS.BEST_PRACTICE_DECISION_REQUIRED",
+            "invalid": "POS.ERROR"
+          },
+          "prerequisites": [
+            "POS.BEST_PRACTICE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate a complete decision set using the Recommendation Decision Contract, persist each decision, and map every user-facing choice to one declared internal outcome",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 209
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "POS.BEST_PRACTICE_DECISION_REQUIRED",
+          "node_type": "terminal",
+          "sequence": 15,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "POS.BEST_PRACTICE_DECISION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "One or more applicable recommendation decisions are missing; return the evidence cards and safe resume context without treating the advisory as a failure or authorizing a mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 84
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "POS.BEST_PRACTICE_RESTART_REQUIRED",
+          "node_type": "terminal",
+          "sequence": 16,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "POS.BEST_PRACTICE_DECISION"
+          ],
+          "on_failure": "continue",
+          "applies_when": "A recommendation changed the working request; return the exact changed business values and a new request fingerprint, then rerun this same task from its start node so all validation, dependency, lookup, defaulting, and design checks execute again before preview",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 85
           },
           "readiness": {
             "status": "ready",
@@ -349,7 +446,7 @@
         {
           "id": "POS.ROUTE",
           "node_type": "decision",
-          "sequence": 13,
+          "sequence": 17,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -365,7 +462,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 83
+            "line": 86
           },
           "readiness": {
             "status": "ready",
@@ -375,7 +472,7 @@
         {
           "id": "POS.ERROR",
           "node_type": "step",
-          "sequence": 14,
+          "sequence": 18,
           "action_type": "error_handler",
           "execution_route": "local",
           "transitions": {
@@ -387,7 +484,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 84
+            "line": 87
           },
           "readiness": {
             "status": "ready",
@@ -397,7 +494,7 @@
         {
           "id": "POS.DONE",
           "node_type": "terminal",
-          "sequence": 15,
+          "sequence": 19,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -409,7 +506,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 85
+            "line": 88
           },
           "readiness": {
             "status": "ready",
@@ -419,7 +516,7 @@
         {
           "id": "POS.LOADER_READY",
           "node_type": "terminal",
-          "sequence": 16,
+          "sequence": 20,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -431,7 +528,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 86
+            "line": 89
           },
           "readiness": {
             "status": "ready",
@@ -441,7 +538,7 @@
         {
           "id": "POS.BLOCKED",
           "node_type": "terminal",
-          "sequence": 17,
+          "sequence": 21,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -451,7 +548,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 87
+            "line": 90
           },
           "readiness": {
             "status": "ready",

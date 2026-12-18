@@ -19,7 +19,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "import"
 execution_mode: "hybrid"
 owner_team: "HCM benefits configuration pillar team"
-version: "0.7.0"
+version: "0.7.6"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -111,6 +111,16 @@ required_privileges:
 
 # Manage Beneficiary Organizations Setup Task Guidance
 
+## Shared Benefits Knowledge
+
+For requirements, design or validation guidance, read the applicable checks in
+[Benefits base practices](../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/benefits-base-practices.md) and use the
+[Benefits reference index](../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/reference.md) for Oracle sources.
+Select practices relevant to this task; record findings with their IDs and
+supporting evidence in the task's existing output when applicable. Shared
+knowledge is advisory: retain this skill's implemented scope, validation,
+execution route and approval gates. Placeholder capabilities remain unsupported.
+
 ## Purpose
 
 Provides task-specific setup planning, routing, export, import, and validation guidance for `Manage Beneficiary Organizations` under `Benefits General Configuration`.
@@ -170,15 +180,25 @@ Do not route CSV export work to `shared.setup-export.task-level-export` or CSV i
 - `skill_run_record`
 - `token_usage_record`
 
+## Loader Boolean Values
+
+For an included attribute declared by current loader metadata as Boolean or Flag,
+write true or Yes as `Y` and false or No as `N`; preserve `Y` or `N`; do not add an
+omitted attribute or change REST read values. Apply this rule within the task's
+declared Data Loader route, retaining task-specific input restrictions and
+required defaults.
+
 ## Implementation Notes
 
 Use the parent functional-area skill `hcm.benefits-configuration.benefits-general-configuration` for functional-area sequencing and scope decisions. Track token usage for any generated project artifact or skill-run record using the manifest policy.
+
+For update/inactivate operations, use the supplied HDL keys and effective-date intent. Do not perform an existing-record lookup or require application row-existence evidence before preview or handoff. Validate required keys against current loader metadata; Fusion HDL resolves the target during load.
 
 ## HDL workflow and validation
 
 Read [the task contract](references/organization-hdl.md)
 before intake, validation, preview, or submission. It owns the field checks,
-conditional requirements, identity rules, failure classes, and recovery policy.
+conditional requirements, supplied HDL key requirements, failure classes, and recovery policy.
 Use its standards resources in this order: [input validation](ora-resource/ora_input_validation.md),
 [reference resolution](ora-resource/ora_reference_lookups.md),
 [dependency readiness](ora-resource/ora_dependency_readiness.md),
@@ -189,26 +209,36 @@ and [error handling](ora-resource/ora_error_handling.md).
    organization name, effective start date, and any other metadata-required
    organization values when no file is given. Collect either `LocationCode` and
    `LocationSetCode`, or Task Location Name and Location Set Name; request only
-   missing required values. Do not solicit `ClassificationCode` or
-   `ClassificationName`: derive the classification name through the required
-   LOV lookup.
+   missing required business values. Always apply `ClassificationName=Beneficiary Organization`
+   to both applicable rows before required-field validation. Do not ask for
+   `ClassificationCode`.
 2. Use [core.data-loader](../../../../../core/data-loader/SKILL.md) for live
    schema validation and file preparation. Resolve reference data through
    [the shared REST client](../../../../../core/fusion-api/rest-api-client/SKILL.md),
-   using live supported lookup contracts; resolve `ClassificationName` from
-   `organizationClassificationsLOV` for `HR_BEN`. When location names are
-   supplied instead of explicit codes, resolve them through `locationsLov` at
-   the organization effective start date. Send `REST-Framework-Version: 9` on
-   both LOV requests. Do not add DB access to this skill.
+   using live supported lookup contracts for location names. Validate the fixed
+   classification name through core.data-loader. Resolve name-based locations
+   through `locationsLov` at the organization effective start date with
+   `REST-Framework-Version: 9`. Do not add DB access to this skill.
+   For a location LOV HTTP 403, apply the nonblocking
+   `unverified_forbidden` policy in reference resolution; continue independent
+   checks without inventing derived values. Required source values and supplied HDL key validation remain mandatory.
 3. Apply every task-contract preflight check to all rows. Return a blocked
-   validation result for missing/invalid fields, uncertain identity, unsupported
-   operations, or unresolved dependencies. These are assisted checks, not a
-   compiled rule registry; do not report Task Hook automation as passed when
-   task rules are not available.
-4. Follow core's immutable artifact and Task Hook approval workflow. Skill
+   validation result for missing/invalid fields, missing or invalid HDL keys, unsupported
+   operations, or unresolved dependencies. Use the compiled
+   [task registry](ora-resource/ora_rule_registry.json) and validate its task plan
+   with `build_rule_execution_plan.py` before evaluating nodes. Existing live
+   metadata and reference checks remain assisted through their declared core
+   services; a ready task plan alone does not prove those checks passed.
+4. Before Core Data Loader handoff or preview, follow the input-only Name
+   recommendation and presentation contract in design enforcement. Record Apply,
+   Keep as configured, or Skip; apply only exact displayed selected values and
+   revalidate them. Accept remaining displayed warnings explicitly, reusing
+   acknowledgement when final evidence is unchanged. Do not query application
+   records for name uniqueness or invent names or naming patterns.
+5. Follow core's immutable artifact and Task Hook approval workflow. Skill
    editing, sample generation, or prior upload approval does not authorize a new
    load. Never bypass core with a direct REST write.
-5. Report initiation separately from completion. If status monitoring is
+6. Report initiation separately from completion. If status monitoring is
    requested, use core's status and error queries until terminal status or the
    task-contract observation deadline. Preserve partial successes.
 

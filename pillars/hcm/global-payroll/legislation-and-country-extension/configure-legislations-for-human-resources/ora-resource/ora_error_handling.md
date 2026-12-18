@@ -1,107 +1,81 @@
-# Configure Legislations for Human Resources Errors and Outcomes
+# Configure Legislations for Human Resources: Errors and Execution Gates
 
-This file owns failure classification, safe disclosure, and recovery.
-Search result and exact-identity lookup semantics belong to ora_reference_lookups.md.
-Every failing step records its stage and reason before transitioning to CLHR.ERROR.
+These rules own disclosure and stop conditions. They return validated task-rule
+results to the invoking workflow. They do not construct artifacts, submit loads,
+poll jobs, or authorize a direct custom-action write.
 
 ## Error Situations
 
 | Situation | What Should Happen |
 |---|---|
-| Filter shape or value is invalid | Return INPUT_VALIDATION; identify the filter and accepted contract without making a request |
-| Enclosing manifest or registry identifies Payroll instead of Human Resources | Return TASK_IDENTITY_MISMATCH; stop before authentication or Search |
-| The execution guide, task plan, or reachable source anchors fail validation | Return AUTHORING_CONTRACT_ERROR before lookup or artifact preparation; correct the owning rule source and recompile |
-| Applicable project or Run Book context is missing | Return WORKFLOW_NOT_READY with the concrete prerequisite and owning project/Run Book workflow; do not substitute an external execution route |
-| Configured environment identity or restBaseUrl is missing, invalid, or inconsistent | Return ENVIRONMENT_NOT_READY with the concrete environment configuration issue; the skill owns the lookup path, so do not request a path or resource version |
-| Operation is outside Search, Create, Delete, and Verify Delete | Return UNSUPPORTED; do not perform a write or substitute FSM |
-| Proxy-bypass preflight fails | Return TRANSPORT_ENVIRONMENT; disclose only hostname and sanitized verification booleans; do not issue the request |
-| Authentication or read access fails | Return AUTH_AUTHZ; the governed client may perform its one declared cached-token recovery; do not add another task-level retry or read the token cache |
-| TLS or certificate failure occurs | Return TRANSPORT_ENVIRONMENT and stop; do not disable verification or install trust material; any login recovery remains governed by the explicit session policy |
-| HTTP 400 rejects the query or a filter attribute | Return QUERY_CONTRACT_ERROR with the sanitized service message; do not remove filters or change query semantics to obtain rows |
-| HTTP 404 is returned | Return ENDPOINT_NOT_FOUND for the declared standard resource and stop; this is not evidence that a legislation does not exist and does not authorize a browser-route fallback |
-| Another HTTP failure occurs, including 429 or 5xx | Return FUSION_API; retain sanitized status and safe next action; no task-level automatic retry is declared |
-| Response is malformed, violates the filter, or has unsupported field values | Return RESPONSE_CONTRACT_ERROR or SEARCH_INCONCLUSIVE; do not coerce the response into a valid result |
-| Pagination is incomplete, repeats, or fails to advance | Return SEARCH_INCOMPLETE with complete=false and the last offset; disclose partial results as partial |
-| Combined empty results contradict diagnostic results | Return SEARCH_INCONCLUSIVE; report the contradictory filter combination without asserting absence |
-| The caller's timeout or cancellation limit is reached | Return PROCESS_TIMEOUT with complete=false, elapsed time, and last offset; a new search restarts at offset 0 to avoid treating stale pages as one snapshot |
-| No transition fits a node's result | Return AUTHORING_CONTRACT_ERROR; never invent a success path |
-| Delete target is missing | Return MISSING_TARGET and ask for the legislation name; reuse any identifier already supplied |
-| Delete lookup has no exact target | Return TARGET_NOT_FOUND without a DAT or upload; this is not proof of a previous deletion |
-| Delete lookup needs selection or supplied name/code conflict | Return TARGET_SELECTION_REQUIRED or TARGET_CONFLICT with business-facing candidates; require one consistent exact identity |
-| DAT filename, columns, values, directive, or record count violate the contract | Return DELETE_DAT_INVALID and the concrete correction; a suffixed inner DAT filename must be corrected even if the outer ZIP name is valid |
-| Live loader schema or business-object registration differs from the contract | Return CATALOG_MISMATCH through Data Loader; do not submit, switch to FSM, or replace the custom action with HTTP DELETE |
-| Task Hook lacks an immutable artifact/preflight or detects changed bytes | Return MISSING_ARTIFACT_CONTEXT or ARTIFACT_MISMATCH to Data Loader; require fresh source validation before approval |
-| File persistence or unsafe/occupied destination fails | Return ARTIFACT_PERSISTENCE; preserve existing artifacts and request a safe distinct destination instead of overwriting another deletion |
-| Load is unapproved or approval no longer matches its context | Let Data Loader report its approval blocker; do not add a task-specific approval prompt or bypass its envelope |
-| Upload/initiation fails, times out, or has an uncertain result | Retain the loader's sanitized stage and any returned identifiers for reconciliation; do not automatically upload or initiate again |
-| Status reports processing or failed objects | Return the loader's actual status/errors; do not run absence verification or declare deletion complete |
-| Verify Delete lacks its original target/environment or visibility context | Return MISSING_VERIFICATION_CONTEXT or VERIFICATION_INCONCLUSIVE; do not reconstruct identity from a filename or infer absence |
-| Verification still finds the exact code | Return DELETE_NOT_CONFIRMED and the record found; a successful load does not override observed presence or authorize another delete |
-| Create target omitted or uncertain | Return AVAILABLE_LEGISLATIONS with complete current names/codes and ask for one; do not run dependent LOVs |
-| Create target is already installed | Return ALREADY_EXISTS with matched legislation; explain that changes require Edit, without switching operation automatically |
-| Create target absent from both complete relevant collections | Return LEGISLATION_UNAVAILABLE with available choices; describe it as invalid or unavailable for Create in this context, not as globally invalid |
-| Required date or TRU choice missing | Return MISSING_CREATE_INPUTS; ask only unanswered fields together and include current TRU Meanings |
-| Explicit currency/rule/person/relationship choice invalid or ambiguous | Return INVALID_CREATE_OPTION with current relevant labels/codes; preserve supplied input for correction and do not default it |
-| Generic LOV required key missing/duplicated, sole default cardinality wrong, or ProcessInRun unsupported | Return CREATE_LOOKUP_CONTRACT_ERROR; stop preparation rather than guessing positions, values or a replacement route |
-| Default person alias unresolved or conflicting | Return DEFAULT_PERSON_TYPE_UNRESOLVED for the displayed default row; do not request a source attachment or invent its code |
-| Legislation Rules inputs prepared | Return CREATE_DATA_PREPARED and CREATE_BO_CONTRACT_PENDING with the business summary; no actual DAT, upload or completed creation |
+| Missing operation, intended source, target or requested installed section | Ask the specific missing question. A legislation name is accepted; do not require a code simply because a name was supplied. Preserve other proposals. |
+| Successful complete lookup returns zero results | Report the empty result for its exact source and filters. Only the defined successful-empty available lookup permits Create's installed fallback. |
+| Request failed, is inaccessible, timed out or only partially paged | Preserve the read failure and stage. Do not infer invalidity, absence, availability, an empty child or successful deletion. Preserve previous validated state. |
+| Ambiguous, non-identical or conflicting candidate | Apply the owning resolver's exact-match and confirmation rules. Never choose an arbitrary candidate or silently replace the user's proposal. |
+| Unknown ResultKeyN mapping, wrong canonical identifier or source contract mismatch | Stop the affected resolver/output check as catalog mismatch; report the expected attribute and safe correction. Do not substitute top-level Code, a Base ID or another source. |
+| Invalid proposed scalar or collection change | Reject the proposal while retaining the previous valid scalar, target, selections and unrelated accepted changes. |
+| Incomplete mapping row or baseline | Preserve the proposal and report the missing canonical value or incomplete installed evidence. A changed Edit mapping cannot pass without its complete final replacement. Intentionally empty mappings follow the operation-specific validation contract. |
+| Protected, unresolved or invalid Edit removal | Report the affected section and row and the exact design/lookup/validation failure. Preserve previous valid state and independent changes; apply the design rule before submitting any reduced scope. Valid explicit removals use the Edit collection contract. |
+| No effective supported Edit changes | Return the unchanged/no-op outcome. Do not request construction or submission of an empty artifact. |
+| Protected or unverifiable Delete target | Explain the affected target and protection/eligibility result. Do not silently emit a reduced target set; apply the design confirmation rule. |
+| No eligible Delete targets | Return no eligible targets and no deletion artifact. |
+| Invalid runbook-provided artifact | Report exact filename/component/attribute/order/value/JSON or root-layout check that failed. Do not mark the artifact ready for downstream processing. Artifact generation belongs to the runbook. |
+| Target release is missing, invalid, failed or below minimum | Use find_target_environment_release and the numeric eligibility policy in their owning files. Stop at CLHR.RELEASE_BLOCKED before any task-specific operation; disclose an unavailable task for a known lower version and a blocked lookup for missing/invalid/failed evidence. No readiness override waives eligibility. |
+| Existing task metadata and operation-specific route disagree | REST import mode means the REST BO Data Loader route. The operation-specific BO is ConfigureLegislationsUpsert for Create/Edit and DeleteInstalledLegislation for Delete. If the selected enclosing workflow or task metadata fixes a different BO for the requested operation, report the conflict and stop the affected downstream handoff. These resources cannot amend the enclosing manifest or substitute a direct REST write. |
+| Missing exact environment or live approval | Return the missing gate. Show the final target, supported operation/scope and immutable artifact before asking for the governing Data Loader approval. Do not treat choice selection or plan approval as mutation approval. |
+| Data Loader submission accepted for Create/Edit | Return the actual accepted status and tracking identifiers, then end the default interaction. This task-specific asynchronous boundary governs the handoff: it completes submission, not the backend mutation or its verification. No automatic final-status polling or Read-Only verification is part of this request. Only an explicit follow-up status/output request invokes the supported Data Loader diagnostics route; later verification evidence is required before claiming completed mutation success. |
+| Loader/import or custom action fails or outcome is uncertain | Keep the owning Data Loader failure and diagnostics. Never fall back to direct action REST or replay a write because the first outcome is uncertain. Any retry belongs to the declared governing workflow and its approval/idempotency rules. |
+| Follow-up process status fails, times out or reports partial results | The declared Data Loader diagnostics workflow owns the check. Preserve environment, operation/BO, external identifiers, last status, elapsed wait and safe next-check action; preserve partial successes with an errors array. |
+| Authentication or authorization failure | Classify separately from empty results. Only the selected authentication/client workflow may perform its permitted cached-token recovery; these resources do not introduce login or token-refresh operations. |
+| Sensitive response or trace data | Disclose only the relevant business fields and sanitized operation evidence. Never print or persist credentials, access tokens, cookies, private keys or unrelated internal metadata. |
 
 ## Error Classifications
 
 | Result Category | When Used | Next Action |
 |---|---|---|
-| Input validation | MISSING_CREATE_INPUTS, INVALID_CREATE_OPTION, LEGISLATION_UNAVAILABLE, INPUT_VALIDATION, MISSING_TARGET, TARGET_NOT_FOUND, TARGET_SELECTION_REQUIRED, TARGET_CONFLICT, DELETE_DAT_INVALID, or MISSING_VERIFICATION_CONTEXT | Correct only the missing or conflicting input; no load follows an unresolved target |
-| Catalog mismatch | CREATE_LOOKUP_CONTRACT_ERROR, DEFAULT_PERSON_TYPE_UNRESOLVED, TASK_IDENTITY_MISMATCH, CATALOG_MISMATCH, or AUTHORING_CONTRACT_ERROR | Correct the owning metadata or resource contract and recompile before execution |
-| Input validation | WORKFLOW_NOT_READY | Establish the required project context or satisfy the router's Run Book prerequisite before the relevant stage |
-| Auth/authz | AUTH_AUTHZ | Restore governed authentication or resource access |
-| Transport/environment | ENVIRONMENT_NOT_READY, TRANSPORT_ENVIRONMENT, or ENDPOINT_NOT_FOUND | Confirm the current environment, endpoint, and connectivity |
-| Fusion API | QUERY_CONTRACT_ERROR, FUSION_API, RESPONSE_CONTRACT_ERROR, SEARCH_INCOMPLETE, or SEARCH_INCONCLUSIVE | Inspect sanitized evidence and fix the source or service contract before an explicit rerun |
-| Process timeout | PROCESS_TIMEOUT | Report partial progress; rerun only when the caller requests or authorizes it |
-| Input validation / unsupported operation | UNSUPPORTED | Use a separately authored operation workflow |
-| Artifact persistence | ARTIFACT_PERSISTENCE, MISSING_ARTIFACT_CONTEXT, or ARTIFACT_MISMATCH | Resolve destination/integrity issues through the owning artifact or loader workflow |
-| Approval blocker | Data Loader's approval-required or invalid-approval result | Follow only its exact-artifact approval lifecycle |
-| Process failed | Loader import/load failure or DELETE_NOT_CONFIRMED | Review the returned diagnostics or present record before considering a separately approved correction |
-| Transport/environment | VERIFICATION_INCONCLUSIVE | Restore the same confirmed environment/access context before another explicit verification |
+| input validation | Required fact, valid date, field/JSON shape, complete canonical identifier or nonempty eligible output is missing/invalid | Ask for the exact correction; keep accepted values |
+| catalog mismatch | Finder mappings, task metadata, registered BO or operation contract disagree | Resolve the documented contract before retrying or passing readiness |
+| auth/authz | Declared read or downstream operation returns authentication/privilege failure | Use only the active workflow's authentication/privilege handling |
+| transport/environment | Connection, environment identity, pagination completeness or read transport fails | Report the affected request/stage and obtain a complete successful result through the declared route |
+| Fusion API | Fusion rejects an otherwise dispatched operation | Preserve sanitized status/error details and the owning workflow's next action |
+| process timeout | Explicitly requested governed job/status check exceeds its window | Report last status, identifiers and elapsed wait; stop before a new check/retry |
+| process failed | Downstream load/job reports failure or partial success | Retrieve available ProcessLog/status through its declared diagnostics route and preserve partial outcomes |
+| artifact persistence | Required durable output cannot be written or registered safely | Stop before submission; resolve destination/overwrite/path issue through the artifact owner |
+| approval blocker | Exact supported target/scope/immutable artifact lacks the governing approval, or revised Delete/Edit scope is unconfirmed | Present the concrete missing decision and wait; do not treat elapsed time as approval |
 
 ## Disclosure Rules
 
 | Gate | What Must Be Shown |
 |---|---|
-| Failed operation | Task name, operation, failure class, current stage, sanitized target/filter summary, HTTP status when available, complete=false for incomplete reads, verified partial count, and one safe next action |
-| Pagination interruption | Last offset, elapsed time when available, and an explicit incomplete-result warning |
-| Task identity blocker | Expected Human Resources identity and the mismatched manifest path; never disguise the generated Payroll task code as a valid Human Resources registry |
-| Source inconsistency | A combined-filter zero contradicts its complete diagnostic queries; report the current-run inconsistency without asserting absence |
-| Protected material | Never show or persist Authentication headers, cookies, token cache contents, session identifiers, opaque links, or complete raw responses |
-| Validated deletion draft | DELETE_READY returns selected legCode/name/environment, complete lookup evidence, validated contract values, and execution_intent to the owning workflow; that workflow prepares the DAT and applies the handoff gates in ora_design_enforcement.md; the terminal itself grants no upload approval |
-| Prepared deletion | Link to the DAT and selected legislation; for prepare_only return the file without upload, and for load continue only through the declared Data Loader handoff; state prepared, with no implication of upload or deletion |
-| Accepted initiation | Return Data Loader's prescribed report unchanged; initiation is not completed deletion and does not trigger automatic polling |
-| Explicit successful verification | State that the original code is absent in the confirmed environment/access context after the successful load and completed lookup; user confirmation from the UI is separate evidence and must not be presented as an automated REST verification |
-| Durable task artifact or run | The owning project workflow records sanitized selection, validation, artifact references, and side effects under the task's project artifact location and state/runs; apply the project's token-usage log policy and never include authentication/configuration material |
-| Timeout or uncertain load | Environment, operation, task, request/process identifier when available, last known status, elapsed wait, and safe status-check path; no replay |
+| Task-rule result | Exact task code PAY_CONFIGURE_LEGISLATIONS_FOR_HUMAN_RESOURCES and name Configure Legislations for Human Resources, status, current/terminal node, validated facts, missing/blocking facts, verified side effects and safe resume action |
+| Search/read result | The requested source, applicable filters/sections, returned business fields, whether pagination completed, and whether the result is empty, ambiguous, partial or failed |
+| Before live Data Loader handoff | Exact environment, selected legislation name/code or confirmed Delete target set, operation, supported final changes, rejected/unsupported requests and the final immutable import artifact |
+| Reduced scope | Every originally requested item that cannot be included, why, the exact remaining supported set and its explicit confirmation |
+| No-op | That no effective supported Edit changes or no eligible Delete targets remain, and no artifact/load is needed |
+| Asynchronous submission | Actual accepted/failed/uncertain submission status and returned tracking identifiers; make no claim of final completion without later evidence |
+| Failure | Stage, failure class, redacted message, relevant artifact references, environment, available external identifiers and one safe next action |
+| Evidence limits | These rules define collection deltas and mapping replacement; the owning Data Loader must establish attribute availability from the current target metadata/template. Metadata presence proves declared shape, not a completed deletion or mapping replacement. Report a backend result only with corresponding Load/status evidence; do not generalize a successful scalar Edit to collection combinations. |
 
 ## Refusal Rules
 
 | Situation | What Must Not Happen |
 |---|---|
-| An HTTP or pagination failure occurred | Do not translate failure into NO_MATCHES |
-| Evidence is partial or contradictory | Do not assert absence, global nonexistence, or Search completion |
-| A governed client cannot execute the route | Do not replay captured cookies, use an ad hoc HTTP client, or switch to browser or FSM |
-| A filter is rejected by the service | Do not fetch all records and silently filter them locally |
-| A new mutation or retry is requested | Do not invent a write contract, reuse former Payroll creation defaults, or reuse another deletion's approval |
-| A status says success but no complete absence query ran | Do not claim automated confirmation that the legislation was removed |
+| Read-only operation or option selection | No Fusion mutation, hidden setup creation or loader submission |
+| Incomplete source, missing workflow step or conflicting operation route | No invented endpoint, payload, browser route, direct REST fallback, loader substitution or fabricated successful result |
+| No current exact approval | No live write; Data Loader's own approval workflow remains authoritative and must not be duplicated |
+| Unknown, protected, ambiguous or unconfirmed Delete target | No artifact row for that target and no silent scope reduction |
+| Invalid Edit removal encoding | No omission/null/empty-name or fabricated row presented as collection deletion; no partial mapping delta presented as the final replacement. Apply the output contract in ora_input_validation.md. |
+| Create/Edit load accepted | No automatic polling to final Success, automatic Read-Only verification or assertion that the backend update has completed |
+| Uncertain write or failed load | No automatic replay of POST/PATCH/DELETE, import, loader or ESS without the governing approval/idempotency path |
+| Internal compatibility requirement | No request that the user manually identify their release as a normal Delete input; no invented check or waiver of the resource-owned release requirement |
+| Reusable skill resources | No credentials, tenant data or dependency on external authoring evidence; runtime decisions use these packaged rules and the declared live sources |
 
 ## Task Nodes
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| CLHR.ERROR | step | 900 | error_handler | reported->RETURN_ISSUES | none | stop | A preceding node failed or rejected the request; classify and disclose its recorded reason |
-| CLHR.COMPLETE | terminal | 1000 | terminal | none | CLHR.SEARCH | continue | Search completed consistently; preserve MATCHES, MULTIPLE_MATCHES, or NO_MATCHES without any mutation |
-| CLHR.DELETE_READY | terminal | 1001 | terminal | none | CLHR.ENFORCE_DELETE_DESIGN | continue | Delete rules passed; return selected code and contract values for preparation, or validated final-artifact evidence to Task Hook; this is neither upload approval nor a completed deletion |
-| CLHR.DELETE_CONFIRMED | terminal | 1002 | terminal | none | CLHR.VERIFY_DELETED | continue | Successful load followed by complete consistent lookup with absent outcome; return DELETE_CONFIRMED in the confirmed environment/access context |
-| CLHR.DELETE_PRESENT | terminal | 1003 | terminal | none | CLHR.VERIFY_DELETED | continue | Verification returned present; report DELETE_NOT_CONFIRMED and do not submit another deletion |
-| RETURN_ISSUES | terminal | 1099 | terminal | none | none | continue | CLHR.ERROR reported the blocker; no claim of completed Search, upload, or deletion |
-| CLHR.CREATE_SELECTION_REQUIRED | terminal | 1051 | terminal | none | CLHR.RESOLVE_CREATE_LEGISLATION | continue | Available choices returned; await one legislation and restart eligibility; no dependent lookup or mutation |
-| CLHR.CREATE_UNAVAILABLE | terminal | 1052 | terminal | none | CLHR.CLASSIFY_UNAVAILABLE | continue | Explain ALREADY_EXISTS or LEGISLATION_UNAVAILABLE from complete evidence; no implicit Edit or Create |
-| CLHR.CREATE_INPUT_REQUIRED | terminal | 1064 | terminal | none | CLHR.VALIDATE_CREATE_RULE_INPUTS | continue | Ask only missing required business values with relevant choices; retain shared selection and resume Create validation with current evidence |
-| CLHR.CREATE_DATA_PREPARED | terminal | 1065 | terminal | none | CLHR.ENFORCE_CREATE_DESIGN | continue | Validated Legislation Rules data and logical action parameters prepared; disclose defaults and CREATE_BO_CONTRACT_PENDING; no DAT or Fusion write |
-| CLHR.CREATE_OPTIONS_RETURNED | terminal | 1056 | terminal | none | CLHR.CREATE_OPTION_REQUEST | continue | Display requested live options and ask the intended selection; no omission default applied for that choice, no claim that preparation is complete |
+| CLHR.GATE | decision | 350 | execution_gate | passed->CLHR.DONE;failed->CLHR.ISSUES | CLHR.OUTPUT | stop | Return completed reads or validated proposals to the invoking workflow. For mutation preparation require consistent operation-specific registered BO, final supported scope and safe immutable artifact/approval handoff. This graph performs no write; the declared runbook/Data Loader owns artifact construction, approval and submission. |
+| CLHR.DONE | terminal | 360 | terminal | none | CLHR.GATE | stop | Return validated task-rule results, completed read facts or no-op as appropriate. Preparation readiness is not backend mutation success; a future loader acceptance is not completed success. |
+| CLHR.ISSUES | step | 390 | error_handler | reported->CLHR.RETURN_ISSUES | none | stop | Classify and disclose the reached missing, unsupported, failed or approval-blocked condition; preserve accepted state, partial evidence and a safe resume action. |
+| CLHR.RETURN_ISSUES | terminal | 400 | terminal | none | none | stop | Return MISSING, UNSUPPORTED or FAILED as supported by the recorded issue; do not perform a fallback or imply completion. |
+| CLHR.RELEASE_BLOCKED | terminal | 410 | terminal | none | none | stop | Return task unavailable for a known earlier release or blocked for missing/invalid/failed release verification, with the exact safe failure class and next action. No task-specific operation, inferred lookup, waiver or readiness override bypasses the resource-owned task eligibility requirement. |

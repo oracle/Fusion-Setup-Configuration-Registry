@@ -10,6 +10,7 @@ provider skill that owns CRUD execution.
 
 | Situation | What Should Happen |
 |---|---|
+| Mandatory Restriction Gate blocks an update, field clear or deletion | Report blocked status, the exact source file and heading plus rule or field label, requested effect, and documented supported alternatives. Retain all requested changes and identify those not prepared or executed. For unresolved permission or evidence, report the specific gap. Do not report success or retry through another route; return to the gate only after a supported revised request or the required evidence is available. |
 | Required profile, effective date, or core setup input is missing | Stop and request only the missing business value |
 | A new or changed Profile Name is not business-oriented, or includes DEV, TEST, UAT, or PROD as a standalone token | Stop and request a meaningful business-purpose name without an environment label. Match environment labels case-insensitively and do not reject an ordinary business word merely because it contains the same letters. |
 | A name search matches multiple Time Profiles | Display all matching profile business records and ask the user to select one; do not select a match automatically. |
@@ -49,6 +50,7 @@ provider skill that owns CRUD execution.
 | Provider rejects a mutation | Preserve sanitized response evidence and stop before retry |
 | A write times out or its outcome is unknown | Do not replay it; reconcile the exact profile and children first |
 | Delete Changes lacks an eligible history row or returned profileProperties links | Stop; do not substitute parent DELETE or construct keys |
+| Selected row is classified internally as initial/base | Stop and say: "The selected effective-dated row is the initial/base history row and cannot be deleted through Delete Changes." Do not name or render `FirstSplitFlag`. |
 | Page or source evidence conflicts with live provider metadata | Stop as a catalog mismatch and require authoring review |
 
 ## Error Classifications
@@ -161,7 +163,7 @@ generic Data Loader status behavior or create a new submission route.
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| TP.ROUTE | decision | 25 | execution_gate | read_complete->TP.DONE_READ;mutation_ready->TP.PROVIDER_SUBMISSION;mutation_blocked->TP.ERROR | TP.DATALOADER_METADATA | stop | Select read-only completion or the provider-owned approved mutation handoff after the required Data Loader metadata preflight passes |
+| TP.ROUTE | decision | 26 | execution_gate | read_complete->TP.DONE_READ;mutation_ready->TP.PROVIDER_SUBMISSION;mutation_blocked->TP.ERROR | TP.DATALOADER_METADATA | stop | Select read-only completion or the provider-owned approved mutation handoff after the required Data Loader metadata preflight passes |
 | TP.PROVIDER_SUBMISSION | decision | 28 | execution_gate | accepted->TP.FINAL_STATUS;not_accepted->TP.ERROR;approval_invalidated->TP.ERROR | TP.ROUTE | stop | Route normalized verified fields to core.data-loader for DAT generation, immutable archive validation, preview, approval, and one submission; proceed only when the provider reports that the approved asynchronous request was accepted |
 | TP.RESUME_PROMPT | decision | 32 | execution_gate | awaiting_confirmation->TP.AWAITING_RESUME_CONFIRMATION;confirmed->TP.RESUME_REQUESTED;approval_invalidated->TP.ERROR | TP.PARENT_CONTEXT | stop | Present exactly: Would you like to resume {parent workflow}? On confirmation, return resume_requested with the retained parent identity and safe resume stage; never start the parent here |
 | TP.ERROR | step | 36 | error_handler | stopped->TP.BLOCKED | none | stop | Any prior node returns missing, invalid, unsupported, unresolved, selection_required, ambiguous, blocked, failed, partial, timed-out, stale, mismatched, uncertain, unavailable, or provider_gap |

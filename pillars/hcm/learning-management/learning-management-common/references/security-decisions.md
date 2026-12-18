@@ -1,18 +1,10 @@
 # Learning security decision support
 
-Sources supplied by the user, read 2026-09-22:
-
-- `Oracle_Learning_Security_Decision_Support.xlsx`: Read Me rows 2–7,
-  Decision Questions rows 2–21, Mapping rows 2–56 (columns A–G).
-- `Decision support for Oracle Learning security.docx`: introductory questions
-  and the operating-model comparison table (centralized, geographic and
-  business-function distribution).
-
-These are source-grounded design prompts, not an entitlement list or authority
-to assign roles. Read only the relevant question/mapping groups. Potential
-answers are examples, not closed enums; mixed operating models are valid.
-Blank mapping cells mean unknown/not applicable to assess, not no privilege
-needed, all data access or permission to invent a role code.
+Use these packaged design prompts alongside the public Oracle security and
+catalog references below. They are not an entitlement list or authority to
+assign roles. Select only relevant capability groups; mixed operating models
+are valid. Missing access information means unknown/not applicable to assess,
+not no privilege needed, all data access or permission to invent a role code.
 
 ## Three independent decisions
 
@@ -27,40 +19,38 @@ This separation agrees with [Oracle's Learning catalog access guidance](https://
 Use current [Securing HCM and Security Reference links from Learning setup](https://docs.oracle.com/en/cloud/saas/talent-management/famlc/set-up-oracle-learning.html)
 when validating the selected release. Resolve exact role/duty/privilege codes
 and inheritance using the separately selected security workflow; display names
-from the workbook must not be serialized as guessed codes.
+from a design discussion must not be serialized as guessed codes.
 
 ## Focused discovery and handoffs
 
-| Mapping source rows | Questions / proposed design | Boundary and validation |
+| Capability | Questions / proposed design | Boundary and validation |
 | --- | --- | --- |
-| 2–14: catalog | Who manages all items, only self-paced/events/courses/paths, or a defined segment? Who only views? Who maintains CAPs or may deactivate/delete? | Workbook differentiates All Items management from segmented catalog management and CAP maintenance. Route segment design to the existing CAP child; verify action privileges independently. Never grant all-items access to solve a missing contributor assignment. |
-| 15–26: assignments, audiences and assignment profiles | Who assigns/views for everyone, a defined population, their team or themselves? Who can perform mass actions, delete or withdraw completed assignments? | Separate action duties/privileges from HCM person security, data roles, hierarchy and AOR. Audience definitions and assignment profiles do not grant person access. Mass/delete/withdraw permissions need explicit scope and impact review. |
-| 27–30: delivery resources | Who manages classrooms, instructors and suppliers; which resources and events may an instructor handle? | Workbook suggests Manage Training Resources and Learning Instructor starting points. Verify their current duties, data policies and actual event/offering assignment. Do not assume supplier scope equals person scope. |
-| 31–35: learner/manager | Which own required/voluntary learning and certificate actions are needed? Which team assignments should managers see, including hidden-assignment settings? | Keep self-service actions distinct from manager hierarchy and object visibility. Workbook calls Line Manager a job role in some rows and abstract role elsewhere; verify type/code, never infer it. |
-| 36–39: communities | Who administers, owns, joins or views communities? Which populations and private/secret membership rules apply? | Blank functional mappings need evidence. Membership, visibility and person scope require separate decisions; no automatic full access. |
-| 40–48: AI agents | Who builds/configures, invokes or monitors agents? Which external backends, collaboration channels, schedules and Learning actions are used? | Builder/admin duties are not runtime end-user access. Workbook names duty/permission-group starting points including Learning and Development Agents, ORA_WLF_LEARNING_COMMON and agent administration. Verify each exact release-specific code/group and underlying HCM action/data security; extension placement does not grant them. |
-| 49–52: integrations and alerts | Who configures content/calendar/virtual providers or alerts; who receives/views messages? | Functional blanks remain unresolved. Route to External Providers or Learning Configurations after the relevant owner confirms supported security; recipients do not become configuration administrators. |
-| 53–56: reporting | Who creates/administers versus views reports, for all people, a defined population or a team? | Separate report/catalog permission from HCM data scope and report execution identity. A blank report-creation mapping is not permission to assign a broad Learning role. |
+| Catalog | Who manages all items, only self-paced/events/courses/paths, or a defined segment? Who only views? Who maintains CAPs or may deactivate/delete? | Distinguish all-items management from segmented catalog management and CAP maintenance. Route segment design to the existing CAP child; verify action privileges independently. Never grant all-items access to solve a missing contributor assignment. |
+| Assignments, audiences and assignment profiles | Who assigns/views for everyone, a defined population, their team or themselves? Who can perform mass actions, delete or withdraw completed assignments? | Separate action duties/privileges from HCM person security, data roles, hierarchy and AOR. Audience definitions and assignment profiles do not grant person access. Mass/delete/withdraw permissions need explicit scope and impact review. |
+| Delivery resources | Who manages classrooms, instructors and suppliers; which resources and events may an instructor handle? | Verify the required duties, data policies and actual event/offering assignment. Do not assume supplier scope equals person scope. |
+| Learner/manager | Which own required/voluntary learning and certificate actions are needed? Which team assignments should managers see, including hidden-assignment settings? | Keep self-service actions distinct from manager hierarchy and object visibility. Verify exact role type and code rather than inferring them from a display name. |
+| Communities | Who administers, owns, joins or views communities? Which populations and membership rules apply? | Missing functional mappings need evidence. Membership, visibility and person scope require separate decisions; no automatic full access. |
+| AI agents | Who builds/configures, invokes or monitors agents? Which external backends, collaboration channels, schedules and Learning actions are used? | Builder/admin duties are not runtime end-user access. Verify each exact release-specific permission and underlying HCM action/data security through the selected agent/security workflow; extension placement does not grant them. |
+| Integrations and alerts | Who configures content/calendar/virtual providers or alerts; who receives/views messages? | Functional gaps remain unresolved. Route to External Providers or Learning Configurations after the relevant owner confirms supported security; recipients do not become configuration administrators. |
+| Reporting | Who creates/administers versus views reports, for all people, a defined population or a team? | Separate report/catalog permission from HCM data scope and report execution identity. A missing report-creation mapping is not permission to assign a broad Learning role. |
 
-Decision Questions rows 2–21 cover these groups plus operating model. Reuse
-known answers; ask only unresolved applicable questions. For example: “Should
+Reuse known answers; ask only unresolved applicable questions. For example: “Should
 regional specialists manage only their catalog segment, only their region's
 learners, or both?” They are two independent scopes, not one security switch.
 
 ## Operating-model recommendations
 
-The DOCX comparison suggests centralized catalog ownership for shared content,
+This skill recommends discussing centralized catalog ownership for shared content,
 with segment-specific administration where needed. Distributed geographic or
 business-function models may combine central/shared catalog management with
 regional/function CAPs. Assignment administration may similarly be centralized
 or limited to governed populations, with line managers retaining team scope.
 These are design choices to confirm, not defaults to apply to every tenant.
 
-Read Me recommends treating delivered roles as references and using governed
-custom-role design for production. Attribute that recommendation to this
-workbook/customer policy; do not claim Oracle universally prohibits delivered
-production roles. Apply least privilege, segregation of duties, customer
-standards and the supported current-release design.
+Agree whether delivered roles meet the required scope or governed custom-role
+design is needed. Follow customer policy; do not claim Oracle universally
+prohibits delivered production roles. Apply least privilege, segregation of
+duties and the supported current-release design.
 
 ## Output and acceptance
 

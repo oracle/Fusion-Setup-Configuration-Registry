@@ -14,6 +14,21 @@ Defines required inputs, conditional requirements, field checks, and validation 
 
 Shared reuse: `core.data-loader` owns immutable ZIP preview, approval, import, and load-status behavior; this resource owns only Manage Positions input rules.
 
+## Review and Serialization Boundary
+
+Before preview, validate the Core Data Loader session's captured records by
+section and mapped header name against fresh row and dependency evidence.
+Check keys, existing-or-new row intent, types, effective ranges, row counts,
+and flexfield selectors without generating DAT or ZIP. Do not reopen captured
+source files or persist captured records. A changed request requires cancellation
+and a fresh session with fresh validation and approval.
+
+Only after approval does Core Data Loader serialize the captured records to
+DAT/ZIP in memory under its unchanged-plan integrity checks. Do not require a
+pillar-owned serialized-artifact review, callback, or second approval between
+Core serialization and submission. Native DAT/ZIP supplied by the user remains
+subject to Core's normal captured-source validation.
+
 ## Required Groups
 
 | Requirement Group | Accepted Fields | If Missing | How to Resolve | Applies When | Resolver |
@@ -29,7 +44,7 @@ Shared reuse: `core.data-loader` owns immutable ZIP preview, approval, import, a
 | Job | Exact JobName, JobCode, or JobId | Block | Resolve one effective Job | Create or edit | resolve_position_job |
 | Location | Exact LocationName, LocationCode, or LocationId | Block when supplied but unresolved | Resolve one effective Location | Create or edit supplies a Location | resolve_position_location |
 | Edit changes | At least one explicit supported change | Block | Provide the intended change | edit |  |
-| Edit readiness evidence | Fresh current parent and child rows, an explicit existing-or-new classification for every included row, and the final serialized DAT or ZIP | Block | Re-read the target, rebuild the source, and validate the serialized loader columns before preview | edit | read_position_section_rows |
+| Edit readiness evidence | Fresh current parent and child rows, an explicit existing-or-new classification for every included row, and the live session's captured records and mapped headers | Block | Resolve the target and compare the captured rows with fresh evidence before preview; leave DAT/ZIP generation to Core after approval | edit | read_position_section_rows |
 | Delete target | Exact current Position; for effective-split delete, the exact selected EffectiveStartDate | Block | Resolve the logical Position and requested history row | delete | find_manage_positions |
 | Effective-split delete history | Complete Position history containing the selected row and its immediately preceding row | Block | Read every history page and resolve the bounded deletion range | effective-split delete | resolve_position_delete_history |
 | Child target selector | FundingRelationshipId or Position and Funding Position keys; JobEvaluationId or Position key; ValidGradeId or Position and Grade keys; PositionExtraInfoId or Position, category, and sequence; PositionLegId or Position, category, and sequence | Block | Provide one complete current child key | get requests one child row, or edit or delete targets a child | read_position_section_rows |
@@ -57,7 +72,7 @@ Shared reuse: `core.data-loader` owns immutable ZIP preview, approval, import, a
 | Funding Position evidence does not match its own Business Unit | Invalid | Resolve the funding Position and its Business Unit together as of the target date | resolve_funding_position |
 | GradeCode and GradeSetCode do not resolve together exactly once on the target date | Invalid | Correct the valid Grade business key or effective date | resolve_valid_grade |
 | Final dependency evidence is absent, unresolved, ambiguous, ineffective, or differs from the prepared content | Invalid | Correct the evidence or content and rerun the applicable dependency rules |  |
-| A final serialized edit row differs from its fresh current-row evidence, omits an existing-row key, contains a key for a new row, or would create an overlapping effective range | Invalid | Rebuild the edit source and repeat the final serialized edit review | read_position_section_rows |
+| A captured edit row differs from its fresh current-row evidence, omits an existing-row key, contains a key for a new row, or would create an overlapping effective range | Invalid | Correct the edit source, cancel the pending session, and repeat the captured-record review in a fresh session | read_position_section_rows |
 | Final section row counts differ from the complete source snapshot | Invalid | Restore missing rows, remove invented rows, or repeat the paginated source read | read_position_section_rows |
 
 ## Field Validation
@@ -99,8 +114,8 @@ Shared reuse: `core.data-loader` owns immutable ZIP preview, approval, import, a
 | Funding Position payload type | Require FundingPositionBusinessUnitId to contain the freshly resolved numeric Business Unit ID and FundingPositionBusinessUnitName to contain the display name; reject a name, code, or blank value in the ID column | A PositionFundingRelationship row is supplied | resolve_funding_position |
 | Valid Grade key | Require GradeSetCode and GradeCode together and confirm one exact effective Grade; include GradeId only when freshly resolved | A PositionGrade row is supplied | resolve_valid_grade |
 | Flexfield selector | For every populated attribute named `segment(FLEX_CODE=context)`, require `FLEX:FLEX_CODE` to equal that context and reject one row containing populated segments from multiple contexts | A context-qualified Position or child flexfield segment is populated | resolve_position_flexfield_context |
-| Flexfield metadata declaration | Require every populated qualified DFF or EFF segment hint to have its matching `FLEX:FLEX_CODE` column declared in the same `METADATA` line and populated with the resolved context code; reject a qualified segment when its selector declaration is absent | A Position or child DFF/EFF segment is populated in a loader source | resolve_position_flexfield_context |
-| Final serialized edit payload | After source-to-DAT or ZIP conversion and before preview or approval, inspect the unchanged serialized content by METADATA header name. Require every existing parent or child edit key, every numeric ID/display-name pair in its correct column and equal to fresh resolver evidence, every qualified segment's matching FLEX:FLEX_CODE declaration and row context, and nonoverlapping effective ranges. Blank child keys are allowed only for rows explicitly classified as new. | edit | read_position_section_rows |
+| Flexfield metadata declaration | Require every populated qualified DFF or EFF segment hint to have its matching `FLEX:FLEX_CODE` column in the captured section headers and the resolved context code in its row; for supplied native DAT, require the declaration in the same `METADATA` line. Reject a qualified segment when its selector declaration is absent | A Position or child DFF/EFF segment is populated in a loader source | resolve_position_flexfield_context |
+| Final captured edit records | Before preview or approval, inspect the live session's unchanged captured records by section and mapped header name. Require every existing parent or child edit key, every numeric ID/display-name pair in its correct column and equal to fresh resolver evidence, every qualified segment's matching FLEX:FLEX_CODE declaration and row context, and nonoverlapping effective ranges. Blank child keys are allowed only for rows explicitly classified as new. Core alone generates DAT/ZIP in memory after approval. | edit | read_position_section_rows |
 | EFF category | Require POS_EIT for PositionExtraInfo and POS_LEG for PositionLegislative whenever the corresponding EFF selector is populated | A Position Extra Information or Legislative EFF row is supplied | resolve_position_flexfield_context |
 | Copy completeness | Require final row-count parity with the paginated source snapshot for Position and every child section | A Position is copied with child objects | read_position_section_rows |
 | Mutation source scope | Keep the base Position content for create and edit; include PositionFundingRelationship, PositionEvaluation, PositionGrade, PositionExtraInfo, and PositionLegislative only when explicitly modified. A Position delete artifact contains only the task-approved Position delete row. | Create, edit, or delete |  |

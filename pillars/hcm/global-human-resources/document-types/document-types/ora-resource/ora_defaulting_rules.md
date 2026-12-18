@@ -28,6 +28,7 @@ design policy, payload construction, or execution routing.
 
 | Field or Situation | Applies When | Required Behavior | Outcome |
 |---|---|---|---|
+| Delete operation | Delete is requested | Preserve `delete` in the loader handoff and preview; require DELETE for selected deletion rows. Apply no create/edit defaults, mode preservation, or missing hierarchy-anchor generation. | preserved |
 | Requested operation | Intent is absent | Do not infer an operation; return the missing-input result | blocked |
 | Unchanged edit value | An edit omits an existing value | Preserve the fresh reviewed current value | preserved |
 | Parent HierarchyCode | A Delivery Preferences mutation is authored through Data Loader | Preserve the nonblank value from the fresh exact parent item on the root DocumentType row; never infer or default it | preserved |
@@ -35,7 +36,7 @@ design policy, payload construction, or execution routing.
 | Delivery Preferences country representation | A country is supplied and exactly one current country resolves | Use CountryName only for the exact `Country` loader attribute and TerritoryCode only for the exact `LegislationCode` attribute; this is field mapping, not a default | preserved |
 | Data Loader payroll statutory unit identity | A PSU name is supplied, exactly one current trimmed exact LOV match resolves, and Data Loader is selected | Use exact canonical PayrollStatutoryUnitName with blank PsuId on the anchor; use OrganizationId in PsuId with blank name on lower rows | preserved |
 | Delivery Preferences legal employer identity | A Legal Employer name is supplied and exactly one current trimmed exact LOV match resolves | Use exact canonical LegalEmployerName with blank LempId on the anchor; use OrganizationId in LempId with blank name on lower rows | preserved |
-| Delivery Preferences hierarchy anchor | A Department or Location row is requested | Add the applicable `Payroll Statutory Unit` or `Legal Employer` anchor with the explicitly requested delivery modes; this structural completion is mandatory and is not an inferred organization | applied |
+| Delivery Preferences hierarchy anchor | A Department or Location row is created or edited | Add the applicable `Payroll Statutory Unit` or `Legal Employer` anchor with the explicitly requested delivery modes; this structural completion is mandatory and is not an inferred organization | applied |
 | Delivery Preferences reconciliation | An expected hierarchy row already exists with the requested modes | Preserve it in Fusion and omit it from the retry source | preserved |
 | Delivery Preferences mode-only edit | Exactly one existing child is matched and only Online or Paper is explicitly changed | Preserve the other mode from the fresh child read, use the fresh DocumentDeliveryPreferenceId, author only that child row, and omit an unchanged anchor | preserved |
 | Missing anchor route | Reconciliation finds a missing organization anchor | Select the Data Loader route from current physical hierarchy state before applying technical identity. If the current metadata cannot represent the missing anchor, stop with a catalog mismatch. | applied |

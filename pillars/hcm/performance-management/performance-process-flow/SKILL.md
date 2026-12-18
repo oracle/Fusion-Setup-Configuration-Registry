@@ -98,6 +98,8 @@ Provides HCM Performance Management implementation guidance for the Performance 
 
 Use this functional-area skill after Performance Management scope is confirmed and the project needs performance process flow setup planning, baseline export, import sequencing, or validation checkpoints.
 
+For every process flow response that mentions an attribute, read and use the exact [Performance Process Flow UI labels](performance-process-flows/references/ui-labels.md). This also applies to informational questions and plain-language prompts. Preserve Worker, Manager, and Participant wording and distinguish task-selection controls from displayed task names.
+
 ## Catalog Metadata
 
 - Pillar: `HCM`
@@ -107,6 +109,16 @@ Use this functional-area skill after Performance Management scope is confirmed a
 ## Setup Tasks
 
 1. [Performance Process Flows](performance-process-flows/SKILL.md) (`HRA_MANAGE_PROCESS_FLOW_DEFINITIONS`)
+
+## Related skills — reference only
+
+This reference identifies the lookup owner; it does not invoke that skill or
+authorize lookup creation or changes. Task-local readiness, execution routes,
+and approval gates remain authoritative.
+
+| Skill ID (reference only) | Repository-local skill |
+| --- | --- |
+| `core.fusion-api.apps-common.lookups` | [core.fusion-api.apps-common.lookups](../../../../core/fusion-api/apps-common/lookups/SKILL.md) |
 
 ## Inputs
 

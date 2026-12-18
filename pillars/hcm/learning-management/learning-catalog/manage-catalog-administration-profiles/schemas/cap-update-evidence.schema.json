@@ -6,6 +6,14 @@
   "type": "object",
   "required": ["sourceFingerprint", "operation", "businessObject", "restContext", "environment", "runbook", "verifiedAt", "expiresAt", "baseline", "intendedFields", "fields", "templateFields", "checks"],
   "properties": {
+    "qualification": {
+      "type": "object", "required": ["kind", "profileNumber", "disposable", "runtimeAcceptanceVerified", "readbackRequired", "source", "evidenceRef"],
+      "properties": {
+        "kind": {"const": "disposable_description_patch"}, "profileNumber": {"type": "string", "minLength": 1},
+        "disposable": {"const": true}, "runtimeAcceptanceVerified": {"const": false}, "readbackRequired": {"const": true},
+        "source": {"type": "string", "minLength": 1}, "evidenceRef": {"type": "object"}
+      }
+    },
     "sourceFingerprint": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "operation": {"const": "update"},
     "businessObject": {"const": "learningCatalogProfiles"},
@@ -62,14 +70,14 @@
         "registration": {"$ref": "#/$defs/verified"},
         "fieldMapping": {"allOf": [{"$ref": "#/$defs/verified"}, {"type": "object", "required": ["restAction"], "properties": {"restAction": {"const": "PATCH"}}}]},
         "identity": {
-          "allOf": [{"$ref": "#/$defs/verified"}, {
+          "allOf": [{"$ref": "#/$defs/attributed"}, {
             "type": "object",
             "required": ["mapping", "numberField", "profileNumber", "itemRouteVerified", "loaderMappingVerified", "unchangedIdentityPayload"],
             "properties": {
               "mapping": {"enum": ["number_only", "registered_composite"]}, "numberField": {"const": "learningCatalogProfileNumber"},
               "profileNumber": {"type": "string", "minLength": 1},
-              "itemRouteVerified": {"const": true}, "loaderMappingVerified": {"const": true},
-              "unchangedIdentityPayload": {"enum": ["excluded", "accepted"]},
+              "itemRouteVerified": {"const": true}, "loaderMappingVerified": {"type": "boolean"},
+              "unchangedIdentityPayload": {"enum": ["excluded", "accepted", "unverified"]},
               "dateField": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$"},
               "dateValue": {"type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
               "patchUrl": {"type": "string", "pattern": "^/learningCatalogProfiles/<[A-Za-z][A-Za-z0-9_]*>,<learningCatalogProfileNumber>$"},
@@ -97,12 +105,12 @@
             ]}}
           }]
         },
-        "omission": {"allOf": [{"$ref": "#/$defs/verified"}, {"type": "object", "required": ["absentFieldsPreserved"], "properties": {"absentFieldsPreserved": {"const": true}}}]},
+        "omission": {"allOf": [{"$ref": "#/$defs/attributed"}, {"type": "object", "required": ["absentFieldsPreserved"], "properties": {"absentFieldsPreserved": {"enum": [true, null]}}}]},
         "effectiveContext": {
           "allOf": [{"$ref": "#/$defs/verified"}, {
             "type": "object", "required": ["executionDatePolicy", "observedDate"],
             "properties": {
-              "executionDatePolicy": {"enum": ["server_current", "fixed_key_date"]}, "observedDate": {"type": "string", "format": "date"},
+              "executionDatePolicy": {"enum": ["server_current", "fixed_key_date"]}, "observedDate": {"anyOf": [{"type": "string", "format": "date"}, {"type": "null"}]},
               "effectiveOf": {"const": "RangeMode=UPDATE"}, "mappingVerified": {"const": true}
             },
             "dependentRequired": {"effectiveOf": ["mappingVerified"]}
@@ -131,7 +139,7 @@
       },
       "if": {"properties": {"identity": {"properties": {"mapping": {"const": "registered_composite"}}}}},
       "then": {"properties": {
-        "effectiveContext": {"properties": {"executionDatePolicy": {"const": "fixed_key_date"}}},
+        "effectiveContext": {"properties": {"executionDatePolicy": {"const": "fixed_key_date"}, "observedDate": {"type": "string", "format": "date"}}},
         "registration": {
           "required": ["patchUrl", "excludeInPayload"],
           "properties": {
@@ -140,10 +148,36 @@
           }
         }
       }},
-      "else": {"properties": {"effectiveContext": {"properties": {"executionDatePolicy": {"const": "server_current"}}}}}
+      "else": {"properties": {
+        "effectiveContext": {"required": ["effectiveOf", "mappingVerified"], "properties": {"executionDatePolicy": {"const": "server_current"}, "effectiveOf": {"const": "RangeMode=UPDATE"}, "mappingVerified": {"const": true}}},
+        "registration": {
+          "required": ["patchUrl", "objectUserKeys", "excludeInPayload"],
+          "properties": {
+            "patchUrl": {"const": "/learningCatalogProfiles/<learningCatalogProfileNumber>"},
+            "objectUserKeys": {"const": []},
+            "excludeInPayload": {"const": []}
+          }
+        }
+      }}
     }
   },
+  "allOf": [{
+    "if": {"required": ["qualification"]},
+    "then": {"properties": {
+      "intendedFields": {"required": ["description"], "maxProperties": 1},
+      "baseline": {"required": ["providerNamesList"], "properties": {"isSystemDefault": {"const": "N"}, "status": {"const": "ORA_ACTIVE"}, "providerNamesList": {"enum": [null, ""]}}},
+      "checks": {"properties": {
+        "identity": {"properties": {"status": {"const": "assessed"}, "mapping": {"const": "number_only"}, "loaderMappingVerified": {"const": false}, "unchangedIdentityPayload": {"const": "unverified"}}},
+        "omission": {"properties": {"status": {"const": "assessed"}, "absentFieldsPreserved": {"const": null}}}
+      }}
+    }},
+    "else": {"properties": {"checks": {"properties": {
+      "identity": {"properties": {"status": {"const": "verified"}, "loaderMappingVerified": {"const": true}, "unchangedIdentityPayload": {"enum": ["excluded", "accepted"]}}},
+      "omission": {"properties": {"status": {"const": "verified"}, "absentFieldsPreserved": {"const": true}}}
+    }}}}
+  }],
   "$defs": {
+    "attributed": {"type": "object", "required": ["status", "source"], "properties": {"status": {"enum": ["verified", "assessed"]}, "source": {"type": "string", "minLength": 1}}},
     "verified": {"type": "object", "required": ["status", "source"], "properties": {"status": {"const": "verified"}, "source": {"type": "string", "minLength": 1}}}
   }
 }

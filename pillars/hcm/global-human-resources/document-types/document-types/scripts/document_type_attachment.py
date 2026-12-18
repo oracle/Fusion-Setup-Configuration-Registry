@@ -6,12 +6,12 @@ from __future__ import annotations
 import argparse
 import base64
 import hashlib
+import importlib.util
 import json
 import mimetypes
-import subprocess
 import sys
-import tempfile
 from pathlib import Path
+from types import MappingProxyType
 from typing import Any
 
 
@@ -31,15 +31,86 @@ def canonical_json(value: Any) -> bytes:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 
 
-def read_properties(path: Path) -> dict[str, str]:
-    values: dict[str, str] = {}
-    for raw in path.read_text(encoding="utf-8").splitlines():
-        line = raw.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, value = line.split("=", 1)
-        values[key.strip()] = value.strip()
-    return values
+def _load_core_module(name: str):
+    """Load a repository-owned helper from the fixed Core REST directory."""
+    spec = importlib.util.spec_from_file_location(name, REST_CLIENT.parent / f"{name}.py")
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Cannot load Core REST helper: {name}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+rest_client = _load_core_module("rest_client_common")
+normalize_service_origin = _load_core_module("trusted_http").normalize_service_origin
+
+
+class DocumentTypeRequestError(RuntimeError):
+    """A request failure safe to persist or display without the server response."""
+
+    def __init__(self, status_code=None):
+        self.status_code = status_code if type(status_code) is int and 100 <= status_code <= 599 else None
+        status = f" (HTTP {self.status_code})" if self.status_code is not None else ""
+        super().__init__(f"Document Type request failed{status}; review Fusion diagnostics before retrying")
+
+
+def safe_error_message(exc: Exception) -> str:
+    if isinstance(exc, (rest_client.FusionHttpError, DocumentTypeRequestError)):
+        return str(DocumentTypeRequestError(exc.status_code))
+    return "Document Type operation failed; review diagnostics before retrying"
+
+
+class DocumentTypeContext:
+    """Bind Document Type requests to one in-memory profile using existing Core APIs."""
+
+    def __init__(self, properties: dict[str, str]):
+        rest_client.require_props(properties, ["environment", "restBaseUrl", "scope"])
+        self._properties = MappingProxyType(dict(properties))
+        self.environment = properties["environment"].strip()
+        self.origin = normalize_service_origin(properties["restBaseUrl"])
+        rest_client.request_context(dict(self._properties))
+
+    @classmethod
+    def from_properties(cls, path: Path):
+        return cls(rest_client.read_properties(path))
+
+    def validate_target(self, environment: str, base_url: str) -> None:
+        if (not isinstance(environment, str) or environment.strip() != self.environment
+                or not isinstance(base_url, str) or not base_url.strip()
+                or normalize_service_origin(base_url) != self.origin):
+            raise ValueError("Execution environment changed; rebuild the preview and reapprove")
+
+    def request(self, endpoint: str, *, method="GET", query=None, body=None):
+        try:
+            return self._request(endpoint, method=method, query=query, body=body)
+        except Exception as exc:
+            status = exc.status_code if isinstance(exc, rest_client.FusionHttpError) else None
+            raise DocumentTypeRequestError(status) from None
+
+    def _request(self, endpoint: str, *, method="GET", query=None, body=None):
+        path = rest_client.endpoint_path(endpoint)
+        if method not in {"GET", "POST"} or not (path == RESOURCE or path.startswith(RESOURCE + "/")):
+            raise ValueError("Document Type context supports only its declared GET/POST resource routes")
+        props = rest_client.props_with_scope_property(dict(self._properties), "scope")
+        url = rest_client.build_url(props, endpoint, query or {})
+        args = rest_client.build_parser(description="Captured REST context", default_token_cache="auto").parse_args(
+            [endpoint, "--no-open-browser"])
+        token = rest_client.get_token(props, args)
+        headers = {"Accept": "application/json"}
+        try:
+            content, _, _ = rest_client.request_bytes(props, url, method=method, access_token=token,
+                                          headers=headers, json_body=body, timeout=60)
+        except rest_client.FusionHttpError as exc:
+            if exc.status_code not in {401, 403} or method != "GET":
+                raise
+            token = rest_client.get_token(props, args, force_login=True)
+            content, _, _ = rest_client.request_bytes(props, url, method=method, access_token=token,
+                                          headers=headers, json_body=body, timeout=60)
+        return json.loads(content) if content.strip() else {}
+
+
+def capture_context() -> DocumentTypeContext:
+    return DocumentTypeContext.from_properties(PROPERTIES)
 
 
 def safe_basename(path: Path) -> str:
@@ -82,40 +153,19 @@ def run_rest(
     method: str = "GET",
     query: list[str] | None = None,
     body: dict[str, Any] | None = None,
+    context: DocumentTypeContext | None = None,
 ) -> Any:
-    with tempfile.TemporaryDirectory(prefix="doctype-attachment-") as temp_dir:
-        response_path = Path(temp_dir) / "response.json"
-        command = [
-            sys.executable,
-            str(REST_CLIENT),
-            endpoint,
-            "--method",
-            method,
-            "--output",
-            str(response_path),
-            "--no-open-browser",
-        ]
-        for value in query or []:
-            command.extend(["--query", value])
-        if body is not None:
-            body_path = Path(temp_dir) / "request.json"
-            body_path.write_bytes(canonical_json(body))
-            command.extend(["--body-file", str(body_path)])
-        completed = subprocess.run(command, cwd=REPO_ROOT, capture_output=True, text=True)
-        if completed.returncode:
-            message = (completed.stderr or completed.stdout).strip().splitlines()
-            raise RuntimeError(message[-1] if message else "Fusion REST request failed")
-        if not response_path.exists():
-            raise RuntimeError("Fusion REST client returned no response artifact")
-        raw = response_path.read_text(encoding="utf-8")
-        return json.loads(raw) if raw.strip() else {}
+    context = context or capture_context()
+    return context.request(endpoint, method=method,
+                           query=dict(value.split("=", 1) for value in query or []), body=body)
 
 
-def resolve_parent(document_type: str) -> dict[str, Any]:
+def resolve_parent(document_type: str, *, context: DocumentTypeContext | None = None) -> dict[str, Any]:
     escaped_document_type = document_type.replace("'", "''")
     response = run_rest(
         RESOURCE,
         query=[f"q=DocumentType='{escaped_document_type}'", "onlyData=true", "limit=2"],
+        context=context,
     )
     items = [item for item in response.get("items", []) if item.get("DocumentType") == document_type]
     if len(items) != 1:
@@ -143,24 +193,24 @@ def assert_no_duplicate(items: list[dict[str, Any]], basename: str) -> None:
 
 
 def build_preview(document_type: str, file_path: Path, title: str | None) -> dict[str, Any]:
-    parent = resolve_parent(document_type)
+    context = capture_context()
+    parent = resolve_parent(document_type, context=context)
     parent_id = parent["DocumentTypeId"]
     endpoint = f"{RESOURCE}/{parent_id}/child/attachments"
-    description = run_rest(f"{endpoint}/describe")
+    description = run_rest(f"{endpoint}/describe", context=context)
     validate_contract(description)
-    current = run_rest(endpoint, query=["onlyData=true", "limit=100"])
+    current = run_rest(endpoint, query=["onlyData=true", "limit=100"], context=context)
     facts = file_facts(file_path)
     assert_no_duplicate(current.get("items", []), facts["basename"])
     resolved_title = title or facts["basename"]
     payload = attachment_payload(facts, title=resolved_title)
-    properties = read_properties(PROPERTIES)
     return {
         "schema_version": "1.0",
         "operation": "create_document_type_attachment",
         "approval_required": True,
         "adapter_sha256": sha256_bytes(Path(__file__).read_bytes()),
-        "environment": properties.get("environment"),
-        "target_base_url": properties.get("restBaseUrl"),
+        "environment": context.environment,
+        "target_base_url": context.origin,
         "document_type": document_type,
         "technical_target": {
             "document_type_id": parent_id,
@@ -199,13 +249,17 @@ def execute_preview(preview_path: Path, approved_sha256: str, result_path: Path)
     if preview.get("adapter_sha256") != sha256_bytes(Path(__file__).read_bytes()):
         raise ValueError("Attachment adapter changed after preview; rebuild and reapprove")
 
-    parent = resolve_parent(preview["document_type"])
+    context = capture_context()
+    context.validate_target(preview.get("environment"), preview.get("target_base_url"))
+    parent = resolve_parent(preview["document_type"], context=context)
     if parent["DocumentTypeId"] != preview["technical_target"]["document_type_id"]:
         raise ValueError("The resolved Document Type changed after preview; rebuild and reapprove")
-    endpoint = preview["technical_target"]["endpoint"]
-    description = run_rest(f"{endpoint}/describe")
+    endpoint = f"{RESOURCE}/{parent['DocumentTypeId']}/child/attachments"
+    if preview["technical_target"]["endpoint"] != endpoint:
+        raise ValueError("Attachment endpoint does not match the verified parent; rebuild and reapprove")
+    description = run_rest(f"{endpoint}/describe", context=context)
     validate_contract(description)
-    current = run_rest(endpoint, query=["onlyData=true", "limit=100"])
+    current = run_rest(endpoint, query=["onlyData=true", "limit=100"], context=context)
     assert_no_duplicate(current.get("items", []), preview["attachment"]["basename"])
 
     file_path = Path(preview["attachment"]["source_path"])
@@ -216,9 +270,9 @@ def execute_preview(preview_path: Path, approved_sha256: str, result_path: Path)
     if sha256_bytes(canonical_json(payload)) != preview["payload_sha256"]:
         raise ValueError("Attachment payload changed after preview; rebuild and reapprove")
 
-    response = run_rest(endpoint, method="POST", body=payload)
+    response = run_rest(endpoint, method="POST", body=payload, context=context)
     created_id = response.get("AttachedDocumentId")
-    verified = run_rest(endpoint, query=["onlyData=true", "limit=100"])
+    verified = run_rest(endpoint, query=["onlyData=true", "limit=100"], context=context)
     if created_id is not None:
         matches = [item for item in verified.get("items", []) if item.get("AttachedDocumentId") == created_id]
     else:
@@ -230,7 +284,8 @@ def execute_preview(preview_path: Path, approved_sha256: str, result_path: Path)
     result = {
         "status": status,
         "operation": preview["operation"],
-        "environment": preview["environment"],
+        "environment": context.environment,
+        "target_base_url": context.origin,
         "document_type": preview["document_type"],
         "attachment": {
             "basename": facts["basename"],

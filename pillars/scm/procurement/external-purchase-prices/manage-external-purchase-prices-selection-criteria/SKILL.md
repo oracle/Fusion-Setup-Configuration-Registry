@@ -19,7 +19,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "SCM procurement pillar team"
-version: "0.1.0"
+version: "0.1.2"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -151,7 +151,7 @@ Use this read-only route when the selected project workflow calls for verificati
 1. Load this task `SKILL.md` and `ora-resource/ora_rule_registry.json`. Select the single entry matching this exact task code and name; require readiness `ready` with no blocking reasons. Verify that its start node, transition targets, prerequisites, and source file/heading for every reachable node exist and agree with the task-local rules. Stop on a missing, ambiguous, incomplete, or inconsistent graph and request a maintainer correction; do not repair it at runtime. Begin at `EPPSEL.VALIDATE_INPUT` and follow only declared outcomes after their prerequisites succeed, ending at the selected terminal node. The registry does not authorize an external call by itself.
 2. Load the source file and heading for each reachable node. Apply input, dependency, defaulting, design, and error rules from this task's `ora-resource/` files. The only live lookup in that plan is the documented GET in `ora_reference_lookups.md`, executed through `core.fusion-api.rest-api-client`; names with apostrophes, semicolons, or backslashes use its documented unfiltered, paginated collection route. Do not substitute direct REST calls or a different integration.
 3. For a live collection read, require one exact match after complete pagination; for an item read, require the returned ID and any supplied BU name to match. Stop on ambiguous identity, a GET authentication or authorization failure, incomplete results, or a Fusion error. Persist only sanitized task identity, environment, validated facts, outcome, evidence references, and diagnostics under the selected `project/{project_id}` workspace and record the skill run and token usage. Never persist credentials, tokens, raw response bodies, or protected identifiers.
-4. After a completed live read, return the criterion or state that no exact criterion was visible in the completed collection read, with the documented source-type, party-type, and lowest-price precedence, plus the validation outcome and one safe next action. Do not claim that a zero-result read independently proves BU access or global absence. For an offline plan, state that no current criterion was verified. This route does not create, update, delete, export, or import setup data. Use the declared shared export/validation and `core.data-loader` routes for those separate actions and their own gates.
+4. After a completed live read, return the criterion or state that no exact criterion was visible in the completed collection read, with the documented source-type, party-type, and lowest-price precedence, plus the validation outcome and one safe next action. Do not claim that a zero-result read independently proves BU access or global absence. For an offline plan, state that no current criterion was verified. This route ends after the read result and does not create, update, delete, export, or import setup data. Any later export, validation, or import belongs to a separately selected workflow and must follow that workflow's approval contract.
 
 The task-local review has no write approval gate because it makes no Fusion mutation. Any later import or other mutation follows its selected workflow and approval contract.
 
@@ -175,12 +175,18 @@ Use this workflow when `dataloader_import_mode: "REST"` and a Fusion Data Loader
      --output-dir "<project-artifact-directory>"
    ```
 
+   Set `<project-artifact-directory>` only to a canonical, non-symlinked directory under `project/{project_id}/artifacts/pillars/scm/procurement/external-purchase-prices/manage-external-purchase-prices-selection-criteria/current/`. Do not write the generated workbooks to the repository checkout or to an arbitrary caller-supplied directory.
+
 3. Keep the generated workbooks together:
    - editable sample
    - attribute-details workbook
    - key-fields workbook
 4. Review the generated headers and key fields before preparing source data. The operation uses read-only Fusion metadata and does not upload or import data.
 5. Use the generated editable workbook as the starting point for the later Data Loader preparation and approval workflow.
+
+### Create Mapping Identity
+
+For a new `RestAction=POST` selection-criteria mapping, `SelectionId` is not a required input. Leave it blank unless an existing criterion is being read or updated; Fusion assigns the created record's identity during the load. Treat `RequisitioningBUName` as the creation identity and retain the complete user-supplied text verbatim, including a trailing `+ N more` phrase. Do not split, expand, normalize, or replace that value with a derived BU list.
 
 
 

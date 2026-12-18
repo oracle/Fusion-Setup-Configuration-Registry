@@ -49,6 +49,12 @@ Use this task metadata when invoking those skills:
 
 Use this metadata file when planning, sequencing, exporting, importing, or validating setup data for `Profile Rating Models` under `Profile Rating Model Configuration`.
 
+## Preparation and submission guidance
+
+For input classification, native template acquisition, mapping and Core handoff,
+follow [FSM preparation and submission](references/fsm-preparation-and-submission.md).
+All generated and supplied import sources use the native FSM task CSV ZIP route.
+
 ## V1 Execution Contract
 
 - The functional-area skill owns one create-or-reuse request and its complete
@@ -56,9 +62,6 @@ Use this metadata file when planning, sequencing, exporting, importing, or valid
   read-back, and downstream handoffs.
 - Keep `FSM` as the catalog import route. Use `core.data-loader` to inspect the
   current task/package contract before authoring or importing any source.
-- `Rating Model` HDL is an alternative only when the target environment's
-  current **View Business Objects** metadata proves the full component
-  hierarchy and attributes needed by the approved blueprint.
 - REST is read-only, release-gated evidence. The source-backed
   `talentRatingModels` resource is unlisted; never call its create, update,
   delete, or batch write operations.

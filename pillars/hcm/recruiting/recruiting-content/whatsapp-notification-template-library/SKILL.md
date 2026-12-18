@@ -21,7 +21,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "HCM recruiting pillar team"
-version: "0.1.0"
+version: "0.1.1"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -116,6 +116,11 @@ Provides task-specific setup planning, routing, export, import, and validation g
 
 Use this skill when planning, sequencing, exporting, importing, or validating setup data for `WhatsApp Notification Template Library` under `Recruiting Content`.
 
+Follow [efficient execution](references/efficient-execution.md) to reuse resolved
+context, prepare loadable drafts, batch eligible lookups, and keep one live load
+session. The task registry and core workflow retain ownership of validation,
+freshness checks, approvals, and external operations.
+
 ## Setup Task Metadata
 
 - Task name: `WhatsApp Notification Template Library`
@@ -148,15 +153,25 @@ Use this task metadata when invoking those skills:
 
 Use this workflow when `dataloader_import_mode: "REST"` and a Fusion Data Loader sample is needed for the task’s business objects.
 
-1. Confirm that `recruitingWhatsappBaseTemplates`, `recruitingWhatsappLangTemplates` are the exact registered Data Loader business objects.
-2. Generate the default editable XLSX samples through `core.data-loader`:
+1. Select `recruitingWhatsappBaseTemplates` for base samples or
+   `recruitingWhatsappLangTemplates` for translation samples. Preparing a
+   translation load requires verified base completion; a metadata-only sample
+   request does not create or require a base. Confirm the exact registered Data
+   Loader identity. Generate both sample sets only when the user requests both.
+2. Generate the selected editable XLSX sample through `core.data-loader`:
 
    ```bash
    python3 core/data-loader/scripts/generate_sample_dat.py \
-     "recruitingWhatsappBaseTemplates" \
-     "recruitingWhatsappLangTemplates" \
+     "<selected-business-object>" \
      --output-dir "<project-artifact-directory>"
    ```
+
+   When confirmed values are available, use `--populate-json` for one business
+   object to generate the populated editable workbook and its reference
+   workbooks in one call. This option accepts exactly one business object.
+   For an explicit request for both blank sample sets, pass both names as
+   ordered positional arguments without `--populate-json`. Complete the local
+   draft checks before populated generation.
 
 3. Keep each business object's generated workbook set together:
    - editable sample workbook

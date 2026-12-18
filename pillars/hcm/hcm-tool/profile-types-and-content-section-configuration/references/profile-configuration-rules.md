@@ -1,5 +1,8 @@
 # Profile Configuration Rules
 
+> For FSM imports, [existing-record policy](fsm-existing-record-policy.md) governs duplicate-only checks and reporting: no duplicate-check exports, REST failures are advisory, and users may continue with existing records or optionally remove them. Older duplicate-only blocking rules in this resource are superseded; required payload/provider checks and non-FSM contracts still apply.
+
+
 ## Category and Scope
 
 Resolve the requested target against the exact Profiles V2 seeded type mapping
@@ -22,29 +25,31 @@ configured. The relationship is unique within the target profile type: the
 same Person section can support one section in Job and one in Position, for
 example, but not two Job sections. The skill owns dependency discovery and
 disclosure. If the Person section is absent, ask for explicit approval to add
-that prerequisite to scope, then pass the approved parent-and-target intent to
-the FSM processing layer. The skill does not construct the Person section or
-enforce FSM row ordering and uniqueness itself. Scope approval does not replace
-Core Data Loader's approval for the final immutable package.
+that prerequisite to scope. After approval, collect the Person-section details
+separately, complete one Person-only FSM preparation, final package approval,
+submission, and exact readback cycle, and only then collect and prepare the
+dependent model section. The skill does not hand-build FSM rows or bypass FSM
+ordering and uniqueness controls. Scope approval does not replace Core Data
+Loader's final approval for either immutable package.
 
 ## Exact Duplicate Handling
 
-Check every proposed content section by exact seeded profile type and section
-context. The duplicate gate clears only when every proposed section has zero
-exact matches. One duplicate anywhere rejects the complete ZIP, including any
-otherwise-new sections in it. Do not update, merge, overwrite, resubmit, add
-child rows, or partially import that archive. Disclose the duplicates and
-continue only with a newly prepared ZIP that excludes them and completes a new
-validation, preview, and approval cycle. Multiple exact rows for one candidate
-are ambiguous and also reject the complete ZIP.
+Apply [FSM existing-record policy](fsm-existing-record-policy.md). Do not export
+for duplicate detection. Efficient supported REST findings and failures are
+advisory. Offer continuing with the whole ZIP or optionally removing selected
+existing records; disclose possible unchanged/update effects in normal approval.
+Required owner and parent identities remain independently validated.
 
 ## Content, Subscribers, and Ratings
 
 Create a Person content section only from a resolved predefined template. Create
 a supported non-Person content section only from a resolved corresponding active
 Person section. Preserve the leading attribute after creation. Configure
-subscriber attributes only when the property is Summary or Detail, never Hide.
-Create each requested section-to-subscriber assignment through one exact
+Person subscriber attributes only when the property is Summary or Detail, never Hide.
+Model profiles do not support subscribers: skip discovery and selection, reject
+explicit subscriber or synchronization configuration, and require zero model
+assignment, subscriber-property and subscriber-property translation rows.
+Create each requested Person section-to-subscriber assignment through one exact
 `ORA_HRT_PROFILE_TYPE_CONTENT_SOURCE` relationship. Subscriber-property rows
 configure that assignment but never create it, so reject an archive whose
 property rows have no exact content-source parent.

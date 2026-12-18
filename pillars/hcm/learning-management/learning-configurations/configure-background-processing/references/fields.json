@@ -1,0 +1,488 @@
+{
+  "business_object": "learningConfigurations",
+  "task": "background",
+  "identity": {
+    "name": "configKeyId",
+    "type": "integer",
+    "updatable": false
+  },
+  "fields": [
+    {
+      "name": "processingRunAsConfigurationEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether the default run-as configuration for expansion and reconciliation processes is enabled. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingDefaultRunAsPersonId",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Unique identifier of the person who runs expansion and reconciliation processes by default.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingRunAsOverrideAllowed",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether users can override the default run-as user for expansion and reconciliation processes. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingAssignmentsReconciliationMaximumParallelJobs",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Maximum number of parallel bulk scheduled jobs for learning assignment reconciliation.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingAssignmentsExpansionMaximumParallelJobs",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Maximum number of parallel bulk scheduled processes allowed for learning assignment expansion.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingAssignmentsReconciliationMaximumThreads",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Maximum number of threads per job for learning assignment reconciliation.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingAssignmentsExpansionMaximumThreads",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Maximum number of threads per job for learning assignment expansion.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingAssignmentsAutoScheduleEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether learning assignments are processed immediately after changes are saved. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingRecommendationsReconciliationMaximumParallelJobs",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Maximum number of parallel bulk scheduled jobs for learning recommendation reconciliation.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingRecommendationsExpansionMaximumParallelJobs",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Maximum number of parallel bulk scheduled jobs for learning recommendation expansion.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingRecommendationsReconciliationMaximumThreads",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Maximum number of threads per job for learning recommendation reconciliation.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingRecommendationsExpansionMaximumThreads",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Maximum number of threads per job for learning recommendation expansion.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingRecommendationsAutoScheduleEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether learning recommendation processing runs immediately after users save changes. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingUserAccessReconciliationMaximumParallelJobs",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Maximum number of parallel bulk scheduled jobs for learning access reconciliation.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingUserAccessExpansionMaximumParallelJobs",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Maximum number of parallel bulk scheduled jobs for learning access expansion.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingUserAccessReconciliationMaximumThreads",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Maximum number of threads per job for learning access reconciliation.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingUserAccessExpansionMaximumThreads",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Maximum number of threads per job for learning access expansion.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingUserAccessAutoScheduleEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether learning access processing runs immediately after users save changes. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingLearningPlanRecordsReconciliationMaximumParallelJobs",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Maximum number of parallel jobs for learning plan record reconciliation.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingLearningPlanRecordsExpansionMaximumParallelJobs",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Maximum number of parallel jobs for learning plan record expansion.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingLearningPlanRecordsReconciliationMaximumThreads",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Maximum number of threads per job for learning plan record reconciliation.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingLearningPlanRecordsExpansionMaximumThreads",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Maximum number of threads per job for learning plan record expansion.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingLearningPlanRecordsAutoScheduleEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether learning plan record processing runs automatically. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingLearningOrganizationMaximumParallelJobs",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Maximum number of parallel jobs for learning organization processing.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingLearningOrganizationMaximumThreads",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Maximum number of threads per job for learning organization processing.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingLearningIndexMaximumConcurrentProcesses",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Maximum concurrent processes for rebuilding learning indexes. Whole number from 1 to 20.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingActivityTaskMaximumConcurrentProcesses",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Maximum number of concurrent ESS processes for learning activity tasks.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingCatalogChangeReconciliationAutoScheduleEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether reconciliation of learning catalog item activity changes runs automatically. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingVideoTranscodingAutoScheduleEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether video transcoding runs immediately after users upload video. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingVideoTranscodingMaximumConcurrentProcesses",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Maximum number of concurrent video transcoding jobs.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingCoverArtAutoScheduleEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether cover art processing runs immediately after users upload cover art. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingCoverArtMaximumConcurrentProcesses",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Maximum number of concurrent cover art processing jobs.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingElearningPackageAutoScheduleEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether eLearning package processing runs immediately after users upload eLearning packages. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingElearningPackageMaximumConcurrentProcesses",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Maximum number of concurrent eLearning package processing jobs.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingVideoTranscodingQualityCode",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Video transcoding strategy used for uploaded video content.",
+      "lookup_type": "ORA_WLF_VIDEO_TRANSCODING_QUAL",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingElearningUIAutoScheduleEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether eLearning processing runs immediately after users upload content through the user interface. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingElearningUIOtherContentMaximumConcurrentProcesses",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Maximum number of concurrent user interface eLearning processing jobs for other content types.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingElearningUIVideoMaximumConcurrentProcesses",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Maximum number of concurrent user interface eLearning processing jobs for video content.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingElearningBulkAutoScheduleEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether bulk eLearning processing runs immediately after users upload eLearning content. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingElearningBulkOtherContentMaximumConcurrentProcesses",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Maximum number of concurrent bulk eLearning processing jobs for other content types.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "processingElearningBulkVideoMaximumConcurrentProcesses",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Maximum number of concurrent bulk eLearning processing jobs for video content.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    }
+  ]
+}

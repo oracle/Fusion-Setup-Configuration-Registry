@@ -58,8 +58,8 @@ Use this task metadata when invoking those skills:
 
 Use this metadata file when planning, sequencing, exporting, importing, or validating setup data for `Manage Common Lookups` under `Learning Management Common`.
 
-Guidance migrated from the offering setup workflow and PM FDD version 7;
-source review dates and limits are retained in [taxonomy and sources](references/taxonomy-and-sources.md).
+Use the packaged decision guidance and [public Oracle sources](references/taxonomy-and-sources.md).
+Implementation recommendations are distinct from product defaults and tenant evidence.
 Use [Common workflow](references/workflow.md) for intake, proposal, approval and
 reconciliation. This is task-specific guidance within the Common skill, not a
 new nested skill or a new executor.
@@ -71,17 +71,17 @@ Lookups**. Begin with the [documented extensible lookup types](https://docs.orac
 and review only those used by the selected Learning processes.
 
 Use the [lookup review buckets](#lookup-review-buckets)
-from the PM workbook. Required review means confirm that the applicable process
+as implementation guidance. Required review means confirm that the applicable process
 has suitable governed choices; it does not mandate adding codes. Optional review
 means retain suitable existing choices unless a business gap is identified.
 Neither bucket establishes the current tenant configuration.
 
 ### From review guidance to value proposals
 
-The PM workbook is a lookup-type review inventory, not a list of tenant lookup
-values to load. Its `Lookup name` describes the type; it is not a proposed
-lookup-code meaning. Its examples are possible business reasons, not approved
-code/meaning pairs. Do not turn its 30 type rows into 30 create operations.
+A supplied lookup-type review inventory is not a list of lookup values to
+load. A `Lookup name` may describe the type rather than a proposed code's
+meaning. Examples are possible business reasons, not approved code/meaning
+pairs. Never turn a list of lookup types into one create operation per type.
 
 For a broad request, identify relevant catalog, assignment and recommendation
 processes, read existing choices through the selected workflow, and ask for
@@ -135,41 +135,41 @@ rechecked 2026-09-22, refines selection within the review buckets:
   Do not infer identical actions from similar completion-reason names.
 
 These are business-action mappings, not new lookup codes or permission to
-perform the underlying actions. Required/optional review remains a PM-workbook
-classification, not an Oracle-mandated configuration level.
+perform the underlying actions. Required/optional review is this skill's
+implementation recommendation, not an Oracle-mandated configuration level.
 
 ## Lookup review buckets
 
-`oracle-learning-extensible-lookups-guidance.xlsx` (attachment 21940378739),
-`Lookup guidance` rows 7–36, defines 30 types: 22 required-review and 8
-optional-review types. These counts describe this attachment version only.
-Derive each run's counts from applicable validated rows.
+The following groups cover 30 public lookup types: 22 to review when their
+process applies and 8 to review for an identified business gap. They are a
+decision aid, not required new values. Derive each run's counts from the
+actual applicable, validated rows.
 
 ### Required review when the process is in scope
 
-| Business process / source rows | Exact lookup types | Question that changes the proposal |
+| Business process | Exact lookup types | Question that changes the proposal |
 | --- | --- | --- |
-| Lifecycle, 11–14 | `ORA_WLF_DL_CONT_DEL_REASON`, `ORA_WLF_DL_DELETE_REASON`, `ORA_WLF_DL_INACTIVE_REASON`, `ORA_WLF_DL_REACTIVE_REASON` | Do existing reasons cover content deletion, learning deletion, inactivation/cancellation and reactivation under the customer's policy? |
-| Communications, 16 | `ORA_WLF_NOTIF_PATTERN` | Which approved notification patterns are needed, and who owns each template/trigger? A code does not configure an alert. |
-| Event/request administration, 18–21 | `ORA_WLF_ASSN_ALLOCATE_SEAT_RSN`, `ORA_WLF_ASSN_UPDATE_RSN`, `ORA_WLF_ASSN_WAITLIST_RSN`, `ORA_WLF_ASSN_WAIVE_PREREQS_RSN` | Which seat, approval/rejection, waitlist and prerequisite-exception reasons need governance? |
-| Corrections, 22–23 | `ORA_WLF_ASSN_UNDO_RSN`, `ORA_WLF_ASSN_UNDO_COMPLETE_RSN` | How must reversal of bypass and reversal of completion be distinguished for audit? |
-| Activity outcomes, 24–30 | `ORA_WLF_COMPLT_RSN_EVAL`, `ORA_WLF_COMPLT_RSN_EVENT`, `ORA_WLF_COMPLT_RSN_OFFLINE_SP`, `ORA_WLF_COMPLT_RSN_ONLINE_IL`, `ORA_WLF_COMPLT_RSN_ONLINE_SP`, `ORA_WLF_COMPLT_RSN_ONSITE_IL`, `ORA_WLF_COMPLT_RSN_SELF_PACED` | Which activity types are used, and what completion/exception evidence does each require? Do not collapse these into one lookup. |
-| Assignment outcomes, 31–32 | `ORA_WLF_COMPLT_RSN_SPEC`, `ORA_WLF_REC_DELETE_RSN_SPEC` | Are assignment completion/exemption and deletion reasons sufficient for policy and reporting? |
-| Withdrawals, 33–34 | `ORA_WLF_WITHD_RSN_SS`, `ORA_WLF_WITHD_RSN_SPEC` | Which learner-facing versus specialist reasons are needed? Preserve their distinct audiences. |
+| Lifecycle | `ORA_WLF_DL_CONT_DEL_REASON`, `ORA_WLF_DL_DELETE_REASON`, `ORA_WLF_DL_INACTIVE_REASON`, `ORA_WLF_DL_REACTIVE_REASON` | Do existing reasons cover content deletion, learning deletion, inactivation/cancellation and reactivation under the customer's policy? |
+| Communications | `ORA_WLF_NOTIF_PATTERN` | Which approved notification patterns are needed, and who owns each template/trigger? A code does not configure an alert. |
+| Event/request administration | `ORA_WLF_ASSN_ALLOCATE_SEAT_RSN`, `ORA_WLF_ASSN_UPDATE_RSN`, `ORA_WLF_ASSN_WAITLIST_RSN`, `ORA_WLF_ASSN_WAIVE_PREREQS_RSN` | Which seat, approval/rejection, waitlist and prerequisite-exception reasons need governance? |
+| Corrections | `ORA_WLF_ASSN_UNDO_RSN`, `ORA_WLF_ASSN_UNDO_COMPLETE_RSN` | How must reversal of bypass and reversal of completion be distinguished for audit? |
+| Activity outcomes | `ORA_WLF_COMPLT_RSN_EVAL`, `ORA_WLF_COMPLT_RSN_EVENT`, `ORA_WLF_COMPLT_RSN_OFFLINE_SP`, `ORA_WLF_COMPLT_RSN_ONLINE_IL`, `ORA_WLF_COMPLT_RSN_ONLINE_SP`, `ORA_WLF_COMPLT_RSN_ONSITE_IL`, `ORA_WLF_COMPLT_RSN_SELF_PACED` | Which activity types are used, and what completion/exception evidence does each require? Do not collapse these into one lookup. |
+| Assignment outcomes | `ORA_WLF_COMPLT_RSN_SPEC`, `ORA_WLF_REC_DELETE_RSN_SPEC` | Are assignment completion/exemption and deletion reasons sufficient for policy and reporting? |
+| Withdrawals | `ORA_WLF_WITHD_RSN_SS`, `ORA_WLF_WITHD_RSN_SPEC` | Which learner-facing versus specialist reasons are needed? Preserve their distinct audiences. |
 
 Review does not require creation. Read the delivered and customer codes,
-confirm suitability, and propose additions only for an agreed gap. The PM
+confirm suitability, and propose additions only for an agreed gap. Business
 examples (such as duplicate content or manager escalation) are suggestions,
 not seeded codes or customer-approved additions.
 
 ### Optional review for an identified business gap
 
-| Business process / source rows | Exact lookup types | Review only when |
+| Business process | Exact lookup types | Review only when |
 | --- | --- | --- |
-| Catalog taxonomy/pricing, 7–10 | `ORA_WLF_BUSINESS_DRIVER`, `ORA_WLF_ELEARNING_TYPE`, `ORA_WLF_LEARNING_LEVEL`, `ORA_WLF_PRICING_TYPE` | Existing classifications do not support the agreed strategy, delivery format, proficiency framework or pricing/reporting need. |
-| Incident classification, 15 | `ORA_WLF_LEARN_INCIDENT_TYPE` | A defined incident-triage policy needs additional distinctions. |
-| Assignment attribution, 17 | `ORA_WLF_ASSIGN_ATTR_LOOKUP` | Existing organizational sources do not describe the assignment model. |
-| Recommendation attribution/category, 35–36 | `ORA_WLF_RECOM_ATTR_LOOKUP`, `ORA_WLF_RECOM_CATEGORY` | A governed recommendation use case needs an additional source/category. |
+| Catalog taxonomy/pricing | `ORA_WLF_BUSINESS_DRIVER`, `ORA_WLF_ELEARNING_TYPE`, `ORA_WLF_LEARNING_LEVEL`, `ORA_WLF_PRICING_TYPE` | Existing classifications do not support the agreed strategy, delivery format, proficiency framework or pricing/reporting need. |
+| Incident classification | `ORA_WLF_LEARN_INCIDENT_TYPE` | A defined incident-triage policy needs additional distinctions. |
+| Assignment attribution | `ORA_WLF_ASSIGN_ATTR_LOOKUP` | Existing organizational sources do not describe the assignment model. |
+| Recommendation attribution/category | `ORA_WLF_RECOM_ATTR_LOOKUP`, `ORA_WLF_RECOM_CATEGORY` | A governed recommendation use case needs an additional source/category. |
 
 Avoid synonyms and personal names as organizational attribution values.
 Record the customer's vocabulary owner, stable code, meaning, language,
@@ -179,20 +179,19 @@ Do not attempt a prohibited change by switching lookup categories.
 
 ## Source-count conflict
 
-The workbook's Review summary reports 27 required / 3 optional types, but its
-30 detailed rows classify 22 / 8. Use the per-type classifications above and
-derive each run's counts after applicability checks; do not copy summary totals.
+If a supplied workbook's summary and detailed rows disagree, preserve the
+discrepancy and derive counts from the validated rows after applicability
+checks. Do not copy summary totals into an execution proposal.
 
 ### Source-content conflicts
 
-The `Lookup guidance` sheet, row 12, describes `ORA_WLF_DL_DELETE_REASON` using
-"learning record" wording. The current Oracle reference distinguishes learning
-deletion from assignment deletion (`ORA_WLF_REC_DELETE_RSN_SPEC`, row 32).
-Ask which object/action is intended; never choose the deletion type from that
-ambiguous phrase alone. Row 27 describes `ORA_WLF_COMPLT_RSN_ONLINE_IL` only as
-completion, while current product guidance also includes exemption. Use the
-published action mapping and target-supported choices, keeping the discrepancy
-visible in the affected proposal's source basis.
+If an input calls `ORA_WLF_DL_DELETE_REASON` a "learning record" reason, clarify
+the object: the public reference distinguishes learning deletion from assignment
+deletion (`ORA_WLF_REC_DELETE_RSN_SPEC`). Do not choose a deletion type from an
+ambiguous phrase. Similarly, an abbreviated completion description must not
+exclude the documented exemption use of `ORA_WLF_COMPLT_RSN_ONLINE_IL`.
+Use public action mappings and target-supported choices, preserving any input
+discrepancy in the affected proposal's source basis.
 
 ## Completion evidence
 

@@ -67,7 +67,7 @@ fallback. Report initiation and confirmed successful completion distinctly.
 |---|---|
 | Offering prerequisite review | Target Fusion environment; both exact versioned item paths; HTTP status; FeatureName, FeatureCode, FeatureType, and EnabledFlag for each response; omit tokens, OAuth state, Authorization headers, token-cache contents, and unrelated response content |
 | Metadata review | Fusion environment, effective CPQ-scope access verified by fresh OAuth and read-only metadata requests, `cpq_scope` as the dedicated source passed directly to OAuth, direct `/cpq/rest` endpoint family, process/document names, Copy and Version selectors; omit the token and every configured scope value |
-| Configuration review | Every new-record field: reference code, name, description, host-only `<FA_HOST>` endpoint, document/process/REST values, revenue policy, reconciliation option, Active/default flags, mapping and legacy-row behavior, all five action parameter names with their complete generated action URL expressions, package path, and package digest; confirm no placeholder or `/cpq` suffix; omit credentials, tokens, cookies, and Authorization values |
+| Configuration review | Every new-record field, all five complete action expressions, package path and digest, and the entire `package_contents` inventory: every member's name/source/size/digest, all CSV columns and rows including non-target records, and full retained text. Review this complete scope through the existing immutable-package approval gate; confirm no placeholder or `/cpq` suffix and no credentials, tokens, cookies, or Authorization values |
 | Post-import verification | Fusion ProcessLog terminal status and object totals; post-import task export fields; whether EndPointUrl was exported as the portability sentinel; same-target live FSM endpoint evidence when supplied. Keep process status, artifact persistence, and endpoint evidence as separate results |
 | Failure report | Failure class, redacted endpoint family, status, external IDs, sanitized message, and one safe next action |
 
@@ -91,3 +91,36 @@ fallback. Report initiation and confirmed successful completion distinctly.
 | CPQ.INT.RETURN_READY | terminal | 7 | terminal | none | CPQ.INT.EXECUTION_GATE | continue | FACPQ configuration is validated and approved for execution |
 | CPQ.INT.RETURN_MISSING | terminal | 8 | terminal | none | none | continue | Required FACPQ value, dependency, or approval is missing |
 | CPQ.INT.RETURN_FAILED | terminal | 9 | terminal | none | none | continue | Validation or Fusion execution failed |
+
+## Package Preparation Failures
+
+Core's configured byte, ZIP entry/expansion, CSV and worker-time limits apply
+to the immutable baseline and every retained member. FACPQ also rejects
+compression ratios over 200. A byte, shape, encoding, secret or compression
+failure returns input validation; a Core worker deadline returns process
+timeout. Neither result publishes a package or approval preview. Correct the
+task-scoped export or reviewed inputs before preparing a new package; do not
+retry through an unbounded reader or approve only the configuration deltas.
+
+An unsafe or ambiguous baseline ZIP member name/type is an input-validation
+failure. The task's builder checks original member names, links and destination
+conflicts before retaining content, independently of the target Core version.
+Publish neither output, preserve any existing outputs and omit the rejected
+member name from diagnostics. Correct the task baseline and rerun preparation.
+
+XML credential checks include CDATA, decoded character references, element
+descendants and attribute values, including `name`/`key` credential labels and
+BOM-prefixed XML/JSON embedded in CSV/JSON values.
+The same validation checks colon/equals assignments, quoted field names,
+Unicode whitespace and folded Authorization/Cookie headers in ordinary text and
+decoded JSON/XML values, including XML description text/attributes and
+preview-only before/after values.
+Only CSV, JSON, XML/RELS and TXT members and empty directories are supported;
+reject YAML and other formats as input validation. Malformed structured values
+or nesting beyond the inspection bound also fail closed. Use a supported,
+reviewed task export; do not install another parser or change Core approval
+ownership as a fallback.
+Reject malformed XML and DTD/entity declarations as input validation. On any
+credential failure, publish neither output, preserve existing package/preview
+files, remove trusted temporary outputs and return a message without the
+sensitive value or parser input context.

@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "card-mapping-explicit-description-contract-v1",
+  "mode": "explicit-language-description",
+  "root": {"entity": "EXM_MAP_TYPE", "keyFields": ["FromLookupType", "MapTypeCode"], "contextField": "Description"},
+  "related": {"entity": "EXM_MAP_TYPE_TRANSLATION", "keyFields": ["EXM_MAP_TYPE.FromLookupType", "EXM_MAP_TYPE.MapTypeCode", "Language"], "fields": ["Description", "SourceLang"]},
+  "selection": "baseline.Language == requested.language OR baseline.SourceLang == requested.language",
+  "selectedFinalValues": {"Description": "requested.description", "SourceLang": "requested.language"},
+  "otherRelatedValues": "exact baseline literals",
+  "rootProjection": {"kind": "translation_view_projection", "membership": "same-parent complete final TL Description values", "candidateContext": "exact baseline root Description", "infersExportLanguage": false},
+  "publicValidation": {"entrypoint": "scripts/fsm_task_adapter.py", "command": "validate-description-state", "requiredArguments": ["baseline", "blueprint"], "proofSchema": "card-mapping-public-description-proof-v1", "stateKey": "descriptionState"},
+  "standardCandidateValidation": {"command": "validate", "proofField": "descriptionUpdateProof", "requiredArguments": ["template", "baseline", "blueprint", "requirements", "package"], "liveOrReverseAuthority": false, "exactZipLookup": {"proofKey": "exactZipLookupProof", "proofSchema": "card-mapping-description-exact-zip-lookup-proof-v1"}},
+  "boundedInverseEligibility": {"proofKey": "boundedInverseEligibility", "proofSchema": "card-mapping-description-bounded-inverse-eligibility-v1", "reverseContract": "references/description-reverse-contract.json", "meaning": "Actual baseline-derived bounded inverse eligibility only; not cleanup verification, tester admission or approval. Physical digests exclude audit fields and ONLY the selected-root VL Description; raw same-parent view projection differences remain evidence."},
+  "inputBinding": {"scopeKey": "descriptionInputs", "schemaVersion": "card-mapping-description-inputs-v1", "proofSchema": "card-mapping-description-workbook-proof-v1"},
+  "inputBindingMeaning": "Actual workbook and current references replay against the exact same-project baseline before seal. General offline designs without binding remain unadmitted; reverse binds reverseWorkbook/currentLookupSnapshot through seven-role descriptionReverse lineage, without duplicate descriptionInputs.",
+  "requestIdentity": "Forward normalize requires the exact canonical descriptionInputs.workbook path and SHA, without aliases. The normalized blueprint requestSha256 and preview requestSha256 must both equal the actual bound workbook SHA; public/standard validation independently rechecks blueprint requestSha256.",
+  "sourceIds": ["SRC-FW-OA", "SRC-FW-CSV", "SRC-FW-IDENTITY", "SRC-CODE-21", "SRC-CODE-24", "SRC-CODE-25", "SRC-EXPLICIT-LANGUAGE-DESCRIPTION-POLICY"],
+  "qualification": "LOCAL_DESCRIPTION_PROPOSAL_ONLY_REVERSE_AND_LIVE_ADMISSION_UNQUALIFIED"
+}

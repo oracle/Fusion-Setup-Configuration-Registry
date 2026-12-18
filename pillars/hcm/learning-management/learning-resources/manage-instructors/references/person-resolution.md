@@ -4,7 +4,7 @@
 
 Source inspected 2026-09-23, not deployed-target verification:
 
-- Redwood root: `/scratch/learning-administration-ui/extension1/sources/`.
+- Redwood root: `learning-administration-ui/extension1/sources/`.
   `ui/self/applications/learning-resources/flows/main/pages/instructor-details-page.js:31-47`
   constructs `workersLov` `findByWord` with `AssignmentType=E C N`,
   `PrimaryAssignmentOnly=true`, `AssignmentStatusType=ACTIVE SUSPENDED`,
@@ -73,7 +73,7 @@ Only complete zero results mean no accessible match under this security/filter/d
 context. An authorization failure is never an empty result.
 
 Only ACTIVE assignment creation is enabled. SUSPENDED occurs in the UI finder but
-is not equivalent to active; inactive/terminated FDD acceptance conflicts with UI
+is not equivalent to active; inactive/terminated assignment creation is unverified through the UI
 create filtering. Do not broaden the finder or accept a warning as contract proof.
 Deduplicate by verified PersonId, never name. Conflicting rows for one PersonId
 require a narrower lookup. After exact resolution, `ensure_no_existing` requires
@@ -81,7 +81,7 @@ complete `learningInstructors?q=personId=...` results with zero matches.
 
 ## Backend evidence
 
-Under `/scratch/jkaribee/view_storage/jkaribee_v2/fusionapps/`:
+Under `fusionapps/`:
 `hcm/components/hcmEngagement/learn/core/model/hcmEngmtLearnCoreModel/src/oracle/apps/hcm/engagement/learn/core/model/items/courses/`
 
 - `entity/InstructorResourceDEOImpl.java:29-39`: beforeCommit duplicate check raises
@@ -89,5 +89,5 @@ Under `/scratch/jkaribee/view_storage/jkaribee_v2/fusionapps/`:
 - `view/InstructorPersonSearchVO.xml:10`: inherits EnrollPersonSearchVO; excludes
   existing WLF_INSTRUCTOR_RESOURCES person IDs and applies public-person security.
 
-Source presence does not establish current DL_ENV deployment, account eligibility,
+Source presence does not establish deployment in the recorded test environment, account eligibility,
 or successful Data Loader writes. No person records belong in project diagnostics.

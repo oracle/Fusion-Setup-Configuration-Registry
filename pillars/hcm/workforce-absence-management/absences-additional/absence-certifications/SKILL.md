@@ -1,7 +1,7 @@
 ---
 skill_id: "hcm.workforce-absence-management.absences-additional.absence-certifications"
 name: "Absence Certifications Setup Task Guidance"
-description: "Guides conversational creation, viewing, and supported maintenance of absence certification setup definitions with Redwood Details/Rules intake, conditional lookups, effective-row validation, and approved Data Loader execution."
+description: "Guides conversational creation, viewing, and supported maintenance of absence certification setup definitions with Redwood Details/Rules intake, conditional lookups, effective-row validation, and approved Data Loader execution. Routes DFF definition configuration to the common Absence DFF task."
 layer: "pillar"
 pillar: "HCM"
 offering: "Workforce Absence Management"
@@ -19,8 +19,11 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "HCM workforce absence management pillar team"
-version: "1.3.3"
+version: "2.1.0"
 inputs:
+  - "eligibility_profile_creation_request (explicit create or create-if-missing intent)"
+  - "eligibility_profile_business_inputs (population, criteria, usage, assignment scope, and owner-required workbook)"
+  - "fusion_environment_context"
   - "implementation_objective"
   - "project_context"
   - "setup_task_scope"
@@ -29,6 +32,9 @@ inputs:
   - "business_configuration"
   - "target_environment"
 outputs:
+  - "eligibility_profile_dependency_handoff"
+  - "eligibility_profile_dependency_resolution"
+  - "redwood_profile_readiness"
   - "setup_task_plan"
   - "setup_data_routing"
   - "validation_checkpoints"
@@ -37,11 +43,17 @@ outputs:
   - "skill_run_record"
   - "token_usage_record"
 depends_on:
+  - "hcm.benefits-configuration.benefits-eligibility.eligibility-profiles"
+  - "core.fusion-api.apps-common"
+  - "core.fusion-api.apps-common.profile-options"
+  - "hcm.workforce-absence-management.absence-management-common.manage-descriptive-flexfields"
   - "shared.setup-export.task-level-export"
   - "shared.validation.setup-data-validator"
   - "shared.validation.reference-data-validator"
   - "core.data-loader"
 uses_core:
+  - "core.fusion-api.apps-common"
+  - "core.fusion-api.apps-common.profile-options"
   - "core.project-mgmt.project-workspace-initializer"
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
@@ -91,15 +103,86 @@ applicability:
   fusion_releases:
     - "Current Oracle Fusion Cloud release"
 side_effects:
-  - "Persists local configuration drafts, validation evidence, and skill-run records; approved Fusion mutations are delegated to core.data-loader."
-required_privileges: []
+  - "Reads the configured Redwood Site profile; separately approved enablement creates or updates only its Site value through the core Profile Options provider."
+  - "Persists local configuration drafts, validation evidence, and skill-run records; approved Absence setup data mutations are delegated to core.data-loader."
+required_privileges:
+  - "Access to read the selected profile definition and configured Site value."
+  - "FND_APP_MANAGE_ALL_PROFILE_VALUES_PRIV only when separately approved Site enablement is required."
 ---
 
 # Absence Certifications Setup Task Guidance
 
+## Create Status Default
+
+For a new parent record, default an omitted Status to **Active**. Resolve Active through this task's target-environment status lookup or metadata and use the returned code; stop if it cannot be resolved uniquely. Preserve any explicitly supplied status. Disclose the resolved default in the existing immutable Data Loader preview; no separate status confirmation is required. Apply this default only to creation, never to maintenance or child association statuses.
+
 ## Purpose
 
 Provides task-specific setup planning, routing, export, import, and validation guidance for `Absence Certifications` under `Absences Additional`.
+
+Before selecting an executor, apply the
+[Absence execution routing boundaries](../../absence/references/execution-routing.md). This task's business-object
+Data Loader route does not govern common-feature
+definition changes, profile values, or flexfield deployment; use the declared
+Apps Common provider handoff for those separately selected operations.
+
+## Product Guidance Consumption
+
+**Use when:** analyzing, planning, creating, maintaining or validating an absence
+certification definition or a requested certification dependency.
+
+Read **Absence Management Setup Document** in the
+[reference catalog](../../../../../knowledge/product-guidance/pillars/hcm/absence-management/reference.md#absence-management-setup-document)
+and apply the offering's [consumption contract](../../SKILL.md#product-guidance-consumption).
+Use the certification requirement, trigger and event topics listed in Oracle's
+[setup-task guidance](https://docs.oracle.com/en/cloud/saas/human-resources/faiam/setup-tasks-for-implementing-absence-management.html)
+to explain the requested requirement and applicable entitlement effect. Map
+that intent to the current task's supported classification, trigger and event
+rules; report a source/UI capability conflict before preparing the affected
+change. Define the certification here and delegate any type association to
+Absence Types. Worker evidence or attachment submission is a separate scope.
+
+## Redwood Profile Prerequisite
+
+A complete configured Site read with exactly one `SITE` value of `Y` is
+sufficient for readiness; do not require `SiteLevelEnabled` or
+`SiteLevelUpdatable` for this read-only check. Profile writes retain the
+separate capability, privilege and approval gates.
+
+Before any live operation, invoke `core.fusion-api.apps-common` →
+`core.fusion-api.apps-common.profile-options` to read
+`ProfileOptionCode=ORA_ANC_CERTIFICATIONS_VBCS_UI_ENABLED` at **Site** level.
+Follow the [Absence Redwood profile prerequisite](../../absence/references/redwood-profile-prerequisite.md)
+first, including for View/Search/History, sample metadata, export/import and
+any DFF handoff through this skill. Continue only after the configured
+`SITE` value is verified as `Y`; an effective or User/Product value is not
+Site evidence. A dependency declaration alone does not perform this check.
+
+If the supported Site value is not `Y` or is not configured, notify the user
+and obtain exact confirmation through the core provider before enabling it.
+Re-read Site `Y` before resuming. Failed or ambiguous reads stop the live
+workflow; profile approval does not approve later Absence data changes.
+Offline work retains an unverified prerequisite until live execution begins.
+
+## DFF Definition Configuration
+
+Complete the Redwood profile prerequisite above before this handoff.
+
+For a request to create or change a segment definition, context, value-set
+assignment, or deployment for `ANC_ABS_CERTIFICATIONS_DFF`, hand off to
+[Manage Descriptive Flexfields](../../absence-management-common/manage-descriptive-flexfields/SKILL.md).
+
+The handoff changes the setup-task context to `Workforce Absence Management`
+→ `Absence Management Common` → `FND_MANAGE_DESCRIPTIVE_FLEXFIELDS` and then
+uses `core.fusion-api.apps-common` →
+`core.fusion-api.apps-common.descriptive-flexfields`. Follow that skill's
+per-DFF identity checks, provider workflow, active Run Book and approval gates
+before execution. Do not submit definition changes using this object's REST
+Data Loader sample or select another offering's DFF skill.
+
+Reading or populating an already deployed DFF/DDF segment on a business record
+continues through this object's declared value workflow and current metadata.
+Clarify an ambiguous DFF request before selecting either operation.
 
 ## Setup Task Skill Contract
 
@@ -149,8 +232,8 @@ observed UI; do not add actions solely because a story requests them. This
 certification UI retains Update, Correct, End Date, Delete and History, distinct
 from the single-current-version Leave Agreements flow.
 
-For this task, the current Redwood page has priority, followed by WFM-82961's
-ACs. Limit Add to Documentation or Entitlement, and Status to Active or Inactive.
+For this task, the current Redwood page has priority, followed by the certification
+acceptance requirements. Limit Add to Documentation or Entitlement, and Status to Active or Inactive.
 Management is read-only User-defined during Create. Do not accept backend-only
 fields, an approved alternative classification, upsert/replacement, or worker
 certification operations. Naming best practices are advisory.
@@ -314,6 +397,14 @@ Use this task metadata when invoking those skills:
 
 ## Required Portable Source Preparation and Verification
 
+For an explicit request to nullify a non-required field, follow **Explicit
+Optional-Field Nullification** in the linked Portable Source Preparation:
+list only the user-requested fields in `clearFields`; the helper emits `#NULL`
+only for those fields. Never infer a clear from omission, a blank, JSON
+`null`, or optional-field metadata. Preserve required-field and UI restrictions.
+
+A single parent-only create can use the shared template-backed create path when the native root attribute collection is explicitly empty. Retain all current UI context, resolved-meaning, visibility, classification, trigger and conditional-input checks, plus any required dual-date evidence and core approval gates. Flex children and maintenance still require current key metadata.
+
 For REST Data Loader source preparation, read
 [Portable Source Preparation](../../absence/references/portable-source-preparation.md)
 and use `pillars/hcm/workforce-absence-management/absence/scripts/prepare_absence_source.py`.
@@ -335,6 +426,7 @@ checks, immutable approval, submission, or post-load verification.
 
 ## Outputs
 
+- `redwood_profile_readiness`
 - `setup_task_plan`
 - `setup_data_routing`
 - `validation_checkpoints`
@@ -374,3 +466,20 @@ Route every Absence Certifications mutation exclusively through `core.data-loade
 - Do not invoke `core.fusion-api.rest-api-client` for `POST`, `PATCH`, `DELETE`, or upsert operations.
 - Use `core.data-loader` for template validation, immutable preview, approval, execution, and diagnostics.
 - Treat REST describe and other metadata reads as validation evidence only; they do not authorize a direct REST mutation.
+
+## Eligibility Profile Creation and Association
+
+For an explicit profile creation or create-if-missing request, follow the
+[shared Benefits eligibility handoff](../../absence/references/eligibility-profile-handoff.md). Delegate creation to
+[Benefits Eligibility Profiles](../../../benefits-configuration/benefits-eligibility/eligibility-profiles/SKILL.md)
+(`hcm.benefits-configuration.benefits-eligibility.eligibility-profiles`); this task owns the subsequent Absence association.
+A profile-only request enters that provider before consumer-specific input or
+Redwood readiness checks; it requires no Absence record or loader archive.
+
+For create-and-attach requests, retain the complete requested association and
+resume this task at its registry start node after verified provider completion.
+Use `resolve_absence_certification_eligibility_profile` to resolve the created or existing profile
+again in the selected target before preparing the association. Retain the
+declared pagination, exact-match, identifier, and applicable rule checks.
+Missing, ambiguous, incompatible, or failed lookups stop the attachment.
+Unrelated operations do not invoke profile creation.

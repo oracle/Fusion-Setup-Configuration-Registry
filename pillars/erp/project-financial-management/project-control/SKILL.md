@@ -10,7 +10,7 @@ functional_area_code: "PJF_PJO_DEPLOYED"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "ERP project financial management pillar team"
-version: "0.1.2"
+version: "0.1.3"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -76,7 +76,15 @@ workspace_outputs:
     default_location: "project/{project_id}/artifacts/shared/token-usage/current/token-usage-log.md"
     versioning_policy: "append-only"
 required_setup_tasks:
+  - "PJO_MANAGE_FINANCIAL_PLAN_TYPES"
   - "PJO_MANAGE_PROJECT_PLAN_TYPES"
+  - "PJF_MANAGE_SPREAD_CURVE_ON_RESOURCE_CLASSES"
+  - "ORA_PJO_MANAGE_ATTACHMENT_CATEGORIES"
+  - "PJO_MANAGE_PROJECT_CONTROL_DESCRIPTIVE_FLEXFIELDS"
+  - "ORA_PJO_MANAGE_MESSAGES"
+  - "PJO_MANAGE_PERIOD_PROFILES"
+  - "ORA_PJO_MANAGE_VALUE_SETS"
+  - "PJO_MANAGE_SPREAD_CURVES"
 applicability:
   industries:
     - "All"
@@ -98,6 +106,14 @@ Route customer setup requests to mapped Project Control task skills without trea
 ## Setup Tasks
 
 1. [Manage Project Plan Types](manage-project-plan-types/SKILL.md) (`PJO_MANAGE_PROJECT_PLAN_TYPES`)
+2. [Manage Project Control Attachment Categories](manage-project-control-attachment-categories/SKILL.md) (`ORA_PJO_MANAGE_ATTACHMENT_CATEGORIES`)
+3. [Manage Project Control Descriptive Flexfields](manage-project-control-descriptive-flexfields/SKILL.md) (`PJO_MANAGE_PROJECT_CONTROL_DESCRIPTIVE_FLEXFIELDS`)
+4. [Manage Project Control Messages](manage-project-control-messages/SKILL.md) (`ORA_PJO_MANAGE_MESSAGES`)
+5. [Manage Period Profiles](manage-period-profiles/SKILL.md) (`PJO_MANAGE_PERIOD_PROFILES`)
+6. [Manage Project Control Value Sets](manage-project-control-value-sets/SKILL.md) (`ORA_PJO_MANAGE_VALUE_SETS`)
+7. [Manage Spread Curves](manage-spread-curves/SKILL.md) (`PJO_MANAGE_SPREAD_CURVES`)
+8. [Manage Financial Plan Types](manage-financial-plan-types/SKILL.md) (`PJO_MANAGE_FINANCIAL_PLAN_TYPES`)
+9. [Manage Resource Classes: Spread Curves](manage-resource-classes-spread-curves/SKILL.md) (`PJF_MANAGE_SPREAD_CURVE_ON_RESOURCE_CLASSES`)
 
 ## Inbound Cross-Functional Handoff
 

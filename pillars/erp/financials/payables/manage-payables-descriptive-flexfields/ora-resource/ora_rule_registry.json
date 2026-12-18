@@ -19,11 +19,11 @@
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Check initial task, environment and requested scope groups;permit only documented defaultable omissions",
+          "applies_when": "Check task, environment and requested scope;accept an explicit header-only Description or Delimiter update or the applicable context and segment scope",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 34
+            "line": 49
           },
           "readiness": {
             "status": "ready",
@@ -44,11 +44,11 @@
             "PDFF.INPUT"
           ],
           "on_failure": "stop",
-          "applies_when": "Resolve Payables default application identity and documented DFF mapping; resolve current export or supplied setup-page task membership and assignments using resolve_payables_dff_baseline;block unresolved evidence or conflicts, not omitted export rows or absent separate registration metadata",
+          "applies_when": "Resolve Payables identity and documented DFF mapping;for header-only updates carry the exact target parent identity into the applicable header check;otherwise resolve applicable assignment evidence and evaluate the first-time rule only for eligible creates",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 52
+            "line": 57
           },
           "readiness": {
             "status": "ready",
@@ -69,7 +69,7 @@
             "PDFF.BASELINE"
           ],
           "on_failure": "stop",
-          "applies_when": "Confirm required baseline evidence and resolve_payables_dff_parent_metadata through the export or SKILL.md defaults;classify dependencies using Dependency Rules and Dependency Classification;schedule conditional value-set verification after defaults, without claiming it has already passed",
+          "applies_when": "Use the exported or seeded Name;resolve saved Delimiter from the export, authorized setup UI or user before packaging;resolve remaining dependencies and schedule value-set checks only for segments",
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
@@ -94,11 +94,11 @@
             "PDFF.DEPENDENCIES"
           ],
           "on_failure": "stop",
-          "applies_when": "Resolve only applicable omitted values using baseline evidence and Payables override;produce reviewed blueprint and provenance before ZIP preparation",
+          "applies_when": "Show the applicable header-only blueprint or resolve context and segment omissions using baseline evidence and the Payables override;show pending fields and any first-time assumption;require resolved and reviewed design before ZIP preparation",
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 79
+            "line": 94
           },
           "readiness": {
             "status": "ready",
@@ -120,11 +120,11 @@
             "PDFF.DEFAULTS"
           ],
           "on_failure": "stop",
-          "applies_when": "Run verify_payables_dff_value_set for requested segments;not_applicable only for a context-only request with no segment value-set references",
+          "applies_when": "Run verify_payables_dff_value_set for requested segments;return not_applicable for a header-only update or context-only request with no segment value-set references",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 53
+            "line": 58
           },
           "readiness": {
             "status": "ready",
@@ -145,11 +145,11 @@
             "PDFF.VALUE_SETS"
           ],
           "on_failure": "stop",
-          "applies_when": "Evaluate applicable policies against reviewed design, then repeat against candidate when available;unresolved policy prevents preparation or handoff",
+          "applies_when": "Evaluate the header update policy and any applicable context and segment policies;enforce the create-only first-time assumption where used;block preparation or handoff on unresolved policy",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 41
+            "line": 47
           },
           "readiness": {
             "status": "ready",
@@ -170,11 +170,11 @@
             "PDFF.DESIGN"
           ],
           "on_failure": "stop",
-          "applies_when": "Reapply final required groups and field checks to reviewed design and exact candidate ZIP;require value-set and design results still applicable to these exact bytes",
+          "applies_when": "Apply format and field checks to the captured native CSVs and metadata before approval;verify parent Description column and metadata against the package-wide request;check each included Description against its explicit value or exact saved UI evidence;verify Delimiter and segment BIEnabledFlag match the reviewed design where applicable;enforce the header-only row policy when applicable;require applicable design and value-set results for these exact bytes;for an assumed empty baseline require only the reviewed creates and their required native parent rows",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 35
+            "line": 50
           },
           "readiness": {
             "status": "ready",
@@ -195,11 +195,11 @@
             "PDFF.CANDIDATE"
           ],
           "on_failure": "stop",
-          "applies_when": "Confirm exact validated candidate and core handoff context;return to core DFF workflow for Data Loader preview/approval/import and separately approved deployment;this node performs no mutation",
+          "applies_when": "Confirm exact validated candidate, baseline provenance and core handoff context;return to core DFF workflow for Data Loader preview/approval/import and separately approved deployment;this node performs no mutation",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 56
+            "line": 58
           },
           "readiness": {
             "status": "ready",
@@ -221,7 +221,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 57
+            "line": 59
           },
           "readiness": {
             "status": "ready",
@@ -243,7 +243,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 58
+            "line": 60
           },
           "readiness": {
             "status": "ready",
@@ -263,7 +263,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 59
+            "line": 61
           },
           "readiness": {
             "status": "ready",

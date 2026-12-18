@@ -5,12 +5,61 @@
     {
       "task_code": "PAY_MANAGE_PAYROLL_COSTING",
       "task_name": "Costing of Payrolls",
-      "start_node": "COP.SELECT_OPERATION",
+      "start_node": "COP.LOOKUP_RELEASE",
       "nodes": [
+        {
+          "id": "COP.LOOKUP_RELEASE",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "COP.CHECK_RELEASE",
+            "blocked": "COP.RELEASE_BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every task operation; execute only find_target_environment_release, not task-specific costing, metadata, or reference lookups",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 357
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "COP.CHECK_RELEASE",
+          "node_type": "decision",
+          "sequence": 2,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "supported": "COP.SELECT_OPERATION",
+            "unsupported": "COP.RELEASE_BLOCKED",
+            "blocked": "COP.RELEASE_BLOCKED"
+          },
+          "prerequisites": [
+            "COP.LOOKUP_RELEASE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every task operation; evaluate only minimum-release eligibility, not later costing design rules",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 67
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
         {
           "id": "COP.SELECT_OPERATION",
           "node_type": "decision",
-          "sequence": 1,
+          "sequence": 3,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -19,7 +68,9 @@
             "unsupported": "COP.HDL.HANDLE_ERROR",
             "invalid": "COP.HDL.HANDLE_ERROR"
           },
-          "prerequisites": [],
+          "prerequisites": [
+            "COP.CHECK_RELEASE"
+          ],
           "on_failure": "stop",
           "applies_when": "Validate the requested operation and route Search or HDL Create, Update, End Date or Zap. Correct, account-only Delete and Delete (ED Split) remain unsupported.",
           "source": {
@@ -35,7 +86,7 @@
         {
           "id": "COP.SEARCH.VALIDATE_INPUT",
           "node_type": "decision",
-          "sequence": 2,
+          "sequence": 4,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -60,7 +111,7 @@
         {
           "id": "COP.SEARCH.APPLY_DEFAULTS",
           "node_type": "decision",
-          "sequence": 3,
+          "sequence": 5,
           "action_type": "apply_default",
           "execution_route": "local",
           "transitions": {
@@ -86,7 +137,7 @@
         {
           "id": "COP.SEARCH.RESOLVE_LDG",
           "node_type": "decision",
-          "sequence": 4,
+          "sequence": 6,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -104,7 +155,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 356
+            "line": 358
           },
           "readiness": {
             "status": "ready",
@@ -114,7 +165,7 @@
         {
           "id": "COP.SEARCH.RESOLVE_PERIOD",
           "node_type": "decision",
-          "sequence": 5,
+          "sequence": 7,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -132,7 +183,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 357
+            "line": 359
           },
           "readiness": {
             "status": "ready",
@@ -142,7 +193,7 @@
         {
           "id": "COP.SEARCH.FIND",
           "node_type": "decision",
-          "sequence": 6,
+          "sequence": 8,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -158,7 +209,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 358
+            "line": 360
           },
           "readiness": {
             "status": "ready",
@@ -168,7 +219,7 @@
         {
           "id": "COP.SEARCH.DONE",
           "node_type": "terminal",
-          "sequence": 7,
+          "sequence": 9,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -180,7 +231,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 75
+            "line": 82
           },
           "readiness": {
             "status": "ready",
@@ -190,7 +241,7 @@
         {
           "id": "COP.SEARCH.DONE_LDG",
           "node_type": "terminal",
-          "sequence": 8,
+          "sequence": 10,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -202,7 +253,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 76
+            "line": 83
           },
           "readiness": {
             "status": "ready",
@@ -212,7 +263,7 @@
         {
           "id": "COP.SEARCH.DONE_PERIOD_TYPES",
           "node_type": "terminal",
-          "sequence": 9,
+          "sequence": 11,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -224,7 +275,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 77
+            "line": 84
           },
           "readiness": {
             "status": "ready",
@@ -234,7 +285,7 @@
         {
           "id": "COP.HDL.VALIDATE_INPUT",
           "node_type": "decision",
-          "sequence": 10,
+          "sequence": 12,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -260,7 +311,7 @@
         {
           "id": "COP.CREATE.RESOLVE_IDENTITY",
           "node_type": "decision",
-          "sequence": 11,
+          "sequence": 13,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -276,7 +327,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 359
+            "line": 361
           },
           "readiness": {
             "status": "ready",
@@ -286,7 +337,7 @@
         {
           "id": "COP.CREATE.CHECK_ABSENCE",
           "node_type": "decision",
-          "sequence": 12,
+          "sequence": 14,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -302,7 +353,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 360
+            "line": 362
           },
           "readiness": {
             "status": "ready",
@@ -312,7 +363,7 @@
         {
           "id": "COP.CREATE.RESOLVE_KFF",
           "node_type": "decision",
-          "sequence": 13,
+          "sequence": 15,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -328,7 +379,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 361
+            "line": 363
           },
           "readiness": {
             "status": "ready",
@@ -338,7 +389,7 @@
         {
           "id": "COP.CREATE.VALIDATE_SEGMENTS",
           "node_type": "decision",
-          "sequence": 14,
+          "sequence": 16,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -354,7 +405,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 362
+            "line": 364
           },
           "readiness": {
             "status": "ready",
@@ -364,7 +415,7 @@
         {
           "id": "COP.UPDATE.RESOLVE_STATE",
           "node_type": "decision",
-          "sequence": 16,
+          "sequence": 18,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -380,7 +431,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 364
+            "line": 366
           },
           "readiness": {
             "status": "ready",
@@ -390,7 +441,7 @@
         {
           "id": "COP.UPDATE.RESOLVE_KFF",
           "node_type": "decision",
-          "sequence": 17,
+          "sequence": 19,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -406,7 +457,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 365
+            "line": 367
           },
           "readiness": {
             "status": "ready",
@@ -416,7 +467,7 @@
         {
           "id": "COP.UPDATE.VALIDATE_SEGMENTS",
           "node_type": "decision",
-          "sequence": 18,
+          "sequence": 20,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -432,7 +483,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 366
+            "line": 368
           },
           "readiness": {
             "status": "ready",
@@ -442,7 +493,7 @@
         {
           "id": "COP.HDL.APPLY_DEFAULTS",
           "node_type": "decision",
-          "sequence": 19,
+          "sequence": 21,
           "action_type": "apply_default",
           "execution_route": "local",
           "transitions": {
@@ -468,7 +519,7 @@
         {
           "id": "COP.HDL.CHECK_DEPENDENCIES",
           "node_type": "decision",
-          "sequence": 20,
+          "sequence": 22,
           "action_type": "resolve_dependency",
           "execution_route": "local",
           "transitions": {
@@ -494,7 +545,7 @@
         {
           "id": "COP.END_DATE.RESOLVE_STATE",
           "node_type": "decision",
-          "sequence": 21,
+          "sequence": 23,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -510,7 +561,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 368
+            "line": 370
           },
           "readiness": {
             "status": "ready",
@@ -520,7 +571,7 @@
         {
           "id": "COP.END_DATE.CHECK_STATE",
           "node_type": "decision",
-          "sequence": 22,
+          "sequence": 24,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -546,7 +597,7 @@
         {
           "id": "COP.END_DATE.APPLY_DEFAULTS",
           "node_type": "decision",
-          "sequence": 23,
+          "sequence": 25,
           "action_type": "apply_default",
           "execution_route": "local",
           "transitions": {
@@ -571,7 +622,7 @@
         {
           "id": "COP.END_DATE.NO_CHANGE",
           "node_type": "terminal",
-          "sequence": 24,
+          "sequence": 26,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -583,7 +634,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 86
+            "line": 93
           },
           "readiness": {
             "status": "ready",
@@ -593,7 +644,7 @@
         {
           "id": "COP.CREATE.VALIDATE_SOURCE",
           "node_type": "decision",
-          "sequence": 25,
+          "sequence": 27,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -619,7 +670,7 @@
         {
           "id": "COP.UPDATE.VALIDATE_SOURCE",
           "node_type": "decision",
-          "sequence": 26,
+          "sequence": 28,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -645,7 +696,7 @@
         {
           "id": "COP.END_DATE.VALIDATE_SOURCE",
           "node_type": "decision",
-          "sequence": 27,
+          "sequence": 29,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -670,7 +721,7 @@
         {
           "id": "COP.HDL.ENFORCE_ROUTE",
           "node_type": "decision",
-          "sequence": 30,
+          "sequence": 32,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -686,7 +737,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 55
+            "line": 68
           },
           "readiness": {
             "status": "ready",
@@ -696,7 +747,7 @@
         {
           "id": "COP.END_DATE.ENFORCE",
           "node_type": "decision",
-          "sequence": 31,
+          "sequence": 33,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -711,7 +762,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 56
+            "line": 69
           },
           "readiness": {
             "status": "ready",
@@ -721,7 +772,7 @@
         {
           "id": "COP.ZAP.RESOLVE_STATE",
           "node_type": "decision",
-          "sequence": 32,
+          "sequence": 34,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -737,7 +788,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 370
+            "line": 372
           },
           "readiness": {
             "status": "ready",
@@ -747,7 +798,7 @@
         {
           "id": "COP.ZAP.RESOLVE_ACCOUNTS",
           "node_type": "decision",
-          "sequence": 33,
+          "sequence": 35,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -763,7 +814,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 371
+            "line": 373
           },
           "readiness": {
             "status": "ready",
@@ -773,7 +824,7 @@
         {
           "id": "COP.ZAP.CHECK_STATE",
           "node_type": "decision",
-          "sequence": 34,
+          "sequence": 36,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -798,7 +849,7 @@
         {
           "id": "COP.ZAP.CHECK_DEPENDENCIES",
           "node_type": "decision",
-          "sequence": 35,
+          "sequence": 37,
           "action_type": "resolve_dependency",
           "execution_route": "local",
           "transitions": {
@@ -823,7 +874,7 @@
         {
           "id": "COP.ZAP.APPLY_DEFAULTS",
           "node_type": "decision",
-          "sequence": 36,
+          "sequence": 38,
           "action_type": "apply_default",
           "execution_route": "local",
           "transitions": {
@@ -848,7 +899,7 @@
         {
           "id": "COP.ZAP.VALIDATE_SOURCE",
           "node_type": "decision",
-          "sequence": 37,
+          "sequence": 39,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -873,7 +924,7 @@
         {
           "id": "COP.ZAP.ENFORCE",
           "node_type": "decision",
-          "sequence": 38,
+          "sequence": 40,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -888,7 +939,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 57
+            "line": 70
           },
           "readiness": {
             "status": "ready",
@@ -898,7 +949,7 @@
         {
           "id": "COP.HDL.GATE_CREATE",
           "node_type": "decision",
-          "sequence": 40,
+          "sequence": 42,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -915,7 +966,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 78
+            "line": 85
           },
           "readiness": {
             "status": "ready",
@@ -925,7 +976,7 @@
         {
           "id": "COP.CREATE.RESULT",
           "node_type": "decision",
-          "sequence": 42,
+          "sequence": 44,
           "action_type": "evaluate_result",
           "execution_route": "local",
           "transitions": {
@@ -953,7 +1004,7 @@
         {
           "id": "COP.CREATE.PENDING",
           "node_type": "terminal",
-          "sequence": 43,
+          "sequence": 45,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -965,7 +1016,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 79
+            "line": 86
           },
           "readiness": {
             "status": "ready",
@@ -975,7 +1026,7 @@
         {
           "id": "COP.CREATE.VERIFY",
           "node_type": "decision",
-          "sequence": 44,
+          "sequence": 46,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -990,7 +1041,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 363
+            "line": 365
           },
           "readiness": {
             "status": "ready",
@@ -1000,7 +1051,7 @@
         {
           "id": "COP.HDL.GATE_UPDATE",
           "node_type": "decision",
-          "sequence": 50,
+          "sequence": 52,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -1017,7 +1068,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 80
+            "line": 87
           },
           "readiness": {
             "status": "ready",
@@ -1027,7 +1078,7 @@
         {
           "id": "COP.UPDATE.RESULT",
           "node_type": "decision",
-          "sequence": 52,
+          "sequence": 54,
           "action_type": "evaluate_result",
           "execution_route": "local",
           "transitions": {
@@ -1055,7 +1106,7 @@
         {
           "id": "COP.UPDATE.PENDING",
           "node_type": "terminal",
-          "sequence": 53,
+          "sequence": 55,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1067,7 +1118,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 85
+            "line": 92
           },
           "readiness": {
             "status": "ready",
@@ -1077,7 +1128,7 @@
         {
           "id": "COP.UPDATE.VERIFY",
           "node_type": "decision",
-          "sequence": 54,
+          "sequence": 56,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -1092,7 +1143,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 367
+            "line": 369
           },
           "readiness": {
             "status": "ready",
@@ -1102,7 +1153,7 @@
         {
           "id": "COP.END_DATE.GATE",
           "node_type": "decision",
-          "sequence": 55,
+          "sequence": 57,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -1118,7 +1169,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 87
+            "line": 94
           },
           "readiness": {
             "status": "ready",
@@ -1128,7 +1179,7 @@
         {
           "id": "COP.END_DATE.RESULT",
           "node_type": "decision",
-          "sequence": 56,
+          "sequence": 58,
           "action_type": "evaluate_result",
           "execution_route": "local",
           "transitions": {
@@ -1156,7 +1207,7 @@
         {
           "id": "COP.END_DATE.PENDING",
           "node_type": "terminal",
-          "sequence": 57,
+          "sequence": 59,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1168,7 +1219,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 88
+            "line": 95
           },
           "readiness": {
             "status": "ready",
@@ -1178,7 +1229,7 @@
         {
           "id": "COP.END_DATE.VERIFY",
           "node_type": "decision",
-          "sequence": 58,
+          "sequence": 60,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -1193,7 +1244,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 369
+            "line": 371
           },
           "readiness": {
             "status": "ready",
@@ -1203,7 +1254,7 @@
         {
           "id": "COP.ZAP.GATE",
           "node_type": "decision",
-          "sequence": 59,
+          "sequence": 61,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -1219,7 +1270,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 90
+            "line": 97
           },
           "readiness": {
             "status": "ready",
@@ -1229,7 +1280,7 @@
         {
           "id": "COP.CREATE.DONE",
           "node_type": "terminal",
-          "sequence": 60,
+          "sequence": 62,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1241,7 +1292,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 81
+            "line": 88
           },
           "readiness": {
             "status": "ready",
@@ -1251,7 +1302,7 @@
         {
           "id": "COP.ZAP.RESULT",
           "node_type": "decision",
-          "sequence": 61,
+          "sequence": 63,
           "action_type": "evaluate_result",
           "execution_route": "local",
           "transitions": {
@@ -1279,7 +1330,7 @@
         {
           "id": "COP.ZAP.PENDING",
           "node_type": "terminal",
-          "sequence": 62,
+          "sequence": 64,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1291,7 +1342,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 91
+            "line": 98
           },
           "readiness": {
             "status": "ready",
@@ -1301,7 +1352,7 @@
         {
           "id": "COP.ZAP.VERIFY",
           "node_type": "decision",
-          "sequence": 63,
+          "sequence": 65,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -1316,7 +1367,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 372
+            "line": 374
           },
           "readiness": {
             "status": "ready",
@@ -1326,7 +1377,7 @@
         {
           "id": "COP.UPDATE.DONE",
           "node_type": "terminal",
-          "sequence": 70,
+          "sequence": 72,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1338,7 +1389,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 82
+            "line": 89
           },
           "readiness": {
             "status": "ready",
@@ -1348,7 +1399,7 @@
         {
           "id": "COP.END_DATE.DONE",
           "node_type": "terminal",
-          "sequence": 71,
+          "sequence": 73,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1360,7 +1411,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 89
+            "line": 96
           },
           "readiness": {
             "status": "ready",
@@ -1370,7 +1421,7 @@
         {
           "id": "COP.ZAP.DONE",
           "node_type": "terminal",
-          "sequence": 72,
+          "sequence": 74,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1382,7 +1433,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 92
+            "line": 99
           },
           "readiness": {
             "status": "ready",
@@ -1392,7 +1443,7 @@
         {
           "id": "COP.HDL.HANDLE_ERROR",
           "node_type": "step",
-          "sequence": 80,
+          "sequence": 82,
           "action_type": "error_handler",
           "execution_route": "local",
           "transitions": {
@@ -1404,7 +1455,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 83
+            "line": 90
           },
           "readiness": {
             "status": "ready",
@@ -1414,7 +1465,7 @@
         {
           "id": "COP.HDL.FAILED",
           "node_type": "terminal",
-          "sequence": 90,
+          "sequence": 92,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1426,7 +1477,27 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 84
+            "line": 91
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "COP.RELEASE_BLOCKED",
+          "node_type": "terminal",
+          "sequence": 102,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Release eligibility failed; disclose unavailable with detected and required versions for a lower release, or blocked with the actual failure class for missing, invalid, or failed verification; no task-specific operation is authorized",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 81
           },
           "readiness": {
             "status": "ready",

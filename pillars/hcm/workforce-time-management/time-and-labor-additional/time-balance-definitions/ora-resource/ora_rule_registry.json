@@ -1,0 +1,129 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_HWM_MANAGE_TIME_BALANCE_DEFINITIONS",
+      "task_name": "Time Balance Definitions",
+      "start_node": "TBLDEF.CHECK_RELEASE_SUPPORT",
+      "nodes": [
+        {
+          "id": "TBLDEF.CHECK_RELEASE_SUPPORT",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "unsupported": "TBLDEF.RETURN_UNSUPPORTED_RELEASE",
+            "supported": "TBLDEF.RETURN_ROUTE_REQUIRED",
+            "release_unavailable": "TBLDEF.RETURN_RELEASE_UNAVAILABLE",
+            "blocked": "TBLDEF.HANDLE_ERROR",
+            "lookup_failure": "TBLDEF.HANDLE_ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "A Time Balance Definitions request begins; use resolve_environment_release_support before validation, task lookups, sample generation, approval, export, import, or configuration",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TBLDEF.RETURN_UNSUPPORTED_RELEASE",
+          "node_type": "terminal",
+          "sequence": 10,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TBLDEF.CHECK_RELEASE_SUPPORT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "The current release is before 27B; display the exact Unsupported release message from Disclosure Rules and return UNSUPPORTED without further task processing",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 50
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TBLDEF.RETURN_RELEASE_UNAVAILABLE",
+          "node_type": "terminal",
+          "sequence": 20,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TBLDEF.CHECK_RELEASE_SUPPORT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Current-release evidence is missing, conflicting, or uncomparable; display Release unavailable guidance and return MISSING",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 51
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TBLDEF.RETURN_ROUTE_REQUIRED",
+          "node_type": "terminal",
+          "sequence": 30,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TBLDEF.CHECK_RELEASE_SUPPORT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "The current release is 27B or later; display Execution route unavailable guidance and return FAILED with catalog mismatch; no configuration route is authorized",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 52
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TBLDEF.HANDLE_ERROR",
+          "node_type": "terminal",
+          "sequence": 40,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "A declared lookup failure or blocker occurs; return FAILED with the safe failure classification and one next action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 53
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

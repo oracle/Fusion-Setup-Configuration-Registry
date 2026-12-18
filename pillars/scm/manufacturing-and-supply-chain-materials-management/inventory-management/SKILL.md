@@ -112,6 +112,9 @@ required_setup_tasks:
   - "INV_MANAGE_INVENTORY_ACCOUNT_ALIAS_KEY_FLEXFIELD"
   - "INV_MANAGE_INVENTORY_LOCATOR_KEY_FLEXFIELD"
   - "ORA_MANAGE_MOVEMENT_REQUEST_APPROVAL"
+  - "ORA_RCS_ASSOCIATE_SOURCE_ORGANIZATION_WITH_INVENTORY_ORGANIZATION"
+  - "ORA_RCS_ASSOCIATE_CUSTOMER_WITH_INVENTORY_ORGANIZATION"
+  - "ORA_RCS_ASSOCIATE_EXPIRED_LOT_SUBINVLOC_WITH_INVENTORY_ORGANIZATIONS"
 applicability:
   industries:
     - "All"
@@ -178,6 +181,15 @@ Use this functional-area skill after Manufacturing and Supply Chain Materials Ma
 35. [Manage Inventory Locator Key Flexfield](manage-inventory-locator-key-flexfield.md) (`INV_MANAGE_INVENTORY_LOCATOR_KEY_FLEXFIELD`)
 36. [Manage Inventory Lookups](manage-inventory-lookups.md) (`INV_MANAGE_INVENTORY_LOOKUPS`)
 37. [Manage Movement Request Approvals](manage-movement-request-approvals.md) (`ORA_MANAGE_MOVEMENT_REQUEST_APPROVAL`)
+
+38. [Associate Source Organization with Inventory Organization](associate-source-organization-with-inventory-organization.md) (`ORA_RCS_ASSOCIATE_SOURCE_ORGANIZATION_WITH_INVENTORY_ORGANIZATION`)
+39. [Associate Customer with Inventory Organization](associate-customer-with-inventory-organization.md) (`ORA_RCS_ASSOCIATE_CUSTOMER_WITH_INVENTORY_ORGANIZATION`)
+40. [Associate Expired Lot Subinventories and Locators with Inventory Organizations](associate-expired-lot-subinventories-and-locators-with-inventory-organizations.md) (`ORA_RCS_ASSOCIATE_EXPIRED_LOT_SUBINVLOC_WITH_INVENTORY_ORGANIZATIONS`)
+
+The three association task files above route configuration requests to the
+existing [Manage Inventory Organizations skill](../facilities/manage-inventory-organizations/SKILL.md).
+Preserve each original FSM task name, code, and Inventory Management context
+when delegating; the destination skill owns the supported workflow and approvals.
 
 ## Inputs
 

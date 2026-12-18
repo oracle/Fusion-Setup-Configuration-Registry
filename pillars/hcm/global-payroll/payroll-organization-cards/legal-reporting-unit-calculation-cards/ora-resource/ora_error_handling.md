@@ -22,6 +22,7 @@
 
 | Situation | What Should Happen |
 |---|---|
+| Verified target release is below 11.13.26.10.0, or release verification is missing, invalid, or failed | Return LRUC.DONE_BLOCKED. For a verified lower release, classify as input_validation and report status unavailable with detected and required versions. Unknown or invalid evidence returns status blocked with input_validation; classify retrieval failures under their actual auth/authz, transport/environment, Fusion API, or timeout failure class. Stop before task-specific reads, metadata, sample generation, export, validation, preparation, preview, approval, or import; no waiver or alternate route may bypass eligibility. |
 | Tax reporting unit cannot be resolved | Stop and ask for a unique target owner |
 | Legal reporting search text is empty or contains only `%` wildcards | Stop and ask for a meaningful name or registration-number fragment; do not execute an unbounded availability search |
 | Legal reporting availability returns zero rows | Report that no legal reporting unit matched and ask the user to refine the search; do not classify this read-only result as a Fusion failure |
@@ -110,4 +111,4 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| LRUC.DONE_BLOCKED | terminal | 7 | terminal | none | none | stop | Input, lookup, source-contract, or approval blocker |
+| LRUC.DONE_BLOCKED | terminal | 9 | terminal | none | none | stop | Input, lookup, source-contract, or approval blocker |

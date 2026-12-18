@@ -19,7 +19,7 @@
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Validate the requested operation, artifact, target context, identity, and unsupported CSV route",
+          "applies_when": "Validate the requested operation, artifact, target context, current-record user-key satisfaction, and unsupported CSV route",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
@@ -72,7 +72,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 32
+            "line": 33
           },
           "readiness": {
             "status": "ready",
@@ -84,7 +84,7 @@
           "node_type": "decision",
           "sequence": 35,
           "action_type": "reference_lookup",
-          "execution_route": "core.fusion-api.rest-api-client",
+          "execution_route": "fusion-rest",
           "transitions": {
             "matched": "BEN_GRP.ENFORCE_DESIGN",
             "skipped": "BEN_GRP.ENFORCE_DESIGN",
@@ -99,7 +99,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 41
+            "line": 66
           },
           "readiness": {
             "status": "ready",
@@ -113,18 +113,150 @@
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
-            "compliant": "BEN_GRP.GATE_EXECUTION",
+            "compliant": "BEN_GRP.LOOKUP_NAME",
             "blocked": "BEN_GRP.HANDLE_ISSUE"
           },
           "prerequisites": [
             "BEN_GRP.LOOKUP_LEGAL_EMPLOYER"
           ],
           "on_failure": "stop",
-          "applies_when": "Enforce Benefit Groups scope, live-schema validation, identity, delete approval, and the HDL-only route",
+          "applies_when": "Enforce Benefit Groups scope, live-schema validation, current-record user-key satisfaction, and the HDL-only route; leave name uniqueness advisory and mutation approval to core.data-loader",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 31
+            "line": 75
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_GRP.LOOKUP_NAME",
+          "node_type": "decision",
+          "sequence": 41,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "checked": "BEN_GRP.REVIEW_NAME",
+            "unverified": "BEN_GRP.REVIEW_NAME",
+            "skipped": "BEN_GRP.REVIEW_NAME"
+          },
+          "prerequisites": [
+            "BEN_GRP.ENFORCE_DESIGN"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Run resolve_benefit_group_name for Create or explicit BenefitGroupName rename and supported proposals; skip other operations; disclose unavailable advisory evidence",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 67
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_GRP.REVIEW_NAME",
+          "node_type": "decision",
+          "sequence": 42,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "clear": "BEN_GRP.RECHECK_DECISION",
+            "apply": "BEN_GRP.RECHECK_DECISION",
+            "keep": "BEN_GRP.RECHECK_DECISION",
+            "skip": "BEN_GRP.RECHECK_DECISION",
+            "pending": "BEN_GRP.HANDLE_ISSUE"
+          },
+          "prerequisites": [
+            "BEN_GRP.LOOKUP_NAME"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate input and application name uniqueness for Create or explicit rename; display the Recommendation Presentation Contract and record the exact proposal and decision; clear only when no recommendation applies or fails",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 76
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_GRP.RECHECK_DECISION",
+          "node_type": "decision",
+          "sequence": 44,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "BEN_GRP.REFRESH_NAME",
+            "invalid": "BEN_GRP.HANDLE_ISSUE"
+          },
+          "prerequisites": [
+            "BEN_GRP.REVIEW_NAME"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Stage only exact displayed selected Apply name values and revalidate changed shape, length, live-schema keys, and artifact integrity; Keep as configured and Skip preserve submitted values; input uniqueness remains advisory and the next lookup rechecks application uniqueness",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_GRP.REFRESH_NAME",
+          "node_type": "decision",
+          "sequence": 45,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "checked": "BEN_GRP.FINAL_WARNINGS",
+            "unverified": "BEN_GRP.FINAL_WARNINGS",
+            "unchanged": "BEN_GRP.FINAL_WARNINGS",
+            "skipped": "BEN_GRP.FINAL_WARNINGS"
+          },
+          "prerequisites": [
+            "BEN_GRP.RECHECK_DECISION"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Recheck resolve_benefit_group_name after Apply changes the name or context or evidence is stale; retain unchanged evidence only while current; skip inapplicable operations",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 68
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_GRP.FINAL_WARNINGS",
+          "node_type": "decision",
+          "sequence": 46,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "clear": "BEN_GRP.GATE_EXECUTION",
+            "acknowledged": "BEN_GRP.GATE_EXECUTION",
+            "pending": "BEN_GRP.HANDLE_ISSUE"
+          },
+          "prerequisites": [
+            "BEN_GRP.REFRESH_NAME"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate final input and application uniqueness after revalidation; show only unacknowledged final warning evidence and accept explicit acknowledgement of remaining best-practice failures before loader preview; another Apply starts a new persisted validation pass",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 77
           },
           "readiness": {
             "status": "ready",
@@ -138,18 +270,18 @@
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
-            "approved": "BEN_GRP.READY_FOR_APPROVAL",
+            "ready": "BEN_GRP.READY_FOR_APPROVAL",
             "blocked": "BEN_GRP.HANDLE_ISSUE"
           },
           "prerequisites": [
-            "BEN_GRP.ENFORCE_DESIGN"
+            "BEN_GRP.FINAL_WARNINGS"
           ],
           "on_failure": "stop",
-          "applies_when": "Confirm a data-changing action has a current approval bound to the validated artifact and target",
+          "applies_when": "Confirm final values, revalidation, decisions and acknowledged final warnings are ready for core.data-loader preview and its separate approval; this gate does not request or substitute mutation approval",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 51
+            "line": 53
           },
           "readiness": {
             "status": "ready",
@@ -167,11 +299,11 @@
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "A validation, readiness, design, or approval gate blocks progress",
+          "applies_when": "Disclose a blocking validation, readiness, design, or workflow issue, or persist a pending recommendation decision/acknowledgement for resume; acknowledged advisory name failures are not blockers",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 52
+            "line": 54
           },
           "readiness": {
             "status": "ready",
@@ -193,7 +325,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 53
+            "line": 55
           },
           "readiness": {
             "status": "ready",
@@ -213,7 +345,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 54
+            "line": 56
           },
           "readiness": {
             "status": "ready",

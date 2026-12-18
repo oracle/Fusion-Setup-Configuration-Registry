@@ -19,7 +19,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "HCM global payroll pillar team"
-version: "0.1.0"
+version: "0.2.0"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -32,6 +32,8 @@ outputs:
   - "skill_run_record"
   - "token_usage_record"
 uses_core:
+  - "core.auth.fusion-oauth-authentication"
+  - "core.fusion-api.rest-api-client"
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
   - "core.project-mgmt.project-state-manager"
@@ -78,9 +80,11 @@ applicability:
   countries:
     - "All"
   fusion_releases:
-    - "Current Oracle Fusion Cloud release"
-side_effects: []
-required_privileges: []
+    - "11.13.27.01.0 or later"
+side_effects:
+  - "Read-only release eligibility preflight; shared OAuth may refresh its local gitignored Fusion Common token cache."
+required_privileges:
+  - "Authenticated Fusion Common access to target-environment release information"
 ---
 
 # Personal Payment Method Preferences Setup Task Guidance
@@ -103,11 +107,28 @@ Provides task-specific setup planning, routing, export, import, and validation g
 - csv_export_import_supported_flag: `N`
 - source_catalog: `knowledge/setup-task-catalog/effective/setupTasksAll.json`
 
+## Minimum Release Availability
+
+This task requires the exact target environment's current release to be
+**11.13.27.01.0 or later**, inclusive. Before every task-specific operation,
+including preference reads, metadata requests, sample generation, validation,
+preparation, preview, or load, execute PPMP.LOOKUP_RELEASE and PPMP.CHECK_RELEASE
+from the compiled ora-resource graph. The lookup contract is owned by
+ora-resource/ora_reference_lookups.md; eligibility policy is owned by
+ora-resource/ora_design_enforcement.md.
+
+A lower release makes the task unavailable. Missing, invalid, or failed release
+verification blocks execution. Both paths stop at RETURN_ISSUES; no waiver,
+alternate route, or registry-readiness override may bypass eligibility.
+Informational help may explain availability without executing the task. This
+controls FSCR task availability and does not change Fusion server-side API
+permissions.
+
 ## Download Fusion Data Loader Sample
 
 Use this workflow when `dataloader_import_mode: "REST"` and a Fusion Data Loader sample is needed for the task’s business object.
 
-1. Confirm that `PaymentMethodOptions` is the exact registered Data Loader business object.
+1. Pass the Minimum Release Availability gate, then confirm that `PaymentMethodOptions` is the exact registered Data Loader business object.
 2. Generate the default editable XLSX sample through `core.data-loader`:
 
    ```bash

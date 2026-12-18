@@ -32,7 +32,10 @@ outputs:
   - "skill_run_record"
   - "token_usage_record"
 depends_on:
-  - "core.fusion-api.apps-common.profile-options"
+  - "hcm.performance-management.performance-management-common.manage-administrator-profile-values"
+  - "hcm.hcm-tool.approval-rules.configure-rules"
+  - "hcm.hcm-tool.approval-task.configure-task"
+  - "hcm.compensation.workforce-compensation-plan.workforce-compensation-plans"
   - "shared.setup-export.task-level-export"
   - "shared.validation.setup-data-validator"
   - "shared.validation.reference-data-validator"
@@ -115,6 +118,8 @@ Provides task-specific setup planning, routing, export, import, and validation g
 
 Use this skill when planning, sequencing, exporting, importing, or validating setup data for `Performance Process Flows` under `Performance Process Flow`.
 
+Before answering any process flow question that mentions an attribute, read the [Performance Process Flow UI labels](references/ui-labels.md). Use those exact labels in explanations, clarification questions, plans, previews, validation findings, and results, whether the input is a prompt, document, or CSV. Keep native CSV headers, JSON keys, and code identifiers unchanged; pair an identifier with its verified UI label when explaining a technical mapping.
+
 Apply the [Performance Management](../../SKILL.md) Infer First Intake Policy before requesting setup fields. Preserve stated business decisions in the configuration blueprint, use task-declared lookups for reference values, and identify integrations or operating-process requirements as related work rather than as missing process-flow fields.
 
 ## Setup Task Metadata
@@ -129,6 +134,48 @@ Apply the [Performance Management](../../SKILL.md) Infer First Intake Policy bef
 - Business Object: ``
 
 ## CSV Export, Import, and Validation Workflow
+
+### Dependency ownership and resume
+
+Apply [conditional dependency planning](../../performance-guidance-dependencies.md).
+When approvals are included, [Configure task](../../../hcm-tool/approval-task/configure-task/SKILL.md)
+and [Configure Rules](../../../hcm-tool/approval-rules/configure-rules/SKILL.md)
+own approval-management configuration, distinct from process-flow approval flags.
+When Workforce Compensation calibration is explicitly enabled by the approved
+design, [Workforce Compensation Plans](../../../compensation/workforce-compensation-plan/workforce-compensation-plans/SKILL.md)
+owns the selected plan/cycle setup. Its current calibration-specific verification
+route is unavailable; do not infer readiness from the profile check or invent a
+route. For standalone reusable flow creation, retain consumer deployment checks
+as pending handoff work rather than requiring a template or compensation plan.
+None of these declarations authorizes setup creation or settings changes.
+
+Resolve existing flow and task-definition references through
+[Reference Lookups](ora-resource/ora_reference_lookups.md). A missing or
+ambiguous reference blocks the affected operation; it does not authorize a
+replacement flow, a new catalog task definition, or a new Performance Role.
+Process task-role display names are not Performance Role records.
+
+For applicable feature profiles, invoke Performance Management's
+[Manage Administrator Profile Values](../../performance-management-common/manage-administrator-profile-values/SKILL.md)
+with the exact profile code, effective-read operation, environment, and project
+context. That owner uses the shared core profile provider; do not call it
+directly from this task. Require current effective value, target/session,
+verification time, and source evidence. Disabled, missing, ambiguous, and
+unreadable values are distinct blockers, not permission to clear an explicitly
+requested feature or enable a profile silently.
+
+If the user requests changing a prerequisite, pass the exact code, requested
+value and scope to that owner. Its preview and approval govern the change;
+process-flow approval cannot authorize it. Honor any required re-login, then
+repeat the effective read and this task's affected checks before preparing a
+fresh process-flow preview. Preserve a successful profile change if the flow
+later fails; report partial completion without replaying either operation.
+
+Retain safe offline planning with the owner and unresolved prerequisite named,
+but hold the affected import until readiness passes. A missing provider route
+is a blocker, not permission to use a browser or another write route. Existing
+parent-child flag normalization remains mandatory and is distinct from
+silently dropping a requested feature because its profile is unavailable.
 
 `CSVExportImportSupportedFlag` is `Y` for this task, so route task setup data work through the relevant skills:
 

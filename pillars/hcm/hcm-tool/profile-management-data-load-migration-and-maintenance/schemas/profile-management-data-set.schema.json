@@ -8,7 +8,7 @@
     "target_environment": {"type": "string", "minLength": 1},
     "requested_operation": {"enum": ["create", "update", "migration", "mass-maintenance", "translation", "attachment-processing", "synchronization", "validation"]},
     "root_record_type": {"enum": ["person-profile", "model-profile", "content-library"]},
-    "records": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["object", "identifier", "values"], "properties": {"object": {"type": "string"}, "identifier": {"type": "string", "minLength": 1}, "parent_identifier": {"type": "string"}, "language": {"type": "string"}, "values": {"type": "object"}}}},
+    "records": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["object", "identifier", "values"], "properties": {"object": {"type": "string", "minLength": 1, "description": "Supplied intake label or discriminator; support is confirmed by Core live metadata, not a local object whitelist."}, "identifier": {"type": "string", "minLength": 1}, "parent_identifier": {"type": "string"}, "language": {"type": "string"}, "values": {"type": "object"}}}},
     "target_check": {"type": "object", "required": ["status"], "properties": {"status": {"enum": ["not-found", "exactly-one", "multiple-exact", "evidence-unavailable"]}}},
     "final_preview_approved": {"type": "boolean"}
   }

@@ -23,7 +23,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 31
+            "line": 36
           },
           "readiness": {
             "status": "ready",
@@ -37,7 +37,7 @@
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
-            "resolved": "EPPSEL.CHECK_DEPENDENCIES",
+            "resolved": "EPPSEL.APPLY_DEFAULTS",
             "not_found": "EPPSEL.RETURN_NOT_FOUND",
             "blocked": "EPPSEL.HANDLE_ERROR"
           },
@@ -49,32 +49,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 30
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "EPPSEL.CHECK_DEPENDENCIES",
-          "node_type": "decision",
-          "sequence": 30,
-          "action_type": "resolve_dependency",
-          "execution_route": "local",
-          "transitions": {
-            "ready": "EPPSEL.APPLY_DEFAULTS",
-            "blocked": "EPPSEL.HANDLE_ERROR"
-          },
-          "prerequisites": [
-            "EPPSEL.RESOLVE_CRITERIA"
-          ],
-          "on_failure": "stop",
-          "applies_when": "After a criterion is resolved for review",
-          "source": {
-            "file": "ora_dependency_readiness.md",
-            "anchor": "task-nodes",
-            "line": 30
+            "line": 31
           },
           "readiness": {
             "status": "ready",
@@ -93,7 +68,7 @@
             "blocked": "EPPSEL.HANDLE_ERROR"
           },
           "prerequisites": [
-            "EPPSEL.CHECK_DEPENDENCIES"
+            "EPPSEL.RESOLVE_CRITERIA"
           ],
           "on_failure": "stop",
           "applies_when": "Reviewing a planned or resolved criterion; apply false only when LowestPriceFlag is omitted",
@@ -187,7 +162,7 @@
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Any validation, lookup, dependency, defaulting, or design failure",
+          "applies_when": "Any validation, lookup, defaulting, or design failure",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",

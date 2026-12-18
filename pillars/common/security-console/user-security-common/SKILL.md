@@ -276,47 +276,46 @@ For every ESS invocation, collect the complete structured outputs returned by
 
 For a live submission, invoke the core skill with the approved polling timeout
 and interval and a unique `--output` path in the active project workspace. Do
-not use `--submit-only` for an execution initiated by this skill. Wait for the
-core invocation to finish, then collect and parse the structured output at that
-path before deciding whether an ESS `requestId` or returned `processId` exists.
-A launched command or quiet console output is not evidence that the job was
-submitted.
+not use `--submit-only` for an execution initiated by this skill. Use an
+execution client that exposes the actual child exit code and captures both
+stdout and stderr. Keep the original execution handle and follow that same
+invocation through exit. Treat a launch acknowledgement, progress event, or
+wrapper completion event without a verified child exit as pending collection.
+Even if a result file appears, do not report final completion while the child
+exit remains unverified.
 
-If the invoking client reports completion but the expected output artifact is
-not immediately available, perform a bounded local collection reconciliation:
-check for and parse the artifact for up to 30 seconds after client completion.
-This is a filesystem-read wait only; it must not resubmit the request,
-reauthenticate, make another ESS status call, or add another polling loop.
-Capture the core client's exit code and parse any artifact it wrote before
-classifying the result, because the core submitter writes its structured result
-before returning its timeout or terminal-failure exit code. Only after this
-collection window expires with no artifact and no captured ESS identifier may
-the outcome be treated as indeterminate.
+After child exit, read and parse the configured result JSON. If the artifact
+is missing or unreadable, keep collection pending and retry the local read
+for up to 30 seconds after child exit. Reconcile an ambiguous wrapper event
+by checking the original execution handle and the local artifact. If the
+execution client loses the handle or cannot verify exit after up to 30 seconds
+of reconciliation, report the outcome as unverified. While the original
+child is known to be running, continue waiting for that invocation. These
+checks are local. Do not resubmit, reauthenticate, or create another ESS
+polling loop.
 
-The core submitter writes a redacted failure artifact whenever its `--output`
-path is supplied, including failures before a request ID is available. Parse
-that artifact first and persist its failure class and message. Treat a missing
-artifact after the reconciliation window as `artifact_persistence` or client
-handoff failure; it is not evidence that the ESS request was not submitted and
-must never trigger an automatic resubmission.
+When collection ends, preserve any verified request ID or process ID from
+the invocation. If there is no readable result JSON, retain available redacted
+stdout and stderr and the actual exit code if available. Report missing or
+unreadable JSON as an `artifact_persistence` failure, and any unverified exit
+as a client handoff failure. In both cases the ESS outcome is unverified.
 
-## Unidentified Submission Recovery
+## Manual Verification of Unknown ESS Outcomes
 
-When a completed submission handoff has no request ID or process ID, do not
-retry or automatically query Fusion. Return this user-facing response after
-persisting the redacted failure artifact: **“I couldn't find a request ID. I
-can check whether a matching job ran in the target environment during the last
-few minutes. Do you want me to check?”**
+Whenever the ESS outcome remains unknown after collection, including polling
+errors and timeouts, tell the user to open **Scheduled Processes** in the
+target Fusion environment and check the job manually before trying again.
+Give them the request ID or process ID when available. Otherwise give the job
+name or definition and the submission time or attempt window. Include the
+last known status if available. Do not resubmit or automatically query Fusion.
 
-If the user explicitly asks to check, use the core submitter's read-only
+If the user later explicitly asks to check, use the core submitter's read-only
 `--find-recent-job-definition` and `--since-minutes` route with the exact
 approved job definition, target environment, and user-requested window (for
 example, two or three minutes). Persist every matching request ID and status.
 If exactly one candidate matches, return its ID and offer read-only status
-tracking. If zero candidates, multiple candidates, inaccessible history, or a
-lookup failure occurs, do not submit again. Tell the user: **“I couldn't find
-an unambiguous matching job. Please open Scheduled Processes in the target
-Fusion application and check for this job before trying again.”**
+tracking. If the lookup remains inconclusive, repeat the manual verification
+guidance.
 
 Treat `execution_result.requestId` as the Oracle Scheduler request/process
 identifier. If Fusion returns a separate `processId` in a full status payload,
@@ -338,10 +337,10 @@ live retry in this skill. Apply the core skill's result rules as follows:
   returned request ID and last status, and do not retry.
 - On its exit code `4`, classify the result as `process_failed`, retain the
   returned request ID and terminal status, and do not retry.
-- If the completed core invocation returns no ESS `requestId` or `processId`,
-  classify the outcome as `indeterminate`. Preserve the structured result and
-  available diagnostics, and do not retry the live request until its status is
-  confirmed and fresh approval is received.
+- If the core invocation returns no verified terminal ESS status, preserve
+  its failure classification, identifiers, structured result, and diagnostics.
+  When submission itself is unknown, record it as `indeterminate`. Give the
+  user the manual verification instructions above.
 
 ## ESS Input Confirmation Gate
 

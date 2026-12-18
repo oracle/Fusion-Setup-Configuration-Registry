@@ -447,7 +447,11 @@ def build_fusion_abo_cpq_settings_write_plan(
             "cpq_preflight_status": cpq_preflight["status"],
             "feature_state_codes": list(FUSION_ABO_PREREQUISITE_FEATURE_CODES),
             **(
-                {"abo_delta_action_library_function": dict(current_library_function)}
+                # Read correlations and timings must not change business approval.
+                {"abo_delta_action_library_function": {
+                    "configured_function": current_library_function.get("configured_function"),
+                    "is_expected": current_library_function.get("is_expected"),
+                }}
                 if current_library_function is not None
                 else {}
             ),

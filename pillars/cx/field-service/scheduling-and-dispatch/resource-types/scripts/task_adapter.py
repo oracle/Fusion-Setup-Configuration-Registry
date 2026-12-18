@@ -14,6 +14,7 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parents[1] / "scripts"))
 from task_orchestration import WorkflowBlocked, resolve_execution_route
+from diagnostic_output import diagnostic_text
 
 TASK_CODE = "ORA_FFS_TS_RESOURCE_TYPES"
 LANGUAGES_PATH = "/api/field-service/configuration/v1/languages"
@@ -443,7 +444,7 @@ class ResourceTypesAdapter:
             if not label:
                 raise WorkflowBlocked("Resource Type Details has an empty Resource Type Label.")
             if label.casefold() in result:
-                raise WorkflowBlocked(f"{label}: Resource Type Details label is duplicated.")
+                raise WorkflowBlocked(f"{diagnostic_text(label)}: Resource Type Details label is duplicated.")
             result[label.casefold()] = {
                 header: row[index] if index < len(row) else None
                 for index, header in enumerate(headers)
@@ -483,7 +484,7 @@ class ResourceTypesAdapter:
             raise WorkflowBlocked(f"{label}: first_action shiftStartMethod requires the field_resource role.")
         name = (self.english_names.get(label.casefold()) or str(values.get("english display name") or "").strip())
         if not name:
-            raise WorkflowBlocked(f"{label}: English Display Name is required.")
+            raise WorkflowBlocked(f"{diagnostic_text(label)}: English Display Name is required.")
         body["name"] = name
         body["translations"] = self._merge_english_translation(body["translations"], name)
 

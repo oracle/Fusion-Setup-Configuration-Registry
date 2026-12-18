@@ -22,5 +22,6 @@ Evidence: refreshed PT source label FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261102.1
 |---|---|---|---|---|
 | EnabledFlag | N | EO default only; do not equate blank CSV with default execution | No |  |
 | PredelinqFlag | No FSM default established | Serialize explicit reviewed Y or N intent; UI defaults differ by page | No |  |
-| LowSegmentCurrencyCode, HighSegmentCurrencyCode, PredelinqCurrencyCode | No FSM derivation established | Explicit approved BU ledger currency required with applicable amount | No | assignment_ledger_currency |
+| LowSegmentCurrencyCode, HighSegmentCurrencyCode | No FSM derivation established | Explicit approved BU ledger currency required with applicable amount | No | assignment_ledger_currency |
+| PredelinqCurrencyCode | UI BU LOV derivation; no FSM default assumed | On predelinquent Create, an omitted field may be filled only from one satisfied operation-bound BU currency receipt; validate exact value, environment, baseline, target, effective context, complete scope and eligibility. Show the derived value and source in the preview. Missing/ambiguous evidence and explicit blank remain blocked. | Never replace explicit input | assignment_ledger_currency |
 | Name1, ScoreName, GroupName | No synthetic sentinel defaults | UI predelinquent -1 IDs are not FSM default evidence | No |  |

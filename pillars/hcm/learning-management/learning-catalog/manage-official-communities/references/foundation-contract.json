@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "task": "manage-official-communities",
+  "source": "task behavior contract",
+  "requirements": [
+    {
+      "id": "required_dff",
+      "when": "operation:create,update",
+      "provider": "core.fusion-api.apps-common.descriptive-flexfields",
+      "route": "deployed resource Describe; no setup import or deployment",
+      "kind": "dff",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "contexts": [
+        "WLF_LEARNING_ITEM"
+      ]
+    },
+    {
+      "id": "loader_registration",
+      "when": "mutation",
+      "provider": "core.data-loader",
+      "route": "load_business_object_schema; existing task operation/template validator",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "exact_registration",
+        "operation_supported",
+        "all_fields_mapped"
+      ]
+    },
+    {
+      "id": "person_data_scope",
+      "when": "person_references",
+      "provider": "hcm.hcm-security.hcm-data-role",
+      "route": "documented role/security-profile mappings and exact person read; never functional grants",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "exact_person_scope"
+      ]
+    },
+    {
+      "id": "learner_audience",
+      "when": "private_audience",
+      "provider": "learning-catalog",
+      "route": "task-local dependency backlog",
+      "kind": "unsupported",
+      "source": "task behavior contract",
+      "failure": "LC-AUDIENCE: audience membership/association contract unresolved; CAP visibility and HCM security profiles are not learner membership."
+    },
+    {
+      "id": "reconciliation",
+      "when": "reconciliation",
+      "provider": "learning-catalog",
+      "route": "task-local dependency backlog",
+      "kind": "unsupported",
+      "source": "task behavior contract",
+      "failure": "LC-RECONCILE: no supported assignment reconciliation execution/verification contract."
+    },
+    {
+      "id": "assignment_impact",
+      "when": "assignment_impact",
+      "provider": "learning-catalog.manage-official-communities",
+      "route": "documented metrics, where-used and change-request reads",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "complete_impact",
+        "history_preservation",
+        "explicit_decision"
+      ]
+    },
+    {
+      "id": "unified_listing",
+      "when": "unified_listing",
+      "provider": "core.fusion-api.apps-common.profile-options",
+      "route": "effective profileValues and profileOptions Site value child; CAP read workflow",
+      "kind": "profile",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "codes": [
+        "ORA_WLF_SINGLE_CATALOG_LISTING_REDWOOD"
+      ]
+    },
+    {
+      "id": "cap_readiness",
+      "when": "cap_reference",
+      "provider": "hcm.learning-management.learning-catalog.manage-catalog-administration-profiles",
+      "route": "cap_workflow.execute retrieve; default selection through supported owner read",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "exact_profile",
+        "usable_state",
+        "default_when_requested"
+      ]
+    },
+    {
+      "id": "other_references",
+      "when": "other_references",
+      "provider": "shared.validation.reference-data-validator",
+      "route": "task-local exact documented reference routes; no generic executable resolver assumed",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "exact_identity",
+        "active_state",
+        "compatible_scope"
+      ]
+    },
+    {
+      "id": "ui_readiness",
+      "when": "ui_readiness",
+      "provider": "core.fusion-api.apps-common.profile-options",
+      "route": "runtime profile discovery then effective and Site reads; REST-only excludes this gate",
+      "kind": "profile",
+      "source": "Redwood Community Management requirements v261 Profile Option Dependency; SDD v81 section 9; reviewed 2026-10-05",
+      "failure": "Requested Redwood Official Community UI requires both discovered community and Category/Topic controls at Y. Do not synthesize absent controls; basic REST parent create excludes this UI gate.",
+      "codes": [
+        "ORA_WLF_COMMUNITIES_REDWOOD_ENABLED",
+        "ORA_WLF_CATG_TOP_REDWOOD_ENABLED"
+      ]
+    },
+    {
+      "id": "manager_safety",
+      "when": "operation:update",
+      "provider": "learning-catalog.manage-official-communities",
+      "route": "current manager membership and exact object-management evidence",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "retain_manager",
+        "exact_subtype"
+      ]
+    },
+    {
+      "id": "membership",
+      "when": "membership",
+      "provider": "learning-catalog.manage-official-communities",
+      "route": "Existing task-owned exact operation capability and serialization contract; never infer a new endpoint",
+      "kind": "capability",
+      "source": "task behavior contract",
+      "failure": "Keep this requested child/content scope blocked until its existing supported contract, permission and processing evidence are established; do not enable unsupported variants.",
+      "checks": [
+        "membership_permission",
+        "method_supported",
+        "manager_safety"
+      ]
+    },
+    {
+      "id": "relationships",
+      "when": "relationships",
+      "provider": "learning-catalog.manage-official-communities",
+      "route": "Existing task-owned exact operation capability and serialization contract; never infer a new endpoint",
+      "kind": "capability",
+      "source": "task behavior contract",
+      "failure": "Keep this requested child/content scope blocked until its existing supported contract, permission and processing evidence are established; do not enable unsupported variants.",
+      "checks": [
+        "exact_subtypes",
+        "relationship_capability",
+        "relationship_permission"
+      ]
+    },
+    {
+      "id": "contributions",
+      "when": "contributions",
+      "provider": "learning-catalog.manage-official-communities",
+      "route": "task-local target contribution capability and moderation assessment",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "contribution_capability",
+        "contribution_permission"
+      ]
+    },
+    {
+      "id": "moderation",
+      "when": "moderation",
+      "provider": "hcm.hcm-security",
+      "route": "operation-specific effective-access audit plus current moderation capability",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "moderation_permission",
+        "moderation_capability"
+      ]
+    },
+    {
+      "id": "assignment",
+      "when": "assignment",
+      "provider": "learning-catalog",
+      "route": "task-local dependency backlog",
+      "kind": "unsupported",
+      "source": "task behavior contract",
+      "failure": "Assignment-profile writes remain blocked without a supported task-local capability."
+    },
+    {
+      "id": "binary_media",
+      "when": "binary_media",
+      "provider": "learning-catalog.manage-official-communities",
+      "route": "Existing task-owned exact operation capability and serialization contract; never infer a new endpoint",
+      "kind": "capability",
+      "source": "task behavior contract",
+      "failure": "Keep this requested child/content scope blocked until its existing supported contract, permission and processing evidence are established; do not enable unsupported variants.",
+      "checks": [
+        "binary_contract",
+        "processing_contract"
+      ]
+    }
+  ],
+  "final_checks": [
+    "input",
+    "capability",
+    "payload",
+    "current_state",
+    "dependencies",
+    "subtype",
+    "manager_safety"
+  ]
+}

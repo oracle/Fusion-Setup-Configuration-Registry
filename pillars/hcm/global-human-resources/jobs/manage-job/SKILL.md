@@ -25,14 +25,17 @@ inputs:
   - "project_context"
   - "setup_task_scope"
   - "setup_data_artifacts"
+  - "approval_bypass_request_optional"
 outputs:
   - "setup_task_plan"
   - "setup_data_routing"
   - "validation_checkpoints"
   - "skill_run_record"
   - "token_usage_record"
+  - "approval_bypass_result"
 depends_on:
   - "hcm.global-human-resources.global-human-resources-common.manage-administrator-profile-values"
+  - "hcm.hcm-tool.approval-options.bypass-approvals"
   - "shared.setup-export.task-level-export"
   - "shared.validation.setup-data-validator"
   - "shared.validation.reference-data-validator"
@@ -106,6 +109,7 @@ applicability:
 side_effects:
   - "May enable the required Oracle Search profile values through their owning task."
   - "May submit and monitor the declared Oracle Search ESS processes."
+  - "May delegate explicitly requested Job-process bypass changes to Bypass Approvals."
 required_privileges: []
 ---
 
@@ -123,6 +127,16 @@ Use this task to plan and govern `Manage Job` configuration in Global Human Reso
 - **Scope:** HCM → Global Human Resources → Jobs.
 - **Catalog routing:** CSV export/import support is `Y`; the declared Data Loader mode is `REST` with `Job`.
 - **Read next:** [task contract](#setup-task-skill-contract) and [usage](#usage). Follow the task-specific routing, approvals, and restrictions in the detailed sections below.
+
+## Approval Routing Configuration
+
+Use when the user explicitly requests enabling or disabling approval routing or bypass for `Create Job`, `Delete Date Effective Job Record`, or `Edit Job`.
+
+1. Route this configuration request to `hcm.hcm-tool.approval-options.bypass-approvals` before entering Job CRUD validation. A bypass-only request needs no Job record selector or Job effective date.
+2. Require the exact requested process name from the three names above; ask which process when omitted. Pass each explicitly selected process, requested bypass setting, project context, and target environment unchanged to the owning task. Require its exact-process lookup to succeed; never substitute another process or apply the request to all three implicitly.
+3. Enable approval routing means disable bypass (`ApprovalDisabledFlag: false`); disable approval routing means enable bypass (`ApprovalDisabledFlag: true`). Present this mapping explicitly.
+4. The owning task handles current-state resolution, validation, immutable preview, approval, execution, and read-back verification. Do not construct approval REST requests or reuse Job-load approval for the bypass change.
+5. Return only the owning task's verified result, or its blocker/diagnostic without claiming success. Do not configure approval rules or approvers. Perform Job CRUD only when separately requested and through its existing workflow.
 
 ## Setup Task Skill Contract
 - task_code: `PER_MANAGE_JOB`

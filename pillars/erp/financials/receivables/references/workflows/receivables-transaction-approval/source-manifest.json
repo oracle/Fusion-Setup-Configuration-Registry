@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "workflowName": "FinArTransactionApproval",
+  "pathBase": "workflow-directory",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "99f710a3d1a52db0f4b83d3c5ff69edc7e2d5444c10f5f09b782e83c5f4ce9f1",
+      "authority": "Repository-authored navigation and static identity inspection of the supplied workbook."
+    },
+    {
+      "path": "dependent-objects/src-enterprise-context.md",
+      "sha256": "991ae013a2d4b2332e00ee0ed99b7234b3e48787f364818140f3e43ed33ad0d6",
+      "authority": "User-supplied product metadata; target applicability and live execution require the selected workflow checks."
+    },
+    {
+      "path": "enablement.md",
+      "sha256": "ecfcc07d257590ab216162d0756331de22989eee69b304abe10788cb019b15f4",
+      "authority": "User-supplied product metadata; target applicability and live execution require the selected workflow checks."
+    },
+    {
+      "path": "flexfields/dff/src-product-flexfields.md",
+      "sha256": "6827c44773067c495a766f1857e6c011a18e4c5ce867ce22f9e9727d33c69c30",
+      "authority": "User-supplied product metadata; target applicability and live execution require the selected workflow checks."
+    },
+    {
+      "path": "flexfields/kff/src-enterprise-setup.md",
+      "sha256": "e0fe110c6baf9844b8a0d81c30c6f5c7b1b45d7d999d75a0f8ee73da4056936c",
+      "authority": "User-supplied product metadata; target applicability and live execution require the selected workflow checks."
+    },
+    {
+      "path": "object-attribute-metadata/associations.md",
+      "sha256": "523f664d23ab142b31a930db29a53e855cede95d602001f57ba039df60124328",
+      "authority": "User-supplied product metadata; target applicability and live execution require the selected workflow checks."
+    },
+    {
+      "path": "object-attribute-metadata/attributes/src-transaction-header.md",
+      "sha256": "f4e55ebc29af171ed9ffc68b442b6b0a2f7d73fb89411a0bddbed00bee412b2d",
+      "authority": "User-supplied product metadata; target applicability and live execution require the selected workflow checks."
+    },
+    {
+      "path": "object-attribute-metadata/objects.md",
+      "sha256": "b0a129c3f98213e508c66ff866207ee821ecc844864932eb0e6c04fe4350f083",
+      "authority": "User-supplied product metadata; target applicability and live execution require the selected workflow checks."
+    },
+    {
+      "path": "policy-interpretation.md",
+      "sha256": "4c03219c645a9b2766310a5dd374d7af6c616dfb08d15f049ae1e9376bc98db8",
+      "authority": "User-supplied product metadata; target applicability and live execution require the selected workflow checks."
+    },
+    {
+      "path": "seeded-templates/TransactionApprovalRulesTemplate.xlsm",
+      "sha256": "841797f6dac93eab3acc7fd5b7ce2dbb3bd0da14122e8675fb470b43edc55e53",
+      "authority": "Bundled derivative with unresolved printer-driver data removed. Pre-cleanup workbook SHA-256 db3c14e2acabfc790f8d6c6da6b7c60bb85b4652acad3720c1aa11a93e4a41d6. User-supplied product metadata; target applicability and live execution require the selected workflow checks."
+    },
+    {
+      "path": "template-contract.md",
+      "sha256": "092a31d306f64ead4921ce246e0b338ac88db79a98024e45530c2423b4a95d53",
+      "authority": "Repository-authored navigation and static identity inspection of the supplied workbook."
+    },
+    {
+      "path": "test-cases/acceptance-cases.md",
+      "sha256": "253672536ed4d3b82246a5a63f6db66b3623a43d6d4f6ff75df9e34759d1ba01",
+      "authority": "User-supplied product metadata; target applicability and live execution require the selected workflow checks."
+    },
+    {
+      "path": "workflow-exceptions.md",
+      "sha256": "bc8e5871b3948d173fea783d5cfd9f13e21c802ceed07756add6c45be0ed8c71",
+      "authority": "local profile settings; not product execution certification"
+    }
+  ]
+}

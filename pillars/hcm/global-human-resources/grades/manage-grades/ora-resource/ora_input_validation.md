@@ -23,7 +23,7 @@ Defines required inputs, conditional requirements, field checks, and validation 
 |---|---|---|---|
 | The target does not resolve exactly | Missing | Provide one exact Grade selector | find_manage_grades |
 | A create identity already exists | Invalid | Supply a unique Grade identity | find_manage_grades |
-| The reference-data set is unresolved | Invalid | Correct the Set | resolve_grade_set |
+| The effective reference-data set is unresolved | Invalid | Correct the explicit Set, or resolve the declared COMMON default when both Set fields are omitted | resolve_grade_set |
 | A supplied Action Reason is unresolved | Invalid | Correct the Action Reason | resolve_grade_action_reason |
 | Delete mode is absent or ambiguous | Invalid | Choose zap or effective-split; never infer purge intent from the word delete |  |
 | The selected effective-split row is absent, ambiguous, or marked FirstSplitFlag=true, or no immediately preceding row exists | Invalid | Choose one exact non-first EffectiveStartDate | resolve_grade_split_deletion_range |
@@ -51,4 +51,4 @@ Defines required inputs, conditional requirements, field checks, and validation 
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| GRD.VALIDATE | decision | 1 | validate_input | valid->GRD.READ;missing->GRD.ERROR;invalid->GRD.ERROR;unsupported->GRD.ERROR | none | stop | Every Manage Grades request |
+| GRD.VALIDATE | decision | 1 | validate_input | valid->GRD.DEPENDENCIES;missing->GRD.ERROR;invalid->GRD.ERROR;unsupported->GRD.ERROR | none | stop | Every Manage Grades request |

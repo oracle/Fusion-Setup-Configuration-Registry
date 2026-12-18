@@ -77,6 +77,7 @@ class JsonTransport:
         additional_headers: Optional[dict[str, str]] = None,
         read_semantic_post: bool = False,
         allow_unusable_success_body: bool = False,
+        request_timeout: Optional[float] = None,
     ) -> Any:
         url = f"{self.base_url}{path}"
         if params:
@@ -106,7 +107,10 @@ class JsonTransport:
             headers["Authorization"] = self._authorization
             request = Request(url, data=body, headers=headers, method=normalized_method)
             try:
-                with self._opener(request, timeout=self.timeout) as response:
+                with self._opener(
+                    request,
+                    timeout=self.timeout if request_timeout is None else min(self.timeout, request_timeout),
+                ) as response:
                     status = response.status
                     try:
                         response_body = response.read()

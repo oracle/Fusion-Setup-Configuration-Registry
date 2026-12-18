@@ -11,6 +11,10 @@ applicable.
 - The summary identifies affected repository layers and skill IDs.
 - The branch follows `<pillar-or-area>/<type>/<short-description>`.
 - The change is scoped to the requested capability.
+- Both FSCR MR auditors check every net changed path against `pillars/`,
+  `shared/`, and `knowledge/product-guidance/`. Any outside path is MAJOR with
+  action: **Reach out to the framework team to approve it.** Include deletions
+  and both paths of renames/copies, even without an owning skill.
 - Generated files are intentional and reproducible.
 - Validation evidence is included.
 - Required reviewers are assigned.

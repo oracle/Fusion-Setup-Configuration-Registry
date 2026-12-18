@@ -199,6 +199,66 @@ Use one of these source patterns instead:
 This distinction resolves the contract gap: importing from a validated export
 is permitted; synthesizing a new CSV layout from UI guidance alone is not.
 
+### Check-In Requirement Coverage
+
+When explaining Check-In attributes, previews, or validation findings to the
+user, use the exact [Check-In Template UI labels](check-in-template/check-in-templates/references/ui-labels.md)
+and their role/section context. Preserve native CSV headers and technical keys
+in the import artifact; the label mapping controls user-facing wording.
+
+Before asking for Check-In create or update approval, present the
+[Approval preview](check-in-template/check-in-templates/references/approval-preview.md)
+from the validated archive and target evidence directly in the response using
+clear lists or Markdown tables. Use exact UI labels with role/section context.
+For creation, summarize proposed settings and defaults. For updates, show
+current and proposed values for every changed field, including clears and
+dependent resets; summarize relevant unchanged settings concisely. Do not
+recreate UI controls or layout, or generate an HTML preview file unless
+explicitly requested. This is the presentation for the existing Check-In
+approval step. Standalone illustrative previews use the same summary approach
+without initiating an import workflow.
+
+For `ORA_MANAGE_CHECK_IN_TEMPLATES`, read the Check-In task's intake, defaulting,
+dependency and design resources before applying the generic null/`N`/`0`
+fallback. Accept requirements from the user's prompt, the conversation, or a
+supplied document; no BRD label or attachment is required. Carry global
+requirements into every applicable template, and
+retain the source scope and explicit per-template exceptions. A recognized
+business requirement or task-specific positive default must never be lost to
+the generic flag fallback.
+
+The agent supplies safe source references such as `conversation:user-message`;
+do not ask the user for technical trace identifiers. Resolve an explicitly
+named or identified existing questionnaire through the declared read-only
+provider first, read its complete content, and freeze the selected identity and
+readback in the preview context. Do not ask the user to retype existing
+questions or infer new-questionnaire creation from a missing name. Supplied
+question content must also match when it accompanies an existing selector.
+
+Carry the normalized requirements, resolved names and target-bound prerequisite
+evidence in `finalData.checkInConfiguration` through the task-local
+`check-in-template/check-in-templates/scripts/check_in_import.py` entry point.
+Its `build-preview`, `approve-preview`, and `verify-archive` commands run the
+Check-In gates around the existing core Task Hook APIs and retain a separate
+local validation receipt. This affects only the selected Check-In workflow;
+core and shared services require no Check-In registration or code changes.
+The gate checks the actual final archive and its SHA-256, rejecting missing or
+contradictory settings, unresolved questionnaires, and unverified required
+calendar or Skill subscriber prerequisites. The validated values must come from
+the native exported template CSV member, not an independent list of proposed
+rows. Pass only the final unchanged upload envelope to `core.data-loader`.
+
+Read the Check-In resources directly from their task-local `ora-resource/`
+folder. Local planning can continue without a central catalog entry, but an
+absent, disabled, or ambiguous task in the active catalog blocks the affected
+external route. Do not insert a local catalog override or fabricate a task
+context to make an export or import proceed.
+
+Use the task's [Check-In workflow](check-in-template/check-in-templates/SKILL.md)
+for the normalized contract and conditional provider handoffs. Apply it again
+when checking readback against the approved requirements; Data Loader acceptance
+alone does not establish that calendar integration or skills discussions work.
+
 ## Performance Process Flow Task Roles
 
 ## Performance Process Flow Acknowledgement Flags

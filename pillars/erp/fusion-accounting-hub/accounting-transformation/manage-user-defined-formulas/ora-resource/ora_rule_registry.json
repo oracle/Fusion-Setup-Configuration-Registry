@@ -1,0 +1,208 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_XLA_MANAGE_FORMULA",
+      "task_name": "Manage User-Defined Formulas",
+      "start_node": "FORM.INPUT",
+      "nodes": [
+        {
+          "id": "FORM.INPUT",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "FORM.LOOKUP",
+            "invalid": "FORM.BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate supplied request shape and operation; resolve minimal lookup context and defer missing lookup-resolvable/defaultable fields",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 45
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "FORM.LOOKUP",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "FORM.DEFAULT",
+            "unresolved": "FORM.BLOCKED"
+          },
+          "prerequisites": [
+            "FORM.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve application, event class, result datatype and calculation, canonical update identity, operation metadata, eligible sources and nested definitions; construct the proposed expression",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 37
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "FORM.DEFAULT",
+          "node_type": "step",
+          "sequence": 3,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "FORM.DUPLICATE",
+            "unresolved": "FORM.BLOCKED"
+          },
+          "prerequisites": [
+            "FORM.LOOKUP"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply defined defaults: normalize findFormulaSources null SourceOriginCode to S, include Active for a new nonblank formula, omit absent update Status and exclude Active for a blank expression before capture",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 23
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "FORM.DUPLICATE",
+          "node_type": "step",
+          "sequence": 4,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "complete": "FORM.DESIGN",
+            "not_applicable": "FORM.DESIGN",
+            "incomplete": "FORM.BLOCKED"
+          },
+          "prerequisites": [
+            "FORM.DEFAULT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "After expression/name/code/status resolution, scan all application formulas and applicable enclosures; present matches and obtain an explicit distinct-creation decision for unresolved matches before creation-submission preparation; other operations are not applicable",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "FORM.DESIGN",
+          "node_type": "decision",
+          "sequence": 5,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "compliant": "FORM.GATE",
+            "blocked": "FORM.BLOCKED"
+          },
+          "prerequisites": [
+            "FORM.DUPLICATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Check customer ownership, eligible sources, datatype compatibility, verified function signatures, self-reference/cycles, immutable fields, registered keys and optional Status/blank-expression handling",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 105
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "FORM.GATE",
+          "node_type": "decision",
+          "sequence": 6,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "FORM.READY",
+            "blocked": "FORM.BLOCKED"
+          },
+          "prerequisites": [
+            "FORM.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require completed duplicate presentation for additions/updates, the registered operation/fields/keys, selected context/references, datatype/signature compatibility and valid optional Status/blank-expression handling",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 33
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "FORM.READY",
+          "node_type": "terminal",
+          "sequence": 7,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "FORM.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Defined checks passed; return validated rows to core approval without claiming execution or completion",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "FORM.BLOCKED",
+          "node_type": "terminal",
+          "sequence": 8,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "A named application/duplicate-read, mandatory-input, target, source/type, signature/cycle, registered-field or execution issue blocks this request",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

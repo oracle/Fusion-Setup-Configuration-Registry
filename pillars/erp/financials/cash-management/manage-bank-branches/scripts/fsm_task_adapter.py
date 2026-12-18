@@ -1445,6 +1445,13 @@ def _candidate_rows(
             output[entity["name"]][source_index] = row
         else:
             output[entity["name"]].append(row)
+        if operation["action"] == "create":
+            for companion in entities.values():
+                create_ownership = companion.get("operationOwnership", {}).get("create", {})
+                if create_ownership.get("candidateRowSource") == entity["name"]:
+                    output[companion["name"]].append(
+                        {header: row[header] for header in companion["headers"]}
+                    )
     for entity_name, rows in output.items():
         entity = entities[entity_name]
         if entity.get("candidateRowMode", "requested-only") == "requested-only":
@@ -1579,6 +1586,19 @@ def _semantic_issues(
                 )
     expected_rows = _candidate_rows(contract, baseline, blueprint)
     for entity in contract["package"]["entities"]:
+        if entity.get("operationOwnership", {}).get("create", {}).get("candidateRowSource"):
+            name = entity["name"]
+            fields = entity["headers"]
+            actual = Counter(tuple(row[field] for field in fields) for row in candidate.rows[name])
+            expected = Counter(tuple(row[field] for field in fields) for row in expected_rows[name])
+            if actual != expected:
+                issues.append(
+                    {
+                        "code": "COMPANION_ROW_MISMATCH",
+                        "message": f"Candidate {name} rows must match the requested create rows.",
+                    }
+                )
+            continue
         if entity.get("candidateRowMode", "requested-only") == "preserve-current-export":
             if candidate.rows[entity["name"]] != expected_rows[entity["name"]]:
                 issues.append(

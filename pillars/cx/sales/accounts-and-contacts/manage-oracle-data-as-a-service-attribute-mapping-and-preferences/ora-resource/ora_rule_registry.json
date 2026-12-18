@@ -88,7 +88,7 @@
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
-            "pass": "DAAS.APPROVAL",
+            "pass": "DAAS.READY",
             "fail": "DAAS.ERROR"
           },
           "prerequisites": [
@@ -107,20 +107,17 @@
           }
         },
         {
-          "id": "DAAS.APPROVAL",
-          "node_type": "decision",
+          "id": "DAAS.READY",
+          "node_type": "terminal",
           "sequence": 5,
-          "action_type": "execution_gate",
+          "action_type": "terminal",
           "execution_route": "local",
-          "transitions": {
-            "approved": "DAAS.READY",
-            "declined": "DAAS.ISSUES"
-          },
+          "transitions": {},
           "prerequisites": [
             "DAAS.ENFORCE_SELECTED_ROWS"
           ],
-          "on_failure": "stop",
-          "applies_when": "Exact Data Loader preview is ready for one import approval",
+          "on_failure": "continue",
+          "applies_when": "Preflight validation is complete; Core may now create the preview and request approval",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
@@ -132,31 +129,9 @@
           }
         },
         {
-          "id": "DAAS.READY",
-          "node_type": "terminal",
-          "sequence": 6,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [
-            "DAAS.APPROVAL"
-          ],
-          "on_failure": "continue",
-          "applies_when": "Validation and Data Loader approval are complete",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 64
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
           "id": "DAAS.ERROR",
           "node_type": "step",
-          "sequence": 7,
+          "sequence": 6,
           "action_type": "error_handler",
           "execution_route": "local",
           "transitions": {
@@ -168,7 +143,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 65
+            "line": 64
           },
           "readiness": {
             "status": "ready",
@@ -178,7 +153,7 @@
         {
           "id": "DAAS.ISSUES",
           "node_type": "terminal",
-          "sequence": 8,
+          "sequence": 7,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -188,7 +163,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 66
+            "line": 65
           },
           "readiness": {
             "status": "ready",

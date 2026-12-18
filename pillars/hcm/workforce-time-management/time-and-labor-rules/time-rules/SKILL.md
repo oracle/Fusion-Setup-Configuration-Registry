@@ -19,13 +19,15 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "HCM workforce time management pillar team"
-version: "0.1.0"
+version: "0.1.2"
 inputs:
   - "implementation_objective"
   - "project_context"
   - "setup_task_scope"
   - "setup_data_artifacts"
 outputs:
+  - "template_field_contract"
+  - "input_output_resolution"
   - "setup_task_plan"
   - "setup_data_routing"
   - "validation_checkpoints"
@@ -90,6 +92,10 @@ required_privileges: []
 
 # Time Rules Setup Task Guidance
 
+## Mandatory Restriction Gate
+
+Before task processing, read [Mandatory Restrictions](ora-resource/ora_design_enforcement.md) and its Restriction Sources. Apply that pre-execution gate to every requested update, field clear and deletion, including direct invocation, prepared-artifact handoff and resumed work. Recheck before preparation and execution when intent, target or evidence changes. Keep the existing graph, release-first order, declared evidence reads and provider approval ownership; passing this gate grants no additional operation or route. Follow its blocked-request disclosure without silently omitting any requested change.
+
 ## Purpose
 
 Provides task-specific setup planning, routing, export, import, and validation guidance for `Time Rules` under `Time and Labor Rules`.
@@ -146,11 +152,37 @@ through `core.data-loader` after explicit approval.
 
 ## Outputs
 
+- `template_field_contract`
+- `input_output_resolution`
 - `setup_task_plan`
 - `setup_data_routing`
 - `validation_checkpoints`
 - `skill_run_record`
 - `token_usage_record`
+
+## Template-Driven Input and Output Resolution
+
+For non-exact create or explicitly requested update proposals, load
+[the compiled task registry](ora-resource/ora_rule_registry.json) and follow its
+declared transitions. Read [reference lookups](ora-resource/ora_reference_lookups.md)
+for the selected template field contract and candidate evidence,
+[input validation](ora-resource/ora_input_validation.md) for field states and
+validation, [design enforcement](ora-resource/ora_design_enforcement.md) for
+suggestions, clarification and confirmation, [dependency readiness](ora-resource/ora_dependency_readiness.md)
+before package generation, and [error handling](ora-resource/ora_error_handling.md)
+for blocked outcomes.
+
+Return a `template_field_contract` and `input_output_resolution` containing
+supported input/output fields, metadata evidence, suggested values and reasons,
+defaults, intentional optional blanks, and confirmed ambiguity decisions bound
+to the selected template and policy. Persist these task-local values through
+the existing configuration blueprint and skill-run outputs. No package may be
+generated with invalid values, unresolved required business fields, or
+unconfirmed ambiguous choices. Missing requiredness or default metadata alone
+does not block preparation when the selected template supports the confirmed
+values; record unavailable metadata without inventing a value. Creation still requires the existing
+immutable Data Loader approval preview and approval; confirmation of a
+suggestion does not authorize an import.
 
 ## Implementation Notes
 

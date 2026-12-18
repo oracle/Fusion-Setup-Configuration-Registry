@@ -19,7 +19,7 @@ This executable error-handling scope covers campaign-number FSM CSV export and i
 |---|---|---|
 | Input validation | The generation method is missing or unsupported, or a supplied starting value is invalid | Correct the input and rerun validation |
 | Catalog mismatch | The task does not resolve exactly once or CSV export/import support is not Y | Stop and correct the catalog or task selection |
-| Approval blocker | The exact environment, operation, archive, SHA-256, or explicit approval is missing or stale | Regenerate the immutable preview and obtain explicit approval |
+| Approval blocker | The exact environment, operation, session candidate, pending preview, or contextual approval is missing or stale | Regenerate the immutable preview and obtain explicit approval |
 | Fusion API | Fusion rejects the UCM upload or import initiation | Preserve the returned diagnostic and correct the documented cause before a new approved attempt |
 | Process failed | The FSM import process reports failure when status is explicitly requested | Retrieve the ProcessLog, disclose the failure, and require a new preview before retry |
 | Verification blocker | A fresh task-level CSV export is unavailable or does not match the requested value | Report the unverified boundary and do not retry automatically |
@@ -28,7 +28,7 @@ This executable error-handling scope covers campaign-number FSM CSV export and i
 
 | Gate | What Must Be Shown |
 |---|---|
-| Before upload and import initiation | Exact target environment, task code, current and proposed values, immutable archive path, SHA-256, and the requirement for explicit approval |
+| Before upload and import initiation | Display Core's returned validation Markdown unchanged. Retain the exact target, operation, business scope, identity, metadata, and verification method internally. Require a later contextual affirmative for the same session. |
 | After accepted initiation | Data Set Name, Content ID, and Request ID returned by Fusion; do not poll automatically |
 | During requested verification | Current generation-method backing value and starting value from a fresh task-level CSV export |
 | When a failure blocks continuation | Failure class, failed stage, safe next action, and available process diagnostic without credentials or token content |

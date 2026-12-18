@@ -40,8 +40,25 @@ Candidate retrieval failure, incomplete pagination, an empty authorized catalog,
 
 Use a suggestion family only when the task's `ora_reference_lookups.md` declares both the exact resolver and a documented way to retrieve its bounded candidate set. An exact-only endpoint does not become a fuzzy-search endpoint.
 
+## Owner identity discovery
+
+Owner identity discovery is a separate canonicalization flow, not lexical suggestion of an `OwnerPersonNumber`. Use it only when an owner is required or supplied, `OwnerPersonNumber` is blank, and the user provides at least one supported worker detail.
+
+Supported discovery details are `DisplayName`, `WorkEmail`, `AssignmentName`, `DepartmentName`, `JobName`, `LocationName`, `LocationCountry`, `LocationTownOrCity`, and `PositionName`. A task may expose user-friendly aliases such as `OwnerPersonName` for `DisplayName` and `OwnerWorkEmail` for `WorkEmail`; those aliases are discovery inputs only and must never be emitted in a DAT.
+
+1. Require at least one nonblank supported detail. Never enumerate `publicWorkers` without a finder criterion and never treat an environment-wide worker list as an owner catalog.
+2. Call the task-declared `publicWorkers` `findByWorkerAttr` resolver through `core.fusion-api.rest-api-client` with `REST-Framework-Version: 9`, `onlyData=true`, `fields=PersonNumber,DisplayName`, and only the supplied finder variables. Add only the supplied supported discriminator fields needed to verify or distinguish candidates, such as `WorkEmail`, to the field projection. Do not request or display `PersonId` or other generated IDs.
+3. Follow `limit` and `offset` until `hasMore=false`. Deduplicate only identical rows with the same `PersonNumber`; never discard a distinct person-number candidate. A failed or incomplete page blocks discovery.
+4. If no candidates remain, report the supplied criteria as unresolved and request corrected or additional details. Do not fall back to an unfiltered query.
+5. If exactly one candidate remains, disclose its `DisplayName` and `PersonNumber`, use the number as a provisional canonical value, and immediately run the task's original exact owner resolver. Do not render a DAT unless that exact resolver passes.
+6. If two or more candidates remain, display every candidate as `DisplayName` plus `PersonNumber` in deterministic `DisplayName`, `PersonNumber` order and stop. Ask the user to choose one person number or provide additional supported details. Do not rank, truncate, mark one probable, or silently select a row.
+7. After the user chooses, rerun the original exact owner resolver with the selected `PersonNumber`. Because `findByWorkerAttr` may return contains-like results, fully paginate, filter client-side for case-sensitive `PersonNumber` equality, and require exactly one distinct exact worker. The user choice is not a substitute for this revalidation.
+8. Treat the selected number as `OwnerPersonNumber` only. Never emit an owner name, email, `PersonId`, or assignment identifier into the DAT. One exact active accessible worker match is sufficient reference evidence for the person number. Do not infer or demand a second subscriber-specific permission proof when the task declares no concrete resolver for it. Fusion and Data Loader still enforce the authenticated operator's execution authorization.
+
+Keep the directory payload ephemeral. Persist only the sanitized criteria fingerprint, candidate count and candidate-set fingerprint, selected `OwnerPersonNumber` when applicable, exact revalidation result, target, and timestamp. Do not persist names, email addresses, generated person IDs, or the full worker-directory response in reusable skill content or project diagnostics.
+
 ## Exact-only evidence
 
-Never use similarity to resolve Data Loader registrations, generated IDs, owner person numbers, create/update identity and duplicate checks, AnswerCode uniqueness, version or sequence keys, current lifecycle or in-use state, downstream usage, hierarchy child identity, or returned item/child links. These remain exact evidence gates.
+Never use similarity to resolve Data Loader registrations, generated IDs, owner person numbers, create/update identity and duplicate checks, AnswerCode uniqueness, version or sequence keys, current lifecycle or in-use state, downstream usage, hierarchy child identity, or returned item/child links. Owner discovery may canonicalize user-supplied worker details only through the flow above; the final `OwnerPersonNumber` remains an exact evidence gate and is never similarity-ranked or guessed. All other listed values remain exact evidence gates.
 
 Suggestion approval is distinct from Data Loader approval. It permits only replacement of the named raw input with the approved canonical target value for a new validation and immutable preview.

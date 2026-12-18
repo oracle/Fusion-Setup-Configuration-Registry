@@ -16,10 +16,9 @@ from pathlib import Path
 from typing import Any, Callable
 
 
-DATA_LOADER_SCRIPTS = Path(__file__).resolve().parents[5] / "core" / "data-loader" / "scripts"
-sys.path.insert(0, str(DATA_LOADER_SCRIPTS))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import data_loader_metadata as metadata  # noqa: E402
+from profile_core_metadata import metadata  # noqa: E402
 
 
 CHILD_OBJECTS = {

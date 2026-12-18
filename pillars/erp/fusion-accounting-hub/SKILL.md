@@ -8,7 +8,7 @@ offering: "Fusion Accounting Hub"
 type: "orchestration"
 execution_mode: "assisted"
 owner_team: "ERP Fusion Accounting Hub pillar team"
-version: "0.1.0"
+version: "0.1.1"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -23,7 +23,6 @@ depends_on:
   - "shared.project-intake.scope-definition"
   - "shared.implementation-planning.offering-task-map-builder"
 uses_core:
-  - "core.fusion-dev.pillar-skill-gen"
   - "core.project-mgmt.project-state-manager"
   - "core.project-mgmt.artifact-registry-manager"
   - "core.project-mgmt.artifact-version-manager"
@@ -96,13 +95,13 @@ Use this offering-level skill after Fusion Accounting Hub is in scope and before
 
 ## Routing Responsibility
 
-This skill routes control to functional-area skills created by developers under this folder. Developers should create functional-area skills with `core.fusion-dev.pillar-skill-gen` using the catalog-backed path pattern:
+This skill routes control to existing, catalog-aligned functional-area skills under this folder. Resolve the requested functional area using the effective setup catalog and select its installed skill at:
 
 ```text
 pillars/erp/fusion-accounting-hub/{functional-area-slug}/
 ```
 
-When a requested functional area is not yet present under this offering, use the setup catalog below to identify the matching functional area and invoke `core.fusion-dev.pillar-skill-gen` to generate the child skill before adding functional-area-specific guidance.
+When a requested functional-area skill is missing, identify its catalog identity, record the workflow gap in the active project, and stop that route with a request for maintainers to supply the reviewed package. Resume only after the package is available. This runtime skill does not generate missing skills or substitute another execution route.
 
 ## Inputs
 
@@ -141,6 +140,5 @@ Setup task count: `217`
 
 - Keep offering-level planning, scope decisions, sequencing, and cross-functional-area handoffs in this skill.
 - Put functional-area-specific implementation guidance in generated child skills under this offering folder.
-- Use `core.fusion-dev.pillar-skill-gen` for child functional-area skill creation so generated skills follow the repository contract.
-- Use `core.fusion-dev.fusionapps-resource-authoring` after child skill creation when Oracle FusionApps `ora-resource/` guidance is needed.
+- Use only installed, reviewed child skills and their task-local guidance. Missing task resources block the affected route until maintainers supply a corrected package.
 - Do not create setup-task-specific skills directly under this offering folder unless the user explicitly requests nested task-level skill generation through the pillar skill generator.

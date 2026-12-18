@@ -65,4 +65,4 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| LEC.DEPENDENCY | decision | 3 | resolve_dependency | ready->LEC.LOOKUP;blocked->LEC.DONE_BLOCKED | LEC.VALIDATE | stop | Required dependency facts are being evaluated |
+| LEC.DEPENDENCY | decision | 5 | resolve_dependency | ready->LEC.LOOKUP;blocked->LEC.DONE_BLOCKED | LEC.VALIDATE | stop | Required dependency facts are being evaluated |

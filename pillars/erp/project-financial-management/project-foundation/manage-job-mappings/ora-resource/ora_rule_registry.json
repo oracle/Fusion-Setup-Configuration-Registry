@@ -1,0 +1,304 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJF_MANAGE_JOB_MAPPINGS",
+      "task_name": "Manage Job Mappings",
+      "start_node": "MJM.INPUT",
+      "nodes": [
+        {
+          "id": "MJM.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "MJM.FSCM_FRAMEWORK",
+            "issues": "MJM.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Check the exact selected context, a nonempty create or update request and its complete business values per record; reject the whole malformed request",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 31
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MJM.FSCM_FRAMEWORK",
+          "node_type": "step",
+          "sequence": 12,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "MJM.HCM_FRAMEWORK",
+            "issues": "MJM.ERROR"
+          },
+          "prerequisites": [
+            "MJM.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Invoke resolve_job_mapping_fscm_framework before every delegated export-acquisition phase; retain verified target/profile-bound exact-release catalog evidence and the compatible intentional server-default owner policy before any export request",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 180
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MJM.HCM_FRAMEWORK",
+          "node_type": "step",
+          "sequence": 15,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "MJM.JOBS",
+            "issues": "MJM.ERROR"
+          },
+          "prerequisites": [
+            "MJM.FSCM_FRAMEWORK"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Invoke resolve_job_mapping_hcm_framework through the public core REST CLI to acquire the query-free HCM catalog, select its verified exact-release default and retain target/profile-bound evidence before any jobs lookup",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 181
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MJM.JOBS",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "MJM.DEPENDENCIES",
+            "issues": "MJM.ERROR"
+          },
+          "prerequisites": [
+            "MJM.HCM_FRAMEWORK"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require the successful HCM framework discovery binding and pass its selected version explicitly on every jobs page through the public core REST CLI; retain the complete current collection for all desired roles and expected-current edit roles before dependent checks",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 182
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MJM.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "MJM.DEFAULTS",
+            "issues": "MJM.ERROR"
+          },
+          "prerequisites": [
+            "MJM.JOBS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate current reference and complete mapping prerequisites; retain unresolved owner actions without attempting prerequisite configuration",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MJM.DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "MJM.MATCH",
+            "issues": "MJM.ERROR"
+          },
+          "prerequisites": [
+            "MJM.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve portable identities from established references and preserve explicit business choices; native write context is required only on the changed-row branch",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 23
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MJM.MATCH",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "changed": "MJM.DESIGN",
+            "matches": "MJM.ALREADY_MATCHES",
+            "issues": "MJM.ERROR"
+          },
+          "prerequisites": [
+            "MJM.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate every key against the complete baseline and request; all exact matches take matches, any eligible new or updated rows take changed, and every conflict holds the whole request",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 66
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MJM.DESIGN",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "MJM.READY",
+            "issues": "MJM.ERROR"
+          },
+          "prerequisites": [
+            "MJM.MATCH"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate create or update consistency, exact native context and preservation contract; validation success is not an import approval or saved-state result",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 67
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MJM.READY",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "MJM.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Applicable task checks passed for every record with one or more new or updated mappings; delegate any requested native preparation and exact import to their enclosing workflows",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 66
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MJM.ALREADY_MATCHES",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "MJM.MATCH"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Complete current evidence proves every requested mapping has one exact six-reference saved match; no archive or load is produced",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 67
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MJM.ERROR",
+          "node_type": "step",
+          "sequence": 90,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "blocked": "MJM.BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Consolidate established independent causes with affected fields/checks, owner, next action and dependent Not assessed results",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 68
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MJM.BLOCKED",
+          "node_type": "terminal",
+          "sequence": 100,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "MJM.ERROR"
+          ],
+          "on_failure": "stop",
+          "applies_when": "The selected request is held with its actual task diagnostics and no submission",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 69
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

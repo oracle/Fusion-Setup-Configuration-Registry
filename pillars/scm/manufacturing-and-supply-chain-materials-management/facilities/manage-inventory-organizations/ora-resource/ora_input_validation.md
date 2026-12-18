@@ -23,4 +23,4 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| INVORG.VALIDATE_INPUT | step | 10 | validate_input | valid->INVORG.RESOLVE_EXISTING;invalid->INVORG.HANDLE_ERROR | none | stop | Before planning an inventory-organization create, copy, or parameter-update request |
+| INVORG.VALIDATE_INPUT | step | 10 | validate_input | valid->INVORG.RESOLVE_EXISTING;invalid->INVORG.HANDLE_ERROR | INVORG.APPLY_DEFAULTS | stop | Before planning an inventory-organization create, copy, or parameter-update request |

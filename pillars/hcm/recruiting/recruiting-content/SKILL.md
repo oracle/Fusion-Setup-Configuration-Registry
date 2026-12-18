@@ -124,6 +124,18 @@ Use this functional-area skill after Recruiting scope is confirmed and the proje
 8. [Job Application Computed Fields Configuration](job-application-computed-fields-configuration/SKILL.md) (`ORA_IRC_COMPUTED_FIELDS_CONFIGURATION`)
 9. [Recruiting Agencies](recruiting-agencies/SKILL.md) (`ORA_IRC_MANAGE_AGENCIES`)
 
+## Dependency Ownership and Audit Names
+
+Resolve the audit names below to their current owners only when required by
+the selected task. Legacy names are not additional executable skills. Retain
+the selected task's scope, preflight, approval, and verification contracts;
+an owner reference does not authorize an external operation.
+
+| Audit dependency name | Current owner | Use and boundary |
+| --- | --- | --- |
+| `core.fusion-api.apps-common.profile-options.descriptive-flex` | [core.fusion-api.apps-common.descriptive-flexfields](../../../../core/fusion-api/apps-common/descriptive-flexfields/SKILL.md) | Legacy audit name; use this owner only for a confirmed DFF requirement under its supported workflow. Job Application Computed Fields retains its existing Extensible Flexfields route. |
+| `hcm.hcm-tool.questionnaire` | [hcm.hcm-tool.questionnaire](../../hcm-tool/questionnaire/SKILL.md) | Conditional Question Library, Questionnaire Template, and Questionnaire preparation belongs to HCM Tool. Retain Recruiting content ownership and follow the Questionnaire owner's supported operations and Core Data Loader gates when its setup is requested. |
+
 ## Inputs
 
 - `implementation_objective`

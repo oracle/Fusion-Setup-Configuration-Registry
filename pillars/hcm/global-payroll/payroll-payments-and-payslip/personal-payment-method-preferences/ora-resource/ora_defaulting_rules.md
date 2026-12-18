@@ -4,16 +4,9 @@
 
 | Field | Default Value | Applies When | Override User Value? | Resolver |
 |---|---|---|---|---|
-| Payment amount type | B (Both) | No amount type is selected | Yes | |
 
-The Oracle functional guidance states that the Payment Amount Type system default is Both. The supplied source does not document defaults for any other REST attribute; do not invent them.
-
-## Task Nodes
-
-| Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
-|---|---|---|---|---|---|---|---|
-| PPMP.APPLY_DEFAULTS | step | 7 | apply_default | applied->PPMP.ENFORCE_DESIGN | none | stop | A documented default applies after its selected read-only branch succeeds |
+No automatic defaults are configured. For CREATE, leave an omitted Payment Amount Type unset without prompting for a value. For MERGE, preserve the latest existing Payment Amount Type unless the user explicitly supplies a validated replacement. Explicit Amount, Percentage, and Both selections retain their existing code mappings in ora_reference_lookups.md.
 
 ## Sources
 
-- Oracle Fusion Cloud HCM, Configure Payment Method Preferences: https://docs.oracle.com/en/cloud/saas/human-resources/25a/faipb/configure-payment-method-preferences.html
+- Developer instruction: remove only automatic Payment Amount Type defaulting to Both (B); preserve explicit selections and all other task behavior.

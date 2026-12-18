@@ -4,6 +4,11 @@ Apply [the deterministic orchestration contract](deterministic-orchestration.md)
 for complete task planning, owner task types, context synchronization and
 checkpoint classification. Its executable stages replace ad hoc context repair.
 
+All setup and new execution routes below first enforce
+[common Touchpoints enablement](touchpoints-enablement.md). Missing/disabled
+evidence adds its automatic profile-provider prerequisite without expanding the
+requested feature scope. Planning/status reads remain read-only.
+
 ## Scope selection before planning
 
 Classify the complete user objective semantically before invoking either planner.
@@ -18,7 +23,8 @@ actual request. Allowed modes are `implementation` and `selected_tasks`.
 | Request Feedback Template | selected_tasks: feedback; existing Requested Feedback parent skill |
 | Update a specified profile | selected_tasks: profiles; existing profile provider |
 | Submit aggregation, or submit aggregation and update a profile | selected_tasks: full, or profiles and full; standalone ESS route |
-| Configure surveys or nudges | selected_tasks: surveys or nudges; UI guidance and customer confirmation |
+| Configure surveys | selected_tasks: surveys; [Pulse Survey owner handover](pulse-survey-handoff.md), including actual questionnaire prerequisites |
+| Configure nudges | selected_tasks: nudges; UI guidance and customer confirmation |
 | Schedule daily Incremental | selected_tasks: daily; verified same-context Full success required, no automatic Full submission |
 
 `full` remains the stable aggregation key for compatibility; in selected mode its
@@ -146,7 +152,7 @@ bindings; they are not Fusion task/action codes.
 | profiles | Touchpoints Profile Options | Existing Touchpoints profile provider | Requested values and levels resolved |
 | checkins | Check-In Templates | Performance Management; Touchpoints template type | Business inputs if configuration is needed |
 | feedback | Request Feedback Template | Performance Management Requested Feedback workflow | Its own profile/questionnaire prerequisites if configuration is needed |
-| surveys | Pulse Surveys | User performs creation and assignment in UI | Separate customer applicability decision |
+| surveys | Pulse Surveys | Pulse Survey Foundation / Pulse Survey Configuration; existing UI links for remaining work or failed handover | Questionnaire when needed; settings and employee assignment remain required |
 | nudges | Nudges | User performs setup in UI | Separate customer applicability decision |
 | readiness | Confirm Touchpoints Configuration Readiness | User confirms the displayed configuration revision | All five preceding dependencies resolved |
 | full | Aggregate Oracle Touchpoints Data — Full | Existing aggregation task via core ESS | Readiness confirmed and exact Full payload approved |
@@ -185,11 +191,13 @@ required baseline and must be recorded as such. Profile options remain governed
 by their existing provider: verify current values or perform the approved update;
 do not silently waive profile prerequisites using this exception mechanism.
 
-Surveys must cover creation AND assignment. Nudges must cover the selected nudge
-scope. UI confirmations are `already_configured`, not system-verified `completed`;
-screenshots are optional. Do not browse the UI or invent REST checks to verify
-these unsupported tasks. Explain that completion is user-confirmed. A statement
-about one feature never resolves the other.
+Surveys must cover creation AND assignment; follow [Pulse Survey handover](pulse-survey-handoff.md)
+for setup delegation, questionnaire prerequisites, delegated proposals and fallback.
+A verified foundation setup alone leaves rollout unresolved. Nudges must cover
+the selected nudge scope. UI confirmations are `already_configured`, not
+system-verified `completed`; screenshots are optional. Do not browse the UI or
+invent REST checks for unsupported remaining steps. Explain that overall UI
+completion is user-confirmed. A statement about one feature never resolves the other.
 
 An explicit request to mark a specific task complete or Not Applicable can
 authorize the corresponding core Run Book update. A general discussion or

@@ -85,9 +85,7 @@ applicability:
   fusion_releases:
     - "27A (source evidence); revalidate templates and behavior for other releases"
 side_effects: []
-required_privileges:
-  - "Effective ORA_ASM_FUNCTIONAL_SETUPS_USER_ABSTRACT, assigned directly or inherited, for FSM CSV package export and import"
-  - "Effective CE_MANAGE_BANK_BRANCH_PRIV, assigned directly or inherited"
+required_privileges: []
 ---
 
 # Manage Bank Branches Setup Task Guidance
@@ -133,16 +131,9 @@ Use this skill when planning, sequencing, exporting, or validating setup data fo
 
 ## Access Preflight
 
-Before requesting a task export or handing a candidate to Core Data Loader,
-require current, target-environment evidence that the signed-in executor is the
-approved identity and effectively holds `ORA_ASM_FUNCTIONAL_SETUPS_USER_ABSTRACT`
-and `CE_MANAGE_BANK_BRANCH_PRIV`, whether assigned directly or inherited. Accept
-an authorized effective role/privilege report or security-administrator
-attestation bound to the executor, environment, and observation time. A direct
-role-assignment list without inherited expansion is insufficient unless it proves
-those effective entitlements. A successful service call proves only that exact
-action; it is not a complete access inventory. Missing, stale, mismatched, denied,
-zero-match, or ambiguous evidence stops before export or candidate handoff.
+Use the authenticated task export and Core Data Loader workflows for the selected
+environment. If Fusion denies the operation, report the authorization failure
+through the selected workflow.
 
 ## CSV Export, Import, and Validation Workflow
 
@@ -153,7 +144,7 @@ zero-match, or ambiguous evidence stops before export or candidate handoff.
 3. Validate reference data with `shared.validation.reference-data-validator`.
 4. Import setup task data with `core.data-loader`.
 
-Use a genuine template-only `CE_MANAGE_BANK_BRANCHES` export for create and a fresh current-data export for update. Preserve the exact package members, metadata, member names, headers, column order, encoding, and CSV width. Write the one requested create or update row only to `CE_BRANCH_INFORMATION.csv`; retain `BANK_BRANCH.csv` as an unchanged package dependency. Route the deterministic candidate to Core Data Loader's immutable preview and contextual approval workflow.
+Use a genuine template-only `CE_MANAGE_BANK_BRANCHES` export for create and a fresh current-data export for update. Preserve the exact package members, metadata, member names, headers, column order, encoding, and CSV width. For create, write the same requested branch row to `CE_BRANCH_INFORMATION.csv` and `BANK_BRANCH.csv` using each member's own header. For update, write the requested row to `CE_BRANCH_INFORMATION.csv` and keep `BANK_BRANCH.csv` header-only. Route the deterministic candidate to Core Data Loader's immutable preview and contextual approval workflow.
 
 Use this task metadata when invoking those skills:
 
@@ -164,7 +155,7 @@ Use this task metadata when invoking those skills:
 
 ## Supported Branch Design
 
-For create, resolve exactly one existing active parent bank, collect Bank Branch Name, and add exactly one row to `CE_BRANCH_INFORMATION.csv`. For update, match exactly one source row using the original `BankHomeCountry + BankName + BankBranchName + BranchNumber`, copy that row, apply only the requested changes, and preserve all unspecified values. A blank Branch Number remains an explicit selector component. Zero matches is target not found; multiple matches is target ambiguity. Unrelated duplicate identities do not block the request.
+For create, resolve exactly one existing active parent bank, collect Bank Branch Name, and add one row for the requested branch to each CSV. For update, match exactly one source row using the original `BankHomeCountry + BankName + BankBranchName + BranchNumber`, copy that row, apply only the requested changes, and preserve all unspecified values. A blank Branch Number remains an explicit selector component. Zero matches is target not found; multiple matches is target ambiguity. Unrelated duplicate identities do not block the request.
 
 `BankPartyId` and `BranchPartyId` are internal identifiers and are absent from the CSV. Parent Bank Country, Bank Name, and Bank Number are immutable during branch update. Bank Branch Name and Branch Number can change only after matching with the original selector and displaying the configured portable-key warning. Start Date is optional on create and defaults in Fusion to current database time when omitted; it is preserved and cannot be changed during update. End Date is optional on create or update and defaults to 31-Dec-4712 when null.
 
@@ -172,15 +163,15 @@ Apply source-backed requiredness, maximum lengths, date syntax, Branch Type code
 
 ## Source Evidence And Import Boundary
 
-The qualified 27A template and current-data exports contain `BANK_BRANCH.csv`, `CE_BRANCH_INFORMATION.csv`, and `ASM_SETUP_CSV_METADATA.xml`. Both CSVs have 24 columns and map to `/BankBranchVO/BankBranchVORow`, but only `CE_BRANCH_INFORMATION` is the implementor target. `BANK_BRANCH` remains present with its exact header and no requested business row. Audit fields and internal service controls are never customer inputs.
+The qualified 27A template and current-data exports contain `BANK_BRANCH.csv`, `CE_BRANCH_INFORMATION.csv`, and `ASM_SETUP_CSV_METADATA.xml`. Both CSVs have 24 columns and map to `/BankBranchVO/BankBranchVORow`. `CE_BRANCH_INFORMATION` is the implementor and reconciliation target. `BANK_BRANCH` carries the same create row in its own column order. Audit fields and internal service controls are never customer inputs.
 
-Use request-scoped matching and requested-target reconciliation. The candidate contains one requested row, while verification requires only the requested identity and requested values. For a mutable-key update, verify the desired identity and confirm that the original identity does not remain as an unchanged pre-rename record.
+Use request-scoped matching and requested-target reconciliation. For create, verify that one branch exists with the requested identity and values. For a mutable-key update, verify the desired identity and confirm that the original identity does not remain as an unchanged pre-rename record.
 
 Read the task-local `ora-resource/` files for input, dependency, lookup, design, and error rules. Do not create or update branch addresses or contacts through this task, even if a lower-level bank API has additional capabilities.
 
 ## Candidate Validation
 
-Validate the requested candidate row before handoff. Enforce the exact template members and ordered headers, one field per header including trailing blanks, one implementor row in `CE_BRANCH_INFORMATION.csv`, no business row in `BANK_BRANCH.csv`, supported field allowlists, immutable parent selectors, original-selector matching, conditional resolvers, and deterministic ZIP construction. Exclude addresses, contacts, bank accounts, parent-bank creation, audit fields, and internal service controls.
+Validate the candidate before handoff. Enforce the exact template members and ordered headers, one field per header including trailing blanks, matching create rows in both CSVs, and a header-only `BANK_BRANCH.csv` for update. Enforce supported field allowlists, immutable parent selectors, original-selector matching, conditional resolvers, and deterministic ZIP construction. Exclude addresses, contacts, bank accounts, parent-bank creation, audit fields, and internal service controls.
 
 
 

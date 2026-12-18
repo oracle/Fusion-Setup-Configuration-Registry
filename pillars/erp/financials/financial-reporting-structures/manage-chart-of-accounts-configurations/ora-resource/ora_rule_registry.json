@@ -1,0 +1,832 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_MANAGE_COA_CONFIG",
+      "task_name": "Manage Chart of Accounts Configurations",
+      "start_node": "SVS.OPERATION",
+      "nodes": [
+        {
+          "id": "SVS.OPERATION",
+          "node_type": "decision",
+          "sequence": 1,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "assignment": "SVSA.INPUT",
+            "policy": "SVSP.INPUT",
+            "failed": "SVSA.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Classify the selected pass: assign_policy or create_policy; combined mode is expanded by the runbook",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 20
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SVSA.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "SVSA.POLICY",
+            "failed": "SVSA.ERROR"
+          },
+          "prerequisites": [
+            "SVS.OPERATION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Each requested assignment row",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 18
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SVSA.POLICY",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "SVSA.STATIC",
+            "failed": "SVSA.ERROR"
+          },
+          "prerequisites": [
+            "SVSA.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Each row; only resolve_assignment_policy",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 33
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SVSA.STATIC",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "SVSA.DEFAULTS",
+            "failed": "SVSA.ERROR"
+          },
+          "prerequisites": [
+            "SVSA.POLICY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Each row; only resolve_assignment_codes",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SVSA.DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "SVSA.ROLE",
+            "failed": "SVSA.ERROR"
+          },
+          "prerequisites": [
+            "SVSA.STATIC"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Each row after policy and static resolution",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 11
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SVSA.ROLE",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "SVSA.USER",
+            "failed": "SVSA.ERROR"
+          },
+          "prerequisites": [
+            "SVSA.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Each row; only resolve_svs_role",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SVSA.USER",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "SVSA.BU",
+            "failed": "SVSA.ERROR"
+          },
+          "prerequisites": [
+            "SVSA.ROLE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Each row; only resolve_assignment_user",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SVSA.BU",
+          "node_type": "step",
+          "sequence": 80,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "SVSA.DAS",
+            "not_applicable": "SVSA.DAS",
+            "failed": "SVSA.ERROR"
+          },
+          "prerequisites": [
+            "SVSA.USER"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Each row; evaluate resolve_business_unit applicability",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 37
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SVSA.DAS",
+          "node_type": "step",
+          "sequence": 90,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "SVSA.BOOK",
+            "not_applicable": "SVSA.BOOK",
+            "failed": "SVSA.ERROR"
+          },
+          "prerequisites": [
+            "SVSA.BU"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Each row; evaluate resolve_data_access_set applicability",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 38
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SVSA.BOOK",
+          "node_type": "step",
+          "sequence": 100,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "SVSA.INTERCO",
+            "not_applicable": "SVSA.INTERCO",
+            "failed": "SVSA.ERROR"
+          },
+          "prerequisites": [
+            "SVSA.DAS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Each row; evaluate resolve_asset_book applicability",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SVSA.INTERCO",
+          "node_type": "step",
+          "sequence": 110,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "SVSA.EXISTING",
+            "not_applicable": "SVSA.EXISTING",
+            "failed": "SVSA.ERROR"
+          },
+          "prerequisites": [
+            "SVSA.BOOK"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Each row; evaluate resolve_intercompany_organization applicability",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SVSA.EXISTING",
+          "node_type": "step",
+          "sequence": 120,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "SVSA.DESIGN",
+            "failed": "SVSA.ERROR"
+          },
+          "prerequisites": [
+            "SVSA.INTERCO"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Each row; only find_existing_assignment",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 41
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SVSA.DESIGN",
+          "node_type": "step",
+          "sequence": 130,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "SVSA.DEPENDENCIES",
+            "failed": "SVSA.ERROR"
+          },
+          "prerequisites": [
+            "SVSA.EXISTING"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Each resolved assignment row",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 12
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SVSA.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 140,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "SVSA.RESULT",
+            "failed": "SVSA.ERROR"
+          },
+          "prerequisites": [
+            "SVSA.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Each row after lookup and design checks",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 18
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SVSA.RESULT",
+          "node_type": "decision",
+          "sequence": 150,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "new": "SVSA.READY",
+            "existing": "SVSA.NOOP",
+            "failed": "SVSA.ERROR"
+          },
+          "prerequisites": [
+            "SVSA.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "All row gates passed",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 19
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SVSA.READY",
+          "node_type": "terminal",
+          "sequence": 160,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "SVSA.RESULT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Result=new; return validated values to runbook, not import success",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 13
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SVSA.NOOP",
+          "node_type": "terminal",
+          "sequence": 170,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "SVSA.RESULT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Result=existing; return already-existing, no mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 14
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SVSP.INPUT",
+          "node_type": "step",
+          "sequence": 200,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "SVSP.OPERATOR",
+            "failed": "SVSA.ERROR"
+          },
+          "prerequisites": [
+            "SVS.OPERATION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Policy creation; apply only policy input/output shape rows",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 21
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SVSP.OPERATOR",
+          "node_type": "step",
+          "sequence": 210,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "SVSP.CONTEXT",
+            "failed": "SVSA.ERROR"
+          },
+          "prerequisites": [
+            "SVSP.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Policy creation; only resolve_policy_operator",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 42
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SVSP.CONTEXT",
+          "node_type": "step",
+          "sequence": 220,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "SVSP.VALUESET",
+            "not_applicable": "SVSP.VALUESET",
+            "failed": "SVSA.ERROR"
+          },
+          "prerequisites": [
+            "SVSP.OPERATOR"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Policy creation; local resolve_policy_coa_context evidence check or not_applicable",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 20
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SVSP.VALUESET",
+          "node_type": "step",
+          "sequence": 230,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "SVSP.ROLE",
+            "failed": "SVSA.ERROR"
+          },
+          "prerequisites": [
+            "SVSP.CONTEXT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Policy creation; only resolve_policy_value_set",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 43
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SVSP.ROLE",
+          "node_type": "step",
+          "sequence": 240,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "SVSP.VALUE",
+            "failed": "SVSA.ERROR"
+          },
+          "prerequisites": [
+            "SVSP.VALUESET"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Policy creation; only resolve_svs_role",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SVSP.VALUE",
+          "node_type": "step",
+          "sequence": 250,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "SVSP.TREE",
+            "not_applicable": "SVSP.TREE",
+            "failed": "SVSA.ERROR"
+          },
+          "prerequisites": [
+            "SVSP.ROLE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Policy creation; evaluate resolve_policy_operand applicability",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 45
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SVSP.TREE",
+          "node_type": "step",
+          "sequence": 260,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "SVSP.EXISTING",
+            "not_applicable": "SVSP.EXISTING",
+            "failed": "SVSA.ERROR"
+          },
+          "prerequisites": [
+            "SVSP.VALUE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Policy creation; local resolve_policy_hierarchy evidence check or not_applicable",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 21
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SVSP.EXISTING",
+          "node_type": "step",
+          "sequence": 270,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "SVSP.DEFAULTS",
+            "failed": "SVSA.ERROR"
+          },
+          "prerequisites": [
+            "SVSP.TREE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Policy creation; only find_existing_policy_definition",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 46
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SVSP.DEFAULTS",
+          "node_type": "step",
+          "sequence": 280,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "SVSP.DESIGN",
+            "failed": "SVSA.ERROR"
+          },
+          "prerequisites": [
+            "SVSP.EXISTING"
+          ],
+          "on_failure": "stop",
+          "applies_when": "New policy groups; apply only policy defaults",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 12
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SVSP.DESIGN",
+          "node_type": "step",
+          "sequence": 290,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "SVSP.DEPENDENCIES",
+            "failed": "SVSA.ERROR"
+          },
+          "prerequisites": [
+            "SVSP.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Policy creation; apply only policy design rows",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 13
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SVSP.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 300,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "SVSP.RESULT",
+            "failed": "SVSA.ERROR"
+          },
+          "prerequisites": [
+            "SVSP.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Policy creation; check completed applicable lookup evidence",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 19
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SVSP.RESULT",
+          "node_type": "decision",
+          "sequence": 310,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "new": "SVSP.READY",
+            "existing": "SVSP.NOOP",
+            "failed": "SVSA.ERROR"
+          },
+          "prerequisites": [
+            "SVSP.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Policy creation; all conditions in the policy group passed",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 22
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SVSP.READY",
+          "node_type": "terminal",
+          "sequence": 320,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "SVSP.RESULT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Policy result=new; return validated conditions, not import success",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 17
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SVSP.NOOP",
+          "node_type": "terminal",
+          "sequence": 330,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "SVSP.RESULT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Complete identical definition exists; no mutation; report grant state separately",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 18
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SVSA.ERROR",
+          "node_type": "step",
+          "sequence": 900,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Any declared failed outcome",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 15
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 910,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "SVSA.ERROR"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return failed or missing requirements and safe next action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 16
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

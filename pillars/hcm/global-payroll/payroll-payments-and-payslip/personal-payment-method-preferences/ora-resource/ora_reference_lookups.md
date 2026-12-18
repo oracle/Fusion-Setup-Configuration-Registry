@@ -4,8 +4,9 @@
 
 | Resolver | Runs When | Source Values | Request Path or URL | Requested Fields | Match Rule | Values to Fill | If No Match or Many Matches |
 |---|---|---|---|---|---|---|---|
+| find_target_environment_release | Before every Personal Payment Method Preferences operation | Exact target environment and configured restBaseUrl | GET /api/fusion-common/topologymanager/v1/environmentInfo through core.fusion-api.rest-api-client using fusion_rest_client.py --service fusion-common and core.auth.fusion-oauth-authentication with fusion_common_scope | releaseVersion | Require a successful response from the exact configured target with one current releaseVersion containing five dot-separated numeric components; do not use releaseName, lastShippedReleaseVersion, an environment name, or a repository catalog to infer eligibility | Verified current target releaseVersion and target identity | Stop on missing, malformed, ambiguous, or failed retrieval; do not perform preference reads, metadata requests, sample generation, validation, preparation, preview, or load |
 | find_payment_method_preferences | A mutation is classified, existing preferences are displayed, or LDGs eligible for preference creation are requested | Intent; optional LegislativeDataGroupName | /hcmRestApi/resources/latest/paymentMethodOptions?finder=findByLegislativeDataGroupName;Intent=SEARCH or CREATE,LegislativeDataGroupName=<encoded LDG name> | Every preference response field returned by the live service, including optional attributes and supplied action-contract attributes | For a mutation, resolve the LDG then use SEARCH: no preference sets operation to CREATE; exactly one preference sets operation to MERGE unless deletion was requested, in which case it sets DELETE. CREATE is only for creation eligibility. URL-encode LDG name when used. | Available preference records or eligible LDG records; for MERGE, the complete latest returned preference state, including optional attributes | Stop for an ambiguous result or deletion with no preference. For MERGE, do not infer a missing field, use stale cached data, or omit an optional returned attribute. |
-| find_ldg_by_exact_name | LegislativeDataGroupName is supplied | LegislativeDataGroupName | /hcmRestApi/resources/latest/legislativeDataGroupsLOV | LegislativeDataGroupId, LegislationCode, LDG display name | Match exactly one valid record by the supplied LDG name | LegislativeDataGroupId, LegislationCode | Stop on no match or multiple matches and request a more precise LDG name |
+| find_ldg_by_exact_name | LegislativeDataGroupName is supplied | LegislativeDataGroupName | /hcmRestApi/resources/latest/legislativeDataGroupsLOV | LegislativeDataGroupId, LegislationCode, Name | Match exactly one valid record whose Name equals the supplied LegislativeDataGroupName | LegislativeDataGroupId, LegislationCode; Name as the resolved LDG display name | Stop on no match or multiple matches and request a more precise LDG name |
 | find_organization_payment_methods_by_ldg | Available or noneditable OPMs must be resolved or displayed | LegislativeDataGroupId | /hcmRestApi/resources/latest/organizationPaymentMethods?finder=findByFilterCriteria;LegislativeDataGroupId=<LDG_ID> | Organization payment method ID and name | Use the resolved LDG ID; do not query without LDG context | Organization payment method IDs and names | Stop on no match or multiple matches for a user-supplied OPM name; do not choose one |
 | find_yes_no_lookup | A yes-or-no preference is supplied or displayed | LookupType YES_NO | /fscmRestApi/resources/latest/commonLookupsLOV?finder=LookupTypeFinder;LookupType=YES_NO | LookupCode, Meaning | Match Y to its returned Yes meaning and N to its returned No meaning; otherwise match the requested meaning or code to exactly one returned YES_NO entry | LookupCode for create and update payloads; Meaning for presentation | Stop on no match or multiple matches; do not substitute a code |
 | describe_payment_method_options | Attribute metadata is requested | None | /hcmRestApi/resources/latest/paymentMethodOptions/describe | Every attribute and its server-provided name, display name, type, required status, read-only or updateable status, business-key indicator, LOV or reference details, allowed values, maximum length, precision, scale, default, nullability, create/update/search applicability, source resource, and relationships | Retain only values explicitly returned by describe | Attribute metadata rows for every returned field | Do not infer omitted metadata; report Not specified by describe response for an omitted field property |
@@ -120,6 +121,9 @@ Payment Method Preference: <LEGISLATIVE_DATA_GROUP_NAME>
 
 | Situation | What Happens |
 |---|---|
+| The task manifest declares businessObject: PaymentMethodOptions | Treat PaymentMethodOptions as the registered business-object name (UIName), not as a required literal BusObjTopDiscriminator. Delegate resolution to core.data-loader using live metadata and require one unambiguous registered business object. |
+| The registered business object is resolved | Retain UIName and BusObjTopDiscriminator as distinct values. For this task, UIName is PaymentMethodOptions and BusObjTopDiscriminator is paymentMethodOptions. Use the exact returned discriminator for loader filenames, the root workbook section, and loader schema validation; use live child discriminators for child sections. Do not derive a discriminator by changing the name's case or from the REST resource path. |
+| UIName and BusObjTopDiscriminator differ in spelling or case | Do not report a catalog mismatch, request a waiver, or require a registration change solely because the two fields differ. Stop only when the required business object cannot be resolved uniquely or the source fails validation against its resolved live discriminator and schema. |
 | An identifier is already supplied | Retain it only after the applicable documented validation succeeds; do not replace it with a guessed display value. |
 | A name resolves exactly once | Use the resolved ID or code internally and the returned user-facing name or meaning in presentation. |
 | A name value is supplied for any mapped attribute | Derive its ID or code through the applicable documented reference lookup; do not ask the user to provide an ID or code. |
@@ -140,12 +144,15 @@ Payment Method Preference: <LEGISLATIVE_DATA_GROUP_NAME>
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| PPMP.LOOKUP_PREFERENCES | step | 3 | reference_lookup | create->PPMP.APPLY_DEFAULTS;merge->PPMP.APPLY_DEFAULTS;delete->PPMP.APPLY_DEFAULTS;not_found_for_delete->RETURN_ISSUES;ambiguous->RETURN_ISSUES | PPMP.RESOLVE_DEPENDENCIES | stop | A mutation requires automatic operation selection or a preference search is requested |
-| PPMP.LOOKUP_LDG | decision | 4 | reference_lookup | opm_required->PPMP.LOOKUP_OPMS;resolved->PPMP.APPLY_DEFAULTS;not_found->RETURN_ISSUES;ambiguous->RETURN_ISSUES | PPMP.RESOLVE_DEPENDENCIES | stop | An LDG name is supplied or OPMs are needed |
-| PPMP.LOOKUP_OPMS | step | 5 | reference_lookup | resolved->PPMP.APPLY_DEFAULTS;not_found->RETURN_ISSUES;ambiguous->RETURN_ISSUES | PPMP.LOOKUP_LDG | stop | OPM choices are supplied or displayed |
-| PPMP.LOOKUP_YES_NO | step | 6 | reference_lookup | resolved->PPMP.APPLY_DEFAULTS;not_found->RETURN_ISSUES;ambiguous->RETURN_ISSUES | PPMP.RESOLVE_DEPENDENCIES | stop | A yes-or-no preference is supplied or displayed |
+| PPMP.LOOKUP_RELEASE | step | 1 | reference_lookup | resolved->PPMP.CHECK_RELEASE;blocked->RETURN_ISSUES;failure->RETURN_ISSUES | none | stop | Always; execute only find_target_environment_release as read-only release eligibility preflight |
+| PPMP.LOOKUP_PREFERENCES | step | 5 | reference_lookup | create->PPMP.ENFORCE_DESIGN;merge->PPMP.ENFORCE_DESIGN;delete->PPMP.ENFORCE_DESIGN;not_found_for_delete->RETURN_ISSUES;ambiguous->RETURN_ISSUES | PPMP.RESOLVE_DEPENDENCIES | stop | A mutation requires automatic operation selection or a preference search is requested |
+| PPMP.LOOKUP_LDG | decision | 6 | reference_lookup | opm_required->PPMP.LOOKUP_OPMS;resolved->PPMP.ENFORCE_DESIGN;not_found->RETURN_ISSUES;ambiguous->RETURN_ISSUES | PPMP.RESOLVE_DEPENDENCIES | stop | An LDG name is supplied or OPMs are needed |
+| PPMP.LOOKUP_OPMS | step | 7 | reference_lookup | resolved->PPMP.ENFORCE_DESIGN;not_found->RETURN_ISSUES;ambiguous->RETURN_ISSUES | PPMP.LOOKUP_LDG | stop | OPM choices are supplied or displayed |
+| PPMP.LOOKUP_YES_NO | step | 8 | reference_lookup | resolved->PPMP.ENFORCE_DESIGN;not_found->RETURN_ISSUES;ambiguous->RETURN_ISSUES | PPMP.RESOLVE_DEPENDENCIES | stop | A yes-or-no preference is supplied or displayed |
 
 ## Sources
+
+- Developer instruction received 30 October 2026: the legislativeDataGroupsLOV response attribute for the LDG name is Name; match the supplied LDG name against Name.
 
 - Oracle Fusion Cloud HCM REST API, Get legislative data groups list of values: https://docs.oracle.com/en/cloud/saas/human-resources/farws/op-legislativedatagroupslov-legislativedatagroupid-get.html
 - Oracle Fusion Cloud HCM REST API, Get all common lookups: https://docs.oracle.com/en/cloud/saas/human-resources/farws/op-commonlookupslov-get.html
@@ -157,10 +164,24 @@ The documented REST routes, finder details, and custom-action material in this f
 
 | Requested Outcome | Required Execution Route | Business Object | Prohibited Route |
 |---|---|---|---|
-| Create data | core.data-loader preparation, preview, approval, and load workflow | paymentMethodOptions | Direct CRUD endpoint or custom action |
-| Import data | core.data-loader preparation, preview, approval, and load workflow | paymentMethodOptions | Direct CRUD endpoint or custom action |
-| Load data | core.data-loader preparation, preview, approval, and load workflow | paymentMethodOptions | Direct CRUD endpoint or custom action |
+| Create data | core.data-loader preparation, preview, approval, and load workflow | PaymentMethodOptions | Direct CRUD endpoint or custom action |
+| Import data | core.data-loader preparation, preview, approval, and load workflow | PaymentMethodOptions | Direct CRUD endpoint or custom action |
+| Load data | core.data-loader preparation, preview, approval, and load workflow | PaymentMethodOptions | Direct CRUD endpoint or custom action |
+
+The task manifest's businessObject value PaymentMethodOptions names the
+registered business object by UIName. Its top-level discriminator,
+BusObjTopDiscriminator, is paymentMethodOptions. These are distinct identifiers;
+they need not have identical spelling or case. Apply the Lookup Execution Rules
+above when resolving the name through core.data-loader and preparing loader
+files and workbook sections. The REST resource name in lookup paths remains a
+separate identifier, even when its text matches the returned discriminator.
 
 ## Execution Policy Source
 
 - Developer instruction: retain documented instructions for reference; perform actual data create, import, and load through the documented business object.
+- Developer clarification: the business-object name (UIName) is PaymentMethodOptions and its top-level discriminator (BusObjTopDiscriminator) is paymentMethodOptions. Resolve them through live Data Loader metadata and do not block solely because the name and discriminator differ.
+
+## Minimum Release Lookup Source
+
+- Developer instruction: Personal Payment Method Preferences requires 11.13.27.01.0 or later.
+- The previously supplied Topology Manager Environment Information API contract provides current releaseVersion through the Fusion Common route. This preflight uses the declared core REST client directly, without invoking the separately release-gated environment-info skill.

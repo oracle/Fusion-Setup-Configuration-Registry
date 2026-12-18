@@ -5,12 +5,61 @@
     {
       "task_code": "PAY_MANAGE_ELEMENT_CRITERIA_COSTING",
       "task_name": "Costing of Elements",
-      "start_node": "COE.ROUTE_OPERATION",
+      "start_node": "COE.LOOKUP_RELEASE",
       "nodes": [
+        {
+          "id": "COE.LOOKUP_RELEASE",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "COE.CHECK_RELEASE",
+            "blocked": "COE.RELEASE_BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every task operation; execute only find_target_environment_release, not task-specific costing, metadata, or reference lookups",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 248
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "COE.CHECK_RELEASE",
+          "node_type": "decision",
+          "sequence": 2,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "supported": "COE.ROUTE_OPERATION",
+            "unsupported": "COE.RELEASE_BLOCKED",
+            "blocked": "COE.RELEASE_BLOCKED"
+          },
+          "prerequisites": [
+            "COE.LOOKUP_RELEASE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every task operation; evaluate only minimum-release eligibility, not later costing design rules",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 121
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
         {
           "id": "COE.ROUTE_OPERATION",
           "node_type": "decision",
-          "sequence": 1,
+          "sequence": 3,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -19,13 +68,15 @@
             "zap_result": "COE.ZAP.VALIDATE_RESUME",
             "invalid": "COE.HDL.HANDLE_ERROR"
           },
-          "prerequisites": [],
+          "prerequisites": [
+            "COE.CHECK_RELEASE"
+          ],
           "on_failure": "stop",
           "applies_when": "Save requested_operation. New operations use shared discovery; explicit status/verification of a retained End Date or Zap takes its result branch without discovery, rendering or submission. Contextual Zap approval restores the saved COE.ZAP.GATE and completed preparation in that run instead of starting a new operation.",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 90
+            "line": 93
           },
           "readiness": {
             "status": "ready",
@@ -35,7 +86,7 @@
         {
           "id": "COE.SEARCH.VALIDATE_INPUT",
           "node_type": "decision",
-          "sequence": 2,
+          "sequence": 4,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -51,7 +102,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 91
+            "line": 94
           },
           "readiness": {
             "status": "ready",
@@ -61,7 +112,7 @@
         {
           "id": "COE.SEARCH.APPLY_DEFAULTS",
           "node_type": "decision",
-          "sequence": 3,
+          "sequence": 5,
           "action_type": "apply_default",
           "execution_route": "local",
           "transitions": {
@@ -86,7 +137,7 @@
         {
           "id": "COE.SEARCH.CHECK_DEPENDENCIES",
           "node_type": "decision",
-          "sequence": 4,
+          "sequence": 6,
           "action_type": "resolve_dependency",
           "execution_route": "local",
           "transitions": {
@@ -102,7 +153,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 62
+            "line": 91
           },
           "readiness": {
             "status": "ready",
@@ -112,7 +163,7 @@
         {
           "id": "COE.ZAP.VALIDATE_RESUME",
           "node_type": "decision",
-          "sequence": 5,
+          "sequence": 7,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -128,7 +179,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 92
+            "line": 95
           },
           "readiness": {
             "status": "ready",
@@ -138,7 +189,7 @@
         {
           "id": "COE.SEARCH.RESOLVE_LDG",
           "node_type": "decision",
-          "sequence": 6,
+          "sequence": 8,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -155,7 +206,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 244
+            "line": 249
           },
           "readiness": {
             "status": "ready",
@@ -165,7 +216,7 @@
         {
           "id": "COE.SEARCH.ENFORCE_ROUTE",
           "node_type": "decision",
-          "sequence": 7,
+          "sequence": 9,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -180,7 +231,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 106
+            "line": 122
           },
           "readiness": {
             "status": "ready",
@@ -190,7 +241,7 @@
         {
           "id": "COE.SEARCH.FETCH",
           "node_type": "decision",
-          "sequence": 8,
+          "sequence": 10,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -207,7 +258,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 245
+            "line": 250
           },
           "readiness": {
             "status": "ready",
@@ -217,7 +268,7 @@
         {
           "id": "COE.SEARCH.RETURN_TO_OPERATION",
           "node_type": "decision",
-          "sequence": 9,
+          "sequence": 11,
           "action_type": "evaluate_result",
           "execution_route": "local",
           "transitions": {
@@ -233,7 +284,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 246
+            "line": 251
           },
           "readiness": {
             "status": "ready",
@@ -243,7 +294,7 @@
         {
           "id": "COE.IDENTITY.SELECT",
           "node_type": "decision",
-          "sequence": 10,
+          "sequence": 12,
           "action_type": "evaluate_result",
           "execution_route": "local",
           "transitions": {
@@ -260,7 +311,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 247
+            "line": 252
           },
           "readiness": {
             "status": "ready",
@@ -270,7 +321,7 @@
         {
           "id": "COE.SEARCH.DONE",
           "node_type": "terminal",
-          "sequence": 11,
+          "sequence": 13,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -282,7 +333,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 73
+            "line": 83
           },
           "readiness": {
             "status": "ready",
@@ -292,7 +343,7 @@
         {
           "id": "COE.IDENTITY.CHECK_OPERATION",
           "node_type": "decision",
-          "sequence": 12,
+          "sequence": 14,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -309,7 +360,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 107
+            "line": 123
           },
           "readiness": {
             "status": "ready",
@@ -319,7 +370,7 @@
         {
           "id": "COE.END_DATE.VALIDATE_RESUME",
           "node_type": "decision",
-          "sequence": 13,
+          "sequence": 15,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -335,7 +386,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 93
+            "line": 96
           },
           "readiness": {
             "status": "ready",
@@ -345,7 +396,7 @@
         {
           "id": "COE.HDL.VALIDATE_INPUT",
           "node_type": "decision",
-          "sequence": 14,
+          "sequence": 16,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -360,7 +411,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 94
+            "line": 97
           },
           "readiness": {
             "status": "ready",
@@ -370,7 +421,7 @@
         {
           "id": "COE.ZAP.VALIDATE_INPUT",
           "node_type": "decision",
-          "sequence": 15,
+          "sequence": 17,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -385,7 +436,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 95
+            "line": 98
           },
           "readiness": {
             "status": "ready",
@@ -395,7 +446,7 @@
         {
           "id": "COE.HDL.RESOLVE_CONTEXT",
           "node_type": "decision",
-          "sequence": 16,
+          "sequence": 18,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -411,7 +462,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 248
+            "line": 253
           },
           "readiness": {
             "status": "ready",
@@ -421,7 +472,7 @@
         {
           "id": "COE.HDL.CHECK_SCOPE",
           "node_type": "decision",
-          "sequence": 17,
+          "sequence": 19,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -438,7 +489,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 108
+            "line": 124
           },
           "readiness": {
             "status": "ready",
@@ -448,7 +499,7 @@
         {
           "id": "COE.HDL.RESOLVE_VALUES",
           "node_type": "decision",
-          "sequence": 18,
+          "sequence": 20,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -464,7 +515,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 249
+            "line": 254
           },
           "readiness": {
             "status": "ready",
@@ -474,7 +525,7 @@
         {
           "id": "COE.HDL.VALIDATE_VALUES",
           "node_type": "decision",
-          "sequence": 19,
+          "sequence": 21,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -489,7 +540,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 96
+            "line": 99
           },
           "readiness": {
             "status": "ready",
@@ -499,7 +550,7 @@
         {
           "id": "COE.HDL.APPLY_DEFAULTS",
           "node_type": "decision",
-          "sequence": 20,
+          "sequence": 22,
           "action_type": "apply_default",
           "execution_route": "local",
           "transitions": {
@@ -525,7 +576,7 @@
         {
           "id": "COE.ZAP.HISTORY",
           "node_type": "decision",
-          "sequence": 21,
+          "sequence": 23,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -541,7 +592,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 250
+            "line": 255
           },
           "readiness": {
             "status": "ready",
@@ -551,7 +602,7 @@
         {
           "id": "COE.HDL.CHECK_DEPENDENCIES",
           "node_type": "decision",
-          "sequence": 22,
+          "sequence": 24,
           "action_type": "resolve_dependency",
           "execution_route": "local",
           "transitions": {
@@ -566,7 +617,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 63
+            "line": 92
           },
           "readiness": {
             "status": "ready",
@@ -576,7 +627,7 @@
         {
           "id": "COE.HDL.RESOLVE_TEMPLATES",
           "node_type": "decision",
-          "sequence": 23,
+          "sequence": 25,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -592,7 +643,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 251
+            "line": 256
           },
           "readiness": {
             "status": "ready",
@@ -602,7 +653,7 @@
         {
           "id": "COE.HDL.RENDER",
           "node_type": "decision",
-          "sequence": 24,
+          "sequence": 26,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -617,7 +668,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 97
+            "line": 100
           },
           "readiness": {
             "status": "ready",
@@ -627,7 +678,7 @@
         {
           "id": "COE.HDL.VALIDATE_SOURCE",
           "node_type": "decision",
-          "sequence": 25,
+          "sequence": 27,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -640,11 +691,11 @@
             "COE.HDL.RENDER"
           ],
           "on_failure": "stop",
-          "applies_when": "Reconcile End Date members and rows to the complete target/change sets. For explicit artifact_only apply local ZIP checks and return artifact_only without claiming loader readiness. Otherwise delegate schema/key, archive and Task Hook checks to core.data-loader; retain exact preflight envelope and immutable bytes. Only the specific End Date special-attribute rejection in either object uses special_attribute_rejected; all other failures use invalid.",
+          "applies_when": "Reconcile End Date members and rows to the complete target/change sets. For explicit artifact_only apply local ZIP checks and return artifact_only without claiming loader readiness. Otherwise delegate schema/key, archive and Task Hook checks to the submission_context provider; retain exact preflight envelope and immutable bytes. Only the specific End Date special-attribute rejection in either object uses special_attribute_rejected; all other failures use invalid.",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 98
+            "line": 101
           },
           "readiness": {
             "status": "ready",
@@ -654,7 +705,7 @@
         {
           "id": "COE.END_DATE.READ_RESULT",
           "node_type": "decision",
-          "sequence": 26,
+          "sequence": 28,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -669,7 +720,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 252
+            "line": 257
           },
           "readiness": {
             "status": "ready",
@@ -679,7 +730,7 @@
         {
           "id": "COE.END_DATE.RESULT",
           "node_type": "decision",
-          "sequence": 27,
+          "sequence": 29,
           "action_type": "evaluate_result",
           "execution_route": "local",
           "transitions": {
@@ -698,7 +749,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 99
+            "line": 102
           },
           "readiness": {
             "status": "ready",
@@ -708,7 +759,7 @@
         {
           "id": "COE.END_DATE.VERIFY",
           "node_type": "decision",
-          "sequence": 28,
+          "sequence": 30,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -723,7 +774,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 253
+            "line": 258
           },
           "readiness": {
             "status": "ready",
@@ -733,7 +784,7 @@
         {
           "id": "COE.ZAP.DETAILS",
           "node_type": "decision",
-          "sequence": 29,
+          "sequence": 31,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -749,7 +800,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 254
+            "line": 259
           },
           "readiness": {
             "status": "ready",
@@ -759,7 +810,7 @@
         {
           "id": "COE.HDL.ENFORCE_ROUTE",
           "node_type": "decision",
-          "sequence": 30,
+          "sequence": 32,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -777,7 +828,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 109
+            "line": 125
           },
           "readiness": {
             "status": "ready",
@@ -787,7 +838,7 @@
         {
           "id": "COE.ZAP.CHECK_SCOPE",
           "node_type": "decision",
-          "sequence": 31,
+          "sequence": 33,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -803,7 +854,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 110
+            "line": 126
           },
           "readiness": {
             "status": "ready",
@@ -813,7 +864,7 @@
         {
           "id": "COE.ZAP.CHECK_DEPENDENCIES",
           "node_type": "decision",
-          "sequence": 32,
+          "sequence": 34,
           "action_type": "resolve_dependency",
           "execution_route": "local",
           "transitions": {
@@ -828,7 +879,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 64
+            "line": 93
           },
           "readiness": {
             "status": "ready",
@@ -838,7 +889,7 @@
         {
           "id": "COE.ZAP.RESOLVE_TEMPLATES",
           "node_type": "decision",
-          "sequence": 33,
+          "sequence": 35,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -854,7 +905,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 255
+            "line": 260
           },
           "readiness": {
             "status": "ready",
@@ -864,7 +915,7 @@
         {
           "id": "COE.ZAP.RENDER",
           "node_type": "decision",
-          "sequence": 34,
+          "sequence": 36,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -879,7 +930,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 100
+            "line": 103
           },
           "readiness": {
             "status": "ready",
@@ -889,7 +940,7 @@
         {
           "id": "COE.ZAP.VALIDATE_SOURCE",
           "node_type": "decision",
-          "sequence": 35,
+          "sequence": 37,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -904,7 +955,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 101
+            "line": 104
           },
           "readiness": {
             "status": "ready",
@@ -914,7 +965,7 @@
         {
           "id": "COE.ZAP.ENFORCE",
           "node_type": "decision",
-          "sequence": 36,
+          "sequence": 38,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -929,7 +980,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 111
+            "line": 127
           },
           "readiness": {
             "status": "ready",
@@ -939,7 +990,7 @@
         {
           "id": "COE.ZAP.REFRESH",
           "node_type": "decision",
-          "sequence": 37,
+          "sequence": 39,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -955,7 +1006,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 256
+            "line": 261
           },
           "readiness": {
             "status": "ready",
@@ -965,7 +1016,7 @@
         {
           "id": "COE.ZAP.GATE",
           "node_type": "decision",
-          "sequence": 38,
+          "sequence": 40,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -983,7 +1034,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 74
+            "line": 84
           },
           "readiness": {
             "status": "ready",
@@ -993,7 +1044,7 @@
         {
           "id": "COE.ZAP.SUBMIT",
           "node_type": "decision",
-          "sequence": 39,
+          "sequence": 41,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -1009,7 +1060,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 75
+            "line": 85
           },
           "readiness": {
             "status": "ready",
@@ -1019,7 +1070,7 @@
         {
           "id": "COE.HDL.GATE_CREATE",
           "node_type": "decision",
-          "sequence": 40,
+          "sequence": 42,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -1031,11 +1082,11 @@
             "COE.HDL.ENFORCE_ROUTE"
           ],
           "on_failure": "stop",
-          "applies_when": "A Create archive passed validation and has fresh approval for core.data-loader handoff.",
+          "applies_when": "A Create archive passed validation and has fresh approval for the submission_context provider handoff.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 76
+            "line": 86
           },
           "readiness": {
             "status": "ready",
@@ -1045,7 +1096,7 @@
         {
           "id": "COE.HDL.GATE_UPDATE",
           "node_type": "decision",
-          "sequence": 50,
+          "sequence": 52,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -1057,11 +1108,11 @@
             "COE.HDL.ENFORCE_ROUTE"
           ],
           "on_failure": "stop",
-          "applies_when": "An Update archive passed validation and has fresh approval for core.data-loader handoff.",
+          "applies_when": "An Update archive passed validation and has fresh approval for the submission_context provider handoff.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 77
+            "line": 87
           },
           "readiness": {
             "status": "ready",
@@ -1071,7 +1122,7 @@
         {
           "id": "COE.HDL.GATE_CORRECT",
           "node_type": "decision",
-          "sequence": 55,
+          "sequence": 57,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -1087,7 +1138,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 78
+            "line": 88
           },
           "readiness": {
             "status": "ready",
@@ -1097,7 +1148,7 @@
         {
           "id": "COE.HDL.GATE_END_DATE",
           "node_type": "decision",
-          "sequence": 56,
+          "sequence": 58,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -1113,7 +1164,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 79
+            "line": 89
           },
           "readiness": {
             "status": "ready",
@@ -1123,7 +1174,7 @@
         {
           "id": "COE.END_DATE.RECHECK_STATE",
           "node_type": "decision",
-          "sequence": 57,
+          "sequence": 59,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -1139,7 +1190,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 257
+            "line": 262
           },
           "readiness": {
             "status": "ready",
@@ -1149,7 +1200,7 @@
         {
           "id": "COE.END_DATE.SUBMIT",
           "node_type": "decision",
-          "sequence": 58,
+          "sequence": 60,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -1161,11 +1212,11 @@
             "COE.END_DATE.RECHECK_STATE"
           ],
           "on_failure": "stop",
-          "applies_when": "Require unchanged state and still-valid exact-artifact approval; submit once through core.data-loader. Capture the actual accepted load reference. An ambiguous or failed initiation stops with diagnostics and never automatically replays.",
+          "applies_when": "Require unchanged state and still-valid exact-artifact approval; submit once through the submission_context provider. Capture the actual accepted load reference. An ambiguous or failed initiation stops with diagnostics and never automatically replays.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 80
+            "line": 90
           },
           "readiness": {
             "status": "ready",
@@ -1175,7 +1226,7 @@
         {
           "id": "COE.HDL.READY_CREATE",
           "node_type": "terminal",
-          "sequence": 60,
+          "sequence": 62,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1183,11 +1234,11 @@
             "COE.HDL.GATE_CREATE"
           ],
           "on_failure": "continue",
-          "applies_when": "The approved Create archive is ready for core.data-loader handoff.",
+          "applies_when": "The approved Create archive is ready for the submission_context provider handoff.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 81
+            "line": 91
           },
           "readiness": {
             "status": "ready",
@@ -1197,7 +1248,7 @@
         {
           "id": "COE.ZAP.READ_RESULT",
           "node_type": "decision",
-          "sequence": 61,
+          "sequence": 63,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -1212,7 +1263,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 258
+            "line": 263
           },
           "readiness": {
             "status": "ready",
@@ -1222,7 +1273,7 @@
         {
           "id": "COE.ZAP.RESULT",
           "node_type": "decision",
-          "sequence": 62,
+          "sequence": 64,
           "action_type": "evaluate_result",
           "execution_route": "local",
           "transitions": {
@@ -1241,7 +1292,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 102
+            "line": 105
           },
           "readiness": {
             "status": "ready",
@@ -1251,7 +1302,7 @@
         {
           "id": "COE.ZAP.VERIFY",
           "node_type": "decision",
-          "sequence": 63,
+          "sequence": 65,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -1266,7 +1317,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 259
+            "line": 264
           },
           "readiness": {
             "status": "ready",
@@ -1276,7 +1327,7 @@
         {
           "id": "COE.ZAP.DONE",
           "node_type": "terminal",
-          "sequence": 64,
+          "sequence": 66,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1288,7 +1339,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 82
+            "line": 92
           },
           "readiness": {
             "status": "ready",
@@ -1298,7 +1349,7 @@
         {
           "id": "COE.ZAP.STATUS_REPORTED",
           "node_type": "terminal",
-          "sequence": 65,
+          "sequence": 67,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1310,7 +1361,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 83
+            "line": 93
           },
           "readiness": {
             "status": "ready",
@@ -1320,7 +1371,7 @@
         {
           "id": "COE.ZAP.STATUS_PENDING",
           "node_type": "terminal",
-          "sequence": 66,
+          "sequence": 68,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1332,7 +1383,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 84
+            "line": 94
           },
           "readiness": {
             "status": "ready",
@@ -1342,7 +1393,7 @@
         {
           "id": "COE.ZAP.VALIDATED",
           "node_type": "terminal",
-          "sequence": 68,
+          "sequence": 70,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1354,7 +1405,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 85
+            "line": 95
           },
           "readiness": {
             "status": "ready",
@@ -1364,7 +1415,7 @@
         {
           "id": "COE.ZAP.PENDING",
           "node_type": "terminal",
-          "sequence": 69,
+          "sequence": 71,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1372,227 +1423,7 @@
             "COE.ZAP.SUBMIT"
           ],
           "on_failure": "continue",
-          "applies_when": "Return the accepted core.data-loader initiation report and save its actual identifiers with the immutable archive and pre-load baseline. Explicit status/verification enters COE.ZAP.VALIDATE_RESUME without submission.",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 86
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "COE.HDL.READY_UPDATE",
-          "node_type": "terminal",
-          "sequence": 70,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [
-            "COE.HDL.GATE_UPDATE"
-          ],
-          "on_failure": "continue",
-          "applies_when": "The approved Update archive is ready for core.data-loader handoff.",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 87
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "COE.ZAP.AWAITING_APPROVAL",
-          "node_type": "terminal",
-          "sequence": 71,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [
-            "COE.ZAP.GATE"
-          ],
-          "on_failure": "continue",
-          "applies_when": "Preparation, complete-target validation, persisted preflight, Task Hook preview and freshness are complete. Return the loader approval-required report; contextual approval resumes the same COE.ZAP.GATE with its completed prerequisites and exact bytes.",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 88
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "COE.END_DATE.STATUS_REPORTED",
-          "node_type": "terminal",
-          "sequence": 72,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [
-            "COE.END_DATE.RESULT"
-          ],
-          "on_failure": "continue",
-          "applies_when": "Return the shared loader success report for an explicit status-only request. Business readback has not been performed; do not claim verified End Date values.",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 89
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "COE.END_DATE.STATUS_PENDING",
-          "node_type": "terminal",
-          "sequence": 73,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [
-            "COE.END_DATE.RESULT"
-          ],
-          "on_failure": "continue",
-          "applies_when": "Return the shared loader pending/not-yet-available result with the retained resume reference. No business verification or resubmission occurred.",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 90
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "COE.END_DATE.DONE",
-          "node_type": "terminal",
-          "sequence": 74,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [
-            "COE.END_DATE.VERIFY"
-          ],
-          "on_failure": "continue",
-          "applies_when": "The bound End Date comparisons passed. For complete_costing report the common verified end for CostAllocation, CostInformation EL and every existing LIV, with preserved values/history. Earlier artifacts retain the limited verification report defined in End Date Read Comparisons; never infer child closure from absence of the allocation.",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 91
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "COE.HDL.READY_CORRECT",
-          "node_type": "terminal",
-          "sequence": 75,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [
-            "COE.HDL.GATE_CORRECT"
-          ],
-          "on_failure": "continue",
-          "applies_when": "Hand off the exact approved correction archive to core.data-loader; this is not completed Fusion costing.",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 92
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "COE.END_DATE.PENDING",
-          "node_type": "terminal",
-          "sequence": 76,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [
-            "COE.END_DATE.SUBMIT"
-          ],
-          "on_failure": "continue",
-          "applies_when": "Return the accepted core.data-loader initiation report and retain the actual load reference bound to the archive and pre-load baseline. A later explicit status/verification request enters COE.END_DATE.VALIDATE_RESUME; never resubmit or poll automatically.",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 93
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "COE.END_DATE.PREPARED",
-          "node_type": "terminal",
-          "sequence": 77,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [
-            "COE.HDL.VALIDATE_SOURCE"
-          ],
-          "on_failure": "continue",
-          "applies_when": "Explicit artifact_only request completed with local source checks and the End Date change-set DAT/ZIP links for the complete target set; loader_validated=false and no upload. Future submission requires full validation and fresh approval.",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 94
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "COE.END_DATE.VALIDATION_BLOCKED",
-          "node_type": "terminal",
-          "sequence": 78,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [
-            "COE.HDL.VALIDATE_SOURCE"
-          ],
-          "on_failure": "continue",
-          "applies_when": "Retain all prepared DATs/ZIP and report the component and exact special-attribute validation failure as catalog mismatch. Not loader-approved, not uploaded and not a completed End Date.",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 95
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "COE.END_DATE.UNCHANGED",
-          "node_type": "terminal",
-          "sequence": 79,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [
-            "COE.HDL.CHECK_SCOPE"
-          ],
-          "on_failure": "continue",
-          "applies_when": "Complete history/detail confirms the latest allocation, EL and every existing LIV already end on the requested date. Return verified no-op for the complete target set; no archive or submission.",
+          "applies_when": "Return the accepted initiation report from the submission_context provider and save its actual identifiers with the immutable archive and pre-load baseline. Explicit status/verification enters COE.ZAP.VALIDATE_RESUME without submission.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
@@ -1604,17 +1435,17 @@
           }
         },
         {
-          "id": "COE.HDL.HANDLE_ERROR",
-          "node_type": "step",
-          "sequence": 80,
-          "action_type": "error_handler",
+          "id": "COE.HDL.READY_UPDATE",
+          "node_type": "terminal",
+          "sequence": 72,
+          "action_type": "terminal",
           "execution_route": "local",
-          "transitions": {
-            "disclosed": "COE.HDL.FAILED"
-          },
-          "prerequisites": [],
-          "on_failure": "stop",
-          "applies_when": "Shared handler for Search and HDL failures; preserve partial Search evidence and classify the failing stage.",
+          "transitions": {},
+          "prerequisites": [
+            "COE.HDL.GATE_UPDATE"
+          ],
+          "on_failure": "continue",
+          "applies_when": "The approved Update archive is ready for the submission_context provider handoff.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
@@ -1626,17 +1457,17 @@
           }
         },
         {
-          "id": "COE.HDL.FAILED",
+          "id": "COE.ZAP.AWAITING_APPROVAL",
           "node_type": "terminal",
-          "sequence": 90,
+          "sequence": 73,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
           "prerequisites": [
-            "COE.HDL.HANDLE_ERROR"
+            "COE.ZAP.GATE"
           ],
           "on_failure": "continue",
-          "applies_when": "The request stopped with a classified diagnostic and safe next action.",
+          "applies_when": "Preparation, complete-target validation, persisted preflight, Task Hook preview and freshness are complete. Return the loader approval-required report; contextual approval resumes the same COE.ZAP.GATE with its completed prerequisites and exact bytes.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
@@ -1648,17 +1479,17 @@
           }
         },
         {
-          "id": "COE.SEARCH.NEEDS_INPUT",
+          "id": "COE.END_DATE.STATUS_REPORTED",
           "node_type": "terminal",
-          "sequence": 91,
+          "sequence": 74,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
           "prerequisites": [
-            "COE.SEARCH.VALIDATE_INPUT"
+            "COE.END_DATE.RESULT"
           ],
           "on_failure": "continue",
-          "applies_when": "Request only missing lookup selectors/date, End Date requested end or Zap selector start/LDG, retaining requested_operation; resume common validation when supplied.",
+          "applies_when": "Return the shared loader success report for an explicit status-only request. Business readback has not been performed; do not claim verified End Date values.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
@@ -1670,17 +1501,17 @@
           }
         },
         {
-          "id": "COE.SEARCH.LDG_NOT_FOUND",
+          "id": "COE.END_DATE.STATUS_PENDING",
           "node_type": "terminal",
-          "sequence": 92,
+          "sequence": 75,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
           "prerequisites": [
-            "COE.SEARCH.RESOLVE_LDG"
+            "COE.END_DATE.RESULT"
           ],
           "on_failure": "continue",
-          "applies_when": "Report no matching LDG and request corrected text or an explicit LDG ID. No element search was run.",
+          "applies_when": "Return the shared loader pending/not-yet-available result with the retained resume reference. No business verification or resubmission occurred.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
@@ -1692,17 +1523,17 @@
           }
         },
         {
-          "id": "COE.SEARCH.NEEDS_LDG_SELECTION",
+          "id": "COE.END_DATE.DONE",
           "node_type": "terminal",
-          "sequence": 93,
+          "sequence": 76,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
           "prerequisites": [
-            "COE.SEARCH.RESOLVE_LDG"
+            "COE.END_DATE.VERIFY"
           ],
           "on_failure": "continue",
-          "applies_when": "Show candidate names and request selection; resume the LDG resolver with the same context.",
+          "applies_when": "The bound End Date comparisons passed. For complete_costing report the common verified end for CostAllocation, CostInformation EL and every existing LIV, with preserved values/history. Earlier artifacts retain the limited verification report defined in End Date Read Comparisons; never infer child closure from absence of the allocation.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
@@ -1714,17 +1545,17 @@
           }
         },
         {
-          "id": "COE.SEARCH.PARTIAL",
+          "id": "COE.HDL.READY_CORRECT",
           "node_type": "terminal",
-          "sequence": 94,
+          "sequence": 77,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
           "prerequisites": [
-            "COE.SEARCH.FETCH"
+            "COE.HDL.GATE_CORRECT"
           ],
           "on_failure": "continue",
-          "applies_when": "Report complete=false and next_offset. Resume the same lookup with unchanged requested_operation, filters, date and environment; never continue to HDL from partial results.",
+          "applies_when": "Hand off the exact approved correction archive to core.data-loader; this is not completed Fusion costing.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
@@ -1736,17 +1567,17 @@
           }
         },
         {
-          "id": "COE.IDENTITY.NEEDS_SELECTION",
+          "id": "COE.END_DATE.PENDING",
           "node_type": "terminal",
-          "sequence": 95,
+          "sequence": 78,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
           "prerequisites": [
-            "COE.IDENTITY.SELECT"
+            "COE.END_DATE.SUBMIT"
           ],
           "on_failure": "continue",
-          "applies_when": "Show candidate business identities, request selection and retain the original operation. Resume identity selection only with matching complete evidence.",
+          "applies_when": "Return the accepted initiation report from the submission_context provider and retain the actual load reference bound to the archive and pre-load baseline. A later explicit status/verification request enters COE.END_DATE.VALIDATE_RESUME; never resubmit or poll automatically.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
@@ -1758,17 +1589,17 @@
           }
         },
         {
-          "id": "COE.IDENTITY.NOT_FOUND",
+          "id": "COE.END_DATE.PREPARED",
           "node_type": "terminal",
-          "sequence": 96,
+          "sequence": 79,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
           "prerequisites": [
-            "COE.IDENTITY.SELECT"
+            "COE.HDL.VALIDATE_SOURCE"
           ],
           "on_failure": "continue",
-          "applies_when": "Report no matching eligibility identity; ask for corrected selectors. Do not infer a new element, eligibility, code or costing source.",
+          "applies_when": "Explicit artifact_only request completed with local source checks and the End Date change-set DAT/ZIP links for the complete target set; loader_validated=false and no upload. Future submission requires full validation and fresh approval.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
@@ -1780,15 +1611,17 @@
           }
         },
         {
-          "id": "COE.OPERATION.UNSUPPORTED",
+          "id": "COE.END_DATE.VALIDATION_BLOCKED",
           "node_type": "terminal",
-          "sequence": 97,
+          "sequence": 80,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
-          "prerequisites": [],
+          "prerequisites": [
+            "COE.HDL.VALIDATE_SOURCE"
+          ],
           "on_failure": "continue",
-          "applies_when": "Return resolved identity and the unsupported operation or scope; reached from operation selection or scope validation. No archive or mutation occurred.",
+          "applies_when": "Retain all prepared DATs/ZIP and report the component and exact special-attribute validation failure as catalog mismatch. Not loader-approved, not uploaded and not a completed End Date.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
@@ -1800,17 +1633,17 @@
           }
         },
         {
-          "id": "COE.END_DATE.NEEDS_RESUME_INPUT",
+          "id": "COE.END_DATE.UNCHANGED",
           "node_type": "terminal",
-          "sequence": 98,
+          "sequence": 81,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
           "prerequisites": [
-            "COE.END_DATE.VALIDATE_RESUME"
+            "COE.HDL.CHECK_SCOPE"
           ],
           "on_failure": "continue",
-          "applies_when": "Request only missing load-to-artifact binding or baseline context for read-only verification. Do not substitute a new End Date, reconstruct a supposed pre-load baseline or upload again.",
+          "applies_when": "Complete history/detail confirms the latest allocation, EL and every existing LIV already end on the requested date. Return verified no-op for the complete target set; no archive or submission.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
@@ -1822,9 +1655,227 @@
           }
         },
         {
-          "id": "COE.ZAP.NEEDS_RESUME_INPUT",
+          "id": "COE.HDL.HANDLE_ERROR",
+          "node_type": "step",
+          "sequence": 82,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "disclosed": "COE.HDL.FAILED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Shared handler for Search and HDL failures; preserve partial Search evidence and classify the failing stage.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 107
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "COE.HDL.FAILED",
+          "node_type": "terminal",
+          "sequence": 92,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "COE.HDL.HANDLE_ERROR"
+          ],
+          "on_failure": "continue",
+          "applies_when": "The request stopped with a classified diagnostic and safe next action.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 108
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "COE.SEARCH.NEEDS_INPUT",
+          "node_type": "terminal",
+          "sequence": 93,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "COE.SEARCH.VALIDATE_INPUT"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Request only missing lookup selectors/date, End Date requested end or Zap selector start/LDG, retaining requested_operation; resume common validation when supplied.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 109
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "COE.SEARCH.LDG_NOT_FOUND",
+          "node_type": "terminal",
+          "sequence": 94,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "COE.SEARCH.RESOLVE_LDG"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Report no matching LDG and request corrected text or an explicit LDG ID. No element search was run.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 110
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "COE.SEARCH.NEEDS_LDG_SELECTION",
+          "node_type": "terminal",
+          "sequence": 95,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "COE.SEARCH.RESOLVE_LDG"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Show candidate names and request selection; resume the LDG resolver with the same context.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 111
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "COE.SEARCH.PARTIAL",
+          "node_type": "terminal",
+          "sequence": 96,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "COE.SEARCH.FETCH"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Report complete=false and next_offset. Resume the same lookup with unchanged requested_operation, filters, date and environment; never continue to HDL from partial results.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 112
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "COE.IDENTITY.NEEDS_SELECTION",
+          "node_type": "terminal",
+          "sequence": 97,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "COE.IDENTITY.SELECT"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Show candidate business identities, request selection and retain the original operation. Resume identity selection only with matching complete evidence.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 113
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "COE.IDENTITY.NOT_FOUND",
+          "node_type": "terminal",
+          "sequence": 98,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "COE.IDENTITY.SELECT"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Report no matching eligibility identity; ask for corrected selectors. Do not infer a new element, eligibility, code or costing source.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 114
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "COE.OPERATION.UNSUPPORTED",
           "node_type": "terminal",
           "sequence": 99,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "continue",
+          "applies_when": "Return resolved identity and the unsupported operation or scope; reached from operation selection or scope validation. No archive or mutation occurred.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 115
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "COE.END_DATE.NEEDS_RESUME_INPUT",
+          "node_type": "terminal",
+          "sequence": 100,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "COE.END_DATE.VALIDATE_RESUME"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Request only missing load-to-artifact binding or baseline context for read-only verification. Do not substitute a new End Date, reconstruct a supposed pre-load baseline or upload again.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 116
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "COE.ZAP.NEEDS_RESUME_INPUT",
+          "node_type": "terminal",
+          "sequence": 101,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -1836,7 +1887,27 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 107
+            "line": 117
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "COE.RELEASE_BLOCKED",
+          "node_type": "terminal",
+          "sequence": 111,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Release eligibility failed; disclose unavailable with detected and required versions for a lower release, or blocked with the actual failure class for missing, invalid, or failed verification; no task-specific operation is authorized",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 82
           },
           "readiness": {
             "status": "ready",

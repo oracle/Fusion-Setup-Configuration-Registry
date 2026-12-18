@@ -59,6 +59,11 @@ required_privileges:
 
 # Offering Export
 
+## FSM Run Book exception
+
+Read [FSM prerequisites](../fsm-csv-export/references/prerequisites.md) before applying framework gates.
+This skill does not require Run Book creation or an active Run Book.
+
 ## Purpose
 
 Exports a CSV template/spec package for a full Oracle Fusion offering by
@@ -148,3 +153,43 @@ Do not duplicate FSM CSV export REST mechanics in this skill. Keep offering code
 lookup and hierarchy-specific validation here, and call
 `shared.setup-export.fsm-csv-export` for process creation, polling, download,
 diagnostics, and artifact packaging.
+
+## Preflight
+
+Before process creation, confirm the selected environment/profile and OAuth
+scope, required access, entity identifiers, requested mode and payload shape.
+Resolve one OfferingCode and reject ambiguous or conflicting offering identifiers.
+Keep the current template/spec default and require an explicit setup-data
+request for data mode. Review the exact endpoint and payload before approval;
+do not send data-export criteria to a template endpoint. Confirm the selected
+project, writable export destination and overwrite protections. For a supplied
+ProcessId, verify the saved environment/scope/mode binding and use the existing
+result route; never create a new export just to check status.
+
+## Failure handling
+
+Follow [Error Handling Guidelines](../../../governance/error-handling-guidelines.md) for failure classes and diagnostic fields.
+
+Classify lookup/input, auth/privilege, transport, Fusion API, process and
+artifact-persistence failures using the guideline taxonomy. Stop before process
+creation on invalid input or missing approval. Preserve any returned ProcessId
+immediately. Do not replay process creation after an ambiguous error; only a
+safe read may retry once after cached-token refresh. A new submission requires
+idempotency protection or explicit approval after checking existing evidence.
+
+At the configured polling timeout, stop and save environment, scope/mode,
+ProcessId, last status, elapsed wait and the existing result/resume command;
+ask before polling again. On terminal failure, retrieve available ProcessLog or
+status diagnostics through the delegated client. Preserve partial artifacts
+and validation errors, and report the observed status and actual wrapper exit;
+a downloaded file alone is not export success. Keep current status/package
+validation rules unchanged. Persist redacted diagnostics under the selected
+project with stage, failure_class, message, recommended_action and artifact_refs.
+
+## Redaction
+
+Redact diagnostic summaries and logs before saving or sharing them. Never print
+or persist credentials, access/refresh tokens, token-cache contents, private keys,
+Authorization headers or full base64 ZIP payloads. Keep customer row values out
+of diagnostics; retain authorized setup packages only in the selected project's
+untracked export/artifact destinations.

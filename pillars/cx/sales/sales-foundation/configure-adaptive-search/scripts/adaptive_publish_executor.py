@@ -23,7 +23,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
-import tempfile
+import stat
 import uuid
 from typing import Any, Callable, Iterator, Mapping, Optional, Sequence
 from urllib.parse import urlsplit
@@ -45,6 +45,8 @@ if str(SCRIPT_DIRECTORY) not in sys.path:
 ABO_SCRIPT_DIRECTORY = REPO_ROOT / "pillars/cx/configure-price-quote/quoting/enable-fusion-asset-based-ordering/scripts"
 if str(ABO_SCRIPT_DIRECTORY) not in sys.path:
     sys.path.insert(0, str(ABO_SCRIPT_DIRECTORY))
+
+import abo_artifacts
 
 from adaptive_publish_operation import (  # noqa: E402
     AdaptivePublishOperationError,
@@ -172,21 +174,10 @@ def _read_json(path: Path, name: str) -> dict[str, Any]:
     return dict(_mapping(value, name))
 
 
-def _write_json(path: Path, value: Mapping[str, Any]) -> None:
-    """Atomically write a private, credential-free workflow record."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    descriptor, temporary_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
-    temporary = Path(temporary_name)
-    try:
-        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
-            json.dump(value, handle, indent=2, sort_keys=True)
-            handle.write("\n")
-            handle.flush()
-            os.fsync(handle.fileno())
-        os.replace(temporary, path)
-    finally:
-        if temporary.exists():
-            temporary.unlink()
+def _write_json(path: Path, value: Mapping[str, Any], *, project_root: Path) -> None:
+    """Publish a private companion record without following linked directories."""
+    abo_artifacts.persist_text(path, json.dumps(value, indent=2, sort_keys=True) + "\n",
+                               project_root=project_root, exclusive=False)
 
 
 def _utc_now() -> str:
@@ -441,6 +432,7 @@ def _run_rest_json(
     token_cache: str | None,
     query: Sequence[str] = (),
 ) -> dict[str, Any]:
+    abo_artifacts.validate_output(output_path)
     command: list[str] = [sys.executable, str(FUSION_REST), endpoint, "--output", str(output_path)]
     for item in query:
         command.extend(["--query", item])
@@ -700,6 +692,22 @@ def build_companion_loader_row(entities: Sequence[str]) -> dict[str, str]:
     return row
 
 
+def expected_companion_load(request: Mapping[str, Any], *, initialization: bool) -> dict[str, Any]:
+    """Derive ABO-only content from the strict request, never saved source rows."""
+    if type(initialization) is not bool:
+        raise AdaptivePublishExecutorError("The exact companion operation kind is required.")
+    (validate_initialization_request if initialization else validate_companion_request)(request)
+    if initialization:
+        errors, binding = validate_publish_contract(_read_json(DEFAULT_CONTRACT, "publish API contract"))
+        if errors or binding is None:
+            raise AdaptivePublishExecutorError("The initialization publish contract is invalid.")
+        row = {**PUBLISH_LOADER_FIELDS, **build_publish_data_loader_source(
+            {"entities": list(INITIALIZATION_ENTITIES)}, entities_metadata_type="string"), "publishType": ""}
+    else:
+        row = build_companion_loader_row(REQUIRED_ENTITIES)
+    return {"business_object": "publish", "sections": {"publish": [row]}}
+
+
 def prepare_publish_load(request: Mapping[str, Any], predecessor: Mapping[str, Any], *,
                          project_root: Path, properties: Path, workflow_record_path: Path,
                          token_cache=None, runner: CommandRunner = _run,
@@ -718,7 +726,7 @@ def prepare_initialization_load(request, predecessor, *, project_root, propertie
 
 def _prepare_publish_load(request, predecessor, *, project_root, properties, workflow_record_path,
                           token_cache, runner, load_runner, emit, initialization):
-    """Own one ABO companion workbook and live Core approval connection."""
+    """Own one ABO companion workbook and its persisted Core handoffs."""
     abo_scripts = REPO_ROOT / "pillars" / "cx" / "configure-price-quote" / "quoting" / "enable-fusion-asset-based-ordering" / "scripts"
     if str(abo_scripts) not in sys.path:
         sys.path.insert(0, str(abo_scripts))
@@ -730,11 +738,9 @@ def _prepare_publish_load(request, predecessor, *, project_root, properties, wor
     if not initialization and (entities != list(REQUIRED_ENTITIES) or request.get("publish_type") != "selective"):
         raise AdaptivePublishExecutorError("Only the fixed ABO selective entity pair is allowed.")
     _properties_match_target(properties, request)
-    root = project_root.resolve()
-    try:
-        workflow_record_path.resolve().relative_to(root)
-    except ValueError as exc:
-        raise AdaptivePublishExecutorError("Parent workflow is outside the selected project.") from exc
+    root = project_root.absolute()
+    from cpq_settings_write_executor import _artifact_inside
+    workflow_record_path = _artifact_inside(workflow_record_path, root)
     parent = _read_json(workflow_record_path, "parent workflow")
     fingerprint = _text(parent.get("workflow_approval_fingerprint"), "workflow fingerprint")
     if not SHA256_PATTERN.fullmatch(fingerprint):
@@ -757,7 +763,21 @@ def _prepare_publish_load(request, predecessor, *, project_root, properties, wor
             or adaptive_scope.get("publish_type") != "selective"):
         raise AdaptivePublishExecutorError("Companion scope differs from exact parent business provenance.")
     operations = predecessor.get("completed_operations")
-    if (not isinstance(operations, list) or len(operations) != 3
+    mode = predecessor.get("verification_mode")
+    if mode == "preexisting_settings":
+        # This validator belongs only to the ABO companion, never standalone publish.
+        from cpq_settings_readiness import CpqSettingsReadinessError, validate_preexisting_cpq_verification
+        try:
+            validate_preexisting_cpq_verification(
+                predecessor, project_id=parent["project_id"], workflow_id=fingerprint,
+                target=parent["target"], process=context.get("validated_process_variable_name"))
+        except CpqSettingsReadinessError as exc:
+            raise AdaptivePublishExecutorError(str(exc)) from exc
+        if any(key in parent for key in ("cpq_submission", "cpq_loader", "business_plan", "cpq_preparation_proposal")):
+            raise AdaptivePublishExecutorError("Existing-settings proof cannot replace a CPQ import checkpoint.")
+    elif mode is not None:
+        raise AdaptivePublishExecutorError("Unsupported CPQ verification mode.")
+    elif (not isinstance(operations, list) or len(operations) != 3
             or any(not isinstance(item, Mapping) for item in operations)
             or [item.get("id") for item in operations] not in (
                 ["configure_fusion_abo_settings", "verify_fusion_abo_enabled", "verify_abo_delta_action_library_function"],
@@ -790,7 +810,8 @@ def _prepare_publish_load(request, predecessor, *, project_root, properties, wor
         if any((other / name).exists() for name in ("submission-intent.json", "operation.json")):
             raise AdaptivePublishExecutorError("A Partial Publish may be submitted; initialization is not permitted.")
     work = workflow_record_path.parent / workflow_record_path.stem / ("adaptive-initialization" if initialization else "adaptive-live")
-    work.mkdir(parents=True, exist_ok=True)
+    with abo_artifacts.artifact_directory(root, work, create=True):
+        pass  # Reject redirected preparation directories before any API read.
     operation_path = work / "operation.json"
     intent_path = work / "submission-intent.json"
     if intent_path.exists() or operation_path.exists():
@@ -816,13 +837,13 @@ def _prepare_publish_load(request, predecessor, *, project_root, properties, wor
         _validate_entities(runner, work=work, properties=properties, token_cache=token_cache)
     baseline = _safe_baseline_publish_status(runner, work=work, properties=properties, token_cache=token_cache)
     values_path = work / f"publish-values-{uuid.uuid4().hex}.json"
-    _write_json(values_path, {"publish": [source_row]})
+    _write_json(values_path, {"publish": [source_row]}, project_root=project_root)
     handoff_id = "dlh_" + uuid.uuid4().hex
     preparation_path = work / "companion-preparation.json"
     _write_json(preparation_path, {"request": dict(request), "workflow_fingerprint": fingerprint,
         "initialization": initialization, "baseline_publish_status": baseline,
         "state": "awaiting_workbook", "handoff_id": handoff_id,
-        "values_json_path": str(values_path), "source_row": source_row})
+        "values_json_path": str(values_path), "source_row": source_row}, project_root=project_root)
     handoff = {"handoff_version": DATA_LOADER_HANDOFF_VERSION, "handoff_id": handoff_id,
         "kind": "generate_populated_workbook", "business_object": "publish",
         "values_json_path": str(values_path), "output_directory": str(work),
@@ -851,7 +872,7 @@ def accept_publish_workbook_result(preparation_path: Path, result: Mapping[str, 
     stored_handoff.pop("authentication_reference", None)
     preparation.update({"state": "awaiting_core_preflight", "source_path": str(source),
                         "preflight_handoff": stored_handoff})
-    _write_json(preparation_path, preparation)
+    _write_json(preparation_path, preparation, project_root=project_root)
     return {"status": "handoff_required", "preparation_record": str(preparation_path),
             "workbook_path": str(source), "core_data_loader_handoff": handoff}
 
@@ -863,13 +884,17 @@ def accept_publish_core_preflight(preparation_path: Path, result: Mapping[str, A
     if preparation.get("state") != "awaiting_core_preflight":
         raise AdaptivePublishExecutorError("Companion is not awaiting a Core preflight result.")
     request = _mapping(preparation.get("request"), "companion request")
+    expected = expected_companion_load(request, initialization=preparation.get("initialization"))
+    row = expected["sections"]["publish"][0]
+    if preparation.get("source_row") != row:
+        raise AdaptivePublishExecutorError("Saved publish values differ from the fixed ABO operation.")
     terminal = prepare_persisted_load(result, handoff=preparation["preflight_handoff"],
         workbook_source=Path(preparation["source_path"]), workbook_project_root=project_root,
         target=request["target"], scope={"business_object": "publish", "row": preparation["source_row"]},
-        workflow_id=preparation["workflow_fingerprint"])
+        workflow_id=preparation["workflow_fingerprint"], expected_load=expected)
     preparation.update({"state": "awaiting_approval",
                         "prepared_load_record": terminal["prepared_load_record"]})
-    _write_json(preparation_path, preparation)
+    _write_json(preparation_path, preparation, project_root=project_root)
     return {"status": "approval_required", "prepared_load_record": terminal["prepared_load_record"],
             "workbook_access": terminal["workbook_access"],
             "preview_sha256": terminal["preview_sha256"],
@@ -1085,28 +1110,32 @@ def _entity_readiness(
 
 
 @contextmanager
-def _status_lock(work: Path) -> Iterator[None]:
+def _status_lock(work: Path, *, project_root: Path) -> Iterator[None]:
     """Keep concurrent controllers from issuing competing status discovery reads."""
     lock_path = work / ".publish-status.lock"
-    descriptor = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
-    try:
-        if hasattr(os, "O_NONBLOCK"):
-            # fcntl is unavailable on non-POSIX platforms; this repository's
-            # production runtime is POSIX, and a plain lock is safer than a
-            # second status controller there.
-            import fcntl
+    import fcntl
+    with abo_artifacts.artifact_directory(project_root, work) as directory:
+        abo_artifacts.regular_artifact_file(directory, lock_path.name)
+        descriptor = os.open(lock_path.name, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK,
+                             0o600, dir_fd=directory)
+        try:
+            opened = os.fstat(descriptor)
+            if not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1:
+                raise AdaptivePublishExecutorError("Publish status lock must be a regular file without links.")
             try:
                 fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError as exc:
                 raise AdaptivePublishExecutorError("Adaptive Search status monitoring is already active for this operation.") from exc
-        yield
-    finally:
-        try:
-            import fcntl
-            fcntl.flock(descriptor, fcntl.LOCK_UN)
-        except (ImportError, OSError):
-            pass
-        os.close(descriptor)
+            abo_artifacts.verify_artifact_directory(project_root, work, directory)
+            current = abo_artifacts.regular_artifact_file(directory, lock_path.name)
+            if current is None or (current.st_dev, current.st_ino) != (opened.st_dev, opened.st_ino):
+                raise AdaptivePublishExecutorError("Publish status lock changed; stop and reconcile.")
+            yield
+        finally:
+            try:
+                fcntl.flock(descriptor, fcntl.LOCK_UN)
+            finally:
+                os.close(descriptor)
 
 
 def status(
@@ -1119,12 +1148,10 @@ def status(
     if not project_root.is_dir():
         raise AdaptivePublishExecutorError("The approved project workspace does not exist.")
     load_markdown = ""
-    try:
-        operation_record.resolve().relative_to(project_root.resolve())
-    except ValueError as exc:
-        raise AdaptivePublishExecutorError("Operation receipt is outside the selected project.") from exc
+    from cpq_settings_write_executor import _artifact_inside
+    operation_record = _artifact_inside(operation_record, project_root)
     work = operation_record.parent
-    with _status_lock(work):
+    with _status_lock(work, project_root=project_root):
         operation = _read_json(operation_record, "persisted Adaptive Search operation")
         _properties_match_target(properties, operation)
         try:
@@ -1159,7 +1186,7 @@ def status(
                         **({"token_cache": token_cache} if token_cache else {})}}
                 operation["data_loader_status_handoff"] = {
                     key: value for key, value in handoff.items() if key != "authentication_reference"}
-                _write_json(operation_record, operation)
+                _write_json(operation_record, operation, project_root=project_root)
                 return {"state": "HANDOFF_REQUIRED", "terminal": False,
                     "publish_operation_id": operation["publish_operation_id"],
                     "core_data_loader_handoff": handoff}
@@ -1184,10 +1211,10 @@ def status(
                     "Inspect the exact submitted load and its diagnostics; no automatic retry or ESS was attempted.")
                 operation["monitoring"] = {"state": "WAITING_FOR_USER_STATUS",
                                           "last_status": result["state"], "checkpointed_at": _utc_now()}
-                _write_json(operation_record, operation)
+                _write_json(operation_record, operation, project_root=project_root)
                 return {**result, **({"data_loader_markdown": load_markdown} if load_markdown else {})}
             operation["verified_data_loader"] = {**binding, "status": "SUCCEEDED", "verified_at": _utc_now()}
-            _write_json(operation_record, operation)
+            _write_json(operation_record, operation, project_root=project_root)
         elif verified is None:
             result = evaluate(operation, data_loader_status={"status": "PENDING"}, status_request=status_request)
             result["monitoring"] = {"stage": "data_loader", "terminal": False}
@@ -1206,7 +1233,7 @@ def status(
                 "last_status": result["state"],
                 "checkpointed_at": _utc_now(),
             }
-            _write_json(operation_record, operation)
+            _write_json(operation_record, operation, project_root=project_root)
             return {**result, **({"data_loader_markdown": load_markdown} if load_markdown else {})}
         if job_id is None:
             try:
@@ -1232,7 +1259,7 @@ def status(
                     "last_read_error": result["status_read_error"],
                     "checkpointed_at": _utc_now(),
                 }
-                _write_json(operation_record, operation)
+                _write_json(operation_record, operation, project_root=project_root)
                 return {**result, **({"data_loader_markdown": load_markdown} if load_markdown else {})}
             except AdaptivePublishExecutorError:
                 result = _indeterminate_status(
@@ -1245,7 +1272,7 @@ def status(
                     "last_status": result["state"],
                     "checkpointed_at": _utc_now(),
                 }
-                _write_json(operation_record, operation)
+                _write_json(operation_record, operation, project_root=project_root)
                 return {**result, **({"data_loader_markdown": load_markdown} if load_markdown else {})}
             if job_id is None:
                 result = _retry_status(
@@ -1258,7 +1285,7 @@ def status(
                     "last_status": result["state"],
                     "checkpointed_at": _utc_now(),
                 }
-                _write_json(operation_record, operation)
+                _write_json(operation_record, operation, project_root=project_root)
                 return {**result, **({"data_loader_markdown": load_markdown} if load_markdown else {})}
             if baseline_job_id == job_id:
                 result = _retry_status(
@@ -1271,7 +1298,7 @@ def status(
                     "last_status": result["state"],
                     "checkpointed_at": _utc_now(),
                 }
-                _write_json(operation_record, operation)
+                _write_json(operation_record, operation, project_root=project_root)
                 return {**result, **({"data_loader_markdown": load_markdown} if load_markdown else {})}
             operation["adaptive_search_job_id"] = job_id
             operation["adaptive_search_job_correlation"] = "post_data_loader_publish_status_discovery"
@@ -1288,7 +1315,7 @@ def status(
                 "last_status": result["state"],
                 "checkpointed_at": _utc_now(),
             }
-            _write_json(operation_record, operation)
+            _write_json(operation_record, operation, project_root=project_root)
             return {**result, **({"data_loader_markdown": load_markdown} if load_markdown else {})}
 
         # The initial status discovery above is deliberately nonterminal.  A
@@ -1308,7 +1335,7 @@ def status(
             operation["monitoring"] = {
                 "state": "POLLING", "last_status": result["state"],
                 "last_read_error": result["status_read_error"], "checkpointed_at": _utc_now()}
-            _write_json(operation_record, operation)
+            _write_json(operation_record, operation, project_root=project_root)
             return {**result, **({"data_loader_markdown": load_markdown} if load_markdown else {})}
         except AdaptivePublishExecutorError:
             read_error = {
@@ -1328,7 +1355,7 @@ def status(
                 "last_read_error": read_error,
                 "checkpointed_at": _utc_now(),
             }
-            _write_json(operation_record, operation)
+            _write_json(operation_record, operation, project_root=project_root)
             return {**result, **({"data_loader_markdown": load_markdown} if load_markdown else {})}
         operation.setdefault("monitoring", {}).pop("last_read_error", None)
         raw_candidate = publish.get("jobId")
@@ -1348,7 +1375,7 @@ def status(
                 "last_status": result["state"],
                 "checkpointed_at": _utc_now(),
             }
-            _write_json(operation_record, operation)
+            _write_json(operation_record, operation, project_root=project_root)
             return {**result, **({"data_loader_markdown": load_markdown} if load_markdown else {})}
         if isinstance(publish.get("status"), str) and publish["status"].strip().upper() == "SUCCEEDED":
             try:
@@ -1369,7 +1396,7 @@ def status(
                 }, exc)
                 operation["monitoring"] = {
                     "state": "TERMINAL", "last_status": result["state"], "checkpointed_at": _utc_now()}
-                _write_json(operation_record, operation)
+                _write_json(operation_record, operation, project_root=project_root)
                 return {**result, **({"data_loader_markdown": load_markdown} if load_markdown else {})}
             except AdaptivePublishExecutorError:
                 result = {
@@ -1384,7 +1411,7 @@ def status(
                     "last_status": result["state"],
                     "checkpointed_at": _utc_now(),
                 }
-                _write_json(operation_record, operation)
+                _write_json(operation_record, operation, project_root=project_root)
                 return {**result, **({"data_loader_markdown": load_markdown} if load_markdown else {})}
         try:
             result = evaluate(
@@ -1405,7 +1432,7 @@ def status(
                 "publish_operation_id": operation["publish_operation_id"], "project_id": operation["project_id"],
                 "target": operation["target"], "job_id": job_id, "entities": list(REQUIRED_ENTITIES)}
         operation["monitoring"] = {"state": "TERMINAL" if result["monitoring"]["terminal"] else "POLLING", "last_status": result.get("state"), "checkpointed_at": _utc_now()}
-        _write_json(operation_record, operation)
+        _write_json(operation_record, operation, project_root=project_root)
         return {**result, **({"data_loader_markdown": load_markdown} if load_markdown else {})}
 
 
@@ -1455,22 +1482,24 @@ def _prepared_publish_binding(preparation_path, project_root, workflow_id):
     if load_path.parent != preparation_path.parent:
         raise AdaptivePublishExecutorError("Companion preparation and load artifacts are not colocated.")
     load = load_persisted_load(load_path, project_root=project_root, workflow_id=workflow_id, target=request["target"])
-    row = ({**PUBLISH_LOADER_FIELDS, **build_publish_data_loader_source(
-        {"entities": list(INITIALIZATION_ENTITIES)}, entities_metadata_type="string"), "publishType": ""}
-        if preparation["initialization"] else build_companion_loader_row(REQUIRED_ENTITIES))
-    if load["scope"] != {"business_object": "publish", "row": row}:
+    expected = expected_companion_load(request, initialization=preparation.get("initialization"))
+    if load["scope"] != {"business_object": "publish", "row": expected["sections"]["publish"][0]}:
         raise AdaptivePublishExecutorError("The prepared load does not match the exact Full/Partial publish scope.")
+    if load["state"] in {"awaiting_task_rules", "awaiting_approval"}:
+        from abo_load_validation import validate_frozen_load
+        validate_frozen_load(Path(load["archive_path"]), project_root=project_root,
+            archive_sha256=load["archive_sha256"], expected=expected)
     return preparation, load_path, load
 
 
-def _complete_prepared_publish(preparation_path, preparation, correlation):
+def _complete_prepared_publish(preparation_path, preparation, correlation, *, project_root):
     public, private = (create_initialization_submission if preparation["initialization"] else create_companion_submission)(
         preparation["request"], internal_data_loader=correlation, workflow_fingerprint=preparation["workflow_fingerprint"])
     private.update({"baseline_publish_status": preparation["baseline_publish_status"],
         "pre_submission_publish_status": preparation["baseline_publish_status"],
         "monitoring": {"state": "SUBMITTED"}, "submitted_at": _utc_now()})
     operation_path = preparation_path.parent / "operation.json"
-    _write_json(operation_path, private)
+    _write_json(operation_path, private, project_root=project_root)
     return {"submission": public, "operation_record": str(operation_path)}
 
 
@@ -1480,7 +1509,7 @@ def recover_prepared_publish(preparation_path, *, project_root, workflow_id):
     if load["state"] == "submitted":
         operation_path = preparation_path.parent / "operation.json"
         if not operation_path.exists():
-            return _complete_prepared_publish(preparation_path, preparation, load["submission"])
+            return _complete_prepared_publish(preparation_path, preparation, load["submission"], project_root=project_root)
     return None
 
 
@@ -1498,7 +1527,8 @@ def submit_prepared_publish(preparation_path, *, project_root, workflow_id, prop
     result = submit_persisted_load(load_path, project_root=project_root, workflow_id=workflow_id,
         target=preparation["request"]["target"], explicit_approval=explicit_approval,
         preview_sha256=preview_sha256, before_submit=before_submit,
-        properties=properties, token_cache=token_cache)
+        properties=properties, token_cache=token_cache,
+        expected_load=expected_companion_load(preparation["request"], initialization=preparation["initialization"]))
     return result
 
 
@@ -1509,10 +1539,11 @@ def complete_prepared_publish(preparation_path, core_result, *, project_root, wo
     result = complete_persisted_load(load_path, core_result, project_root=project_root,
         workflow_id=workflow_id, target=preparation["request"]["target"])
     return {**_complete_prepared_publish(preparation_path, preparation,
-        {"content_id": result["content_id"], "request_id": result["request_id"]}),
+        {"content_id": result["content_id"], "request_id": result["request_id"]}, project_root=project_root),
         "markdown": result["markdown"]}
 
 def main(argv: list[str] | None = None) -> int:
+    from cpq_settings_write_executor import CpqSettingsWriteExecutorError
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--prepare-request")
     parser.add_argument("--request")
@@ -1537,6 +1568,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     try:
+        abo_artifacts.validate_output(args.output)
+        abo_artifacts.validate_output(args.internal_output)
         if args.check_load_status and not args.resume_operation_record:
             raise AdaptivePublishExecutorError("--check-load-status requires the exact persisted operation record.")
         if args.prepare_request:
@@ -1566,14 +1599,15 @@ def main(argv: list[str] | None = None) -> int:
                 approval_preview_sha256=args.approval_preview_sha256,
             )
         if args.internal_output:
-            _write_json(args.internal_output, result)
+            abo_artifacts.write_output(args.internal_output, json.dumps(result, sort_keys=True) + "\n")
         public_result = _public_cli_result(result)
         if args.output:
-            _write_json(args.output, public_result)
+            abo_artifacts.write_output(args.output, json.dumps(public_result, sort_keys=True) + "\n")
         else:
             print(json.dumps(public_result, sort_keys=True))
         return 0
-    except (AdaptivePublishExecutorError, AdaptivePublishOperationError) as exc:
+    except (AdaptivePublishExecutorError, AdaptivePublishOperationError,
+            abo_artifacts.ArtifactPersistenceError, CpqSettingsWriteExecutorError) as exc:
         print(str(exc), file=sys.stderr)
         return 1
 

@@ -3,7 +3,7 @@
 Use for an explicitly requested EBS/iExpense migration into **Manage Expense
 Report Templates**. This is a local pre-intake adapter for the existing task,
 not a general EBS migration engine, SQL runner, or alternate Fusion importer.
-Generate the current three-sheet workbook from the user's extracts and known
+Generate the current workbook from the user's extracts and known
 decisions. The implementor need not prepare the initial workbook manually.
 Return to `EXMERT.REQUIRE_WORKBOOK` with that generated workbook, then follow
 the existing correction, target-resolution, review and Data Loader workflow.
@@ -147,7 +147,7 @@ names block. Keep the decision record and original export with the review.
 | CategoryCode | Explicit mapping to the workbook category value, then resolve the destination lookup. No guessed category or currency. |
 | Receipt/itemization/justification flags | Map only reviewed semantics using value_maps. In particular, A is not automatically Yes, and justification is not automatically Description Required. Unknown codes remain issues. Numeric zero is retained. |
 | FlexConcatenatedCanonical | Require a reviewed account-number mapping; never truncate a concatenated account or guess the natural-account segment. Preserve leading zeros as text; resolve BU primary ledger through the existing task route. |
-| Policies, tax, Projects, corporate-card fields | Surface every nonempty value, including N and 0. Current task cannot migrate those settings. A referenced company policy name alone does not supply its definition/rates. Preserve a blocker for intended unsupported behavior. |
+| Policies, tax, Projects, corporate-card fields | Surface every nonempty value, including N and 0. The EBS adapter does not map these fields automatically. A referenced company policy name alone does not supply its definition/rates. Preserve a blocker for intended unsupported behavior. |
 | Web/mobile flags | See [template availability evidence](ebs-template-availability.md). Nonempty values remain `unsupported_channel_availability` issues, including Y, N and 0. Generic value maps cannot suppress them. Lifecycle dates and mobile scanning controls are not verified equivalents. |
 | Default parameter and data-capture rule | Do not invent Fusion counterparts. Diagnostics identify the unresolved default/entertainment dependency; a source default parameter is not a Fusion default card expense type. |
 | Itemization links | Resolve source IDs/names, apply target renames and produce same-BU/template child rows when both types are selected. Self-links, missing/out-of-scope children, duplicate links, unknown relationship fields and missing Enabled/Required control remain issues. |
@@ -180,7 +180,7 @@ rules; the fresh target task export remains authoritative for import shape.
 | REQUIRE_RECEIPT_AMOUNT → RECEIPT_THRESHOLD | Retained as a proposed cash threshold; receipt flag value domains and destination validation remain required. The comparison calls this a semantic candidate, not an unconditional copy rule. |
 | COMPANY_POLICY_ID → EXM_POL_EXP_TYPE_MAP | Blocked dependency: target policy family/identity, definition/rates and relationship dates are required. This task does not create those policies or relationships. |
 | PA_EXPENDITURE_TYPE → EXM_PROJECT_EXP_TYPE_MAPS | Blocked dependency: resolve target EXPENDITURE_TYPE_ID and PROJECT_UNIT_ID in a supported Projects workflow. |
-| CARD_EXP_TYPE_LOOKUP_CODE → EXM_CARD_EXP_TYPE_MAPS | Blocked dependency: card mapping plus automatic-itemization intent require a separate supported workflow; card receipt thresholds remain outside the cash-only contract. |
+| CARD_EXP_TYPE_LOOKUP_CODE → EXM_CARD_EXP_TYPE_MAPS | Resolve the destination card code and automatic-itemization intent explicitly. Apply supported card receipt or mapping changes through the [corporate-card workbook contract](corporate-card-contract.md) after verifying any required existing template and expense types. |
 | Data capture / entertainment, passenger-name and preferred relationships | Redesign or unverified counterparts. No inferred mappings or claims that EBS lacks the feature. |
 | Org, account, category and flag domains | Explicit crosswalks and target reference checks still apply. Equal numeric IDs or column names do not prove equivalent identity or semantics. |
 | Fusion-only start dates, receipt and field controls | `pending_create_fields` lists missing create-required fields from the workbook catalog. Resolve remaining conditional settings through the existing workbook/target workflow, using source-backed or user decisions. No archetype defaults are introduced. |
@@ -211,10 +211,10 @@ Use the existing spreadsheet runtime and a temporary copy of
 `intake_workbook.mjs`, as described in workbook-intake.md:
 
 ```bash
-node intake_workbook.mjs create --catalog "$TASK/references/intake-fields.json" \
+node intake_workbook.mjs create --project-root "$PROJECT" \
   --input "$OUT/workbook-model.json" --output "$OUT/intake.xlsx" \
   --migration-model "$OUT/workbook-model.json" --migration-review "$OUT/migration-review.json"
-node intake_workbook.mjs read --catalog "$TASK/references/intake-fields.json" \
+node intake_workbook.mjs read --project-root "$PROJECT" \
   --input "$OUT/intake.xlsx" --output "$OUT/parsed.json" \
   --migration-model "$OUT/workbook-model.json" --migration-review "$OUT/migration-review.json"
 ```

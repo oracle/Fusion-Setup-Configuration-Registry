@@ -1,0 +1,793 @@
+{
+  "interpretation": "Inspected workbook behavior with the original mode and evidence limits. These rules describe product behavior; they do not expand the FSM write allowlist.",
+  "chapters": {
+    "Traced Profile Rules": [
+      {
+        "row": 2,
+        "id": "SP-BR01",
+        "behavior": "EO IsNotNull=true; IsUpdateable=while_insert; Long mapped NUMBER(18,0).",
+        "boundary": "UI/AM overrides and DB schema enforcement remain separate."
+      },
+      {
+        "row": 3,
+        "id": "SP-BR02",
+        "behavior": "If getToPeriod()!=null, return getFromPeriod().StartDate.before(getToPeriod().EndDate); otherwise return true. Strict <, equality returns false.",
+        "boundary": "Other required/LOV checks remain independent. No create-only guard in this method. Do not reinterpret as FromPeriodId < ToPeriodId or inclusive date comparison."
+      },
+      {
+        "row": 4,
+        "id": "SP-BR03",
+        "behavior": "AltKey=(TemplateId,ItemType,ItemTypeId,FromPeriodId); UniqueKeyValidationBean references AltKey with matching OnAttributes.",
+        "boundary": "ToPeriodId is not in this alternate key. DB constraints and other overlap validation are separate."
+      },
+      {
+        "row": 5,
+        "id": "SP-BR04",
+        "behavior": "For each context source with ItemType != ORA_BUNDLE, compare a distinct assignment with equal ItemType and ItemTypeId. If sourceStart < targetEnd AND sourceEnd > targetStart, return false; null ToPeriod uses 9999-12-31.",
+        "boundary": "Query binds all context ItemTypeIds. No template filter is explicitly applied by this method; VO base Where filters item IDs, with separate optional findByTemplateId criteria. Preserve shared accessor/criteria state as unresolved; do not assert exhaustive global scope from one method."
+      },
+      {
+        "row": 6,
+        "id": "SP-BR05",
+        "behavior": "For ORA_BUNDLE only, same strict overlap predicate and null-end sentinel. Applies findByTemplateId criteria and sets bindTemplateId to the last bundle context TemplateId collected.",
+        "boundary": "This method body alone is not complete enforcement proof. Both methods create one iterator before the source-context loop and do not explicitly reset it inside that loop; multi-context coverage must be tested."
+      }
+    ],
+    "SSP Assignment Rules v34": [
+      {
+        "row": 2,
+        "id": "SSP34-VALIDATOR_BINDINGS",
+        "behavior": "TemplateAssignmentsEO declares transaction-level method validators validateTemplateAssignments and validatePerfObligTemplate with errors VRM_OVERLAPPED_TEMPLATE_ASSIGN and VRM_SETUP_FMV_PRF_OBLG_TMP_UNQ respectively. validateFromAndToPeriod has no explicit TransactionLevel=true and error VRM_ENDPERIOD_EQ_STARTPERIOD. UniqueKey validator references AltKey(TemplateId,ItemType,ItemTypeId,FromPeriodId). Bundle message expressions REVENUE_PRICE_PRF and ITEM_TEMPLATE both reference Template.DupAssignmentTemplateName.",
+        "boundary": "Method return false and configured message/expression evaluation are distinct from a native throw. Preserve exact message tokens and trigger/transaction metadata; no all-path activation or database uniqueness inferred. Header native remove/beforeCommit/updateability overrides only delegate superclass in selected bodies."
+      },
+      {
+        "row": 3,
+        "id": "SSP34-ORDINARY_SCOPE",
+        "behavior": "validateTemplateAssignments collects ItemTypeId from every context source, creates Array bindItemIdList, executes TemplateAssignmentVO, calls getQuery, and creates one rowset before iterating sources. The commented template-ID setter is not executed. Sources with ItemType exactly ORA_BUNDLE are skipped for ordinary overlap comparison. Target query restricts item IDs using TABLE(CAST(:bindItemIdList AS FND_TABLE_OF_NUMBER)); it has no base TemplateId restriction.",
+        "boundary": "Ordinary target scope is not implicitly limited to the current SSP profile by this local base query. The templateId local is assigned but not bound here. Prior view criteria/state, accessor settings, effective row visibility and framework execution must be qualified; do not claim an observed global scan or bypass."
+      },
+      {
+        "row": 4,
+        "id": "SSP34-OVERLAP",
+        "behavior": "Both overlap helpers skip targets with equal assignment IDs, then compare source and target ItemType plus ItemTypeId. InventoryOrgId is not part of these local comparison keys. Source start is FromPeriod.StartDate; source end is ToPeriod.EndDate or Date9999-12-31 if no ToPeriod row. Target start/end come from target row getters, with null EndDate replaced by the same sentinel. Conflict condition is sourceStart.before(targetEnd) AND sourceEnd.after(targetStart).",
+        "boundary": "Strict inequalities permit touching endpoints in this local condition. Do not replace with inclusive overlap or compare period IDs. Source/target null start/end, association availability and key initialization need their own guards/context. Local validation key is not permission to drop organization or other required identity from a read plan."
+      },
+      {
+        "row": 5,
+        "id": "SSP34-BUNDLE_SCOPE",
+        "behavior": "validatePerfObligTemplate collects item IDs only for exact ORA_BUNDLE sources and sets local templateId to each such source TemplateId (last matching value remains, initial-1). It gets findByTemplateId criteria, applies it, binds bindTemplateId and bindItemIdList, executes query, creates one target rowset and then compares only ORA_BUNDLE sources. findByTemplateId declares TemplateId=:bindTemplateId with Required Optional.",
+        "boundary": "The bulk method uses one final template bind for the whole supplied batch rather than grouping by template locally. Actual transaction-context batching/active criteria/caller invariants must be specified; mixed-template inputs require acceptance coverage. Never infer that arbitrary client batches or null optional bind preserve intended scope."
+      },
+      {
+        "row": 6,
+        "id": "SSP34-BATCH_CURSOR",
+        "behavior": "Each overlap helper creates one target iterator before its per-source loop and performs no explicit reset/first/re-execute inside that loop. Ordinary conflict sets parent DupAssignmentItemName from memo-line Name, group Name or item ItemNumber and DupAssignmentTemplateName from target entity parent Name, then returns false. Bundle conflict sets current parent fields from POB template Name and current parent Name, then returns false. Normal completion calls viewObject.closeRowSet; early false/exception has no local finally close.",
+        "boundary": "Iterator entry state/refresh and batch cardinality affect visit coverage; a method body alone does not prove a runtime skipped-validation defect or resource leak. Preserve parent diagnostic field mutation and cleanup boundaries. These maintenance routines are not pure read-query predicates."
+      },
+      {
+        "row": 7,
+        "id": "SSP34-PERIOD_ORDER",
+        "behavior": "validateFromAndToPeriod returns true if getToPeriod() is null. Otherwise it gets ToPeriod.EndDate and FromPeriod.StartDate and returns startDate.before(endDate).",
+        "boundary": "Strict start-before-end is the executable condition; message wording does not prove ToPeriodId must differ from FromPeriodId. Same multi-day period can satisfy this local predicate. Referenced dates/rows and null behavior remain distinct from required field/LOV validation."
+      },
+      {
+        "row": 8,
+        "id": "SSP34-HISTORICAL_END",
+        "behavior": "validateEntity calls super first. Only when resulting entity state is STATUS_MODIFIED or STATUS_UNMODIFIED, and ToPeriodId nonnull, it fetches first PricingLinesVVO row then first PriceEffPeriodVVO row where available. If period EndDate nonnull and before MaxDocumentDate, it throws ApplcoreRowValException VRM:::VRM_PROC_TEMP_ASSG_END_DATE with entity name/key and EFFECTIVE_END_PERIOD token equal to MaxDocumentDate. Rowsets are closed after taking first row in their hasNext branches.",
+        "boundary": "Exactly equal end/max document date passes this local comparison. New/deleted states are not included in this local post-super guard, without implying no other checks. No explicit finally close for empty/exception paths; source is not a runtime leak claim. Read-only setup queries must not invoke entity validation."
+      },
+      {
+        "row": 9,
+        "id": "SSP34-HISTORY_QUERY",
+        "behavior": "PricingLinesVVO SQL computes max(document_date),max(item_type_id),max(template_id) from vrm_pricing_lines where item_type_id=:BindItemTypeId and template_id=:BindTemplateId, HAVING max(document_date) is not null. EO accessor maps ItemTypeId/TemplateId. Period accessor maps ToPeriodId to bindPriceEffPeriodId with explicit findByPriceEffPeriodId criterion.",
+        "boundary": "Historical scope in this inspected query does not additionally filter ItemType, InventoryOrgId, assignment ID or period. MaxDate source, retained rowset/current state and source policies remain trusted; never expand the setup read skill into unrestricted transaction data access. SQL aggregation produces no row when max date null under this HAVING."
+      },
+      {
+        "row": 10,
+        "id": "SSP34-READ_BOUNDARY",
+        "behavior": "These validators use shared mutable VO variables/criteria, rowsets, entity associations and parent diagnostic setters. Registered source VO/field/query/security contracts already distinguish setup root/child/reference and transaction dependencies.",
+        "boundary": "Keep authoritative source behavior, proposed full identities, read authorization, reference context and bounded pagination independent. Maintenance overlap keys do not become public identity or a new query operator. No direct pricing-lines fallback, callback invocation or new data exposure is authorized."
+      }
+    ],
+    "SSP State Rules v35": [
+      {
+        "row": 2,
+        "id": "SSP35-HEADER_EDIT",
+        "behavior": "Header row isAttributeUpdateable returns !getTemplateAssignments().hasNext() for StructureInstanceNumber and DimensionAssignmentId; other indices delegate superclass.",
+        "boundary": "This tests accessor traversal state, not getRowCount or InUse/seed provenance. Early true does not consult superclass locally. Effective rows/cursor/refresh and other layers determine actual edit acceptance; do not translate it to a public permission."
+      },
+      {
+        "row": 3,
+        "id": "SSP35-STRUCTURE_REBUILD",
+        "behavior": "setStructureInstanceNumber removes visited header price-assignment rows before setting internal structure value. It then obtains SegmentLabels, sets priceAssignments row validation false, creates one row per visited segment with SegmentCode, ParentId=TemplateId, AssignmentType T, inserts rows, then sets row validation true. No old/new equality or null guard, rewind or finally is present in this setter.",
+        "boundary": "Repeated/same/null assignment may still execute the body. Explicit restore is true rather than prior-state restoration; exceptions may interrupt rebuild/restore. Native row operations are not physical cascade or commit/rollback proof. Preserve required parent/segment identity; never call setter for read filtering."
+      },
+      {
+        "row": 4,
+        "id": "SSP35-CHILD_EDIT_CREATE",
+        "behavior": "Child UI-model editability for each of TransItemGroupNum,TransItemNumber,TransMemoLineName,TransPerfObligTemplName first checks ItemTypeId editability, then requires the other three display getter values null. TransFromPeriod delegates FromPeriodId editability; others delegate superclass. create calls super then, if parent Template exists, sets ElementType from parent TransElementType.",
+        "boundary": "The display getters can query and populate Description; even this editability check is not proven pure. No explicit clear of other three display fields occurs in these selected guards. Inherited ID gate and parent/context availability remain separate."
+      },
+      {
+        "row": 5,
+        "id": "SSP35-ITEM_NULL_REUSE",
+        "behavior": "setItemTypeId(null) removes visited assignment-price rows and calls setItemType(null), but has no setAttributeInternal(ITEMTYPEID,null) in that branch. For nonnull input with ItemTypeId updateable, if price rows are available, it scans them; rows whose ItemType and ItemTypeId match the current old selection are changed to the new ID/current type, then the child internal ItemTypeId is set. Nonnull input with updateability false has an empty branch.",
+        "boundary": "Do not silently describe null input as a proven ID clear or unupdateable nonnull input as an exception. Reuse checks the iterator hasNext state and old ID/type, with unboxing/.equals null assumptions. Framework assignment timing and effective row coverage must be acceptance-qualified; no runtime defect or permission grant asserted."
+      },
+      {
+        "row": 6,
+        "id": "SSP35-ITEM_NEW_ROWS",
+        "behavior": "In the nonnull/updateable branch with no next price row, setItemTypeId sets internal ID, sets row validation false, loops parent segment labels and creates assignment-price rows with SegmentCode, AssignmentType I, ItemTypeId=value and current ItemType. It then sets row validation false again. This branch does not explicitly assign ParentId or restore true.",
+        "boundary": "Retain the final false exactly as source. Parent linkage may be supplied elsewhere; do not invent a local assignment or a confirmed missing relationship. No finally restoration or atomicity guarantee. Distinguish this branch from header rebuild ending true."
+      },
+      {
+        "row": 7,
+        "id": "SSP35-DISPLAY_ASSIGN",
+        "behavior": "The four transient display setters set the transient attribute, set ItemType to ITEM_GROUP/ITEM/MEMO_LINE/ORA_BUNDLE respectively, and populate AssignmentName with the supplied value, including null if passed.",
+        "boundary": "These setter bodies do not themselves resolve/set ItemTypeId, clear other display choices, clear Description or check caller authorization. LOV derived assignments and caller sequencing remain separate. Display label is not a stable identity."
+      },
+      {
+        "row": 8,
+        "id": "SSP35-DESCRIPTION_GETTERS",
+        "behavior": "Each transient display getter, when its internal display string and ItemTypeId are nonnull, invokes a helper then returns its display attribute. Helpers apply named criteria, bind group name/item ID/memo sequence ID/POB-template name, execute a reference VO and populate Description from first found row. They remove the applied criterion name after normal completion; no finally. No found row means no explicit Description clear. Header getDimensionAssignmentId similarly executes getDimensionAssignmenById with internal ID and populates DimensionAssignmentName if next row exists, with no local criterion removal.",
+        "boundary": "Do not serialize/filter by invoking these getters as pure projection functions. Existing committed-read aliases must use registered source projections/full identity instead. Preserve possible stale values when no match and mutable criterion/cursor behavior; caller authorization/reference context and other applied criteria remain independent."
+      },
+      {
+        "row": 9,
+        "id": "SSP35-REMOVE",
+        "behavior": "Header row remove traverses/removes header price-assignment rows, then profile assignment rows, then calls super.remove. Child assignment remove traverses/removes its assignment-price rows, then super.remove.",
+        "boundary": "Source row-operation order is not a physical FK cascade, complete collection scan or transaction commit proof. Cursor/visibility, deeper remove overrides, superclass rules and rollback remain qualified. No delete ability is added to the query skill."
+      },
+      {
+        "row": 10,
+        "id": "SSP35-LEGACY_QUERY_HELPER",
+        "behavior": "getTemplateIdsByAssignments sets range size-1 and bindItemType. For nonempty assignmentName and recognized item type, it binds itemType itself (not assignmentName) into the selected name/number bind. It executes query, deduplicates TemplateId in insertion order, appends comma-space per ID and removes only the last comma, leaving a trailing space for nonempty results. Other name binds are not explicitly reset and no local close is present.",
+        "boundary": "This is inspected helper behavior, not proof of an active UI/service route or observed defect. Do not correct source semantics by assumption or use this unbounded/mutable helper as the skill search engine. Registered typed/bounded read predicates use the actual user value and source identity."
+      },
+      {
+        "row": 11,
+        "id": "SSP35-SEGMENT_POPULATE",
+        "behavior": "PriceSegmentAssignsUIVORowImpl.isAttributeUpdateable always returns false. populate(ResultSet) calls super.populate, takes first DocTypeNameVO row, and populates DocTypeName from Name if found. Its ordinary populateAttribute override delegates superclass.",
+        "boundary": "A read-only UI-model editability result does not prevent internal population or prove a pure fetch. Preserve document-type accessor criteria/context for display and do not infer task/row/field authorization from false updateability."
+      },
+      {
+        "row": 12,
+        "id": "SSP35-DECLARATIVE_LAYERS",
+        "behavior": "All156 attributes in the three selected header/assignment/price-segment VOs have current source behavior layers captured, including explicit VO/EO defaults and expressions, separately from native setter/getter behavior.",
+        "boundary": "Captured declarations do not establish initialization for every API/import path. Do not treat a transient display getter population as a persistent create default. Existing field read capability/operator contracts remain unchanged."
+      }
+    ],
+    "SSP Action Rules v36": [
+      {
+        "row": 2,
+        "id": "SSP36-ROUTES",
+        "behavior": "Manage page create/edit actions route to the same CreateTemplate view. Flow maps templatesBean to TemplateBean and manageTemplatesBean to ManageTemplatesBean, both pageFlow scope; isolated data-control scope and no-save-point declared. Edit simplePanel save/saveAndClose/cancel bind TemplateBean methods. done routes through refreshDeleteButtonStatus back to ManageTemplates. Price-band create/edit/duplicate are nested PricingBandsFlow calls.",
+        "boundary": "Page name CreateTemplate does not mean create-only behavior. Isolated data-control scope/no-save-point are flow declarations, not proof of database transaction isolation. Nested price-band duplicate is not profile-copy authorization or completed profile-copy implementation."
+      },
+      {
+        "row": 3,
+        "id": "SSP36-SAVE",
+        "behavior": "TemplateBean.isPageDirty queries TemplateAMDataControl AM transaction isDirty. Dirty Save/SaveAndClose executes validateAssigmentsAcrossTemplates; when that binding has no errors it sets crossValidationSucceeded=true, executes Commit and displays saved message; SaveAndClose then queues done navigation. Validation errors set the flag false. Neither dirty branch explicitly reads Commit.getErrors before message/navigation. Clean Save emits no-changes warning and sets flag true; clean SaveAndClose opens a no-changes popup without setting flag in that branch.",
+        "boundary": "Operation errors and thrown exceptions have different control effects; do not claim successful persistence from saved message or flag. Dirty check precedes explicit RequiresUpdateModel validation operation, so pending UI/model lifecycle is a required acceptance context. Do not assert a confirmed bypass or navigation outcome from source alone."
+      },
+      {
+        "row": 4,
+        "id": "SSP36-CANCEL_NAV",
+        "behavior": "Dirty Cancel opens confirmation popup; clean Cancel invokes rollback then done navigation, ignoring rollback boolean. Yes outcome ignoring case in onCancelDialog likewise rolls back then navigates. onNoChangesSavedDialog unboxes crossValidationSucceeded Boolean: true queues done, otherwise empty outcome. navigate finds nearest ancestor RichRegion and queues an action in that region; absent region yields no local queued navigation.",
+        "boundary": "Null flag is not explicitly guarded. A queued outcome is not confirmed navigation, and rollback error list can be nonempty even when navigation is requested. Popup choices and current region/phase state are acceptance conditions."
+      },
+      {
+        "row": 5,
+        "id": "SSP36-BINDINGS",
+        "behavior": "Create page Commit action is commitTransaction with RequiresUpdateModel=true and TemplateAMDataControl; Rollback is rollbackTransaction with RequiresUpdateModel=false. validateAssigmentsAcrossTemplates methodAction targets the AM data provider with RequiresUpdateModel=true and IsViewObjectMethod=false. Manage page Save calls bindings.Commit.execute directly; Manage SaveAndClose calls manage bean commit wrapper then returns control to setup without checking its boolean. Manage Cancel similarly ignores rollback boolean before returning.",
+        "boundary": "Explicit cross-profile operation in TemplateBean is not called by these selected manage handlers. Entity/transaction validators and inherited AM behavior can still run at commit; absence from a selected handler is not overall absence of validation. No read skill invokes these mutations."
+      },
+      {
+        "row": 6,
+        "id": "SSP36-CREATE_EDIT",
+        "behavior": "Manage onCreate sets ApplicationMode=create, executes CreateInsert, gets header row at range index0 and sets STATUS_NEW for DFF appearance, executes clearSegmentAttrLabelsInSegAssignmentTable and resetSegAssignmentTable, then sets deleteAssignmentDisabled=true. onEdit sets ApplicationMode=edit, executes getSegAssignmentTableBySIN, then disables assignment deletion in page-flow flag.",
+        "boundary": "These are action sequence and UI flags, not a grant or proof the CreateInsert result/error/selected row matches the indexed row. Called segment reset helpers and effective DFF/link/current-row behavior require their own contracts."
+      },
+      {
+        "row": 7,
+        "id": "SSP36-MODIFIED_SELECTION",
+        "behavior": "Cross-profile AM validator switches assignment VO to QUERY_MODE_SCAN_VIEW_ROWS, binds string true, applies filterByModifiedAttribute and executes query. That criterion has Mode2, Modified=:bindModified, Optional required flag. Modified is String, unselected/nonpersistent, passivated, IsQueriable=false. Its native getter/setter are internal attribute access. Selected native setters marking Modified=true are ElementType,ItemType,Name,Name1,ItemNumber,FromPeriodName,ToPeriodName,PerfObligTemplName; direct FromPeriodId/ToPeriodId/InventoryOrgId setters in captured source do not mark it themselves.",
+        "boundary": "Transient Modified is not automatically identical to entity dirty state. LOV derived/caller setter sequencing, cached view rows and framework criteria execution determine eligibility. Do not expose this internal selection flag as a new public filter, infer all dirty rows selected, or erase IsQueriable=false."
+      },
+      {
+        "row": 8,
+        "id": "SSP36-CROSS_SCOPE",
+        "behavior": "AM validator collects ItemTypeId from selected source rows, binds target TemplateAssignment1 item-ID Array and executes target query. It creates/reset source iterator and creates/replaces named target iterator. For each source, source start/end come from From/ToPeriod with missing ToPeriod row sentinel9999-12-31. It compares distinct assignment IDs, same ItemType/ItemTypeId and different TemplateId; conflict uses strict start.before(end) AND end.after(start). Target iterator resets after every source.",
+        "boundary": "This differs from EO helper loops without per-source reset and bundle-local template criteria. No InventoryOrgId in this local comparison; preserve full organization identity in registered read plans. Existing target view criteria/visible rows/source Modified qualification remain conditions, not assumed fresh state."
+      },
+      {
+        "row": 9,
+        "id": "SSP36-CROSS_ERRORS",
+        "behavior": "Cross-template bundle conflicts add VRM_SETUP_FMV_PRF_OBLG_TMP_UNQ with ITEM from target POB template name and REVENUE_PRICE_PRF from target parent name. Other conflicts add VRM_OVERLAPPED_TEMPLATE_ASSIGN with item display chosen by type and ITEM_TEMPLATE target parent name. After normal loops it closes both iterators, sets source query mode SCAN_DATABASE_TABLES, removes modified criterion, executes query, then throws ValidationException containing collected errors if any.",
+        "boundary": "Source getter for ITEM display may mutate Description (v35). Restore is fixed database mode rather than prior mode, bind remains set, and no finally protects cleanup on earlier exceptions. Error collection/restoration ordering is not proof all eligible runtime rows were visited or persistence was attempted."
+      },
+      {
+        "row": 10,
+        "id": "SSP36-PERIOD_BEFORE_COMMIT",
+        "behavior": "AM.beforeCommit calls super then creates/resets an assignment iterator and uses only one if(hasNext)/next, not a loop. For that first row it applies/reset PriceEffPeriodVOCriteriaById with FromPeriodId; if first period row exists it sets InUse to Java character Y. It repeats for nonnull ToPeriodId. Inside the nonempty-assignment branch it calls transaction.validate() then postChanges(). Iterator close follows outside that branch without finally.",
+        "boundary": "This is first-visited-row period maintenance, not proven all-assignment marking or a commit success guarantee. Character literal assignment/type coercion and effective callbacks/transaction scope must be qualified. It does not locally inspect Modified or create/update state. Never invoke beforeCommit/postChanges from read-only setup inquiry."
+      },
+      {
+        "row": 11,
+        "id": "SSP36-SPREADSHEET_NAME",
+        "behavior": "Manage createFMVFromTemplate only hides its popup. onClickFMVADFdi invokes initQueryParameterVO.execute then opens create popup; CreateTemplate page binds these actions to the spreadsheet-related controls.",
+        "boundary": "Do not infer profile duplication or creation from this method name. initQueryParameterVO/download URL/workbook import semantics are separate source obligations; nested price-band duplication remains separately routed."
+      }
+    ],
+    "SSP Constraint Rules v37": [
+      {
+        "row": 2,
+        "id": "SSP37-POSITIVE",
+        "behavior": "Header and assignment EO DataSelectionTimeSpan and MinimumLineCount each declare >0 literal compare with FND_CMN_POSITIVE. Both use Long with precision18/scale0 in captured EO declarations; header declares IsNotNull true. UI uses integer converters for header inputs.",
+        "boundary": "Positive compare, datatype/precision, requiredness and UI converter are distinct. Do not impose write positivity/precision as a read filter literal restriction or invent negative-to-zero coercion."
+      },
+      {
+        "row": 3,
+        "id": "SSP37-PERCENT",
+        "behavior": "Both EOs declare separate RangeValidationBean 0..100 for TolerancePctRangeHigh, TolerancePctRangeLow, ToleranceRangeCoverage and SspRangeTolerancePercent. Current bundled range class bytes match retained interpretation: default inclusive bounds, raw null/empty short-circuit true, subject to inverse/context handling.",
+        "boundary": "These are eight independent bounds. No cross-field ordering rule is introduced from attribute labels; additional checks outside selected definitions remain separate. BigDecimal and UI number conversion are not binary floating-point rounding instructions. Mandatory is independent."
+      },
+      {
+        "row": 4,
+        "id": "SSP37-MANDATORY",
+        "behavior": "Header Name and three tolerance fields each declare predefined Mandatory; tolerance attributes also explicitly IsNotNull true, and header UI three tolerance inputs required=true. Child same-named tolerance declarations do not have those header Mandatory beans. SspRangeTolerancePercent has a range validator but no selected explicit Mandatory bean.",
+        "boundary": "Do not copy header mandatory validators onto child attributes solely because names match, or infer global optionality from absent local beans. Effective model constraints, UI and direct-EO/import paths retain distinct requiredness and null behavior."
+      },
+      {
+        "row": 5,
+        "id": "SSP37-DFF_PRECISION",
+        "behavior": "Twenty header Attribute1..Attribute20 declarations are String precision150, each with predefined PRECISION_SCALE validator whose ValName says Precision(150); FND_CMN_VALUE_EXCEED_MAX message has MAX_NUM_CHAR expression150.",
+        "boundary": "Underlying source precision and validator subtype, not message wording alone, establish the declaration. DFF context/segment metadata and deployment can impose narrower rules. No blanket mandatory/trim or byte-versus-character behavior is inferred."
+      },
+      {
+        "row": 7,
+        "id": "SSP37-MODEL_KEYS",
+        "behavior": "Header ADF unique-key validator uses Name; assignment uses TemplateId,ItemType,ItemTypeId,FromPeriodId. Both use FND_CMN_OBJECT_NAME_EXISTS and their exact key declarations are retained.",
+        "boundary": "These model keys differ from full read identity and physical seed/translation unique-index tuples. Do not invent InventoryOrgId membership, case folding, normalized whitespace, or DB enforcement."
+      },
+      {
+        "row": 8,
+        "id": "SSP37-METHOD_RECONCILIATION",
+        "behavior": "All three MethodValidationBean records now link to the exact v34 native overlap/bundle/period-order source interpretations; all four supporting native class source hashes were revalidated unchanged in current view. The other38 validator records retain their own typed descriptor contracts.",
+        "boundary": "A resolved method link closes the metadata-to-selected-body reference, not batch/current-state/callee/runtime enforcement across all callers. V36 AM pre-save checks are separate from these EO callbacks."
+      },
+      {
+        "row": 9,
+        "id": "SSP37-PARENT_EXPRESSIONS",
+        "behavior": "Header VO FmvToleranceCode explicitly defaults M. Child persistent EO-backed VO fields carry TransientExpression references to parent data-selection span, minimum count, tolerances, FmvToleranceCode, ElementType via TransElementType, three SSP-range rule codes and SspRangeTolerancePercent.",
+        "boundary": "A TransientExpression tag does not itself make an EO-backed attribute nonpersistent or prove continuous parent synchronization. Initialization/recalculation/explicit child override and parent-change timing need acceptance coverage. Read committed source columns via registered plans; do not recompute stored child values from current parent by assumption."
+      },
+      {
+        "row": 11,
+        "id": "SSP37-RECALC_UI",
+        "behavior": "Child transient selector expressions map to joined item/group/memo/template/period names with RecalcCondition literal false. Header default-assignment panel has childCreation lazy and is disclosed when ApplicationMode==create; its range inputs require values and numeric converters.",
+        "boundary": "Literal false recalculation and lazy/collapsed controls do not waive owning model constraints. UI unsaved/cache values differ from proposed committed-read aliases. Existing v35 side-effecting getters remain disallowed as pure read evaluators."
+      }
+    ],
+    "SSP LOV Rules v38": [
+      {
+        "row": 2,
+        "id": "SSP38-SELECTION_MAP",
+        "behavior": "All125 LOV definitions across9registered SSP BO projections have ordered AttrNames+DerivedAttrNames assignments matching ListAttrNames. Every selection target maps to an existing registered owner field; stored/code and display attributes remain distinct.",
+        "boundary": "Equal list cardinality and declared assignment order establish a selection contract, not framework timing/actual persistence or an EO membership validator. Multiple alternate LOVs can govern one field; no125always-active claim."
+      },
+      {
+        "row": 3,
+        "id": "SSP38-DIMENSION",
+        "behavior": "Header DimensionAssignmentId selection also derives StructureInstanceNumber and DimensionAssignmentName. Dimension accessor has no ViewCriteriaUsage/ParameterMap in its captured declaration. Structure-instance target SQL restricts key flexfield VRM, application10455, and enabled structure/instance flags.",
+        "boundary": "Derived structure assignment can reach v35 destructive/rebuild setter; acceptance must qualify actual assignment order/guard behavior. Do not invent active dimension-header filtering from projected ActiveFlag or mere availability of getDimensionAssignmenById criterion."
+      },
+      {
+        "row": 4,
+        "id": "SSP38-ITEMS",
+        "behavior": "Assignment item LOV returns ItemNumber plus derived InventoryOrgId,ItemTypeId,Description from MasterItemPVO. Target Where preserves master-organization/inventory-organization relationship. Group/memo/POB selectors similarly return name plus derived ID and Description; MemoLine target Where uses SET_ID0.",
+        "boundary": "Duplicate display names/numbers require reference identity and caller policies. Do not use label as universal unique key, drop organization, or infer BU/security scope from set0 alone. Native selector/ID/getter side effects remain separate from declared derived assignments."
+      },
+      {
+        "row": 6,
+        "id": "SSP38-BUNDLE_PERIOD",
+        "behavior": "POB-template selector target declares ENABLED_FLAG != N; SQL null behavior is distinct from treating every non-N/null value enabled. From/To period selectors return Name plus derived period ID and display StartDate/EndDate. Captured period accessors have no explicit criteria/binds.",
+        "boundary": "Do not assume selector enforces valid ordering, non-overlap, active period or date range. V34/V36 EO/AM period and historical validators remain separate. Current selectable references and historical typed query literals differ."
+      },
+      {
+        "row": 7,
+        "id": "SSP38-LOOKUPS",
+        "behavior": "Header/child lookup LOVs map LookupCode to owner code and display Meaning. Applied accessor lookup-type criteria and literal ParameterMaps distinguish representation,tolerance,element/item type and ORA_VRM_SSP_RANGE_CODE. VrmLookupVO/PVO base Where requires enabled Y and inclusive day-truncated active-date interval with null endpoint default SYSDATE.",
+        "boundary": "Retain exact lookup type and session date/translation/reference authorization. No complete runtime code inventory or EO acceptance proof follows from list definitions. Type-correct inactive historical code filters remain valid under existing read policy."
+      },
+      {
+        "row": 11,
+        "id": "SSP38-SEGMENT_BANDS",
+        "behavior": "Both price-assignment VOs select segment codes through SegmentLabelsVO.PriceAssignmentsVACriteria and bindSIN from their appropriate parent/current StructureInstanceNumber expression. PricingBandHdrId LOV accessors use PricingBandPVO without explicit ViewCriteriaUsage in captured accessor declarations.",
+        "boundary": "Do not invent structure-compatible/active band restrictions from an accessor name or available criteria alone. Caller/Java/inherited source may qualify further. Segment code, structure and band identity must retain their owning source context."
+      },
+      {
+        "row": 13,
+        "id": "SSP38-DYNAMIC_SWITCH",
+        "behavior": "PriceSegmentAssignsUIVO declares30 general,30 numeric and30 alphanumeric LOV alternatives, plus document-type LOV. SegmentAttributeN has default LOV_SegmentAttributeN and LOVFinder SegmentAttributeNLOVSwitcher. Native getSegAssignmentTableBySIN derives N from columnName.substring(7), applies segment SIN criterion, sets PriceSegment bindSIN/bindDAI, and fills switcher per row: VRM_AMOUNT_BAND or VRM_QUANTITY_BAND ->numeric; VRM_SET_BAND ->alphanumeric; otherwise general. It updates dynamic attribute labels from SegmentCode.",
+        "boundary": "Source branch order/case and trusted segment metadata are retained. LOVFinder field is internal/nonqueryable, not a user-controlled domain override. Cursor/query refresh/field-label definition scope and source ranges must be acceptance-qualified. Read skill cannot execute metadata/row mutation helpers to select arbitrary dictionaries."
+      },
+      {
+        "row": 14,
+        "id": "SSP38-QUALIFIED_COLUMNS",
+        "behavior": "General segment LOV SQL filters NVL(used_in_seg_assign_flag,N)=Y. Qualified target joins FND_TABLES/FND_COLUMNS to source-column metadata via object_level H/L/S ->document/header,line,subline table names, and the same Y flag. Numeric accessor binds column type N; alphanumeric accessor binds N and V into nested OR criteria with optional first branch and required second branch.",
+        "boundary": "These are qualified source-attribute IDs, not actual transaction data values or SQL column names supplied by end users. Preserve OR/required/null handling. An available source attribute is not automatically a globally searchable public field."
+      },
+      {
+        "row": 15,
+        "id": "SSP38-SWITCH_STATE",
+        "behavior": "Native switch helper clears labels for all30attributes, builds known segment-field map, snapshots/restores visited child row segment IDs around populateAttribute of switchers, reexecutes price-segment query during each segment iteration and after loop, closes iterators on normal path. resetSegAssignmentTable executes empty rowset.",
+        "boundary": "Source captures intended value preservation and repeated refresh, not proof those values survive every refresh/exception. No finally or full prior query/label-state restoration asserted. V35 read-only editability and internal population distinctions still apply."
+      },
+      {
+        "row": 16,
+        "id": "SSP38-PARAM_DFF",
+        "behavior": "SSP parameter VO currency LOV explicitly uses findAllEnabledCurencies. Target declares BindEnabledFlag default Y and BindStartDate/BindEndDate expressions adf.currentDate; criterion retains required enabled and nested null-or-date-bound clauses. Three DFF facet context LOVs target DescriptiveFlexfieldContextPVO with their source-specific accessor metadata.",
+        "boundary": "Parameter-dialog currency selection is separate from SSP stored-header identity and generic user-defined lookup constraints. DFF context LOV is not complete deployed segment/value-set validation; actual context/security/seed/environment metadata stays trusted."
+      }
+    ],
+    "SSP Import Rules v39": [
+      {
+        "row": 2,
+        "id": "SSP39-INPUT",
+        "behavior": "importData creates return row and MigratorStatus before try, then obtains XML elements and looks up VRM_FAIR_MARKET_VALUE_TEMPLATE.xml. Work runs only for nonnull root. getElementValueByTagName reads first descendant matching tag, converts missing/null to empty and trims text. getAltKeyValuesByName instead reads descriptor XML tag raw text without trim and substitutes oracle.jbo.domain.NullValue for null/zero length.",
+        "boundary": "Descendant lookup is not direct-child-only. Trimmed resolution inputs and raw alternate-key values can differ; do not generalize UI whitespace rules. Missing-file branch has no explicit local error assignment, which is not proof of successful import. Return-row creation errors occur before this try."
+      },
+      {
+        "row": 4,
+        "id": "SSP39-HEADER_KEYS",
+        "behavior": "For nonempty DimensionName import uses DimensionAssignmentIdVOCriteria/bindName with findByViewCriteriaWithBindVars arguments1,4, then first()/hasNext() gate and writes DimensionAssignmentId on accepted result. Structure resolution runs only when ApplicationId,KeyFlexfieldCode,StructureInstanceCode all nonempty, using StructureInstanceCodeAltKey. Bad headers get recoverable VRM_ATTR_NOT_EXISTS_TARGET_INS status and are removed before header updatePrimaryKeysInXML(...AltKey,false). Remaining Name->TemplateId map is built from XML.",
+        "boundary": "first()/hasNext plus requested fetch arguments are source facts, not proof of complete uniqueness detection. Missing some natural-key inputs skips local resolution rather than automatically setting bad. DOM NodeList removal/cursor behavior and helper PK mapping require acceptance coverage."
+      },
+      {
+        "row": 6,
+        "id": "SSP39-ASSIGNMENT_REFS",
+        "behavior": "Assignment ITEM branch case-insensitively resolves OrganizationCode via OrgOrganizationDefinitions AltKey, then Item AltKey(orgId,itemNumber), writes item ID and organization ID. ITEM_GROUP uses name criteria/first-hasNext. MEMO_LINE resolves SetCode via SetIdSetCodeKey, then memo name plus SetId criteria. ORA_BUNDLE resolves PerfObligTempl AltKey(name), writes ID only if found and has no local missing-row bad flag in that branch. Unsupported/nonempty types have no matching local branch.",
+        "boundary": "UI master-item/current-set LOV choices are not this import lookup contract. Preserve organization/set/name identities and raw ItemType spelling in later map keys despite case-insensitive branch tests. No local missing flag is not overall acceptance; inherited/helper validation remains separate."
+      },
+      {
+        "row": 8,
+        "id": "SSP39-PERIOD_REFS",
+        "behavior": "FromPeriodId is resolved only when both FromStartDate/FromEndDate nonempty; ToPeriodId similarly requires both ToStartDate/ToEndDate. Each parses via java.sql.Date.valueOf and uses PriceEffPeriodVOCriteria with bindStartDate/bindEndDate and first()/hasNext gate.",
+        "boundary": "These date-tuple resolvers differ from UI name selection. A partial pair skips resolution locally; no invented mandatory or exact ISO/calendar validator. Actual Java date parsing and framework criteria/fetch cardinality must be qualified."
+      },
+      {
+        "row": 10,
+        "id": "SSP39-HISTORY",
+        "behavior": "When assignmentBad is false, validateAssignmentEndDate parses TemplateId/ItemTypeId as Long, ToEndDate as Date with empty sentinel9999-12-31, binds item/template to PricingLines query and uses first row MaxDocumentDate. End before max date produces EFFECTIVE_END_PERIOD token. Caller sets assignmentBad, records parent in bad-child map and appends first recoverable VRM_PROC_TEMP_ASSG_END_DATE error.",
+        "boundary": "No local entity-state/update-only/processed flag guard is applied here. Query aggregates pricing lines by item ID/template ID with HAVING max date nonnull; no extra type/org/assignment predicate is invented. Exceptions reach outer handler, not per-row recovery."
+      },
+      {
+        "row": 12,
+        "id": "SSP39-OVERLAP",
+        "behavior": "validateAssigPeriod parses ItemTypeId and FromStartDate, defaults empty ToEndDate to9999-12-31, binds only item ID to overlap target query and scans. It excludes rows with same FromPriceEffPeriodId and TemplateId textual values, then tests strict start.before(targetEnd) AND end.after(targetStart). Helper has no local item-type/org comparison; SQL target also filters item_type_id without item type. Tokens ITEM and ITEM_TEMPLATE are overwritten on later conflicts. ITEM label branch is case-insensitive by input type.",
+        "boundary": "Same-assignment identity differs from EO/UI assignment-ID exclusion. Touching endpoints pass this local condition. Conflict signaling relies on ITEM token nonnull, not a boolean. Keep null/unknown type labels, row visibility and last-conflict token behavior explicit; no observed runtime defect asserted."
+      },
+      {
+        "row": 13,
+        "id": "SSP39-ERROR_REMOVAL",
+        "behavior": "Caller processes foreign-key failures, then historical-end failure, then overlap. Only first child error per parent ID is appended in this preprocessing pass. FK/end-date branches set assignmentBad and remove the current assignment element. Overlap branch records parent in bad-child map and appends error when ITEM token nonnull, but does not set assignmentBad; its row is not removed by the following if(assignmentBad) solely because of that overlap.",
+        "boundary": "Bad-child map is not a local parent-removal loop. Do not rewrite this as all error rows removed or all parents with errors rejected. Inherited readXML/helper error semantics may affect persistence and must be resolved separately. Live descendant NodeList mutation and consecutive invalid rows require testing."
+      },
+      {
+        "row": 15,
+        "id": "SSP39-PARENT_MAP",
+        "behavior": "After assignment updatePrimaryKeysInXML(...AltKey,true), local map key is TemplateId_ItemType_ItemTypeId and omits FromPeriodId/organization. For price rows, nonempty TemplateName takes precedence and maps ParentId to template ID. Else nonempty TemplateAssignmentItemType gates assignment lookup, but lookup key uses local ItemType and local resolved itemTypeId plus RootTemplateName mapped ID. Repeated keys overwrite previous entries.",
+        "boundary": "Do not substitute full ADF alternate-key identity for this local map. Case-sensitive map keys coexist with case-insensitive type resolution. If root template lookup fails, initialized empty assignment ID can remain empty rather than null and the null-only bad check may not fire. Actual XML/helper parent binding and write acceptance remain qualified."
+      },
+      {
+        "row": 17,
+        "id": "SSP39-PRICE_ROWS",
+        "behavior": "Price assignment preprocessing resolves ITEM/ITEM_GROUP/MEMO_LINE with similar natural keys but has no ORA_BUNDLE item-resolution branch. Nonempty PricingName uses PricingBandVOCriteria/bindName/first-hasNext and writes PricingBandHdrId. Bad price rows append first recoverable target-instance error and are removed.",
+        "boundary": "Do not claim parity with assignment bundle resolution or infer band compatibility from name alone. Parent-map scope and empty/null cases remain separate; framework relationship and alternate-key mapping may impose additional requirements."
+      },
+      {
+        "row": 19,
+        "id": "SSP39-READ_COMMIT_STATUS",
+        "behavior": "After preprocessing import calls updatePrimaryKeysInXML for price rows, then MigratorHelper.readXML(migStatus,Template,root,-1,true,true). It adds removed-header count to processed-template counter, appends preprocessing errors under Template object key, then calls commit when this.getName().equals(rootAM.getName()). Outer catch sets ProcessingError to localized exception message; no local rollback.",
+        "boundary": "Do not assign undocumented meanings to readXML boolean/number arguments or equate component-name equality with object identity. No explicit migStatus-error guard surrounds commit. Status/counters, persisted rows, transaction ownership and rollback are separate; this is not file-level atomicity or all-row success proof. Import control parameter has no inspected local read."
+      },
+      {
+        "row": 21,
+        "id": "SSP39-ROW_STATUS",
+        "behavior": "updateMigratorRowStatus serializes the current XML element, formats alternate key values with spaces, resolves ApplcoreException message and returns row status with supplied code/severity. The caller uses SEVERITY_RECOVERABLE_ERROR for recorded preprocessing errors.",
+        "boundary": "Error row serialization can differ from original bytes after ID mutation. First-child suppression means status count is not an inventory of all failing input children. Shared migrator helper/transport/commit semantics and input trust remain independent source obligations."
+      }
+    ],
+    "Migration Rules v40": [
+      {
+        "row": 2,
+        "id": "SSP40-ORG_METADATA",
+        "behavior": "Organization PVO and PEO descriptors are now located in native HCM Core Setup source. PVO projects OrganizationCode,OrganizationId and other organization context from INV_ORGANIZATION_DEFINITIONS_V; PEO declares OrgCodeAltKey(OrganizationCode) and primary key OrganizationId. Selected PVO descriptor has no local Key element named AltKey.",
+        "boundary": "Metadata-source gap is closed. Import caller still requests key name AltKey, while captured descriptor key is OrgCodeAltKey. Effective ADF key aliasing/definition/custom-class behavior remains unresolved; this is not a confirmed runtime lookup failure or permission/visibility proof."
+      },
+      {
+        "row": 8,
+        "id": "SSP40-FIND_ALT_KEY",
+        "behavior": "Bundled MigratorHelper.findByAltKey wraps supplied values in oracle.jbo.Key, forwards the supplied key name unchanged to ViewObjectImpl.findByAltKey(name,key,1,false), tests hasNext and returns next row or null.",
+        "boundary": "This wrapper neither renames AltKey nor explicitly checks a second match, closes iterator or catches lookup exceptions. Framework key resolution/fetch limits/source context remain separate; do not label this wrapper a proof of uniqueness or full-identity lookup."
+      },
+      {
+        "row": 9,
+        "id": "SSP40-RETURN_SCHEMA",
+        "behavior": "ImportReturnVO archive metadata declares transient/nonpersistent Status as BlobDomain/BLOB with alias VIEW_ATTR, custom query and SDO name ImportReturn. Row class is ImportReturnVORowImpl.",
+        "boundary": "Status is serialized protocol state, not a physical setup column or direct success boolean. Source SDO metadata is not transport/deployment readiness; version label is unavailable in this manifest and remains unknown."
+      },
+      {
+        "row": 10,
+        "id": "SSP40-ERROR_STATE",
+        "behavior": "MigratorStatus.isErrorFound returns true when objectErrorMap size>0, objectProcessingErrorMap size>0, or processingError is nonnull with length>0. getObjectProcessedRowsMap returns its map field. setProcessingError(String) stores the string and sets migControl.stopBatchProcess=true.",
+        "boundary": "Warnings are not tested by this isErrorFound body. Empty/null setter value still sets stop flag, while error predicate separately tests nonempty string/maps. Stop flag does not prove actual batch cancellation or rollback. Processed counters are not successful-persistence counters."
+      },
+      {
+        "row": 11,
+        "id": "SSP40-RETURN_SETTER",
+        "behavior": "ImportReturnVORowImpl.setMigratorStatus checks processingError nonnull. On that branch it calls ModelUtil.testDBSql(getDBTransaction()); if that call throws Exception it creates SQLRecoverableException text, appends text to processing error via setter and logs SEVERE, then continues. It then obtains status Blob and sets internal STATUS.",
+        "boundary": "Returning status can execute a DB health-check helper and mutate the error object; it is not a pure assignment. Product v39 calls this after its try/catch, so failures outside the setter local DB-test catch are not handled by that prior import catch. ModelUtil/test/transaction and serializer outcomes remain separate."
+      },
+      {
+        "row": 12,
+        "id": "SSP40-BLOB_SERIALIZATION",
+        "behavior": "MigratorHelper.getMigratorStatusBlob initializes result null, writes the MigratorStatus through ObjectOutputStream into ByteArrayOutputStream, closes stream, builds BlobDomain, catches Exception without rethrow and returns current result. Return-row getMigratorStatus reads STATUS BlobDomain and calls MigratorHelper.getMigratorStatus, which delegates to MigratorWebServiceClient.",
+        "boundary": "Serialization failure can leave null result; a return row or HTTP success is not sufficient to infer valid status/all-row import. Deserialization/client behavior is not traced here. Never use migration status getters/setters as setup read evaluators."
+      },
+      {
+        "row": 13,
+        "id": "SSP40-READXML_DISPATCH",
+        "behavior": "The six-argument MigratorHelper.readXML overload used by SSP constructs a new MigratorControl and delegates to seven-argument overload with the same status,VO,element,int and booleans. Captured longer body first checks isImportProcessCanceled and returns early when true, then begins object timing/status processing.",
+        "boundary": "The new-control dispatch is resolved; meanings and full effects of the int/booleans, default control/cancellation helper, inner row processing, savepoints/errors and transaction outcomes remain explicit obligations. Full captured bytecode is not full semantic closure."
+      }
+    ],
+    "Key Resolver Rules v41": [
+      {
+        "row": 2,
+        "id": "VK41-ORG_ALIAS",
+        "behavior": "Organization PVO explicitly declares ViewKey Name AltKey with EntityKeys OrgCodeAltKey. That entity key contains OrganizationCode. Native PVO extends OAViewObjectImpl; the inspected OA class declares no findByAltKey/getAltKeyAttrDefs override.",
+        "boundary": "The v40 source-level key-name ambiguity is resolved by explicit VO alias metadata; it was an extraction omission of ViewKey, not evidence of an incompatible key. Runtime effective definition/row visibility and import success remain separately qualified."
+      },
+      {
+        "row": 3,
+        "id": "VK41-LOAD",
+        "behavior": "ViewDefImpl.loadAltKeys reads ViewKey child list, Name and ordered EntityKeys strings, then addAltKey. resolveKeys resolves nonempty key names against getEntityDef(position).findAltKeyDef and preserves null/empty entries; ViewKeyDef holds names/definitions.",
+        "boundary": "EO Key and VO ViewKey are different declaration layers. Preserve entity-key order and source bindings; do not match names across arbitrary EOs or assume runtime definition order/overlays from labels alone."
+      },
+      {
+        "row": 4,
+        "id": "VK41-RESOLVE_ATTRS",
+        "behavior": "ViewObjectImpl.getAltKeyAttrDefs(null) uses primary-key definitions; nonnull delegates ViewDefImpl. ViewDefImpl can delegate to editable definition, recognizes PK name, otherwise finds named ViewKey and builds view attribute definitions from corresponding entity-key attributes. Missing projected entity attribute can throw PersistenceException message26028.",
+        "boundary": "Alias is not a copied primary key or a case-folded public search name. Preserve actual projected attributes and effective definition context. No new identity/filter operator follows merely from existence of an alternate lookup key."
+      },
+      {
+        "row": 5,
+        "id": "VK41-NAME_LOOKUP",
+        "behavior": "RowDef.lookupAltKeyDef delegates editable object when present, otherwise does HashMap lookup by name; findAltKeyDef throws NoDefException with source message discriminator71 when lookup returns null.",
+        "boundary": "Missing explicit key is distinct from aliases declared by ViewKey. Preserve exact source name and effective definition; do not invent automatic AltKey-to-first-EO-key fallback or treat source message discriminator as an Oracle SQL error number."
+      },
+      {
+        "row": 6,
+        "id": "VK41-ROWSET_DISPATCH",
+        "behavior": "ViewObjectImpl.findByAltKey delegates default rowset. ViewRowSetImpl returns null for requested count0; otherwise obtains synchronization lock, calls internal findByKey with named key/count/flags, creates a rowset copy from returned rows and resets it before returning.",
+        "boundary": "Bounded helper lookup is not stateless raw SQL or proof of whole-domain uniqueness. Effective key preparation, cache/row handles, rowset/query/source policies and requested count remain separate. Read skill still uses registered typed plans, not arbitrary import helper invocation."
+      },
+      {
+        "row": 7,
+        "id": "VK41-COVERAGE",
+        "behavior": "All249 registered BO projections now have an explicit ViewKey inventory.25declarations occur across24BO registrations/19distinct VOs in6setups; other source lineages have no explicit ViewKey entries in this pass.",
+        "boundary": "This repairs metadata coverage without changing existing full read identity, attribute queryability, sorting, operators or authorization. No explicit ViewKey is not a claim of no EO alternate/primary keys or no runtime-generated keys."
+      }
+    ],
+    "ReadXML Rules v42": [
+      {
+        "row": 2,
+        "id": "R42-01",
+        "behavior": "The six-argument overload constructs a new MigratorControl and forwards depthCount, bundledExceptionMode, debugMode in that order; local-variable tables identify the parameter names. SSP supplies -1,true,true.",
+        "boundary": "Supersedes the previously unnamed flag slots. Do not infer recursion behavior of -1 or defaults of the control constructor from names alone."
+      },
+      {
+        "row": 3,
+        "id": "R42-02",
+        "behavior": "The seven-argument overload calls isImportProcessCanceled before start-time recording; a true return exits immediately. The cancellation helper finds ImportControl in the VO application module, resets it, checks hasNext, and reads first().isProcessCanceled(). If true it sets processingError to Import process is canceled.",
+        "boundary": "The findViewObject call is outside the helper Exception handler; exceptions in offsets18..83 are logged. Do not claim all cancellation lookup failures are swallowed or that cancellation rolls back data."
+      },
+      {
+        "row": 4,
+        "id": "R42-03",
+        "behavior": "The helper sets transaction bundled-exception mode from slot4 and reflection-checks setThrowOnListBindingMismatch(boolean) before marking root/nested VOs. The marker tracks processed VOs by getName(), sets the flag true, and recurses for attribute kinds2 or6 through getAccessorVO.",
+        "boundary": "Name-based deduplication is not instance-based coverage. Do not translate numeric attribute-kind constants without separate evidence. Reflective check/mark exceptions are logged and execution continues. No prior-setting restore is visible in these selected methods."
+      },
+      {
+        "row": 5,
+        "id": "R42-04",
+        "behavior": "ViewObjectImpl.readXML(Element,int) obtains its default rowset, executes it if not executed, then delegates to updateRowSetFromXML(Element,int,RowSetImpl).",
+        "boundary": "This wrapper does not establish a database commit, actual successful import, or complete delegated validation semantics. Keep read, validation, posting, commit and returned status as separate test observations."
+      }
+    ],
+    "Import Key Rules v43": [
+      {
+        "row": 2,
+        "id": "PK43-KEY_SCOPE",
+        "behavior": "updatePrimaryKeysInXML returns without work when rootElement or vo is null. Otherwise it loads AM VOs, resolves altKeyName through getAltKeyAttrDefs, and filters getKeyAttributeDefs by EntityReference.isReadOnly()==false. Only these remaining keys can be rewritten.",
+        "boundary": "Projected primary keys from read-only reference EOs must not be treated as keys to regenerate. Source entity usage ReadOnly flags are captured; effective framework references/overlays remain a distinct condition. Any Exception in offsets0..986 is wrapped in JboException; no rollback or atomic-DOM restoration is present in this method."
+      },
+      {
+        "row": 3,
+        "id": "PK43-LOOKUP",
+        "behavior": "For nonempty alternate-key definitions the helper selects all descendant VO row-tag elements. For each alternate-key attribute it takes first descendant XML tag text without trim or local convertToJava; null or zero-length becomes new NullValue. Calls vo.findByAltKey(altKeyName,new Key(values),1,skipWhere). Uses first returned row, with no explicit second-match check or iterator close.",
+        "boundary": "SSP header passes false; assignment and price assignment pass true. Debug symbols identify skipWhere, but this pass does not establish all framework security/query effects of that flag. The importer remains a write-path helper and is not a query-skill evaluator."
+      },
+      {
+        "row": 4,
+        "id": "PK43-GENERATION",
+        "behavior": "Generation is considered only when the filtered key array has length1 and the key is primary. It checks EO attribute property fnd:GLOBALLY_UNIQUE: if nonnull, only exact string true enables generation and it does not fall back to transient-expression checks. If property absent, trimmed expression containing oracle.jbo.server.uniqueid.UniqueIdHelper selects built-in helper; containing oracle.apps.setup.commonSetup.util.uniqueId.UniqueIdHelper selects expression evaluation.",
+        "boundary": "A single writable EO key and captured schema GLOBALLY_UNIQUE=true support the SSP source generation route. XML schema property resolution to fnd:GLOBALLY_UNIQUE is a framework condition; no actual sequence allocation executed. Property false/nonmatching blocks expression fallback even if an expression mentions a helper."
+      },
+      {
+        "row": 5,
+        "id": "PK43-EXPRESSION",
+        "behavior": "evaluateExpression creates ExprEval(expression,-1), evaluates with null ExprValueSupplier; null result returns null, BigDecimal passes through, other results convert via new BigDecimal(result.toString()). Exception is logged SEVERE and current null result returned.",
+        "boundary": "Failure can suppress generation and leave the original XML key untouched when no existing row was found. This is not a fail-fast validator contract or proof that arbitrary expressions are safe to evaluate in a read skill."
+      },
+      {
+        "row": 6,
+        "id": "PK43-PROPAGATION",
+        "behavior": "When an existing row or generated sequence is available, each writable key becomes String.valueOf(row.getAttribute(keyName)) or String.valueOf(sequenceNum), then updateElementAttribute. View-link accessor association source/destination attribute lists are paired by position; source key name matches select destination attribute, and every descendant destination-row tag gets that FK rewritten.",
+        "boundary": "String.valueOf(null) is literal null text. Propagation depends on instantiated vo.getViewLinks(), accessor definitions and matching source-name mapping, not merely the presence of an EO foreign key. No recursion into the destination key-resolution helper is performed here; SSP makes three explicit calls."
+      },
+      {
+        "row": 7,
+        "id": "PK43-XML_WRITE",
+        "behavior": "updateElementAttribute replaces text in the first descendant matching attribute tag. For nonnull nonempty replacement it removes an existing attribute literally named null from that element. With no matching descendant it creates a new tag in owner document and appends it to the supplied element.",
+        "boundary": "Existing repeated tags after the first remain unchanged; matching descendant may be deeper than the intended immediate child. Empty/null replacements do not take the null-attribute-removal branch. Namespace-aware matching is not established by this tag-name helper."
+      },
+      {
+        "row": 8,
+        "id": "PK43-LOAD",
+        "behavior": "loadViewObjects obtains vo.getApplicationModule(), gets names with getViewObjectNames(false,true), then calls findViewObject for each name. Each find failure is caught/logged FINEST and loading continues. AM/names acquisition is outside this per-iteration catch.",
+        "boundary": "Loading a component is not authorization, validation or successful persistence. Wrapper later key/DOM operations can still fail and be wrapped in JboException."
+      },
+      {
+        "row": 9,
+        "id": "PK43-SSP_IDENTITIES",
+        "behavior": "SSP makes three explicit AltKey calls: Template skipWhere=false, TemplateAssignment=true, TemplatePriceAssignment=true. Source writable key candidates are respectively TemplateId,TemplateAssignmentId,PriceAssignmentId; each owning EO declares schema GLOBALLY_UNIQUE=true. EO AltKey attribute lists are header Name; assignment TemplateId/ItemType/ItemTypeId/FromPeriodId; price TemplateId/ItemType/ItemTypeId/SegmentCode/PricingBandHdrId. Header declares links TemplateId to translation, price and assignment TemplateId.",
+        "boundary": "Keep EO AltKey, VO alias and read-only reference PKs distinct. Assignment overlap identity and read-skill full identity are not replaced by these importer alternate keys. Header translation/price/assignment links are source declarations; instantiated association/accessor graph still conditions helper propagation."
+      }
+    ],
+    "Recovery Rules v44": [
+      {
+        "row": 2,
+        "id": "REC44-KEY_MAP",
+        "behavior": "readXML obtains XMLNode.selectNodes(vo.getXMLRowElementTag()). For each selected row it creates Key values with getKeyAttributeDefs array length, fills only non-readonly EntityReference slots using first descendant tag text and AttributeDefImpl.convertToJava, then substitutes NullValue for null/empty converted value. Read-only positions retain initialized null. HashMaps keyed by Key store row Element and diagnostic alternate-key text.",
+        "boundary": "Duplicate equal keys overwrite earlier map entries. Diagnostic attributes use static ViewDef alternate-key index1 when getAltKeyCount()>1; otherwise names fall back to PK definitions. This does not take a named AltKey parameter and is distinct from updatePrimaryKeysInXML. XML node count, distinct key-map size and committed row count must stay separate."
+      },
+      {
+        "row": 3,
+        "id": "REC44-ROW_ERRORS",
+        "behavior": "For nonempty selected XML rows, readXML calls first() if fetchedRowCount>0, otherwise reset(), then delegates vo.readXML(element,depthCount). ReadXMLException from offsets741..776 enters row-detail handling. Each detail is cast RowReadXMLException; status records serialized mapped row or literal Error row not found., detail message,error code,severity and diagnostic alternate-key string.",
+        "boundary": "Row errors are collected separately from processing errors. An unexpected detail type, serialization or status-construction failure can escape this detail-building sequence to the outer Exception handler; do not promise all errors always produce per-row records. Empty input skips the delegated read but still follows later reporting path."
+      },
+      {
+        "row": 4,
+        "id": "REC44-ROOT_REFRESH",
+        "behavior": "After adding each row status, caller tries vo.findByKey(errorRowKey,1); if returned array nonempty it refreshes first ViewRowImpl with49162. It then calls undoChanges only when mapped error element is nonnull and noncomposite key-definitions map nonempty. Catch over offsets944..997 logs SEVERE and continues to next row error.",
+        "boundary": "49162 decomposes by current bundled Row constants into REFRESH_UNDO_CHANGES(10)|REFRESH_REMOVE_NEW_ROWS(16384)|REFRESH_CONTAINEES(32768). Names establish requested refresh flags, not observed DB/transaction restoration. If root lookup/refresh throws, child undo call is skipped for that detail; catch does not add a separate cleanup-failed status."
+      },
+      {
+        "row": 5,
+        "id": "REC44-CHILD_MAP",
+        "behavior": "processNonCompositeViewLinks scans getViewLinks, requires findViewLinkAccessor nonnull, different source/destination VO getName, and accessor name absent from viewObjectsMap. If destination association-end hasContainer()==false, it groups destination getPrimaryKeys by writable EntityReference EntityDef and inserts maps keyed by accessor name. It recurses into child even when hasContainer()==true.",
+        "boundary": "Dedupe map is keyed by accessor name, not fully qualified VO/association identity; only noncontainer branch inserts. Do not claim graph-wide instance deduplication or all-child coverage. One Exception over the whole method is caught/logged FINEST; remainder of that invocation is abandoned and already-built maps can remain partial."
+      },
+      {
+        "row": 6,
+        "id": "REC44-CHILD_UNDO",
+        "behavior": "undoChanges iterates keyDefsMap accessor keys, finds every descendant destination XML row tag beneath mapped error Element, and for each grouped EntityDef builds Key values from first descendant projected XML key tags. Text is not trimmed or explicitly convertToJava in this method; missing/empty becomes NullValue. It calls EntityDef.findByPrimaryKey(childVO.getDBTransaction(),key) and refreshes nonnull EntityImpl with49162.",
+        "boundary": "This is targeted entity lookup/refresh, not a direct DBTransaction.rollback call. HashMap iteration order is unspecified. Entire method has one catch(Exception), logs SEVERE and returns; failure can prevent remaining entities/rows/accessors from being processed. No structured cleanup result is returned."
+      },
+      {
+        "row": 7,
+        "id": "REC44-REPORTING",
+        "behavior": "On normal or handled-row-error continuation, readXML enables report display names, obtains report metadata, puts selected root-node count under vo.getName() in processed map, and stores nonempty row-status list in objectErrorMap. setFirstRowStatus runs when batchIndex<=1 and rowXMLMap.size()==1, serializes that sole map element and adds a row status with rowXML to MigratorObjectStatus.rowList.",
+        "boundary": "Processed-node count includes failed rows and is not successful persistence. Distinct-map size can be1 after duplicate-key overwrite even when input had multiple rows. setFirstRowStatus catches its own Exception/logs; the object-status sample is not a success verdict or full input record list."
+      },
+      {
+        "row": 8,
+        "id": "REC44-PROCESSING_ERROR",
+        "behavior": "Outer readXML catch(Exception) over offsets78..1172 puts exception.toString() into objectProcessingErrorMap for nonnull VO and calls MigratorStatus.setProcessingError(Exception). That overload logs SEVERE, and nonnull Exception delegates e.toString() to String overload; String overload stores error and sets current migControl.stopBatchProcess=true. Null Exception logs but does not delegate String setter.",
+        "boundary": "Processing-error handler is narrower than entire method: cancellation check, start map/status allocation precede it; debug/tail reporting follow it. Exceptions in those regions or handler can escape. Stop flag sets state on current status control; actual batch termination, control replacement and transaction rollback are not proved here."
+      },
+      {
+        "row": 9,
+        "id": "REC44-TAIL_AND_TRANSACTION",
+        "behavior": "When reached, debugMode controls diagnostic logs; tail writes objectEndTimeMap, replaces status MigratorControl with supplied control and stores MigratorObjectStatus under VO name. There is no finally wrapping tail; initial cancellation returns before it. Inspected readXML/processNonCompositeViewLinks/undoChanges bodies contain no direct transaction commit,rollback,validate or postChanges invocation.",
+        "boundary": "Product SSP import v39 separately performs its root-AM-name-based commit after helper return, without an explicit error-state guard in that source body. Do not infer atomic import, rollback or no commit from a returned row error/processing status. Source design must distinguish row refresh attempts, transaction validation/posting/commit, returned error and consumer handling."
+      },
+      {
+        "row": 10,
+        "id": "REC44-CONTROL_DEFAULTS",
+        "behavior": "MigratorControl() explicitly initializes batchMode=false,rangeStart=0,rangeSize=500,batchIndex=0,stopBatchProcess=true,copyMode/csvMode/metadataMode=false, new ReportControl and new object-filename/properties maps. MigratorStatus() creates its own new MigratorControl. Status.setMigratorControl directly replaces the field; no merge is in that setter. Stop getter/setter directly read/write their boolean field.",
+        "boundary": "SSP six-argument readXML creates another default control and later replaces the status control on normal tail. stopBatchProcess=true alone is not proof of an error: it is already the constructor default. Caller-supplied seven-argument control may differ; this setter does not transfer the former control stop flag. Downstream batching/cancellation consumers and effective invocation context remain separate."
+      }
+    ],
+    "Schema Rules v45": [
+      {
+        "row": 2,
+        "id": "SCH45-SCOPE",
+        "behavior": "Nine registered SSP BO projections directly use10distinct EOs. Their source inventory has869attribute declarations,830persistent column candidates and39nonpersistent/no-column entries. Parsed source relation inventory has26objects. All210registered setup fields link to current attribute definitions;179have an EO mapping record,147of those are persistent-column candidates.",
+        "boundary": "Reference-EO attributes are source dependencies, not869user-visible SSP fields or additional public query operators. This pass covers direct EO usages and parsed source SQL relations, not every transitively called LOV/model/service."
+      },
+      {
+        "row": 3,
+        "id": "SCH45-TRANSLATION",
+        "behavior": "VRM_FMV_TEMPLATES_VL projects Name and Description from TL and other header columns from B, joins on TEMPLATE_ID, and filters T.LANGUAGE=USERENV(LANG). Source reference VL views retain their captured translation joins/language predicates.",
+        "boundary": "A direct B-table substitution cannot reproduce translated labels/row visibility. Label Name is not a universal cross-language identity; preserve trusted language context and exact source relation contract."
+      },
+      {
+        "row": 4,
+        "id": "SCH45-ITEM_CONTEXT",
+        "behavior": "EGP_SYSTEM_ITEMS_VL joins B/TL/EGP_ITEM_ORG_ASSOCIATIONS IO: B organization matches IO.ITEM_DEFINITION_ORG_ID and item identity matches IO; it filters IO.CHANGE_ROW_FLAG=N,B.TEMPLATE_ITEM_FLAG=N,T.LANGUAGE=USERENV(LANG),B.APPROVAL_STATUS=A,B.ACD_TYPE=PROD,B.CHANGE_LINE_ID=-1,B.VERSION_ID=-1 and NVL(B.ITEM_OBJECT_TYPE,ITEM) in ITEM,DOCUMENT. OrganizationCode/ItemGroupingCode use INV_ORG_PARAMETERS scalar subqueries keyed by IO.INVENTORY_ORGANIZATION_ID.",
+        "boundary": "Inventory organization, item-definition organization and translated item text are different source roles. Preserve actual view predicates/subqueries; no direct EGP base-table plan or cross-org lookup is authorized by lineage alone."
+      },
+      {
+        "row": 5,
+        "id": "SCH45-REQUIRED_TYPES",
+        "behavior": "Source header TL NAME is VARCHAR2(60) NOT NULL. Assignment TEMPLATE_ID,ITEM_TYPE,ITEM_TYPE_ID,FROM_PERIOD_ID are NOT NULL, with ITEM_TYPE VARCHAR2(10); TO_PERIOD_ID and INVENTORY_ORG_ID lack source NOT_NULL marker. Price-assignment TEMPLATE_ID is NOT NULL while ITEM_TYPE,ITEM_TYPE_ID,SEGMENT_CODE,PRICING_BAND_HDR_ID/PARENT_ID lack that marker. Per-attribute matrix records exact type/precision/nullability at each physical leaf.",
+        "boundary": "Physical nullable does not waive EO/UI/custom validation. Physical requiredness does not establish which create/update/LOV/import path invokes a particular validator. Do not add case folding, trimming or byte/character assumptions absent source evidence."
+      },
+      {
+        "row": 6,
+        "id": "SCH45-UNIQUE_RECONCILIATION",
+        "behavior": "Assignment U2 UNIQUE index tuple is TEMPLATE_ID,ITEM_TYPE,ITEM_TYPE_ID; captured EO AltKey additionally includes FromPeriodId. Header B U1 is TEMPLATE_ID and TL U1 is TEMPLATE_ID,LANGUAGE. Selected source PK constraints have DISABLE markers; unique indexes remain separate declarations.",
+        "boundary": "SSP45-Q1 stays open. Do not rewrite DDL tuple to match EO key, or infer deployed index usability/constraint enforcement from source alone. Alternate-key lookup, overlap validation and physical uniqueness are separate contracts."
+      },
+      {
+        "row": 7,
+        "id": "SCH45-FK_RECONCILIATION",
+        "behavior": "Assignment FK1 declares parent TEMPLATE_ID; FK2 declares ITEM_TYPE_ID to item groups; FK3 declares FROM_PERIOD_ID to AR memo-line sequence; FK4 declares TO_PERIOD_ID to price effective periods. All four carry DISABLE markers. Other selected tables retain each captured FK/marker.",
+        "boundary": "SSP45-Q2 stays open. ITEM_TYPE-dependent application references are not all enforced by one physical FK. Do not silently correct a surprising target, equate association with FK or treat source DISABLE as actual deployed status."
+      },
+      {
+        "row": 8,
+        "id": "SCH45-PRICE_PARENT",
+        "behavior": "Price-assignment source table has PRICE_ASSIGNMENT_ID PK, unique U1 on that ID and N1 on TEMPLATE_ID among its3captured controls; no FK control is in this selected table file. PARENT_ID is nullable NUMBER(18,0). Header/assignment/price parent relationships are separately described by ADF links, element/parent-type logic and import rewriting.",
+        "boundary": "Absence of an FK in one captured file is not global absence or permission to orphan rows. Preserve hierarchical query joins and ownership constraints from registered model contract; do not infer all polymorphic parent identities from PARENT_ID alone."
+      },
+      {
+        "row": 9,
+        "id": "SCH45-CONTEXT",
+        "behavior": "Full source SQL, parsed relation references, physical indexes/constraints, column declarations and available-index RLS inventory are retained. No matching RLS declaration was observed in this selected indexed path set.",
+        "boundary": "No matching policy file is not proof of no deployed policy or unrestricted access. Registered BO/row/field/reference authorization, language, org, edition/session and bounded source adapters still apply. Additional native SCM/HCM schema files expand provenance only; no new read permission follows."
+      },
+      {
+        "row": 10,
+        "id": "SCH45-PHYSICAL_DEFAULTS",
+        "behavior": "Source attribute/column records preserve separate EO defaults, physical declarations and types. Header/assignment ATTRIBUTE1..20 source string limits and additional typed DFF storage are captured with their source columns; runtime DFF segment constraints remain separately scoped.",
+        "boundary": "A physical default is not an EO/VO/create-mode default, and broad DFF storage capacity does not imply an enabled runtime segment or a searchable field. Existing typed query/filter/sort contracts remain unchanged."
+      }
+    ],
+    "Core Schema Rules v46": [
+      {
+        "row": 2,
+        "id": "CORE46-LAYERS",
+        "behavior": "EO/attribute/VO root declarations, physical leaf types, view SQL, indexes and constraints are separate captured layers.",
+        "boundary": "Physical nullability/defaults do not replace EO/VO/UI create/update/import validation. No trim/case-folding or byte/character assumptions are invented."
+      },
+      {
+        "row": 3,
+        "id": "CORE46-SOURCE",
+        "behavior": "Direct EO usages and VO SQLQuery/FromList relation references are inventoried per registered BO; parsed schema SQL expands source relation graph.",
+        "boundary": "Parsed references are not physical FKs or active UI taskflow exposure. Scope follows actual registered setup/BO identity; manual task with no registered BO retains its separate source design."
+      },
+      {
+        "row": 4,
+        "id": "CORE46-KEYS",
+        "behavior": "Physical control records retain exact columns, source DISABLE/UNIQUE flags and referenced target tuple.",
+        "boundary": "Source flags/index declarations are not deployed enforcement or application alternate keys. Model/physical declaration differences remain explicit reconciliation items."
+      },
+      {
+        "row": 5,
+        "id": "CORE46-CONTEXT",
+        "behavior": "Exact view SQL and available source RLS declarations are captured per relation scope.",
+        "boundary": "Language, organization, set, seed/edition and effective policy context belong to registered trusted source adapters. No direct-table bypass or public context-discriminator grant follows from lineage."
+      },
+      {
+        "row": 6,
+        "id": "CORE46-VALIDATORS",
+        "behavior": "Source EO validator inventory preserves predicate, conditions, operand, messages, dependencies and transaction/mode qualification, with strategy bindings.",
+        "boundary": "Normalized declaration is not complete imperative/custom interpretation or executed test. Retained specialized source contracts remain authoritative for already-interpreted rules."
+      },
+      {
+        "row": 7,
+        "id": "CORE46-FIELDS",
+        "behavior": "Each of5049registered field IDs links to current attribute metadata and available direct EO mapping; repeated BO projections preserve separate setup identities.",
+        "boundary": "Reference-EO columns are dependencies, not new exposed fields. Existing v21 filter/sort and v41 BO/public-operation/policy contracts remain unchanged."
+      },
+      {
+        "row": 8,
+        "id": "CORE46-GAPS",
+        "behavior": "Missing declared objects, attribute/EO object differences and unresolved physical mappings are explicitly retained per setup.",
+        "boundary": "Do not infer absence of live objects or automatically rename old singular identifiers to current plural views. Candidate alternate source routes remain qualified."
+      },
+      {
+        "row": 9,
+        "id": "CORE46-RELATIONS",
+        "behavior": "Relation graph closure and physical FK targets are recorded independently; scoped graph does not automatically follow every FK target.",
+        "boundary": "A FK target outside selected parsed relation graph is a separate dependency, not proof of missing UI source or a required public child-query operation."
+      }
+    ],
+    "Validator Semantics": [
+      {
+        "row": 2,
+        "id": "VAL76-REGEX",
+        "behavior": "Default regex validation returns raw true for null, otherwise compiles contextual pattern/flags and uses whole-input Matcher.matches. FIELDTYPE_REGEX_PATTERN/flags can override the declaration. Probe uses raw declared text; no backslash collapsing or intended-name inference. Inversion and activation remain separate.",
+        "boundary": null
+      },
+      {
+        "row": 3,
+        "id": "VAL76-STRING-LITERAL",
+        "behavior": "CompareValue is read as a string and set as RHS; a nonempty literal null string is not Java null. Null/empty LHS returns !inverse before the comparison; other nonempty String cases use the configured equality expression. No trim/case fold inferred.",
+        "boundary": null
+      },
+      {
+        "row": 4,
+        "id": "VAL76-MANDATORY",
+        "behavior": "JboMandatoryAttrValHelper validate methods return true and provide retained helper/message context. AttributeDefImpl stores it separately. Required-value enforcement is traced in JboMandatoryAttributesValidator: eligible entity/hint gates, converted storage value, zero-length-to-null, non-LOB check and isAll/message/aggregation behavior. Do not test the helper alone and call mandatory coverage complete.",
+        "boundary": null
+      },
+      {
+        "row": 5,
+        "id": "VAL76-PRECISION",
+        "behavior": "Context precision validation takes effective AttributeDef precision/scale. With scale-127, ordinary strings/non-LOBs use Java String.length rather than encoded bytes; BigDecimal and LOB branches differ. Database byte limits and conversion are separate. Cases condition precision150/String/non-LOB/scale-127 explicitly.",
+        "boundary": null
+      }
+    ],
+    "Reference Semantics": [
+      {
+        "row": 2,
+        "id": "EX77-NULL",
+        "behavior": "All three contextual existence implementations return raw true when the assembled value array is all null. The common helper returns false as soon as any component is nonnull. Empty strings and partially null tuples do not meet that bypass. This does not waive mandatory or other rules.",
+        "boundary": null
+      },
+      {
+        "row": 3,
+        "id": "EX77-EO",
+        "behavior": "Ordinary non-effective-dated EO lookup requires initialized source attributes/target definition and a transaction; it calls target EntityDef.findByAltKey(transaction, altKey, key, true, true) and returns whether an entity was returned. Missing prerequisites return false. Date-effective lookup takes a separate path.",
+        "boundary": null
+      },
+      {
+        "row": 4,
+        "id": "EX77-VO",
+        "behavior": "Ordinary non-effective-dated VO lookup calls findByAltKey(altKey, key, 1, false) and returns iterator.hasNext(). TargetAttributes and actual alternate-key initialization remain separate from merely observing this lookup call.",
+        "boundary": null
+      },
+      {
+        "row": 5,
+        "id": "EX77-ACCESSOR",
+        "behavior": "VO_USAGE requires an EntityImpl source. Its accessor can refresh based on changed triggers; prefetched candidates can be requalified against current bound-variable expressions and cache criteria. A prefetched key hit alone need not produce raw true. Bulk validateMany has not been qualified.",
+        "boundary": null
+      },
+      {
+        "row": 6,
+        "id": "UK77-ERROR",
+        "behavior": "JboUniqueKeyValidator.validateValue(Object) is a true-returning stub. The contextual entry dispatches to validateValue(Object, EntityImpl); that path can raise a uniqueness exception and otherwise returns true. A true Boolean alone is not a uniqueness-success oracle.",
+        "boundary": null
+      },
+      {
+        "row": 7,
+        "id": "UK77-BRANCH",
+        "behavior": "Attribute-level uniqueness skips lookup for an unchanged value when the attribute is not marked changed, and for a key containing null or a component whose toString() is empty. Entity-level invocation has different completeness/entity-level-only/logic-unit/group gates. These are path-specific source observations, not database uniqueness semantics.",
+        "boundary": null
+      },
+      {
+        "row": 8,
+        "id": "EX77-ACTIVATION",
+        "behavior": "The raw lookup result precedes the outer validator inverse/error handling and source activation guards. A declaration with OnCondition false must have an explicit skipped-invocation expectation; an artificially invoked raw stage does not prove UI reachability.",
+        "boundary": null
+      }
+    ]
+  }
+}

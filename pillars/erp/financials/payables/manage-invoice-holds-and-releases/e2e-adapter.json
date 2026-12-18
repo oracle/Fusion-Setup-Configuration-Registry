@@ -98,8 +98,7 @@
       "validate": "validate"
     },
     "descriptor": "e2e-adapter.json",
-    "runtime": "scripts/fsm_task_adapter.py",
-    "testCatalog": "../noship/tests/manage-invoice-holds-and-releases/e2e-test-catalog.json"
+    "runtime": "scripts/fsm_task_adapter.py"
   },
   "generation": {
     "auditInferenceEvidence": [
@@ -829,8 +828,7 @@
         "Ordinary create requires fresh exact-task key absence, accepted inputs and a validated immutable artifact; no standalone shared-lookup absence gate applies. Standard supporting lookup delete/reinsert is disclosed without claiming the task export proves hidden absence. Normalize reports inputPreflightReady; valid candidates without unresolved warnings are eligibleForDataLoaderValidation; executionAuthorized remains false. Aggregate generation.readyForLiveE2E remains false only until controlled create-test retained-state cleanup prerequisites are approved. Fusion validates HoldType membership during import without an environment precheck."
       ],
       "runtime": "scripts/fsm_task_adapter.py",
-      "status": "ready",
-      "validatorCommand": "python3 ../noship/tests/manage-invoice-holds-and-releases/tests/test_fsm_task_adapter.py"
+      "status": "ready"
     },
     "fieldContract": "package.entities",
     "mode": "task-specific-extension",

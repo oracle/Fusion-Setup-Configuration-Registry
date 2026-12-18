@@ -54,7 +54,7 @@ Validates the operation, required inputs, supported fields, and value shapes bef
 | `FLEX:PER_ORGANIZATION_INFORMATION_EFF` and `OrgInformationContext` contain the same deployed context code | Otherwise invalid | An OrgInformation row is supplied | resolve_worker_union_eff_context |
 | Every flexfield segment marked as a unique key is present and unique | Otherwise invalid | A multirow OrgInformation context is supplied | resolve_worker_union_eff_context |
 | Delete boundary | Reject complete delete or ZAP; allow only the confirmed noninitial future split range | delete-effective-split | resolve_worker_union_delete_history |
-| The displayed eligible range is explicitly confirmed before Core Data Loader handoff | Otherwise missing | An eligible range has been displayed | delete-effective-split |  |
+| The displayed eligible range is explicitly confirmed before Core Data Loader handoff | Otherwise missing | delete-effective-split after an eligible range has been displayed | resolve_worker_union_delete_history |
 
 ## Task Nodes
 

@@ -4,6 +4,7 @@
 
 | Situation | What Should Happen |
 |---|---|
+| Verified target release is below 11.13.27.01.0, or release verification is missing, invalid, or failed | Return RATE_DEFINITION.RETURN_ISSUES. For a verified lower release, classify as input_validation and report status unavailable with detected and required versions. Unknown or invalid evidence returns status blocked with input_validation; classify retrieval failures under their actual auth/authz, transport/environment, Fusion API, or timeout failure class. Stop before task-specific reads, metadata, sample generation, export, validation, preparation, preview, approval, or import; no waiver or alternate route may bypass eligibility. |
 | Required context, rate identity, category design, contributor, or effective-date data is missing | Stop before preparation; identify the missing field and required setup action; do not require optional source-system identifiers. |
 | Parent MERGE identity or contributor linkage is ambiguous | Stop before preparation; report the supplied code, LDG, effective date, source-system context, and match result without selecting a substitute. |
 | Target metadata is missing, release-mismatched, or does not confirm an attribute code or behavior | Stop before preparation; export the target-pod attributes and do not infer a code, length, key, or update rule. |

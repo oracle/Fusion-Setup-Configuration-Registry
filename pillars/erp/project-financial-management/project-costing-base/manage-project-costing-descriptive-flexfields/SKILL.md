@@ -19,7 +19,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "hybrid"
 owner_team: "ERP project financial management pillar team"
-version: "0.4.18"
+version: "0.4.19"
 inputs:
   - "target_environment_and_requested_operation"
   - "project_context"
@@ -258,6 +258,8 @@ uncertain write. Retain sanitized diagnostics and resume/reconcile the original
 request through its selected route; business completion needs independent
 readback of requested and preserved state.
 
+During Task Hook evaluation, apply the [prepared archive ancestry and flag checks](ora-resource/ora_input_validation.md#prepared-archive-ancestry-validation) to the exact Core-prepared ZIP. Bind the outcome to the final archive SHA-256 before returning the design result for preview.
+
 ## Native ZIP Inspection Within This Skill
 
 This task carries its native inspection procedure here. It requires no added core script or core documentation change. Use the calling agent's ordinary read-only file tools and Python standard-library zipfile, csv and XML parsing capabilities on the declared completed export. Do not install a parser, create a persistent runtime helper, call Fusion from inspection or write back to the source ZIP. The unchanged Data Loader remains the final immutable-archive validation/execution owner.
@@ -275,6 +277,7 @@ This task carries its native inspection procedure here. It requires no added cor
 2. Normalize explicit target, operation, branch, exact keys and supplied/omitted/null values. Load and evaluate the compiled task graph; its local planning readiness is not approval or live configuration readiness.
 3. Use shared.setup-export.task-level-export for fresh task template/data exports through the Run Book. Retain current metadata, target/task/process binding and integrity. For a selected completed task-template export with unknown helper status, apply find_costing_flexfield_template_result under CDFF.BASELINE before classifying template acquisition; preserve the original diagnostic and all remaining preparation gates. Resolve the baseline through the declared lookup; do not treat excluded/protected rows as missing.
    Native baseline inspection follows this skill's local ZIP procedure for exact parent-qualified child joins; that inspection adds no external operation and does not prepare an import archive.
+   For a completed export missing the exact parent, apply [Completed Export Missing the Selected Flexfield](ora-resource/ora_reference_lookups.md#completed-export-missing-the-selected-flexfield) before deciding whether the supported deployment workflow can unblock a fresh export.
    Before a new allocation, CDFF.ASSIGNMENTS executes the task-owned exact-owner REST metadata lookup through the public REST client and reconciles it with the native baseline; include every returned protected/disabled mapping. Lookup mechanics remain in ora_reference_lookups.md.
 4. Apply branch-specific field validation, required groups, defaults, conditional dependencies and design rules. Native CSV and UI defaults/events are independent contracts. Value sets/columns/labels must be verified where requested; parameter registration follows the declared native-import stage and remains pending before submission. Other unavailable prerequisite evidence blocks only its dependent branch.
 5. For read-only inspection, return verified facts and local differences with configuration_submitted=false. Select the approved routes in step 6; hold only operations outside those contracts or missing an actual prerequisite. Retaining before-state evidence is advisory and cannot waive mandatory verification.

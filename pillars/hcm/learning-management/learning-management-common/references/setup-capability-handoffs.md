@@ -1,30 +1,97 @@
 # Learning setup capability assessment and handoffs
 
-Preserves the PM FDD version 7 C1–C8 setup scope formerly held by the offering
-parent. This is discovery and handoff guidance, not an expansion of Common's
+Describes the C1–C8 capability groups used in this package's setup assessment.
+This is discovery and handoff guidance, not an expansion of Common's
 ten FSM tasks or execution authority.
 
-For general setup, return a compact capability summary plus the
-[item-by-item setup inventory](setup-inventory.md), including existing,
-missing and unverified configuration. A capability summary alone is not the
-requested configured/missing list. For specific requests, select only applicable capabilities;
-do not make the customer complete all eight before independent work.
+For general setup, begin with the Learning journey below. After assessing the
+selected scope, deliver the [item-by-item setup inventory](setup-inventory.md),
+including existing, missing and unverified configuration, before proposing
+changes. A journey summary does not replace a requested configured/missing
+list. For specific requests, select only applicable capabilities.
 
 ## Offering-wide intake and response
 
-For “enable/configure Oracle Learning” or a brand-new-pod request, start with
-the offering scope below, not a self-paced-versus-instructor-led choice or the
-Common task list alone. This is an assessment menu, not a mandatory execution
-sequence. Ask for the pod name/URL and whether the initial rollout covers the
-complete offering or selected areas only when those decisions are unknown.
-If scope is undecided, offer a complete assessment and prioritize with the user.
-Release/build is optional; detailed delivery, calendar, provider and audience
-questions follow within the relevant selected area.
+For “help me set up Oracle Learning,” “enable/configure Oracle Learning,” or
+a brand-new-pod request, give a short introduction followed by the ordered
+capabilities below, filtered by the current pod and canonical
+[REST/release map](rest-release-map.json). Use each capability's business name
+and one short outcome. Recommend starting with Learning Resources, then proceed through the
+applicable available stages. The [derived delivery map](delivery-coverage.md) supplies release eligibility;
+retrieve the pod version using [pod release support](pod-release-support.md).
+Do not infer compatibility from taxonomy, folder presence or offline tests.
 
-Use the current effective offering catalog and each owning skill's task index
-and readiness guidance, not prior conversational summaries, to keep this menu
-current. Reuse accepted project decisions unless the user requests a fresh
-start; never reuse historical tenant observations as a fresh baseline.
+Before asking whether Global Human Resources is implemented, run the read-only
+[workforce readiness](workforce-readiness.md) assessment when a declared
+provider is available. If complete, report active Employee, Contingent Worker
+and Nonworker counts and assert only that the workforce foundation was detected.
+If the read is denied, incomplete or unsupported, say readiness is unverified
+and name the evidence needed; do not ask the user to guess the implementation
+state. This is an aggregate prerequisite observation, not another stage in the
+Learning journey.
+
+Use this business sequence for ordering, not availability. Filter and extend it
+with the derived delivery map for the selected scope. Configurations and Audience
+may be selected when release-compatible; provider setup is relevant only when
+requested or required by the selected delivery. Their owning workflows determine
+operation readiness. Use the
+effective catalog and owning skill only to resolve identity and behavior after
+an available capability is selected. Evaluate supporting dependencies within
+the affected step using the packaged [dependency map](dependencies.md). The
+journey order is a planning recommendation; the shared dependency resolver
+still establishes the executable task sequence.
+
+| Step | Capability order, filtered by pod release | Business outcome |
+| --- | --- | --- |
+| 1 | Learning Resources | Set up instructors, classrooms and training suppliers. |
+| 2 | Catalog Administration Profiles | Establish catalog ownership and contributor scope. |
+| 3 | Self-Paced Learning | Create and manage supported self-paced content. |
+| 4 | Courses | Create and manage supported course definitions. |
+| 5 | Events | Create scheduled learning with required activities. |
+| 6 | Learning Paths | Arrange sections and activities into a learning sequence. |
+| 7 | Official Communities, Categories and Topics | Organize discovery and participation through supported operations. |
+| 8 | Learning Assignment | Prepare catalog assignments and assess the selected operation's readiness before execution. |
+| 9 | Recommendations | Create supported recommendation profiles for selected learners and learning resources. |
+
+Close the introduction by recommending the first incomplete available stage.
+For a new project, use: “I recommend starting with Learning Resources to
+establish the instructors, classrooms and suppliers your catalog may need.
+We'll review supporting settings and access as needed.” Never ask the user to
+choose from every stage when project state already identifies the next one.
+Use the coverage disclosure below for operation-specific readiness; explain a
+limit briefly when it affects an offered action. Keep task codes, skill IDs, C1–C8 labels, REST/Business Object details and exhaustive
+child-task lists out of this opening response. Explain a release or operation limit when it affects the requested action.
+
+Reuse the selected project, environment, scope and accepted decisions. Ask only
+for information needed for the next step; an undecided rollout scope can be
+refined during the journey. Request the pod name/URL when needed and unknown.
+Do not ask the user for release/build: resolve it automatically through the
+Environment Information skill before pod-specific guidance. Generic local planning
+may continue with release support unverified. Delivery, calendar, provider and audience questions
+belong within the relevant stage. A specific task or explicit full assessment
+takes precedence over the default journey; a full-taxonomy request receives
+the complete map below. Historical observations are not a fresh tenant baseline.
+
+### Progress and supporting setup
+
+Bring in Common settings, security, questionnaires and locations when the
+selected stage needs them. Explain the business decision or prerequisite,
+preserve its owning workflow and complete required checks before execution.
+Do not require a tour of every supporting area before starting Learning guidance.
+
+At each handoff summarize what was reviewed or verified, decisions and remaining
+actions, then recommend the next applicable stage. Distinguish a reviewed plan
+from applied and verified configuration. On resume, use saved progress instead
+of repeating the introduction. Honor a selected starting point, narrow request
+or deferral, recording the reason and next action. An unavailable operation
+does not stop independent planning; unresolved prerequisites still block their
+dependent execution. Do not silently mark deferred work complete.
+
+### Internal functional-area coverage
+
+Use this full map for routing and assessment coverage. Retain all areas in an
+offering-wide assessment, including unassessed and deferred work; the opening
+journey does not narrow agreed scope. Show this technical map on request.
 
 | Functional Area Code | Functional Area | Assessment Scope |
 | --- | --- | --- |
@@ -35,7 +102,7 @@ start; never reuse historical tenant observations as a fresh baseline.
 | ORA_LEARNING_CONFIGURATIONS | Learning Configurations | Learning defaults and background processing, including evaluations, enrollment, assignments, certificates, attendance, conversations, calendar templates and alerts. |
 | ORA_LEARNING_RESOURCES | Learning Resources | Instructors, classrooms and training suppliers. |
 | ORA_LEARNING_AUDIENCE | Learning Audience | Learning audience criteria and user groups. |
-| ORA_LEARNING_CATALOG | Learning Catalog | [Manage Self-Paced Learning](../../learning-catalog/self-paced-learning/SKILL.md), [Manage Events](../../learning-catalog/events/SKILL.md), [Manage Courses](../../learning-catalog/courses/SKILL.md), [Manage Learning Paths](../../learning-catalog/learning-paths/SKILL.md), [Manage Official Communities](../../learning-catalog/official-communities/SKILL.md), [Manage Categories](../../learning-catalog/categories/SKILL.md), [Manage Topics](../../learning-catalog/topics/SKILL.md) and [Manage Catalog Administration Profiles](../../learning-catalog/manage-catalog-administration-profiles/SKILL.md). |
+| ORA_LEARNING_CATALOG | Learning Catalog | [Manage Self-Paced Learning](../../learning-catalog/manage-self-paced-learning/SKILL.md), [Manage Events](../../learning-catalog/manage-events/SKILL.md), [Manage Courses](../../learning-catalog/manage-courses/SKILL.md), [Manage Learning Paths](../../learning-catalog/manage-learning-paths/SKILL.md), [Manage Official Communities](../../learning-catalog/manage-official-communities/SKILL.md), [Manage Categories](../../learning-catalog/manage-categories/SKILL.md), [Manage Topics](../../learning-catalog/manage-topics/SKILL.md) and [Manage Catalog Administration Profiles](../../learning-catalog/manage-catalog-administration-profiles/SKILL.md). |
 | ORA_LEARNING_ASSIGNMENT | Learning Assignment | Learning Assignment Profiles and Learning Records. |
 | ORA_RECOMMENDATIONS | Recommendations | Recommendation profiles. |
 | ORA_EXTERNAL_PROVIDERS | External Providers | Required external-provider configuration. |
@@ -48,33 +115,46 @@ offering/specialization terminology for Events or Learning Paths.
 
 ### Execution coverage disclosure
 
-The linked Catalog tasks have child routes, but each requested operation
-still needs its own readiness and approval checks. The current
-[Catalog skill](../../learning-catalog/SKILL.md#deferred-scope) defers Manage Access Groups,
-which remains visible as deferred scope rather than a supported creation route.
-Official Communities, Categories and Topics route to their linked children;
-unverified registration, privileges or operation support block only the
-affected operation. Catalog Administration
-Profiles belongs to Catalog even when Common captures C6 security decisions.
+Learning Resources and all available Catalog tasks still require their
+own readiness and approval checks. Catalog Administration Profiles belongs to
+Catalog even when Common captures C6 security decisions. A child folder or
+catalog row for another task does not make it available.
 
-[Learning Configurations](../../learning-configurations/SKILL.md#execution-readiness-and-read-order)
-supports planning but currently has deferred live task bindings. Other areas
-also require their owning supported workflow; catalog membership alone does
-not prove automation. Report the affected operation, owner and next action
-without bypassing a missing route or stopping independent planning.
+Learning Assignment is partially available. Route course, learning-path and
+self-paced assignment requests to the existing Profiles child for administrator
+required/voluntary, Once/Continuous creation with released audience shapes.
+Follow its [administrator create matrix](../../learning-assignment/references/administrator-create-contract.md)
+and current target checks. Native Learning Records follows its own current
+HDL operation, baseline and readback contract.
+Do not infer live approval or future-processing success from matrix support.
 
-Learning Assignment, Recommendations and External Providers have catalog scope
-but no dedicated consuming skills in this package. Include their confirmed
-Application Profile Option Foundation dependency in the assessment using the
-[profile-option consumer handoff](dependencies.md#profile-option-consumer-handoffs).
-Keep the consumer's missing workflow and unresolved option requirements visible
-in the inventory; foundation readiness alone does not enable that workflow.
+Recommendations is available through its [owning workflow](../../recommendations/SKILL.md).
+Route supported profile creation through the task and Core Data Loader; retain
+conditional objective, audience and protected-withdrawal gates. Release status
+does not waive current target checks, exact-load approval or result verification.
+
+Derive Learning Configurations, Learning Audience, External Providers and
+Manage Access Groups eligibility from the REST/release map and the observed pod release.
+Do not retain blanket delivery exclusions. Route compatible Configurations and
+Audience requests to their owners and preserve their supported operations.
+External Providers currently has an advisory owner; Access Groups lacks a task
+executor. Explain these concrete contract gaps independently of REST compatibility.
+Do not substitute generic REST/browser/loader execution for a missing contract.
+
+For a full-offering assessment, include each mapped capability with its required
+release, current pod eligibility and any operation-readiness gaps. Continue
+independent compatible work when a selected capability is unsupported or unverified.
+Supporting foundation readiness never authorizes its consumer's operation.
 
 ### From scope to the first inventory
 
-Explain that a new pod is not an empty baseline. After the routed read
-prerequisites pass, assess selected items using fresh permitted evidence and
-deliver the [item-by-item inventory](setup-inventory.md) before proposing changes.
+When the selected assessment begins, explain that a new pod is not an empty
+baseline. After the routed read prerequisites pass, assess selected items using
+fresh permitted evidence and deliver the [item-by-item inventory](setup-inventory.md)
+before proposing changes. For a staged journey, deliver the assessed stage's
+inventory and retain other areas' coverage states; a complete offering inventory
+is not a prerequisite to the opening response or independent stage planning.
+Honor an explicit complete-assessment or current-setup request directly.
 Include exact codes/identifiers, names/purposes, applicability, current values,
 required values or decisions, gaps, next actions and approval state. Unread
 items remain Not validated, not missing; retain unchanged and deferred rows.
@@ -100,18 +180,16 @@ to the offering; this overview does not transfer execution ownership to Common.
 | C7 Non-provider Learning configurations | One design and current-to-proposed comparison per selected topic | [Learning Configurations](../../learning-configurations/SKILL.md) (ORA_LEARNING_CONFIGURATIONS), as detailed below; no new executor in Common. |
 | C8 Learning prerequisites/outcomes | Intended sections/fields and Talent profile dependencies | Profile-type design below; do not confuse Talent/Model Profiles with CAPs or invent a mutation provider. |
 
-Provider availability does not prove target readiness. The FDD's OLC-100310
-dependency is neither a universal refusal for supported operations nor
-permission to invent an endpoint for the rest. Current resource-graph gaps
-and provider gates remain in force. Advisory assessment is not end-to-end
-automation.
+Provider availability does not prove target readiness. Current resource-graph
+gaps and provider gates remain in force; a missing contract blocks its affected
+operation without preventing independent supported work. Advisory assessment
+is not end-to-end automation.
 
-The C6 requirement paragraph in FDD version 7 names Manage Administrator Profile
-Values as its executor. That conflicts with its CAP capability, scenarios and
-the catalog task. Treat this as a source routing discrepancy: hand CAP intent
-to the existing CAP child, never to the profile-value provider. Common does not
-create CAPs, assign contributors/roles or adopt the sample's synthetic empty
-baseline. Preserve the discrepancy for PM review without changing the child.
+Hand C6 CAP intent to the existing CAP child, never to the profile-value
+provider. CAP maintenance is not a profile-value operation, even when a supplied
+requirement confuses the two. Common does not create CAPs, assign contributors
+or roles, or assume an empty baseline. Preserve any input discrepancy for
+clarification without changing the child contract.
 
 External provider configuration, audiences/groups, resources, catalog master
 data, assignments and other transactions are outside Common's own task scope,
@@ -134,7 +212,7 @@ The current catalog has two tasks in ORA_LEARNING_CONFIGURATIONS:
 support false. The older CUSTOM_LEARNING_SETUP grouping and five individual
 task identities must not be used as the current catalog route.
 
-Preserve the FDD's five business topics below without pretending each is a
+Use the five business topics below without treating each as a
 separate current FSM task. The first four require the Learning Configurations
 owner to bind the requested fields to the supported defaults/configuration
 workflow; the taxonomy does not by itself prove those fields or operations.
@@ -168,7 +246,7 @@ administrator setup and learner-facing behavior after authorized configuration.
 
 ## Non-FSM foundation handoffs
 
-These three approved taxonomy mappings have no invented FSM task codes:
+These three capability handoffs have no invented FSM task codes:
 
 - **Data Load and Migration Foundation Skill**: Learning Assignment / Learning
   Record Data Load; capture object, operation, source data/artifact, target and
@@ -192,9 +270,9 @@ These three approved taxonomy mappings have no invented FSM task codes:
 
 ## Coverage and evidence limits
 
-The FDD elaborates C1/general behavior, supplies C2 workbook guidance and C4
-product references, and supplies C6 attachment/FDD guidance owned by the CAP
-child. C3/C5/C7/C8 require the appropriate supported execution contracts beyond
-this intake. Record unsupported or uncertain steps explicitly and ask users
+Common owns its profile, lookup and flexfield decision guidance; CAP detail
+belongs to the CAP child. Security, search, configuration and Talent-profile
+work require the appropriate supported execution contracts beyond this intake.
+Record unsupported or uncertain steps explicitly and ask users
 only for business information they can provide, not for a guessed API.
 Use [Common workflow](workflow.md) for source handling, proposals and results.

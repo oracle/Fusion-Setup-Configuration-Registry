@@ -20,11 +20,11 @@
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Apply Operation Scope, Required Client Inputs and Field Validation to the selected task only. Return the Design Enforcement blocker for amount/end-date updates before reference retrieval; do not infer usage eligibility.",
+          "applies_when": "Apply Operation Scope, Required Client Inputs and Field Validation to the selected task only. Apply eligible local create proposals from Defaulting Rules before missing-input questions, including description from a valid ceiling name. Return the Design Enforcement blocker for amount/end-date updates before reference retrieval; do not infer usage eligibility.",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 102
+            "line": 103
           },
           "readiness": {
             "status": "ready",
@@ -46,11 +46,11 @@
             "CEIL.VALIDATE_INPUT"
           ],
           "on_failure": "stop",
-          "applies_when": "Evaluate the applicable named lookup definitions. Any incomplete contract prevents verified; do not execute TBD mechanics.",
+          "applies_when": "Evaluate the applicable named lookup definitions. Verified NO_CONFIGURED_DFF resolves the DFF check even with supplied values; retain them as unapplied only in internal evidence and omit them from user-facing previews and results. Any incomplete contract prevents verified; do not execute TBD mechanics.",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 178
+            "line": 190
           },
           "readiness": {
             "status": "ready",
@@ -75,7 +75,7 @@
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 111
+            "line": 123
           },
           "readiness": {
             "status": "ready",
@@ -150,7 +150,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 43
+            "line": 44
           },
           "readiness": {
             "status": "ready",
@@ -174,7 +174,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 44
+            "line": 45
           },
           "readiness": {
             "status": "ready",
@@ -198,7 +198,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 45
+            "line": 46
           },
           "readiness": {
             "status": "ready",
@@ -222,7 +222,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 46
+            "line": 47
           },
           "readiness": {
             "status": "ready",
@@ -246,7 +246,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 47
+            "line": 48
           },
           "readiness": {
             "status": "ready",
@@ -270,7 +270,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 48
+            "line": 49
           },
           "readiness": {
             "status": "ready",
@@ -292,7 +292,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 49
+            "line": 50
           },
           "readiness": {
             "status": "ready",
@@ -314,7 +314,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 50
+            "line": 51
           },
           "readiness": {
             "status": "ready",
@@ -336,7 +336,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 51
+            "line": 52
           },
           "readiness": {
             "status": "ready",
@@ -358,7 +358,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 52
+            "line": 53
           },
           "readiness": {
             "status": "ready",
@@ -380,7 +380,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 53
+            "line": 54
           },
           "readiness": {
             "status": "ready",
@@ -402,7 +402,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 54
+            "line": 55
           },
           "readiness": {
             "status": "ready",
@@ -424,7 +424,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 55
+            "line": 56
           },
           "readiness": {
             "status": "ready",

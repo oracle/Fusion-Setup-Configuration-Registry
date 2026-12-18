@@ -1,5 +1,8 @@
 # Operation-Scoped Environment and Compatibility Contract
 
+> For FSM imports, [existing-record policy](../../profile-types-and-content-section-configuration/references/fsm-existing-record-policy.md) governs duplicate-only checks and reporting: no duplicate-check exports, REST failures are advisory, and users may continue with existing records or optionally remove them. Older duplicate-only blocking rules in this resource are superseded; required payload/provider checks and non-FSM contracts still apply.
+
+
 ## Purpose
 
 Bind live read-only evidence to the authenticated FDOS Fusion context without
@@ -92,7 +95,7 @@ not prove a quarterly Fusion release or a create/import provider lifecycle.
 No Content Library task or operation requires a quarterly or technical release
 label, release match, allowlist, release attestation, or release-specific catalog
 regeneration. This includes availability, exact checks, local templates, FSM
-exports/imports, all nine catalog-backed contexts, the optional test batch, and
+exports/imports, all nine catalog-backed contexts and
 the explicitly selected verified GOAL fallback. Do not ask the user to supply
 or prove a release. Use unknown where an existing receipt requires a value.
 

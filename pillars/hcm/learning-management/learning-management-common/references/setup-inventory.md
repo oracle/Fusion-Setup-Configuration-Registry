@@ -1,8 +1,11 @@
 # Item-by-item Learning setup inventory
 
 Use this contract for broad Learning setup/review or a requested list of needed,
-configured and missing settings. Deliver the inventory before a change proposal;
-do not substitute totals, generic recommendations or only the proposed delta.
+configured and missing settings. The introductory setup journey precedes
+assessment; it does not require producing the complete inventory in the opening
+response. After assessing the selected stage or agreed full scope, deliver its
+inventory before a change proposal. Do not substitute totals, generic
+recommendations or only the proposed delta for that report.
 For a narrow task, cover its requested items without expanding to every area.
 
 ## Coverage and evidence
@@ -72,8 +75,12 @@ overwriting an observed value or calling it unconfigured.
 
 ## User-facing delivery and continuation
 
-Lead with coverage and evidence dates, then provide the full grouped report
-without another request. Show code, name/purpose, applicability, configured
+When delivering assessment results, lead with coverage and evidence dates,
+then provide the full grouped report for the assessed scope without another
+request. In a staged journey retain the other areas' unassessed/deferred states
+and recommend the next applicable stage. An explicit complete-assessment or
+current-setup request receives the requested detailed report with evidence gaps
+identified. Show code, name/purpose, applicability, configured
 value/scope, needed value or decision, status, next action and approval per row.
 Summarize observed, confirmed-absent and not-validated counts separately from
 required, optional, future and excluded counts. Do not count every unknown as

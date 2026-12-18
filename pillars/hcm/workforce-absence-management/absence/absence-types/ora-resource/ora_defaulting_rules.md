@@ -1,6 +1,8 @@
 # Absence Types Defaulting Rules
 
-Defaults in this file come only from [Absence Type Create - Defaults](https://confluence.oraclecorp.com/confluence/display/FUSIONANC/Absence+Type+Create+-+Defaults), except the developer-provided pattern-selection policy: infer only a suggestion from the name/description and require requester confirmation before applying it. Do not use the REST API Details page as a default source.
+The omitted parent create Status defaults to Active by FSCR policy. This is a preparation default, not a claim about the Fusion UI or server default. Validate it through the current status lookup, preserve explicit values, and disclose it in the immutable preview. Maintenance and child association statuses retain their existing rules.
+
+Defaults in this file come only from reviewed create-default captures, except the developer-provided pattern-selection policy: infer only a suggestion from the name/description and require requester confirmation before applying it. REST field availability alone does not establish a default value.
 
 ## Standard Defaults
 
@@ -23,7 +25,7 @@ Defaults in this file come only from [Absence Type Create - Defaults](https://co
 | MaximumDuration | 4160 | The user omits the field | No |  |
 | MaximumDurationCode | E | The user omits the field | No | resolve_duration_alert_rules |
 | MinimumDurationCode | N | The user omits the field | No | resolve_duration_alert_rules |
-| Status | P | The user omits the field | No | resolve_absence_type_status |
+| Status | Active | A create request omits the field | No | resolve_absence_type_status |
 | TimeCardAvailableCode | ORA_ANC_EDIT | The user omits the field | No | resolve_time_card_availability |
 | AgreementCode | ORA_ANC_NONE | AbsencePatternCode is GENERIC and the user omits the field | No |  |
 | AgreementCode | null | AbsencePatternCode is II or MAP | No; leave the field absent |  |

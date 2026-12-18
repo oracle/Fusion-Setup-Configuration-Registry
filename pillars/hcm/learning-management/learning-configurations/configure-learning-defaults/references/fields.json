@@ -1,0 +1,999 @@
+{
+  "business_object": "learningConfigurations",
+  "task": "defaults",
+  "identity": {
+    "name": "configKeyId",
+    "type": "integer",
+    "updatable": false
+  },
+  "fields": [
+    {
+      "name": "catalogAdministratorInitialAssignmentStatus",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Initial status of a learning assignment created by a learning administrator.",
+      "lookup_type": "ORA_WLF_INIT_ASSGN_STATE_ADMIN",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogPathCourseInitialAssignmentStatus",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Initial status for courses assigned as part of a learning path assignment.",
+      "lookup_type": "ORA_WLF_INIT_ASSGN_STATE_SEC",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogSSViewMode",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Default view mode for self-service learning pages.",
+      "lookup_type": "ORA_WLF_VIEW_MODE",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogLearnerInitialAssignmentStatus",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Initial status for a self-enrolled learning assignment.",
+      "lookup_type": "ORA_WLF_INIT_ASSGN_STATE_EMP",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogLearnerRequestFormEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether the learner self-service learning request form is enabled. Y means they use the form and N means they don't.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogLearnerRequestAutoActivationEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether learner enrollment requests get activated automatically after approval. Valid values are Y or N.",
+      "lookup_type": "ORA_WLF_SS_ASSGN_AUTOACTIVATE",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogManagerInitialAssignmentStatus",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Initial status for learning assignments created by a manager.",
+      "lookup_type": "ORA_WLF_INIT_ASSGN_STATE_MGR",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogManagerRequestFormEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether the manager learning assignment request form is enabled. Y means managers use the form, and N means they don't.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogManagerRequestAutoActivationEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether manager learning assignments requests get automatically activated after approval. Y means approval activates the requests automatically, and N means it doesn't.",
+      "lookup_type": "ORA_WLF_SS_ASSGN_AUTOACTIVATE",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogLearnerEnrollmentQuestionnaireEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether learner enrollment questionnaire is enabled. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogLearnerEnrollmentQuestionnaireId",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Unique identifier for default learner enrollment questionnaire.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogManagerEnrollmentQuestionnaireEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether the enrollment questionnaire is shown when a manager assigns learning. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogManagerEnrollmentQuestionnaireId",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Unique identifier for the enrollment questionnaire used when a manager assigns learning.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogLearningRecordCompletionSettingsEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether managers can mark team learning assignments as complete. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogManagerCompletionEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether managers can mark team learning assignments as complete. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogManagerCompletionApprovalEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether approval is required when managers mark team learning assignments as complete. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogLearnerPrerequisiteAssignmentsEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Enable prerequisite learning assignments for learner self-service. Uses Y or N.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      },
+      "maxLength": "4000",
+      "lookup_type": "YES_NO"
+    },
+    {
+      "name": "catalogLearnerPendingPrerequisiteWithdrawalDays",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Number of days a learner has to complete prerequisites before they're withdrawn from the learning.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogManagerPrerequisiteEvaluationType",
+      "type": "string",
+      "updatable": false,
+      "mandatory": false,
+      "description": "Method used to evaluate prerequisites for learning assignments created by a manager.",
+      "availability": {
+        "status": "internal",
+        "reason": "Server-owned DEFERRED invariant; current metadata disallows PATCH."
+      }
+    },
+    {
+      "name": "catalogManagerPendingPrerequisiteWithdrawalDays",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Number of days before a learning assignment in pending prerequisites status is automatically withdrawn.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogVILTAutomaticCompletionEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether virtual instructor-led activities can be automatically marked complete based on attendance. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogVILTAutomaticCompletionPercent",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Minimum percentage of a virtual instructor-led activity's duration that a learner must attend to be automatically marked complete.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogVILTClassOverrideEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether virtual instructor-led activity completion rules can be overridden at the offering level. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogManagerCourseCompletionExpirationRule",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates how to handle a manager course assignment for learners with an expired completed or bypass completed assignment for the same course.",
+      "lookup_type": "ORA_WLF_ASSGN_CONFLICT_RULES",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogManagerCourseCompletionConflictRule",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Indicates how to handle a manager course assignment for learners with an existing completed or bypass completed assignment for the same course.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogManagerPathCompletionConflictRule",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Rule to apply when a manager-created learning path assignment conflicts with an existing completion.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogCourseCoverArtLearningItemId",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Unique identifier for the cover art associated with a learning catalog course.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogPathCoverArtLearningItemId",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Unique identifier for the default cover art associated with a learning paths.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogTopicCommunityCoverArtLearningItemId",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Unique identifier for the default cover art associated with learning catalog topics.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogCategoryCommunityCoverArtLearningItemId",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Unique identifier for the cover art associated with a learning catalog category.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogOfficialCommunityCoverArtLearningItemId",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Unique identifier for the default cover art associated with official learning communities.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogSSCommunityCoverArtLearningItemId",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Unique identifier for the default cover art associated with self-service learning communities.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogPendingPaymentExpirationEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether learning assignments in pending payment status expire. Y means the assignments expire, and N means they don't.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogPendingPaymentExpirationDays",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Number of days before learning assignments in pending payment status expire.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogOfferingRefundEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether refunds are enabled when learners withdraw from instructor-led and blended offerings. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogOfferingRefundCutoffDays",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Number of days after an instructor-led or blended offering assignment starts when a refund is no longer available.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogSelfPacedRefundEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether refunds are enabled when learners withdraw from self-paced offerings. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "catalogSelfPacedRefundWindowDays",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Number of days after a self-paced learning assignment starts when a refund is no longer available.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "alertClassActivityUpdatesEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether to send assignee alerts when instructor-led activity classroom is updated. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "alertDateActivityUpdatesEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether to send assignee alerts when instructor-led activity date is updated. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "alertInstructorLedReminderDays",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Days before the start of training to send instructors an alert reminder.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "alertInstructorActivityChangeEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether to send instructor alerts when instructor-led activity is updated. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "alertActivityAddRemoveEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether to send assignee alerts when instructor-led activity is added or removed. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "alertCalendarOrganizerEmail",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Organizer's email address for calendar invites.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "alertUsePrimaryOfferingCoordinatorEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether alert uses primary offering coordinator as the organizer when available for the calendar meeting invites. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "learnerHierarchyEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether learners can be selected using the workforce structure hierarchy. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "learnerHierarchyType",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Type of workforce structure hierarchy used to select learners.",
+      "lookup_type": "ORA_WLF_LRNR_DEF_HIERARCHY",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "learnerDepartmentHierarchyTreeVersionId",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Unique identifier for the department hierarchy tree version used to select learners.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "learnerOrganizationHierarchyTreeVersionId",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Unique identifier of the organization hierarchy tree version used for learner selection.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "learnerAssignAs",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Type of learning assignment for learners who self-enroll.",
+      "lookup_type": "ORA_WLF_ASSIGN_ATTR_LOOKUP",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "learnerNote",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Default note added to learner assignments.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "learnerDueDateOffsetDays",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Number of days to add to the current date when calculating a learner assignment due date.",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "learnerCommunityCourseCompletionExpirationRule",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Rule to apply when a learning-community-created course assignment conflicts with an expired completion.",
+      "lookup_type": "ORA_WLF_ASSGN_CONFLICT_RULES",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "learnerCommunityCourseCompletionConflictRule",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Rule to apply when a learning-community-created course assignment conflicts with an existing completion.",
+      "lookup_type": "ORA_AC_COMPL_CONFLICT_RULES",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "learnerCommunityPathCompletionConflictRule",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Rule to apply when a learning-community-created learning path assignment conflicts with an existing completion.",
+      "lookup_type": "ORA_WLF_CM_PATH_CONF_RULE",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "conversationsSSEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether social conversations are enabled in learning self-service. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "conversationsCourseSSUsersEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether workers can participate in learning course conversations on the catalog page for the course. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "conversationsOfferingILTEnrolleesEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether learners with active and completed learning assignments can participate in instructor-led offering conversations. If Y, then learners can participate in the conversations. If N, then learners don't participate in the conversations.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "conversationsOfferingBlendedEnrolleesEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether learners with active and completed learning assignments can participate in blended offering conversations. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "conversationsOfferingSPEnrolleesEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether learners with active and completed learning assignments can participate in self-paced offering conversations. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "conversationsPathSSUsersEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether workers can participate in learning path conversations on the catalog page for the learning path. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "conversationsPathEnrolleesEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether learners with active and completed learning assignments can participate in learning path conversations. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "conversationsCatalogCommunitySSUsersEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether workers can participate in learning community conversations on the catalog page for the learning community. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "conversationsSSLearningItemSSUsersEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether workers can participate in learning video and journey conversations. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "conversationsCommunitySSUsersEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether workers can participate in learning community conversations. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "conversationsCommunityManagersEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether managers can participate in learning community conversations. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "evaluationSelfPacedEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether evaluations are enabled for self-paced learning offerings. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "excluded",
+        "reason": "Configure Evaluation is excluded from configuration templates and updates."
+      }
+    },
+    {
+      "name": "evaluationSelfPacedQuestionnaireId",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Unique identifier for the evaluation questionnaire associated with self-paced learning offerings.",
+      "availability": {
+        "status": "excluded",
+        "reason": "Configure Evaluation is excluded from configuration templates and updates."
+      }
+    },
+    {
+      "name": "evaluationSelfPacedRequiredForCompletionEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether the evaluation is required to complete self-paced learning offerings. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "excluded",
+        "reason": "Configure Evaluation is excluded from configuration templates and updates."
+      }
+    },
+    {
+      "name": "evaluationInstructorLedEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether evaluations are enabled for instructor-led learning offerings. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "excluded",
+        "reason": "Configure Evaluation is excluded from configuration templates and updates."
+      }
+    },
+    {
+      "name": "evaluationInstructorLedQuestionnaireId",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Unique identifier for the evaluation questionnaire associated with instructor-led learning offerings.",
+      "availability": {
+        "status": "excluded",
+        "reason": "Configure Evaluation is excluded from configuration templates and updates."
+      }
+    },
+    {
+      "name": "evaluationInstructorLedRequiredForCompletionEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether the evaluation is required to complete instructor-led learning offerings. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "excluded",
+        "reason": "Configure Evaluation is excluded from configuration templates and updates."
+      }
+    },
+    {
+      "name": "evaluationBlendedEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether evaluations are enabled for blended learning offerings. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "excluded",
+        "reason": "Configure Evaluation is excluded from configuration templates and updates."
+      }
+    },
+    {
+      "name": "evaluationBlendedQuestionnaireId",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "description": "Unique identifier for the evaluation questionnaire associated with blended learning offerings.",
+      "availability": {
+        "status": "excluded",
+        "reason": "Configure Evaluation is excluded from configuration templates and updates."
+      }
+    },
+    {
+      "name": "evaluationBlendedRequiredForCompletionEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether the evaluation is required to complete blended learning offerings. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "excluded",
+        "reason": "Configure Evaluation is excluded from configuration templates and updates."
+      }
+    },
+    {
+      "name": "selfServiceBrowseEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether users can browse the learning catalog. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "selfServiceFeaturedLearningEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether Featured Learning is available as a Browse Learning Catalog option. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "selfServiceHighestRatedEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether Highest Rated is available as a Browse Learning Catalog option. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "selfServiceCategoriesEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether Categories is available as a Browse Learning Catalog option. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    },
+    {
+      "name": "selfServicePreferredLanguageFilterEnabled",
+      "type": "string",
+      "updatable": true,
+      "mandatory": false,
+      "maxLength": "4000",
+      "description": "Indicates whether the available offerings list filters to the user's preferred language. Valid values are Y or N.",
+      "lookup_type": "YES_NO",
+      "availability": {
+        "status": "supported",
+        "reason": "Editable configuration setting; validate current metadata, values and dependencies."
+      }
+    }
+  ]
+}

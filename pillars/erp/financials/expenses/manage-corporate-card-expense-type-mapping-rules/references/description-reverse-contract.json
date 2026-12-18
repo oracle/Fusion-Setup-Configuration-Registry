@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "card-mapping-description-reverse-contract-v1",
+  "scopeKey": "descriptionReverse",
+  "mode": "public-protocol-v1",
+  "proofSchema": "fscr-public-reverse-update-proof-v1",
+  "lineageSchema": "card-mapping-description-reverse-lineage-v1",
+  "requestIdentity": "Normalize requires the exact canonical reverseWorkbook path and SHA, without aliases; normalized blueprint and preview requestSha256 equal that actual workbook SHA. Independent public/standard inverse validation rechecks blueprint requestSha256.",
+  "artifactRoles": ["before", "forwardBlueprint", "forwardRequirements", "forwardTemplate", "forwardCandidate", "currentLookupSnapshot", "reverseWorkbook"],
+  "eligibility": "Every original affected translation already has SourceLang equal to the explicitly requested language and the same nonempty literal Description preimage; inverse restores the complete original physical state.",
+  "rootProjection": "Only selected-parent root Description permits exact same-parent final-TL membership; retain raw observed value without inferring language.",
+  "physicalDigest": "Sorted complete entity rows excluding audit fields and ONLY selected-root VL Description; every physical TL field and all other root/mapping values remain exact.",
+  "writeOrder": ["EXM_MAP_TYPE", "EXM_MAP_TYPE_TRANSLATION"],
+  "root": {"entity": "EXM_MAP_TYPE", "keyFields": ["FromLookupType", "MapTypeCode"]},
+  "related": {"entity": "EXM_MAP_TYPE_TRANSLATION", "keyFields": ["EXM_MAP_TYPE.FromLookupType", "EXM_MAP_TYPE.MapTypeCode", "Language"], "fields": ["Description", "SourceLang"]},
+  "qualification": "PRIVATE_STATIC_PROPOSAL_NOT_TESTER_OR_LIVE_CLEANUP_ADMISSION",
+  "sourceIds": ["SRC-FW-OA", "SRC-FW-CSV", "SRC-FW-IDENTITY", "SRC-CODE-21", "SRC-CODE-24", "SRC-CODE-25", "SRC-EXPLICIT-LANGUAGE-DESCRIPTION-POLICY", "SRC-BOUNDED-DESCRIPTION-REVERSE"]
+}

@@ -114,6 +114,8 @@ Provides task-specific setup planning, routing, export, import, and validation g
 
 Use this skill when planning, sequencing, exporting, importing, or validating setup data for `Performance Document Types` under `Performance Document Type`.
 
+Before answering any performance document type question that mentions an attribute, read the [Performance Document Type UI labels](references/ui-labels.md). Use those exact labels in explanations, clarification questions, plans, previews, validation findings, and results, whether the input is a prompt, document, or CSV. Keep native CSV headers, JSON keys, and code identifiers unchanged; pair an identifier with its verified UI label when explaining a technical mapping.
+
 ## Setup Task Metadata
 
 - Task name: `Performance Document Types`
@@ -126,6 +128,35 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 - Business Object: ``
 
 ## CSV Export, Import, and Validation Workflow
+
+### Dependency ownership and downstream use
+
+This task owns the document type, not the templates, document periods or goal
+plans that consume it. A standalone document-type request does not require
+creating a performance template or goal plan. Apply template date coverage
+when a concrete intended template period is supplied; unresolved downstream
+association remains pending and must not be reported as completed.
+
+For an existing reference or constrained update, use the declared lookup and
+current in-use checks. A missing or ambiguous reference does not authorize
+creating a replacement. Explicit new-document-type intent follows this task's
+normal validated and approved Data Loader route, including when an invoking
+consumer requests the prerequisite.
+
+Return the verified document-type reference, status, effective dates, target
+and safe result evidence to the invoking workflow. Performance Templates owns
+General-tab and interim-document-period associations; Goal Plans owns its
+document-type/review-period associations. Those owners must resolve the
+reference, validate compatibility and use their own approval workflow for a
+separately requested association. Do not change a downstream object in this
+task or add it as an upstream creation dependency.
+
+Distinguish document-type creation from downstream readiness. A submitted
+load is not a verified reference, and a successful document-type creation is
+not a completed template/goal-plan association. If verification is unavailable,
+hold the consumer handoff and report the route gap. If association later fails,
+preserve the created type and resume from reference verification rather than
+replaying or deleting it. No profile-option prerequisite is declared here.
 
 `CSVExportImportSupportedFlag` is `Y` for this task, so route task setup data work through the relevant skills:
 

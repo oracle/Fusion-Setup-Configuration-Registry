@@ -1,0 +1,1869 @@
+{
+  "taskCode": "EXM_MANAGE_EXPENSE_AUDIT_LIST_RULES",
+  "fields": [
+    {
+      "task_code": "EXM_MANAGE_EXPENSE_AUDIT_LIST_RULES",
+      "task_name": "Manage Expense Audit List Rules",
+      "entity": "ORA_EXM_AUDIT_LIST_RULE_ASSIGN",
+      "csv_file": "ORA_EXM_AUDIT_LIST_RULE_ASSIGN.csv",
+      "node_path": "/AuditListRuleSetVO/AuditListRuleSetVORow/AuditListRuleAssignment/AuditListRuleAssignmentVORow",
+      "node_sequence": "1",
+      "attribute": "RuleSetType",
+      "position": 1,
+      "metadata_type": "string",
+      "supplied_by": "Not customer input; native export schema only",
+      "required_applies_when": "Not an executable assignment field in this skill",
+      "default_rule": "No assignment rows are emitted",
+      "lookup_reference": "",
+      "dependency": "Preserve existing assignments; no assignment operation",
+      "validation_error": "Entity/framework validation applies; no field-specific import error code asserted. See source IDs and normal governed application validation.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ASSIGN-VO",
+          "SRC-CODE-AUDLIST-ASSIGN-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Outside the rules-only skill scope. Native field retained for export schema and preservation verification only."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-BO-SEED",
+          "SRC-CODE-AUDLIST-ASSIGN-EO"
+        ],
+        "boundary": "Outside the rules-only skill scope. Native field retained for export schema and preservation verification only."
+      },
+      "evidence_source": "SRC-CODE-AUDLIST-ASSIGN-VO; SRC-CODE-AUDLIST-ASSIGN-EO; SRC-PACKAGE-POSTSYNC-CURRENT",
+      "confidence": "Source-backed field contract; live acceptance and release-equivalence qualification pending",
+      "gap_status": "Source-backed - live qualification pending",
+      "review_owner": "Product developer / owner",
+      "field_roles": [
+        "portable_key",
+        "discriminator"
+      ]
+    },
+    {
+      "task_code": "EXM_MANAGE_EXPENSE_AUDIT_LIST_RULES",
+      "task_name": "Manage Expense Audit List Rules",
+      "entity": "ORA_EXM_AUDIT_LIST_RULE_ASSIGN",
+      "csv_file": "ORA_EXM_AUDIT_LIST_RULE_ASSIGN.csv",
+      "node_path": "/AuditListRuleSetVO/AuditListRuleSetVORow/AuditListRuleAssignment/AuditListRuleAssignmentVORow",
+      "node_sequence": "1",
+      "attribute": "CreatedBy",
+      "position": 2,
+      "metadata_type": "string",
+      "supplied_by": "Not customer input; native export schema only",
+      "required_applies_when": "Not an executable assignment field in this skill",
+      "default_rule": "No assignment rows are emitted",
+      "lookup_reference": "",
+      "dependency": "Preserve existing assignments; no assignment operation",
+      "validation_error": "Do not permit user mutation of audit/history columns",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ASSIGN-VO",
+          "SRC-CODE-AUDLIST-ASSIGN-EO"
+        ],
+        "boundary": "Outside the rules-only skill scope. Native field retained for export schema and preservation verification only."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ASSIGN-VO",
+          "SRC-CODE-AUDLIST-ASSIGN-EO"
+        ],
+        "boundary": "Outside the rules-only skill scope. Native field retained for export schema and preservation verification only."
+      },
+      "evidence_source": "SRC-CODE-AUDLIST-ASSIGN-VO; SRC-CODE-AUDLIST-ASSIGN-EO; SRC-PACKAGE-POSTSYNC-CURRENT",
+      "confidence": "Source-backed field contract; live acceptance and release-equivalence qualification pending",
+      "gap_status": "Confirmed - framework-owned audit field",
+      "review_owner": "Product developer / owner",
+      "field_roles": [
+        "system_managed"
+      ]
+    },
+    {
+      "task_code": "EXM_MANAGE_EXPENSE_AUDIT_LIST_RULES",
+      "task_name": "Manage Expense Audit List Rules",
+      "entity": "ORA_EXM_AUDIT_LIST_RULE_ASSIGN",
+      "csv_file": "ORA_EXM_AUDIT_LIST_RULE_ASSIGN.csv",
+      "node_path": "/AuditListRuleSetVO/AuditListRuleSetVORow/AuditListRuleAssignment/AuditListRuleAssignmentVORow",
+      "node_sequence": "1",
+      "attribute": "CreationDate",
+      "position": 3,
+      "metadata_type": "dateTime",
+      "supplied_by": "Not customer input; native export schema only",
+      "required_applies_when": "Not an executable assignment field in this skill",
+      "default_rule": "No assignment rows are emitted",
+      "lookup_reference": "",
+      "dependency": "Preserve existing assignments; no assignment operation",
+      "validation_error": "Do not permit user mutation of audit/history columns",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ASSIGN-VO",
+          "SRC-CODE-AUDLIST-ASSIGN-EO"
+        ],
+        "boundary": "Outside the rules-only skill scope. Native field retained for export schema and preservation verification only."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ASSIGN-VO",
+          "SRC-CODE-AUDLIST-ASSIGN-EO"
+        ],
+        "boundary": "Outside the rules-only skill scope. Native field retained for export schema and preservation verification only."
+      },
+      "evidence_source": "SRC-CODE-AUDLIST-ASSIGN-VO; SRC-CODE-AUDLIST-ASSIGN-EO; SRC-PACKAGE-POSTSYNC-CURRENT",
+      "confidence": "Source-backed field contract; live acceptance and release-equivalence qualification pending",
+      "gap_status": "Confirmed - framework-owned audit field",
+      "review_owner": "Product developer / owner",
+      "field_roles": [
+        "system_managed"
+      ]
+    },
+    {
+      "task_code": "EXM_MANAGE_EXPENSE_AUDIT_LIST_RULES",
+      "task_name": "Manage Expense Audit List Rules",
+      "entity": "ORA_EXM_AUDIT_LIST_RULE_ASSIGN",
+      "csv_file": "ORA_EXM_AUDIT_LIST_RULE_ASSIGN.csv",
+      "node_path": "/AuditListRuleSetVO/AuditListRuleSetVORow/AuditListRuleAssignment/AuditListRuleAssignmentVORow",
+      "node_sequence": "1",
+      "attribute": "LastUpdatedBy",
+      "position": 4,
+      "metadata_type": "string",
+      "supplied_by": "Not customer input; native export schema only",
+      "required_applies_when": "Not an executable assignment field in this skill",
+      "default_rule": "No assignment rows are emitted",
+      "lookup_reference": "",
+      "dependency": "Preserve existing assignments; no assignment operation",
+      "validation_error": "Do not permit user mutation of audit/history columns",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ASSIGN-VO",
+          "SRC-CODE-AUDLIST-ASSIGN-EO"
+        ],
+        "boundary": "Outside the rules-only skill scope. Native field retained for export schema and preservation verification only."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ASSIGN-VO",
+          "SRC-CODE-AUDLIST-ASSIGN-EO"
+        ],
+        "boundary": "Outside the rules-only skill scope. Native field retained for export schema and preservation verification only."
+      },
+      "evidence_source": "SRC-CODE-AUDLIST-ASSIGN-VO; SRC-CODE-AUDLIST-ASSIGN-EO; SRC-PACKAGE-POSTSYNC-CURRENT",
+      "confidence": "Source-backed field contract; live acceptance and release-equivalence qualification pending",
+      "gap_status": "Confirmed - framework-owned audit field",
+      "review_owner": "Product developer / owner",
+      "field_roles": [
+        "system_managed"
+      ]
+    },
+    {
+      "task_code": "EXM_MANAGE_EXPENSE_AUDIT_LIST_RULES",
+      "task_name": "Manage Expense Audit List Rules",
+      "entity": "ORA_EXM_AUDIT_LIST_RULE_ASSIGN",
+      "csv_file": "ORA_EXM_AUDIT_LIST_RULE_ASSIGN.csv",
+      "node_path": "/AuditListRuleSetVO/AuditListRuleSetVORow/AuditListRuleAssignment/AuditListRuleAssignmentVORow",
+      "node_sequence": "1",
+      "attribute": "LastUpdateDate",
+      "position": 5,
+      "metadata_type": "dateTime",
+      "supplied_by": "Not customer input; native export schema only",
+      "required_applies_when": "Not an executable assignment field in this skill",
+      "default_rule": "No assignment rows are emitted",
+      "lookup_reference": "",
+      "dependency": "Preserve existing assignments; no assignment operation",
+      "validation_error": "Do not permit user mutation of audit/history columns",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ASSIGN-VO",
+          "SRC-CODE-AUDLIST-ASSIGN-EO"
+        ],
+        "boundary": "Outside the rules-only skill scope. Native field retained for export schema and preservation verification only."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ASSIGN-VO",
+          "SRC-CODE-AUDLIST-ASSIGN-EO"
+        ],
+        "boundary": "Outside the rules-only skill scope. Native field retained for export schema and preservation verification only."
+      },
+      "evidence_source": "SRC-CODE-AUDLIST-ASSIGN-VO; SRC-CODE-AUDLIST-ASSIGN-EO; SRC-PACKAGE-POSTSYNC-CURRENT",
+      "confidence": "Source-backed field contract; live acceptance and release-equivalence qualification pending",
+      "gap_status": "Confirmed - framework-owned audit field",
+      "review_owner": "Product developer / owner",
+      "field_roles": [
+        "system_managed"
+      ]
+    },
+    {
+      "task_code": "EXM_MANAGE_EXPENSE_AUDIT_LIST_RULES",
+      "task_name": "Manage Expense Audit List Rules",
+      "entity": "ORA_EXM_AUDIT_LIST_RULE_ASSIGN",
+      "csv_file": "ORA_EXM_AUDIT_LIST_RULE_ASSIGN.csv",
+      "node_path": "/AuditListRuleSetVO/AuditListRuleSetVORow/AuditListRuleAssignment/AuditListRuleAssignmentVORow",
+      "node_sequence": "1",
+      "attribute": "LastUpdateLogin",
+      "position": 6,
+      "metadata_type": "string",
+      "supplied_by": "Not customer input; native export schema only",
+      "required_applies_when": "Not an executable assignment field in this skill",
+      "default_rule": "No assignment rows are emitted",
+      "lookup_reference": "",
+      "dependency": "Preserve existing assignments; no assignment operation",
+      "validation_error": "Do not permit user mutation of audit/history columns",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ASSIGN-VO",
+          "SRC-CODE-AUDLIST-ASSIGN-EO"
+        ],
+        "boundary": "Outside the rules-only skill scope. Native field retained for export schema and preservation verification only."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ASSIGN-VO",
+          "SRC-CODE-AUDLIST-ASSIGN-EO"
+        ],
+        "boundary": "Outside the rules-only skill scope. Native field retained for export schema and preservation verification only."
+      },
+      "evidence_source": "SRC-CODE-AUDLIST-ASSIGN-VO; SRC-CODE-AUDLIST-ASSIGN-EO; SRC-PACKAGE-POSTSYNC-CURRENT",
+      "confidence": "Source-backed field contract; live acceptance and release-equivalence qualification pending",
+      "gap_status": "Confirmed - framework-owned audit field",
+      "review_owner": "Product developer / owner",
+      "field_roles": [
+        "system_managed"
+      ]
+    },
+    {
+      "task_code": "EXM_MANAGE_EXPENSE_AUDIT_LIST_RULES",
+      "task_name": "Manage Expense Audit List Rules",
+      "entity": "ORA_EXM_AUDIT_LIST_RULE_ASSIGN",
+      "csv_file": "ORA_EXM_AUDIT_LIST_RULE_ASSIGN.csv",
+      "node_path": "/AuditListRuleSetVO/AuditListRuleSetVORow/AuditListRuleAssignment/AuditListRuleAssignmentVORow",
+      "node_sequence": "1",
+      "attribute": "EffectiveStartDate",
+      "position": 7,
+      "metadata_type": "date",
+      "supplied_by": "Not customer input; native export schema only",
+      "required_applies_when": "Not an executable assignment field in this skill",
+      "default_rule": "No assignment rows are emitted",
+      "lookup_reference": "",
+      "dependency": "Preserve existing assignments; no assignment operation",
+      "validation_error": "Mandatory; start<=end. Today-or-later check excludes migration; overlap validator uses inclusive intervals for same OrgId and RuleSetType.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ASSIGN-VO",
+          "SRC-CODE-AUDLIST-ASSIGN-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Outside the rules-only skill scope. Native field retained for export schema and preservation verification only."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-BO-SEED",
+          "SRC-CODE-AUDLIST-ASSIGN-EO"
+        ],
+        "boundary": "Outside the rules-only skill scope. Native field retained for export schema and preservation verification only."
+      },
+      "evidence_source": "SRC-CODE-AUDLIST-ASSIGN-VO; SRC-CODE-AUDLIST-ASSIGN-EO; SRC-PACKAGE-POSTSYNC-CURRENT",
+      "confidence": "Source-backed field contract; live acceptance and release-equivalence qualification pending",
+      "gap_status": "Source-backed - live qualification pending",
+      "review_owner": "Product developer / owner",
+      "field_roles": [
+        "portable_key"
+      ]
+    },
+    {
+      "task_code": "EXM_MANAGE_EXPENSE_AUDIT_LIST_RULES",
+      "task_name": "Manage Expense Audit List Rules",
+      "entity": "ORA_EXM_AUDIT_LIST_RULE_ASSIGN",
+      "csv_file": "ORA_EXM_AUDIT_LIST_RULE_ASSIGN.csv",
+      "node_path": "/AuditListRuleSetVO/AuditListRuleSetVORow/AuditListRuleAssignment/AuditListRuleAssignmentVORow",
+      "node_sequence": "1",
+      "attribute": "EffectiveEndDate",
+      "position": 8,
+      "metadata_type": "date",
+      "supplied_by": "Not customer input; native export schema only",
+      "required_applies_when": "Not an executable assignment field in this skill",
+      "default_rule": "No assignment rows are emitted",
+      "lookup_reference": "",
+      "dependency": "Preserve existing assignments; no assignment operation",
+      "validation_error": "Date range and non-overlap validator applies. Export VO hides end<=today, so absence in export is not alone retirement or delete proof.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ASSIGN-VO",
+          "SRC-CODE-AUDLIST-ASSIGN-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Outside the rules-only skill scope. Native field retained for export schema and preservation verification only."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ASSIGN-VO",
+          "SRC-CODE-AUDLIST-ASSIGN-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Outside the rules-only skill scope. Native field retained for export schema and preservation verification only."
+      },
+      "evidence_source": "SRC-CODE-AUDLIST-ASSIGN-VO; SRC-CODE-AUDLIST-ASSIGN-EO; SRC-PACKAGE-POSTSYNC-CURRENT",
+      "confidence": "Source-backed field contract; live acceptance and release-equivalence qualification pending",
+      "gap_status": "Source-backed - live qualification pending",
+      "review_owner": "Product developer / owner",
+      "field_roles": [
+        "business_input"
+      ]
+    },
+    {
+      "task_code": "EXM_MANAGE_EXPENSE_AUDIT_LIST_RULES",
+      "task_name": "Manage Expense Audit List Rules",
+      "entity": "ORA_EXM_AUDIT_LIST_RULE_ASSIGN",
+      "csv_file": "ORA_EXM_AUDIT_LIST_RULE_ASSIGN.csv",
+      "node_path": "/AuditListRuleSetVO/AuditListRuleSetVORow/AuditListRuleAssignment/AuditListRuleAssignmentVORow",
+      "node_sequence": "1",
+      "attribute": "Name",
+      "position": 9,
+      "metadata_type": "string",
+      "supplied_by": "Not customer input; native export schema only",
+      "required_applies_when": "Not an executable assignment field in this skill",
+      "default_rule": "No assignment rows are emitted",
+      "lookup_reference": "",
+      "dependency": "Preserve existing assignments; no assignment operation",
+      "validation_error": "Root uniqueness uses FND_CMN_OBJECT_NAME_EXISTS; helper maps alternate keys to existing/generated target primary keys; source revision and runtime qualification remain separate",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ASSIGN-VO",
+          "SRC-CODE-AUDLIST-ASSIGN-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Outside the rules-only skill scope. Native field retained for export schema and preservation verification only."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-BO-SEED",
+          "SRC-CODE-AUDLIST-ASSIGN-VO"
+        ],
+        "boundary": "Outside the rules-only skill scope. Native field retained for export schema and preservation verification only."
+      },
+      "evidence_source": "SRC-CODE-AUDLIST-ASSIGN-VO; SRC-CODE-AUDLIST-ASSIGN-EO; SRC-PACKAGE-POSTSYNC-CURRENT",
+      "confidence": "Source-backed field contract; live acceptance and release-equivalence qualification pending",
+      "gap_status": "Source-backed - live qualification pending",
+      "review_owner": "Product developer / owner",
+      "field_roles": [
+        "portable_key",
+        "reference"
+      ]
+    },
+    {
+      "task_code": "EXM_MANAGE_EXPENSE_AUDIT_LIST_RULES",
+      "task_name": "Manage Expense Audit List Rules",
+      "entity": "ORA_EXM_AUDIT_LIST_RULE_ASSIGN",
+      "csv_file": "ORA_EXM_AUDIT_LIST_RULE_ASSIGN.csv",
+      "node_path": "/AuditListRuleSetVO/AuditListRuleSetVORow/AuditListRuleAssignment/AuditListRuleAssignmentVORow",
+      "node_sequence": "1",
+      "attribute": "BuName",
+      "position": 10,
+      "metadata_type": "string",
+      "supplied_by": "Not customer input; native export schema only",
+      "required_applies_when": "Not an executable assignment field in this skill",
+      "default_rule": "No assignment rows are emitted",
+      "lookup_reference": "",
+      "dependency": "Preserve existing assignments; no assignment operation",
+      "validation_error": "AM writes OrgId only if helper returns a row; zero matches return null; max-one lookup returns first result without an explicit ambiguity guard; require exact business/context identity",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ASSIGN-VO",
+          "SRC-CODE-AUDLIST-ASSIGN-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Outside the rules-only skill scope. Native field retained for export schema and preservation verification only."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-BO-SEED",
+          "SRC-CODE-AUDLIST-ASSIGN-EO"
+        ],
+        "boundary": "Outside the rules-only skill scope. Native field retained for export schema and preservation verification only."
+      },
+      "evidence_source": "SRC-CODE-AUDLIST-ASSIGN-VO; SRC-CODE-AUDLIST-ASSIGN-EO; SRC-PACKAGE-POSTSYNC-CURRENT",
+      "confidence": "Source-backed field contract; live acceptance and release-equivalence qualification pending",
+      "gap_status": "Source-backed - live qualification pending",
+      "review_owner": "Product developer / owner",
+      "field_roles": [
+        "portable_key",
+        "reference"
+      ]
+    },
+    {
+      "task_code": "EXM_MANAGE_EXPENSE_AUDIT_LIST_RULES",
+      "task_name": "Manage Expense Audit List Rules",
+      "entity": "EXM_AUDIT_LIST_RULE",
+      "csv_file": "EXM_AUDIT_LIST_RULE.csv",
+      "node_path": "/AuditListRuleSetVO/AuditListRuleSetVORow",
+      "node_sequence": "2",
+      "attribute": "CreatedBy",
+      "position": 1,
+      "metadata_type": "string",
+      "supplied_by": "system-managed audit/history",
+      "required_applies_when": "Framework history fields; never solicit as business input",
+      "default_rule": "Framework history ownership; preserve source baseline when packaging updates",
+      "lookup_reference": "",
+      "dependency": "None beyond exact task and entity context unless stated below",
+      "validation_error": "Do not permit user mutation of audit/history columns",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO"
+        ],
+        "boundary": "User-supplied audit/history values are outside the task business-input contract; import VO marks field nonupdateable. Preserve framework/baseline values."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO"
+        ],
+        "boundary": "User-supplied audit/history values are outside the task business-input contract; import VO marks field nonupdateable. Preserve framework/baseline values."
+      },
+      "evidence_source": "SRC-CODE-AUDLIST-ROOT-VO; SRC-CODE-AUDLIST-ROOT-EO; SRC-PACKAGE-POSTSYNC-CURRENT",
+      "confidence": "Source-backed field contract; live acceptance and release-equivalence qualification pending",
+      "gap_status": "Confirmed - framework-owned audit field",
+      "review_owner": "Product developer / owner",
+      "field_roles": [
+        "system_managed"
+      ]
+    },
+    {
+      "task_code": "EXM_MANAGE_EXPENSE_AUDIT_LIST_RULES",
+      "task_name": "Manage Expense Audit List Rules",
+      "entity": "EXM_AUDIT_LIST_RULE",
+      "csv_file": "EXM_AUDIT_LIST_RULE.csv",
+      "node_path": "/AuditListRuleSetVO/AuditListRuleSetVORow",
+      "node_sequence": "2",
+      "attribute": "CreationDate",
+      "position": 2,
+      "metadata_type": "dateTime",
+      "supplied_by": "system-managed audit/history",
+      "required_applies_when": "Framework history fields; never solicit as business input",
+      "default_rule": "Framework history ownership; preserve source baseline when packaging updates",
+      "lookup_reference": "",
+      "dependency": "None beyond exact task and entity context unless stated below",
+      "validation_error": "Do not permit user mutation of audit/history columns",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO"
+        ],
+        "boundary": "User-supplied audit/history values are outside the task business-input contract; import VO marks field nonupdateable. Preserve framework/baseline values."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO"
+        ],
+        "boundary": "User-supplied audit/history values are outside the task business-input contract; import VO marks field nonupdateable. Preserve framework/baseline values."
+      },
+      "evidence_source": "SRC-CODE-AUDLIST-ROOT-VO; SRC-CODE-AUDLIST-ROOT-EO; SRC-PACKAGE-POSTSYNC-CURRENT",
+      "confidence": "Source-backed field contract; live acceptance and release-equivalence qualification pending",
+      "gap_status": "Confirmed - framework-owned audit field",
+      "review_owner": "Product developer / owner",
+      "field_roles": [
+        "system_managed"
+      ]
+    },
+    {
+      "task_code": "EXM_MANAGE_EXPENSE_AUDIT_LIST_RULES",
+      "task_name": "Manage Expense Audit List Rules",
+      "entity": "EXM_AUDIT_LIST_RULE",
+      "csv_file": "EXM_AUDIT_LIST_RULE.csv",
+      "node_path": "/AuditListRuleSetVO/AuditListRuleSetVORow",
+      "node_sequence": "2",
+      "attribute": "Description",
+      "position": 3,
+      "metadata_type": "string",
+      "supplied_by": "developer-supplied optional free text",
+      "required_applies_when": "Optional; precision 240 with byte/character unit unqualified",
+      "default_rule": "No business default established; preserve supplied/current values",
+      "lookup_reference": "",
+      "dependency": "None beyond exact task and entity context unless stated below",
+      "validation_error": "Entity/framework validation applies; no field-specific import error code asserted. See source IDs and normal governed application validation.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Exposed writable import business field: task XML hook and reviewed shared helper map identity, then ADF readXML sets supplied attributes on new/existing rows. Retain field-specific requiredness/validators and resolver limits. This is source support, not live acceptance or deployed-binary qualification."
+      },
+      "update_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Exposed writable import business field: task XML hook and reviewed shared helper map identity, then ADF readXML sets supplied attributes on new/existing rows. Retain field-specific requiredness/validators and resolver limits. This is source support, not live acceptance or deployed-binary qualification."
+      },
+      "evidence_source": "SRC-CODE-AUDLIST-ROOT-VO; SRC-CODE-AUDLIST-ROOT-EO; SRC-PACKAGE-POSTSYNC-CURRENT",
+      "confidence": "Source-backed field contract; live acceptance and release-equivalence qualification pending",
+      "gap_status": "Source-backed - live qualification pending",
+      "review_owner": "Product developer / owner",
+      "field_roles": [
+        "free_text"
+      ]
+    },
+    {
+      "task_code": "EXM_MANAGE_EXPENSE_AUDIT_LIST_RULES",
+      "task_name": "Manage Expense Audit List Rules",
+      "entity": "EXM_AUDIT_LIST_RULE",
+      "csv_file": "EXM_AUDIT_LIST_RULE.csv",
+      "node_path": "/AuditListRuleSetVO/AuditListRuleSetVORow",
+      "node_sequence": "2",
+      "attribute": "LastUpdateDate",
+      "position": 4,
+      "metadata_type": "dateTime",
+      "supplied_by": "system-managed audit/history",
+      "required_applies_when": "Framework history fields; never solicit as business input",
+      "default_rule": "Framework history ownership; preserve source baseline when packaging updates",
+      "lookup_reference": "",
+      "dependency": "None beyond exact task and entity context unless stated below",
+      "validation_error": "Do not permit user mutation of audit/history columns",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO"
+        ],
+        "boundary": "User-supplied audit/history values are outside the task business-input contract; import VO marks field nonupdateable. Preserve framework/baseline values."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO"
+        ],
+        "boundary": "User-supplied audit/history values are outside the task business-input contract; import VO marks field nonupdateable. Preserve framework/baseline values."
+      },
+      "evidence_source": "SRC-CODE-AUDLIST-ROOT-VO; SRC-CODE-AUDLIST-ROOT-EO; SRC-PACKAGE-POSTSYNC-CURRENT",
+      "confidence": "Source-backed field contract; live acceptance and release-equivalence qualification pending",
+      "gap_status": "Confirmed - framework-owned audit field",
+      "review_owner": "Product developer / owner",
+      "field_roles": [
+        "system_managed"
+      ]
+    },
+    {
+      "task_code": "EXM_MANAGE_EXPENSE_AUDIT_LIST_RULES",
+      "task_name": "Manage Expense Audit List Rules",
+      "entity": "EXM_AUDIT_LIST_RULE",
+      "csv_file": "EXM_AUDIT_LIST_RULE.csv",
+      "node_path": "/AuditListRuleSetVO/AuditListRuleSetVORow",
+      "node_sequence": "2",
+      "attribute": "LastUpdateLogin",
+      "position": 5,
+      "metadata_type": "string",
+      "supplied_by": "system-managed audit/history",
+      "required_applies_when": "Framework history fields; never solicit as business input",
+      "default_rule": "Framework history ownership; preserve source baseline when packaging updates",
+      "lookup_reference": "",
+      "dependency": "None beyond exact task and entity context unless stated below",
+      "validation_error": "Do not permit user mutation of audit/history columns",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO"
+        ],
+        "boundary": "User-supplied audit/history values are outside the task business-input contract; import VO marks field nonupdateable. Preserve framework/baseline values."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO"
+        ],
+        "boundary": "User-supplied audit/history values are outside the task business-input contract; import VO marks field nonupdateable. Preserve framework/baseline values."
+      },
+      "evidence_source": "SRC-CODE-AUDLIST-ROOT-VO; SRC-CODE-AUDLIST-ROOT-EO; SRC-PACKAGE-POSTSYNC-CURRENT",
+      "confidence": "Source-backed field contract; live acceptance and release-equivalence qualification pending",
+      "gap_status": "Confirmed - framework-owned audit field",
+      "review_owner": "Product developer / owner",
+      "field_roles": [
+        "system_managed"
+      ]
+    },
+    {
+      "task_code": "EXM_MANAGE_EXPENSE_AUDIT_LIST_RULES",
+      "task_name": "Manage Expense Audit List Rules",
+      "entity": "EXM_AUDIT_LIST_RULE",
+      "csv_file": "EXM_AUDIT_LIST_RULE.csv",
+      "node_path": "/AuditListRuleSetVO/AuditListRuleSetVORow",
+      "node_sequence": "2",
+      "attribute": "LastUpdatedBy",
+      "position": 6,
+      "metadata_type": "string",
+      "supplied_by": "system-managed audit/history",
+      "required_applies_when": "Framework history fields; never solicit as business input",
+      "default_rule": "Framework history ownership; preserve source baseline when packaging updates",
+      "lookup_reference": "",
+      "dependency": "None beyond exact task and entity context unless stated below",
+      "validation_error": "Do not permit user mutation of audit/history columns",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO"
+        ],
+        "boundary": "User-supplied audit/history values are outside the task business-input contract; import VO marks field nonupdateable. Preserve framework/baseline values."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO"
+        ],
+        "boundary": "User-supplied audit/history values are outside the task business-input contract; import VO marks field nonupdateable. Preserve framework/baseline values."
+      },
+      "evidence_source": "SRC-CODE-AUDLIST-ROOT-VO; SRC-CODE-AUDLIST-ROOT-EO; SRC-PACKAGE-POSTSYNC-CURRENT",
+      "confidence": "Source-backed field contract; live acceptance and release-equivalence qualification pending",
+      "gap_status": "Confirmed - framework-owned audit field",
+      "review_owner": "Product developer / owner",
+      "field_roles": [
+        "system_managed"
+      ]
+    },
+    {
+      "task_code": "EXM_MANAGE_EXPENSE_AUDIT_LIST_RULES",
+      "task_name": "Manage Expense Audit List Rules",
+      "entity": "EXM_AUDIT_LIST_RULE",
+      "csv_file": "EXM_AUDIT_LIST_RULE.csv",
+      "node_path": "/AuditListRuleSetVO/AuditListRuleSetVORow",
+      "node_sequence": "2",
+      "attribute": "MonthlyReportsFlag",
+      "position": 7,
+      "metadata_type": "string",
+      "supplied_by": "developer business choice",
+      "required_applies_when": "Explicit Y/N criterion selection in blueprint; no CSV default inferred",
+      "default_rule": "No business default established; preserve supplied/current values",
+      "lookup_reference": "Fixed BooleanYN criterion value map",
+      "dependency": "None beyond exact task and entity context unless stated below",
+      "validation_error": "Normalize explicit criterion choice to canonical Y/N; reject other codes before candidate packaging. When Y, require associated threshold and list-days. Server behavior for bypassed arbitrary codes is not asserted.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Exposed writable import business field: task XML hook and reviewed shared helper map identity, then ADF readXML sets supplied attributes on new/existing rows. Retain field-specific requiredness/validators and resolver limits. This is source support, not live acceptance or deployed-binary qualification."
+      },
+      "update_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Exposed writable import business field: task XML hook and reviewed shared helper map identity, then ADF readXML sets supplied attributes on new/existing rows. Retain field-specific requiredness/validators and resolver limits. This is source support, not live acceptance or deployed-binary qualification."
+      },
+      "evidence_source": "SRC-CODE-AUDLIST-ROOT-VO; SRC-CODE-AUDLIST-ROOT-EO; SRC-PACKAGE-POSTSYNC-CURRENT",
+      "confidence": "Source-backed field contract; live acceptance and release-equivalence qualification pending",
+      "gap_status": "Confirmed - canonical Y/N input domain; runtime qualification separate",
+      "review_owner": "Product developer / owner",
+      "field_roles": [
+        "business_input",
+        "enumeration"
+      ],
+      "choice_binding": {
+        "status": "Confirmed",
+        "type": "selectBooleanCheckbox",
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-UI-PAGE",
+          "SRC-CODE-AUDLIST-ROOT-EO"
+        ]
+      },
+      "value_contract": {
+        "constraintKind": "fixed-enumeration",
+        "sourceKind": "fixed_enumeration",
+        "allowedValues": [
+          {
+            "label": "Enabled",
+            "code": "Y"
+          },
+          {
+            "label": "Disabled",
+            "code": "N"
+          }
+        ],
+        "valuePopulation": "fixed_enumeration",
+        "environmentVerificationRequired": false,
+        "publicPreflightPolicy": "not_applicable",
+        "authoritativeFallback": "none",
+        "normalization": "trim-case-insensitive-label-or-exact-code",
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-EO",
+          "SRC-CODE-AUDLIST-UI-PAGE"
+        ],
+        "extensible": false
+      }
+    },
+    {
+      "task_code": "EXM_MANAGE_EXPENSE_AUDIT_LIST_RULES",
+      "task_name": "Manage Expense Audit List Rules",
+      "entity": "EXM_AUDIT_LIST_RULE",
+      "csv_file": "EXM_AUDIT_LIST_RULE.csv",
+      "node_path": "/AuditListRuleSetVO/AuditListRuleSetVORow",
+      "node_sequence": "2",
+      "attribute": "MonthlyReportsLimit",
+      "position": 8,
+      "metadata_type": "decimal",
+      "supplied_by": "developer-supplied threshold or audit-list duration",
+      "required_applies_when": "Required when MonthlyReportsFlag=Y; positive value when supplied",
+      "default_rule": "No business default established; preserve supplied/current values",
+      "lookup_reference": "",
+      "dependency": "MonthlyReportsFlag",
+      "validation_error": "EO comparison >0; enabled flag requires associated threshold/list days via FND_CMN_CMPLT_FLDS. UI uses integer conversion for days/counts, but EO decimal metadata alone does not prove integer-only FSM import.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Exposed writable import business field: task XML hook and reviewed shared helper map identity, then ADF readXML sets supplied attributes on new/existing rows. Retain field-specific requiredness/validators and resolver limits. This is source support, not live acceptance or deployed-binary qualification."
+      },
+      "update_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Exposed writable import business field: task XML hook and reviewed shared helper map identity, then ADF readXML sets supplied attributes on new/existing rows. Retain field-specific requiredness/validators and resolver limits. This is source support, not live acceptance or deployed-binary qualification."
+      },
+      "evidence_source": "SRC-CODE-AUDLIST-ROOT-VO; SRC-CODE-AUDLIST-ROOT-EO; SRC-PACKAGE-POSTSYNC-CURRENT",
+      "confidence": "Source-backed field contract; live acceptance and release-equivalence qualification pending",
+      "gap_status": "Source-backed - live qualification pending",
+      "review_owner": "Product developer / owner",
+      "field_roles": [
+        "business_input"
+      ]
+    },
+    {
+      "task_code": "EXM_MANAGE_EXPENSE_AUDIT_LIST_RULES",
+      "task_name": "Manage Expense Audit List Rules",
+      "entity": "EXM_AUDIT_LIST_RULE",
+      "csv_file": "EXM_AUDIT_LIST_RULE.csv",
+      "node_path": "/AuditListRuleSetVO/AuditListRuleSetVORow",
+      "node_sequence": "2",
+      "attribute": "MonthlyReportsListDays",
+      "position": 9,
+      "metadata_type": "decimal",
+      "supplied_by": "developer-supplied threshold or audit-list duration",
+      "required_applies_when": "Required when MonthlyReportsFlag=Y; positive value when supplied",
+      "default_rule": "No business default established; preserve supplied/current values",
+      "lookup_reference": "",
+      "dependency": "MonthlyReportsFlag",
+      "validation_error": "EO comparison >0; enabled flag requires associated threshold/list days via FND_CMN_CMPLT_FLDS. UI uses integer conversion for days/counts, but EO decimal metadata alone does not prove integer-only FSM import.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Exposed writable import business field: task XML hook and reviewed shared helper map identity, then ADF readXML sets supplied attributes on new/existing rows. Retain field-specific requiredness/validators and resolver limits. This is source support, not live acceptance or deployed-binary qualification."
+      },
+      "update_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Exposed writable import business field: task XML hook and reviewed shared helper map identity, then ADF readXML sets supplied attributes on new/existing rows. Retain field-specific requiredness/validators and resolver limits. This is source support, not live acceptance or deployed-binary qualification."
+      },
+      "evidence_source": "SRC-CODE-AUDLIST-ROOT-VO; SRC-CODE-AUDLIST-ROOT-EO; SRC-PACKAGE-POSTSYNC-CURRENT",
+      "confidence": "Source-backed field contract; live acceptance and release-equivalence qualification pending",
+      "gap_status": "Source-backed - live qualification pending",
+      "review_owner": "Product developer / owner",
+      "field_roles": [
+        "business_input"
+      ]
+    },
+    {
+      "task_code": "EXM_MANAGE_EXPENSE_AUDIT_LIST_RULES",
+      "task_name": "Manage Expense Audit List Rules",
+      "entity": "EXM_AUDIT_LIST_RULE",
+      "csv_file": "EXM_AUDIT_LIST_RULE.csv",
+      "node_path": "/AuditListRuleSetVO/AuditListRuleSetVORow",
+      "node_sequence": "2",
+      "attribute": "MonthlyTotalCurrencyCode",
+      "position": 10,
+      "metadata_type": "string",
+      "supplied_by": "developer-supplied currency code",
+      "required_applies_when": "Currency required by task UI when MonthlyTotalFlag=Y; retain explicit input and disclose that import-requiredness equivalence is not asserted.",
+      "default_rule": "No business default established; preserve supplied/current values",
+      "lookup_reference": "Source-qualified exact-code public preflight; RES-CURRENCY; no active-date finder",
+      "dependency": "MonthlyTotalFlag and monthly amount; verify selected environment currency",
+      "validation_error": "Entity/framework validation applies; no field-specific import error code asserted. See source IDs and normal governed application validation.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Exposed writable import business field: task XML hook and reviewed shared helper map identity, then ADF readXML sets supplied attributes on new/existing rows. Retain field-specific requiredness/validators and resolver limits. This is source support, not live acceptance or deployed-binary qualification."
+      },
+      "update_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Exposed writable import business field: task XML hook and reviewed shared helper map identity, then ADF readXML sets supplied attributes on new/existing rows. Retain field-specific requiredness/validators and resolver limits. This is source support, not live acceptance or deployed-binary qualification."
+      },
+      "evidence_source": "SRC-CODE-AUDLIST-ROOT-VO; SRC-CODE-AUDLIST-ROOT-EO; SRC-PACKAGE-POSTSYNC-CURRENT",
+      "confidence": "Source-backed preflight mechanism; no live value/acceptance or import-validator claim",
+      "gap_status": "Open - environment currency choice set requires live query; source preflight mechanism Confirmed; no static enumeration or import-validator claim",
+      "review_owner": "Product developer / owner",
+      "field_roles": [
+        "business_input",
+        "reference"
+      ],
+      "choice_binding": {
+        "status": "Confirmed",
+        "name": "LOV_MonthlyTotalCurrencyCode",
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-UI-VO"
+        ]
+      }
+    },
+    {
+      "task_code": "EXM_MANAGE_EXPENSE_AUDIT_LIST_RULES",
+      "task_name": "Manage Expense Audit List Rules",
+      "entity": "EXM_AUDIT_LIST_RULE",
+      "csv_file": "EXM_AUDIT_LIST_RULE.csv",
+      "node_path": "/AuditListRuleSetVO/AuditListRuleSetVORow",
+      "node_sequence": "2",
+      "attribute": "MonthlyTotalFlag",
+      "position": 11,
+      "metadata_type": "string",
+      "supplied_by": "developer business choice",
+      "required_applies_when": "Explicit Y/N criterion selection in blueprint; no CSV default inferred",
+      "default_rule": "No business default established; preserve supplied/current values",
+      "lookup_reference": "Fixed BooleanYN criterion value map",
+      "dependency": "None beyond exact task and entity context unless stated below",
+      "validation_error": "Normalize explicit criterion choice to canonical Y/N; reject other codes before candidate packaging. When Y, require associated threshold and list-days. Server behavior for bypassed arbitrary codes is not asserted.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Exposed writable import business field: task XML hook and reviewed shared helper map identity, then ADF readXML sets supplied attributes on new/existing rows. Retain field-specific requiredness/validators and resolver limits. This is source support, not live acceptance or deployed-binary qualification."
+      },
+      "update_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Exposed writable import business field: task XML hook and reviewed shared helper map identity, then ADF readXML sets supplied attributes on new/existing rows. Retain field-specific requiredness/validators and resolver limits. This is source support, not live acceptance or deployed-binary qualification."
+      },
+      "evidence_source": "SRC-CODE-AUDLIST-ROOT-VO; SRC-CODE-AUDLIST-ROOT-EO; SRC-PACKAGE-POSTSYNC-CURRENT",
+      "confidence": "Source-backed field contract; live acceptance and release-equivalence qualification pending",
+      "gap_status": "Confirmed - canonical Y/N input domain; runtime qualification separate",
+      "review_owner": "Product developer / owner",
+      "field_roles": [
+        "business_input",
+        "enumeration"
+      ],
+      "choice_binding": {
+        "status": "Confirmed",
+        "type": "selectBooleanCheckbox",
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-UI-PAGE",
+          "SRC-CODE-AUDLIST-ROOT-EO"
+        ]
+      },
+      "value_contract": {
+        "constraintKind": "fixed-enumeration",
+        "sourceKind": "fixed_enumeration",
+        "allowedValues": [
+          {
+            "label": "Enabled",
+            "code": "Y"
+          },
+          {
+            "label": "Disabled",
+            "code": "N"
+          }
+        ],
+        "valuePopulation": "fixed_enumeration",
+        "environmentVerificationRequired": false,
+        "publicPreflightPolicy": "not_applicable",
+        "authoritativeFallback": "none",
+        "normalization": "trim-case-insensitive-label-or-exact-code",
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-EO",
+          "SRC-CODE-AUDLIST-UI-PAGE"
+        ],
+        "extensible": false
+      }
+    },
+    {
+      "task_code": "EXM_MANAGE_EXPENSE_AUDIT_LIST_RULES",
+      "task_name": "Manage Expense Audit List Rules",
+      "entity": "EXM_AUDIT_LIST_RULE",
+      "csv_file": "EXM_AUDIT_LIST_RULE.csv",
+      "node_path": "/AuditListRuleSetVO/AuditListRuleSetVORow",
+      "node_sequence": "2",
+      "attribute": "MonthlyTotalLimit",
+      "position": 12,
+      "metadata_type": "decimal",
+      "supplied_by": "developer-supplied threshold or audit-list duration",
+      "required_applies_when": "Required when MonthlyTotalFlag=Y; positive value when supplied",
+      "default_rule": "No business default established; preserve supplied/current values",
+      "lookup_reference": "",
+      "dependency": "MonthlyTotalFlag",
+      "validation_error": "EO comparison >0; enabled flag requires associated threshold/list days via FND_CMN_CMPLT_FLDS. UI uses integer conversion for days/counts, but EO decimal metadata alone does not prove integer-only FSM import.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Exposed writable import business field: task XML hook and reviewed shared helper map identity, then ADF readXML sets supplied attributes on new/existing rows. Retain field-specific requiredness/validators and resolver limits. This is source support, not live acceptance or deployed-binary qualification."
+      },
+      "update_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Exposed writable import business field: task XML hook and reviewed shared helper map identity, then ADF readXML sets supplied attributes on new/existing rows. Retain field-specific requiredness/validators and resolver limits. This is source support, not live acceptance or deployed-binary qualification."
+      },
+      "evidence_source": "SRC-CODE-AUDLIST-ROOT-VO; SRC-CODE-AUDLIST-ROOT-EO; SRC-PACKAGE-POSTSYNC-CURRENT",
+      "confidence": "Source-backed field contract; live acceptance and release-equivalence qualification pending",
+      "gap_status": "Source-backed - live qualification pending",
+      "review_owner": "Product developer / owner",
+      "field_roles": [
+        "business_input"
+      ]
+    },
+    {
+      "task_code": "EXM_MANAGE_EXPENSE_AUDIT_LIST_RULES",
+      "task_name": "Manage Expense Audit List Rules",
+      "entity": "EXM_AUDIT_LIST_RULE",
+      "csv_file": "EXM_AUDIT_LIST_RULE.csv",
+      "node_path": "/AuditListRuleSetVO/AuditListRuleSetVORow",
+      "node_sequence": "2",
+      "attribute": "MonthlyTotalListDays",
+      "position": 13,
+      "metadata_type": "decimal",
+      "supplied_by": "developer-supplied threshold or audit-list duration",
+      "required_applies_when": "Required when MonthlyTotalFlag=Y; positive value when supplied",
+      "default_rule": "No business default established; preserve supplied/current values",
+      "lookup_reference": "",
+      "dependency": "MonthlyTotalFlag",
+      "validation_error": "EO comparison >0; enabled flag requires associated threshold/list days via FND_CMN_CMPLT_FLDS. UI uses integer conversion for days/counts, but EO decimal metadata alone does not prove integer-only FSM import.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Exposed writable import business field: task XML hook and reviewed shared helper map identity, then ADF readXML sets supplied attributes on new/existing rows. Retain field-specific requiredness/validators and resolver limits. This is source support, not live acceptance or deployed-binary qualification."
+      },
+      "update_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Exposed writable import business field: task XML hook and reviewed shared helper map identity, then ADF readXML sets supplied attributes on new/existing rows. Retain field-specific requiredness/validators and resolver limits. This is source support, not live acceptance or deployed-binary qualification."
+      },
+      "evidence_source": "SRC-CODE-AUDLIST-ROOT-VO; SRC-CODE-AUDLIST-ROOT-EO; SRC-PACKAGE-POSTSYNC-CURRENT",
+      "confidence": "Source-backed field contract; live acceptance and release-equivalence qualification pending",
+      "gap_status": "Source-backed - live qualification pending",
+      "review_owner": "Product developer / owner",
+      "field_roles": [
+        "business_input"
+      ]
+    },
+    {
+      "task_code": "EXM_MANAGE_EXPENSE_AUDIT_LIST_RULES",
+      "task_name": "Manage Expense Audit List Rules",
+      "entity": "EXM_AUDIT_LIST_RULE",
+      "csv_file": "EXM_AUDIT_LIST_RULE.csv",
+      "node_path": "/AuditListRuleSetVO/AuditListRuleSetVORow",
+      "node_sequence": "2",
+      "attribute": "MonthlyViolationsFlag",
+      "position": 14,
+      "metadata_type": "string",
+      "supplied_by": "developer business choice",
+      "required_applies_when": "Explicit Y/N criterion selection in blueprint; no CSV default inferred",
+      "default_rule": "No business default established; preserve supplied/current values",
+      "lookup_reference": "Fixed BooleanYN criterion value map",
+      "dependency": "None beyond exact task and entity context unless stated below",
+      "validation_error": "Normalize explicit criterion choice to canonical Y/N; reject other codes before candidate packaging. When Y, require associated threshold and list-days. Server behavior for bypassed arbitrary codes is not asserted.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Exposed writable import business field: task XML hook and reviewed shared helper map identity, then ADF readXML sets supplied attributes on new/existing rows. Retain field-specific requiredness/validators and resolver limits. This is source support, not live acceptance or deployed-binary qualification."
+      },
+      "update_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Exposed writable import business field: task XML hook and reviewed shared helper map identity, then ADF readXML sets supplied attributes on new/existing rows. Retain field-specific requiredness/validators and resolver limits. This is source support, not live acceptance or deployed-binary qualification."
+      },
+      "evidence_source": "SRC-CODE-AUDLIST-ROOT-VO; SRC-CODE-AUDLIST-ROOT-EO; SRC-PACKAGE-POSTSYNC-CURRENT",
+      "confidence": "Source-backed field contract; live acceptance and release-equivalence qualification pending",
+      "gap_status": "Confirmed - canonical Y/N input domain; runtime qualification separate",
+      "review_owner": "Product developer / owner",
+      "field_roles": [
+        "business_input",
+        "enumeration"
+      ],
+      "choice_binding": {
+        "status": "Confirmed",
+        "type": "selectBooleanCheckbox",
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-UI-PAGE",
+          "SRC-CODE-AUDLIST-ROOT-EO"
+        ]
+      },
+      "value_contract": {
+        "constraintKind": "fixed-enumeration",
+        "sourceKind": "fixed_enumeration",
+        "allowedValues": [
+          {
+            "label": "Enabled",
+            "code": "Y"
+          },
+          {
+            "label": "Disabled",
+            "code": "N"
+          }
+        ],
+        "valuePopulation": "fixed_enumeration",
+        "environmentVerificationRequired": false,
+        "publicPreflightPolicy": "not_applicable",
+        "authoritativeFallback": "none",
+        "normalization": "trim-case-insensitive-label-or-exact-code",
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-EO",
+          "SRC-CODE-AUDLIST-UI-PAGE"
+        ],
+        "extensible": false
+      }
+    },
+    {
+      "task_code": "EXM_MANAGE_EXPENSE_AUDIT_LIST_RULES",
+      "task_name": "Manage Expense Audit List Rules",
+      "entity": "EXM_AUDIT_LIST_RULE",
+      "csv_file": "EXM_AUDIT_LIST_RULE.csv",
+      "node_path": "/AuditListRuleSetVO/AuditListRuleSetVORow",
+      "node_sequence": "2",
+      "attribute": "MonthlyViolationsLimit",
+      "position": 15,
+      "metadata_type": "decimal",
+      "supplied_by": "developer-supplied threshold or audit-list duration",
+      "required_applies_when": "Required when MonthlyViolationsFlag=Y; positive value when supplied",
+      "default_rule": "No business default established; preserve supplied/current values",
+      "lookup_reference": "",
+      "dependency": "MonthlyViolationsFlag",
+      "validation_error": "EO comparison >0; enabled flag requires associated threshold/list days via FND_CMN_CMPLT_FLDS. UI uses integer conversion for days/counts, but EO decimal metadata alone does not prove integer-only FSM import.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Exposed writable import business field: task XML hook and reviewed shared helper map identity, then ADF readXML sets supplied attributes on new/existing rows. Retain field-specific requiredness/validators and resolver limits. This is source support, not live acceptance or deployed-binary qualification."
+      },
+      "update_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Exposed writable import business field: task XML hook and reviewed shared helper map identity, then ADF readXML sets supplied attributes on new/existing rows. Retain field-specific requiredness/validators and resolver limits. This is source support, not live acceptance or deployed-binary qualification."
+      },
+      "evidence_source": "SRC-CODE-AUDLIST-ROOT-VO; SRC-CODE-AUDLIST-ROOT-EO; SRC-PACKAGE-POSTSYNC-CURRENT",
+      "confidence": "Source-backed field contract; live acceptance and release-equivalence qualification pending",
+      "gap_status": "Source-backed - live qualification pending",
+      "review_owner": "Product developer / owner",
+      "field_roles": [
+        "business_input"
+      ]
+    },
+    {
+      "task_code": "EXM_MANAGE_EXPENSE_AUDIT_LIST_RULES",
+      "task_name": "Manage Expense Audit List Rules",
+      "entity": "EXM_AUDIT_LIST_RULE",
+      "csv_file": "EXM_AUDIT_LIST_RULE.csv",
+      "node_path": "/AuditListRuleSetVO/AuditListRuleSetVORow",
+      "node_sequence": "2",
+      "attribute": "MonthlyViolationsListDays",
+      "position": 16,
+      "metadata_type": "decimal",
+      "supplied_by": "developer-supplied threshold or audit-list duration",
+      "required_applies_when": "Required when MonthlyViolationsFlag=Y; positive value when supplied",
+      "default_rule": "No business default established; preserve supplied/current values",
+      "lookup_reference": "",
+      "dependency": "MonthlyViolationsFlag",
+      "validation_error": "EO comparison >0; enabled flag requires associated threshold/list days via FND_CMN_CMPLT_FLDS. UI uses integer conversion for days/counts, but EO decimal metadata alone does not prove integer-only FSM import.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Exposed writable import business field: task XML hook and reviewed shared helper map identity, then ADF readXML sets supplied attributes on new/existing rows. Retain field-specific requiredness/validators and resolver limits. This is source support, not live acceptance or deployed-binary qualification."
+      },
+      "update_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Exposed writable import business field: task XML hook and reviewed shared helper map identity, then ADF readXML sets supplied attributes on new/existing rows. Retain field-specific requiredness/validators and resolver limits. This is source support, not live acceptance or deployed-binary qualification."
+      },
+      "evidence_source": "SRC-CODE-AUDLIST-ROOT-VO; SRC-CODE-AUDLIST-ROOT-EO; SRC-PACKAGE-POSTSYNC-CURRENT",
+      "confidence": "Source-backed field contract; live acceptance and release-equivalence qualification pending",
+      "gap_status": "Source-backed - live qualification pending",
+      "review_owner": "Product developer / owner",
+      "field_roles": [
+        "business_input"
+      ]
+    },
+    {
+      "task_code": "EXM_MANAGE_EXPENSE_AUDIT_LIST_RULES",
+      "task_name": "Manage Expense Audit List Rules",
+      "entity": "EXM_AUDIT_LIST_RULE",
+      "csv_file": "EXM_AUDIT_LIST_RULE.csv",
+      "node_path": "/AuditListRuleSetVO/AuditListRuleSetVORow",
+      "node_sequence": "2",
+      "attribute": "Name",
+      "position": 17,
+      "metadata_type": "string",
+      "supplied_by": "developer-supplied rule name",
+      "required_applies_when": "Required for create and existing-object match; Name max precision 60, unit still unqualified; part of the portable business key; preserve for exact matching (SRC-CODE-AUDLIST-BO-SEED)",
+      "default_rule": "No business default established; preserve supplied/current values",
+      "lookup_reference": "",
+      "dependency": "Unique exact root rule Name; do not rename keys",
+      "validation_error": "Root uniqueness uses FND_CMN_OBJECT_NAME_EXISTS; helper maps alternate keys to existing/generated target primary keys; source revision and runtime qualification remain separate",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Exposed writable import business field: task XML hook and reviewed shared helper map identity, then ADF readXML sets supplied attributes on new/existing rows. Retain field-specific requiredness/validators and resolver limits. This is source support, not live acceptance or deployed-binary qualification."
+      },
+      "update_contract": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-BO-SEED",
+          "SRC-CODE-AUDLIST-ROOT-VO"
+        ],
+        "boundary": "Identity key retained for matching; seed UpdateEnabledFlag N. Rename is not an in-place update."
+      },
+      "evidence_source": "SRC-CODE-AUDLIST-ROOT-VO; SRC-CODE-AUDLIST-ROOT-EO; SRC-PACKAGE-POSTSYNC-CURRENT",
+      "confidence": "Source-backed field contract; live acceptance and release-equivalence qualification pending",
+      "gap_status": "Source-backed - live qualification pending",
+      "review_owner": "Product developer / owner",
+      "field_roles": [
+        "portable_key"
+      ]
+    },
+    {
+      "task_code": "EXM_MANAGE_EXPENSE_AUDIT_LIST_RULES",
+      "task_name": "Manage Expense Audit List Rules",
+      "entity": "EXM_AUDIT_LIST_RULE",
+      "csv_file": "EXM_AUDIT_LIST_RULE.csv",
+      "node_path": "/AuditListRuleSetVO/AuditListRuleSetVORow",
+      "node_sequence": "2",
+      "attribute": "ReceiptDelayDays",
+      "position": 18,
+      "metadata_type": "decimal",
+      "supplied_by": "developer-supplied threshold or audit-list duration",
+      "required_applies_when": "Required when ReceiptDelayFlag=Y; positive value when supplied",
+      "default_rule": "No business default established; preserve supplied/current values",
+      "lookup_reference": "",
+      "dependency": "ReceiptDelayFlag",
+      "validation_error": "EO comparison >0; enabled flag requires associated threshold/list days via FND_CMN_CMPLT_FLDS. UI uses integer conversion for days/counts, but EO decimal metadata alone does not prove integer-only FSM import.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Exposed writable import business field: task XML hook and reviewed shared helper map identity, then ADF readXML sets supplied attributes on new/existing rows. Retain field-specific requiredness/validators and resolver limits. This is source support, not live acceptance or deployed-binary qualification."
+      },
+      "update_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Exposed writable import business field: task XML hook and reviewed shared helper map identity, then ADF readXML sets supplied attributes on new/existing rows. Retain field-specific requiredness/validators and resolver limits. This is source support, not live acceptance or deployed-binary qualification."
+      },
+      "evidence_source": "SRC-CODE-AUDLIST-ROOT-VO; SRC-CODE-AUDLIST-ROOT-EO; SRC-PACKAGE-POSTSYNC-CURRENT",
+      "confidence": "Source-backed field contract; live acceptance and release-equivalence qualification pending",
+      "gap_status": "Source-backed - live qualification pending",
+      "review_owner": "Product developer / owner",
+      "field_roles": [
+        "business_input"
+      ]
+    },
+    {
+      "task_code": "EXM_MANAGE_EXPENSE_AUDIT_LIST_RULES",
+      "task_name": "Manage Expense Audit List Rules",
+      "entity": "EXM_AUDIT_LIST_RULE",
+      "csv_file": "EXM_AUDIT_LIST_RULE.csv",
+      "node_path": "/AuditListRuleSetVO/AuditListRuleSetVORow",
+      "node_sequence": "2",
+      "attribute": "ReceiptDelayFlag",
+      "position": 19,
+      "metadata_type": "string",
+      "supplied_by": "developer business choice",
+      "required_applies_when": "Explicit Y/N criterion selection in blueprint; no CSV default inferred",
+      "default_rule": "No business default established; preserve supplied/current values",
+      "lookup_reference": "Fixed BooleanYN criterion value map",
+      "dependency": "None beyond exact task and entity context unless stated below",
+      "validation_error": "Normalize explicit criterion choice to canonical Y/N; reject other codes before candidate packaging. When Y, require associated threshold and list-days. Server behavior for bypassed arbitrary codes is not asserted.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Exposed writable import business field: task XML hook and reviewed shared helper map identity, then ADF readXML sets supplied attributes on new/existing rows. Retain field-specific requiredness/validators and resolver limits. This is source support, not live acceptance or deployed-binary qualification."
+      },
+      "update_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Exposed writable import business field: task XML hook and reviewed shared helper map identity, then ADF readXML sets supplied attributes on new/existing rows. Retain field-specific requiredness/validators and resolver limits. This is source support, not live acceptance or deployed-binary qualification."
+      },
+      "evidence_source": "SRC-CODE-AUDLIST-ROOT-VO; SRC-CODE-AUDLIST-ROOT-EO; SRC-PACKAGE-POSTSYNC-CURRENT",
+      "confidence": "Source-backed field contract; live acceptance and release-equivalence qualification pending",
+      "gap_status": "Confirmed - canonical Y/N input domain; runtime qualification separate",
+      "review_owner": "Product developer / owner",
+      "field_roles": [
+        "business_input",
+        "enumeration"
+      ],
+      "choice_binding": {
+        "status": "Confirmed",
+        "type": "selectBooleanCheckbox",
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-UI-PAGE",
+          "SRC-CODE-AUDLIST-ROOT-EO"
+        ]
+      },
+      "value_contract": {
+        "constraintKind": "fixed-enumeration",
+        "sourceKind": "fixed_enumeration",
+        "allowedValues": [
+          {
+            "label": "Enabled",
+            "code": "Y"
+          },
+          {
+            "label": "Disabled",
+            "code": "N"
+          }
+        ],
+        "valuePopulation": "fixed_enumeration",
+        "environmentVerificationRequired": false,
+        "publicPreflightPolicy": "not_applicable",
+        "authoritativeFallback": "none",
+        "normalization": "trim-case-insensitive-label-or-exact-code",
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-EO",
+          "SRC-CODE-AUDLIST-UI-PAGE"
+        ],
+        "extensible": false
+      }
+    },
+    {
+      "task_code": "EXM_MANAGE_EXPENSE_AUDIT_LIST_RULES",
+      "task_name": "Manage Expense Audit List Rules",
+      "entity": "EXM_AUDIT_LIST_RULE",
+      "csv_file": "EXM_AUDIT_LIST_RULE.csv",
+      "node_path": "/AuditListRuleSetVO/AuditListRuleSetVORow",
+      "node_sequence": "2",
+      "attribute": "ReceiptDelayListDays",
+      "position": 20,
+      "metadata_type": "decimal",
+      "supplied_by": "developer-supplied threshold or audit-list duration",
+      "required_applies_when": "Required when ReceiptDelayFlag=Y; positive value when supplied",
+      "default_rule": "No business default established; preserve supplied/current values",
+      "lookup_reference": "",
+      "dependency": "ReceiptDelayFlag",
+      "validation_error": "EO comparison >0; enabled flag requires associated threshold/list days via FND_CMN_CMPLT_FLDS. UI uses integer conversion for days/counts, but EO decimal metadata alone does not prove integer-only FSM import.",
+      "length_constraint": null,
+      "create_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Exposed writable import business field: task XML hook and reviewed shared helper map identity, then ADF readXML sets supplied attributes on new/existing rows. Retain field-specific requiredness/validators and resolver limits. This is source support, not live acceptance or deployed-binary qualification."
+      },
+      "update_contract": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "SRC-CODE-AUDLIST-ROOT-VO",
+          "SRC-CODE-AUDLIST-ROOT-EO",
+          "SRC-CODE-AUDLIST-AMIMPL",
+          "SRC-CODE-MIGRATOR-HELPER",
+          "SRC-ADF-READXML"
+        ],
+        "boundary": "Exposed writable import business field: task XML hook and reviewed shared helper map identity, then ADF readXML sets supplied attributes on new/existing rows. Retain field-specific requiredness/validators and resolver limits. This is source support, not live acceptance or deployed-binary qualification."
+      },
+      "evidence_source": "SRC-CODE-AUDLIST-ROOT-VO; SRC-CODE-AUDLIST-ROOT-EO; SRC-PACKAGE-POSTSYNC-CURRENT",
+      "confidence": "Source-backed field contract; live acceptance and release-equivalence qualification pending",
+      "gap_status": "Source-backed - live qualification pending",
+      "review_owner": "Product developer / owner",
+      "field_roles": [
+        "business_input"
+      ]
+    }
+  ],
+  "operationContracts": [
+    {
+      "operation": "create",
+      "disposition": "supported",
+      "sourceIds": [
+        "SRC-CODE-AUDLIST-AMIMPL",
+        "SRC-CODE-MIGRATOR-HELPER",
+        "SRC-ADF-READXML",
+        "SRC-CODE-AUDLIST-ROOT-EO",
+        "SRC-CODE-AUDLIST-ASSIGN-EO"
+      ],
+      "boundary": "Task import hook maps source alternate keys to existing/generated target IDs and calls the reviewed helper; ADF readXML inserts absent keys and updates existing row attributes. Source-backed operation support; deployed-binary equivalence and live qualification remain separate. Physical deletion not qualified."
+    },
+    {
+      "operation": "update",
+      "disposition": "supported",
+      "sourceIds": [
+        "SRC-CODE-AUDLIST-AMIMPL",
+        "SRC-CODE-MIGRATOR-HELPER",
+        "SRC-ADF-READXML",
+        "SRC-CODE-AUDLIST-ROOT-EO",
+        "SRC-CODE-AUDLIST-ASSIGN-EO"
+      ],
+      "boundary": "Task import hook maps source alternate keys to existing/generated target IDs and calls the reviewed helper; ADF readXML inserts absent keys and updates existing row attributes. Source-backed operation support; deployed-binary equivalence and live qualification remain separate. Physical deletion not qualified."
+    }
+  ],
+  "boundary": "Source-backed input and create/update contracts; environment values, precision units and live/deployed-revision qualification remain separate. Physical deletion is not qualified.",
+  "entityOperationContracts": [
+    {
+      "entity": "EXM_AUDIT_LIST_RULE",
+      "operation": "create",
+      "implementorTarget": true,
+      "roles": [
+        "implementor-target",
+        "reconciliation-target"
+      ],
+      "reconciliationEntity": "EXM_AUDIT_LIST_RULE",
+      "sourceIds": [
+        "SRC-CODE-AUDLIST-AMIMPL",
+        "SRC-CODE-AUDLIST-BO-SEED",
+        "SRC-CODE-MIGRATOR-HELPER",
+        "SRC-CODE-AUDLIST-ROOT-VO"
+      ],
+      "boundary": "Explicit task import hook handles this root/assignment entity and its writable EO. Preserve portable key/audit boundaries; helper and ADF supply insert/update mechanics. No ownership inference from ZIP membership or test convenience."
+    },
+    {
+      "entity": "EXM_AUDIT_LIST_RULE",
+      "operation": "update",
+      "implementorTarget": true,
+      "roles": [
+        "implementor-target",
+        "reconciliation-target"
+      ],
+      "reconciliationEntity": "EXM_AUDIT_LIST_RULE",
+      "sourceIds": [
+        "SRC-CODE-AUDLIST-AMIMPL",
+        "SRC-CODE-AUDLIST-BO-SEED",
+        "SRC-CODE-MIGRATOR-HELPER",
+        "SRC-CODE-AUDLIST-ROOT-VO"
+      ],
+      "boundary": "Explicit task import hook handles this root/assignment entity and its writable EO. Preserve portable key/audit boundaries; helper and ADF supply insert/update mechanics. No ownership inference from ZIP membership or test convenience."
+    },
+    {
+      "entity": "ORA_EXM_AUDIT_LIST_RULE_ASSIGN",
+      "operation": "create",
+      "implementorTarget": false,
+      "roles": [
+        "reconciliation-target"
+      ],
+      "reconciliationEntity": "ORA_EXM_AUDIT_LIST_RULE_ASSIGN",
+      "sourceIds": [
+        "SRC-CODE-AUDLIST-AMIMPL",
+        "SRC-CODE-AUDLIST-BO-SEED",
+        "SRC-CODE-MIGRATOR-HELPER",
+        "SRC-CODE-AUDLIST-ASSIGN-VO"
+      ],
+      "boundary": "Outside rules-only scope. Native schema retained for preservation verification; no assignment operation."
+    },
+    {
+      "entity": "ORA_EXM_AUDIT_LIST_RULE_ASSIGN",
+      "operation": "update",
+      "implementorTarget": false,
+      "roles": [
+        "reconciliation-target"
+      ],
+      "reconciliationEntity": "ORA_EXM_AUDIT_LIST_RULE_ASSIGN",
+      "sourceIds": [
+        "SRC-CODE-AUDLIST-AMIMPL",
+        "SRC-CODE-AUDLIST-BO-SEED",
+        "SRC-CODE-MIGRATOR-HELPER",
+        "SRC-CODE-AUDLIST-ASSIGN-VO"
+      ],
+      "boundary": "Outside rules-only scope. Native schema retained for preservation verification; no assignment operation."
+    }
+  ],
+  "resolverContracts": [
+    {
+      "requirement_id": "RES-CURRENCY",
+      "resolver": "Currency code choice",
+      "setup_type": "Expenses audit-list rules",
+      "resolution_mode": "public_preflight_only",
+      "resolver_source_kind": "public_service",
+      "value_population": "mixed",
+      "environment_verification_required": true,
+      "runtime_verification_method": "Authorized read-only exact-code GET on selected environment, followed by normal governed candidate validation and fresh export reconciliation.",
+      "public_preflight_policy": "required",
+      "applicable_attributes": [
+        "EXM_AUDIT_LIST_RULE.MonthlyTotalCurrencyCode"
+      ],
+      "input_keys": [
+        "EXM_AUDIT_LIST_RULE.MonthlyTotalCurrencyCode"
+      ],
+      "method": "GET",
+      "exact_path": "/fscmRestApi/resources/11.13.18.05/preferredCurrenciesLOV/{CurrencyCode}",
+      "query_keys": [
+        "fields: CurrencyCode,CurrencyFlag,EnabledFlag",
+        "onlyData=true"
+      ],
+      "response_fields": [
+        "CurrencyCode",
+        "CurrencyFlag",
+        "EnabledFlag"
+      ],
+      "match_rule": "Use the URL-encoded exact primary-key path. Require the returned CurrencyCode to equal the requested literal exactly, with Boolean CurrencyFlag=true and EnabledFlag=true. No collection query, date finder, pagination or fallback.",
+      "value_mapping": "Validated CurrencyCode is retained literally in MonthlyTotalCurrencyCode; never serialize display labels, internal IDs or a derived default.",
+      "zero_match_behavior": "HTTP 404 or an ineligible item requires correction; never treat it as verified.",
+      "multiple_match_behavior": "The item contract requires one object. A collection-shaped, mismatched or malformed response is unavailable; never select a first match.",
+      "failure_behavior": "Auth/transport/server/response-contract failures mean preflight unavailable, not invalid currency. No task-equivalent FSM currency validator is asserted. Stop the affected candidate until exact-code preflight evidence is available; no silent skip, fabricated receipt, automatic retry or unqualified FSM fallback. Known invalid values and identity/audit controls remain absolute.",
+      "read_only": "Yes",
+      "evidence_source_ids": [
+        "SRC-REST-CURRENCY-CANDIDATE",
+        "SRC-CODE-CURRENCY-REST-BINDING",
+        "SRC-CODE-CURRENCY-REST-VO",
+        "SRC-CODE-CURRENCY-REST-VOIMPL",
+        "SRC-CODE-CURRENCY-REST-AM",
+        "SRC-CODE-CURRENCY-REST-AMIMPL",
+        "SRC-CODE-AUDLIST-CURRENCY-PVO",
+        "SRC-CODE-AUDLIST-CURRENCY-PS",
+        "SRC-REST-CURRENCY-ITEM-26D"
+      ],
+      "status": "Confirmed",
+      "limitations": "Source-qualified public preflight; no import-time currency validator or requiredness equivalence claimed. No current value/availability is inferred from source.",
+      "next_action": "Resolve the implementor-supplied currency in the selected environment through declared read-only preflight; use normal exact candidate governance."
+    },
+    {
+      "requirement_id": "RES-FLAGS",
+      "resolver": "Audit criterion Y/N map",
+      "setup_type": "Expenses audit-list rules",
+      "resolution_mode": "fsm_import_resolved",
+      "resolver_source_kind": "fixed_enumeration",
+      "value_population": "fixed_enumeration",
+      "environment_verification_required": false,
+      "runtime_verification_method": "Deterministic local domain checks; normal governed import and fresh export for runtime qualification.",
+      "public_preflight_policy": "not_applicable",
+      "applicable_attributes": [
+        "EXM_AUDIT_LIST_RULE.ReceiptDelayFlag",
+        "EXM_AUDIT_LIST_RULE.MonthlyReportsFlag",
+        "EXM_AUDIT_LIST_RULE.MonthlyViolationsFlag",
+        "EXM_AUDIT_LIST_RULE.MonthlyTotalFlag"
+      ],
+      "input_keys": [
+        "EXM_AUDIT_LIST_RULE.ReceiptDelayFlag",
+        "EXM_AUDIT_LIST_RULE.MonthlyReportsFlag",
+        "EXM_AUDIT_LIST_RULE.MonthlyViolationsFlag",
+        "EXM_AUDIT_LIST_RULE.MonthlyTotalFlag"
+      ],
+      "method": "Local canonical enumeration normalization; FSM readXML literal String import",
+      "exact_path": "AuditListRuleSetsEO.TypeValueMapPropertySet(BooleanYNPropertySet), AuditList UI checkbox mapping -> task AM importData -> MigratorHelper.readXML",
+      "query_keys": [
+        "Exact criterion field",
+        "Canonical Y or N / explicit Enabled or Disabled choice"
+      ],
+      "response_fields": [
+        "Canonical Y or N"
+      ],
+      "match_rule": "Use the source-backed two-state checkbox domain and canonical String codes Y/N. Local normalization accepts exact code or explicit business choice; no unknown aliases/defaults.",
+      "value_mapping": "Enabled -> Y; Disabled -> N. The writable String import field carries the canonical literal through readXML.",
+      "zero_match_behavior": "Off-domain input is rejected by local closed-domain validation before candidate packaging. No server off-domain error code is asserted.",
+      "multiple_match_behavior": "Canonical codes/labels are one-to-one; conflicting choices for the same criterion require clarification, not first-match selection.",
+      "failure_behavior": "Known noncanonical inputs are rejected before candidate generation; actual import exceptions flow through helper row/processing status and task MigratorStatus. Server behavior for bypassed off-domain values is outside this qualified input domain and remains unasserted.",
+      "read_only": "Yes",
+      "evidence_source_ids": [
+        "SRC-CODE-AUDLIST-ROOT-EO",
+        "SRC-CODE-AUDLIST-UI-PAGE",
+        "SRC-CODE-AUDLIST-ROOT-VO",
+        "SRC-CODE-AUDLIST-AMIMPL",
+        "SRC-CODE-MIGRATOR-HELPER"
+      ],
+      "status": "Confirmed",
+      "limitations": "Only canonical Y/N input behavior is qualified from source. No blank/default or arbitrary off-domain import behavior is inferred.",
+      "next_action": "Normalize supplied canonical choices and enforce the independent enabled-criterion threshold/list-days rules; qualify runtime separately."
+    }
+  ],
+  "metadataOrderingPolicy": {
+    "mode": "export-local",
+    "sourceEvidence": [
+      "SRC-CODE-FSM-CSV-SEQUENCE-PRODUCER",
+      "SRC-CODE-FSM-CSV-SEQUENCE-CONSUMER",
+      "SRC-CODE-AUDLIST-BO-SEED",
+      "SRC-CODE-AUDLIST-AMIMPL"
+    ],
+    "xmlFileByEntity": {
+      "EXM_AUDIT_LIST_RULE": "EXM_AUDIT_LIST_RULE.xml",
+      "ORA_EXM_AUDIT_LIST_RULE_ASSIGN": "EXM_AUDIT_LIST_RULE.xml"
+    }
+  }
+}

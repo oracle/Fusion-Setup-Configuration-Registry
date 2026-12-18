@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Inspect and compare GROW-8154 FSM export evidence without side effects.
+"""Inspect and compare Profile Content Library FSM export evidence without side effects.
 
 The module uses only the Python standard library. It never writes an archive,
 calls a network service, authenticates to Fusion, or invokes Data Loader. The
@@ -499,7 +499,7 @@ def inspect_fsm_evidence(
 
     contract = TASK_CONTRACTS.get(task_code)
     if contract is None:
-        raise EvidenceContractError(f"unsupported GROW-8154 task code: {task_code}")
+        raise EvidenceContractError(f"unsupported Profile Content Library task code: {task_code}")
     if purpose not in {"schema", "current-state", "readback"}:
         raise EvidenceContractError("purpose must be schema, current-state, or readback")
     _validate_label(source_environment_alias, "source_environment_alias")
@@ -1443,6 +1443,7 @@ def verify_item_catalog_set_readback(
     results = [verify_item_catalog_content_item_readback(
         evidence, child, approved_parent_catalog=parent) for child in children]
     issues = []
+    null_references = []
     if len(observed) != len(children):
         issues.append("Saved child count differs from the complete approved set.")
     if ratings:
@@ -1451,11 +1452,28 @@ def verify_item_catalog_set_readback(
     # Only provider-generated row identities and ModuleId are ignored; a new
     # rating, location or dynamic value is not an approved generated row ID.
     generated = {"ContentItemId", "ContentTypeId", "ContentValueSetId", "ModuleId"}
+    # HcmPhysicalRow.HCM_FSM_NULL_STR is emitted for a null key-helper
+    # attribute. ContentItemVO declares these helpers. See the source anchors
+    # in references/new-catalog-set-contract.md; do not generalize to text,
+    # keys, nonempty references, arbitrary null-like strings or import inputs.
+    nullable_helpers = {"CountryId": ("CountryCountryCode", "CountryGeographyCode"),
+                        "RatingModelId": ("RatingModelCode",),
+                        "StateProvinceId": ("StateCountryCode", "StateGeographyCode")}
     for index, child in enumerate(children):
         matches = [r for r in observed if (r.get("ContextName"), r.get("Name"),
                                            r.get("ContentValueSetCode")) == child_keys[index]]
         if len(matches) == 1:
-            differences = _differing_fields(child, matches[0], tuple(sorted(set(child) - generated)))
+            comparable = dict(matches[0])
+            normalized = []
+            for field, helpers in nullable_helpers.items():
+                if (child.get(field) == "" and comparable.get(field) == "#null"
+                        and all(child.get(helper) == comparable.get(helper) == "" for helper in helpers)):
+                    comparable[field] = ""
+                    normalized.append(field)
+            if normalized:
+                null_references.append({"child_row": index + 1, "fields": sorted(normalized),
+                                        "observed_marker": "#null", "meaning": "absent reference"})
+            differences = _differing_fields(child, comparable, tuple(sorted(set(child) - generated)))
             if differences:
                 issues.append("Child row %d differs in approved or omitted columns: %s" %
                               (index + 1, ", ".join(differences)))
@@ -1465,6 +1483,7 @@ def verify_item_catalog_set_readback(
             "verification": "complete-catalog-set-comparison" if verified else "mismatch",
             "parent_readback": parent_result, "child_readbacks": results,
             "expected_child_count": len(children), "observed_child_count": len(observed),
+            "null_reference_observations": null_references,
             "issues": issues, "automatic_correction": False,
             "runtime_completion": "Requires separate successful process and immutable package binding evidence."}
 
@@ -2156,7 +2175,7 @@ def verify_content_type_readback(
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Inspect one GROW-8154 FSM export ZIP and emit a sanitized evidence summary."
+        description="Inspect one Profile Content Library FSM export ZIP and emit a sanitized evidence summary."
     )
     parser.add_argument("archive", type=Path)
     parser.add_argument("--task-code", required=True, choices=sorted(TASK_CONTRACTS))

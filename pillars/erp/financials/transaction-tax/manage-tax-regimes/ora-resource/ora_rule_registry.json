@@ -1,0 +1,207 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ZX_MANAGE_TAX_REGIMES",
+      "task_name": "Manage Tax Regimes",
+      "start_node": "MTR.INPUT",
+      "nodes": [
+        {
+          "id": "MTR.INPUT",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "MTR.PACKAGE",
+            "invalid": "MTR.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Collect regime intent and exact CSV values; distinguish screenshot UI requirements from confirmed CSV requirements.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 78
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MTR.PACKAGE",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "MTR.DEPENDENCIES",
+            "invalid": "MTR.ERROR"
+          },
+          "prerequisites": [
+            "MTR.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Verify exact template members, headers, metadata identity, row widths, and safe output destination.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 79
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MTR.DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 3,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "MTR.DEFAULTS",
+            "blocked": "MTR.ERROR"
+          },
+          "prerequisites": [
+            "MTR.PACKAGE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Include exactly one mandatory GCO row using `-99` for both first-party IDs. For requested BU/LE subscriptions, preserve user-supplied design values; derive BU/PTP through exact-name REST lookups, using active `finBusinessUnitsLOV` and then unambiguous target query-result mapping as BU-ID fallbacks. Resolve EnterpriseId through REST, then the query-result BusinessGroupId mapping, and ask the user only if both sources fail. Resolve FIRST_PARTY LE subscribers and parents through legalEntitiesLOV and their matching partyTaxProfiles; serialize LegalEntityIdentifier independently from BU names. Require complete, uniquely bound usage/subscription/detail rows for GCO, BU and LE; untested cases are not rejected for lack of test history. For a missing regime in a BU-scoped request, include regime, GCO, and BU rows in one package/load. For an explicitly requested country-geography diagnostic, follow the ordered geographiesLOV then addressGeographies no-match fallback in ora_reference_lookups.md; complete pagination and target Describe, preserve errors/ambiguity, and do not make this optional diagnostic a country-only FSM prerequisite.",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 32
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MTR.DEFAULTS",
+          "node_type": "step",
+          "sequence": 4,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "reviewed": "MTR.DESIGN",
+            "blocked": "MTR.ERROR"
+          },
+          "prerequisites": [
+            "MTR.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Preserve explicit values. Use the template plus the reviewed create field map and target-environment lookups. Resolve BU ID by exact-name subscription REST with active `finBusinessUnitsLOV` fallback; resolve matching OU PTP ID from `partyTaxProfiles`, using an unambiguous identified target query-result mapping only as BU-ID fallback after REST misses; derive EnterpriseId from subscription/contract-BU REST or target query-result BusinessGroupId, then request only EnterpriseId from the user with provenance if still unavailable. Resolve LE subscribers/parents by exact legalEntitiesLOV and FIRST_PARTY PTP identity; map LegalEntityIdentifier rather than a BU name. Require mapped GCO/BU/LE subscription rows and explicit control values; prior test coverage is not an eligibility gate. Block missing mappings or values; never derive create rows from a populated setup-data export.",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 55
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MTR.DESIGN",
+          "node_type": "decision",
+          "sequence": 5,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "compliant": "MTR.UNRESOLVED_IMPORT_READINESS",
+            "blocked": "MTR.ERROR"
+          },
+          "prerequisites": [
+            "MTR.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply the design rules below. A compliant result requires evidence for every blocking mapping and child-row requirement.",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 19
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MTR.UNRESOLVED_IMPORT_READINESS",
+          "node_type": "decision",
+          "sequence": 6,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "MTR.READY_FOR_PREVIEW",
+            "blocked": "MTR.ERROR"
+          },
+          "prerequisites": [
+            "MTR.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve input mappings from the documented create mapping, same-task template, and approved REST identity lookups. For BU rows, derive BU ID and OU PTP ID through the documented lookup cascade. Ask the user only for EnterpriseId/BusinessGroupId if subscription and contract-BU REST sources and identified target query-result mappings cannot derive it; record provenance and do not label it REST-verified. Block unsupported option or child-row mappings rather than reading populated setup data. The tested country/BU profile remains import/readback confirmed. A ready result permits governed Data Loader preview only; it is not execution approval or proof that a different candidate will succeed.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 28
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MTR.ERROR",
+          "node_type": "terminal",
+          "sequence": 7,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Preserve sanitized error diagnostics and identify next evidence or correction. Never retry a live mutation solely because polling timed out.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 29
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MTR.READY_FOR_PREVIEW",
+          "node_type": "terminal",
+          "sequence": 8,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "MTR.UNRESOLVED_IMPORT_READINESS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "End preflight when required inputs and mappings for the selected profile are resolved. This terminal permits the governed Data Loader preview gate; the user's normal execution approval still applies.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 30
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

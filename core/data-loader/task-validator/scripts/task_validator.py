@@ -85,6 +85,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     resolve.add_argument("--task-name", required=True)
     resolve.add_argument("--sequence", required=True, type=_positive_int)
     resolve.add_argument("--allow-readiness-override", action="store_true")
+    resolve.add_argument("--scope", help="Exact scope resolved by the LLM for this execution.")
 
     for name, help_text in (
         ("build-task-preview", "Build a Data Loader task-validation preview."),
@@ -116,12 +117,15 @@ def main(
                 task_name=args.task_name,
                 sequence=args.sequence,
                 allow_readiness_override=args.allow_readiness_override,
+                **({"scope": args.scope} if args.scope is not None else {}),
             )
         elif args.command == "build-task-preview":
             envelope = _read_json_object(stdin, "Task preview input")
             context_path = envelope.get("taskContextPath")
             sequence = envelope.get("sequence")
             override = _read_override(envelope)
+            if "scope" in envelope and not isinstance(envelope["scope"], str):
+                raise TaskRuleContractError("Execution scope must be an exact non-empty label when supplied.")
             if not isinstance(context_path, str) or not context_path.strip():
                 raise TaskRuleContractError("Task preview input requires taskContextPath.")
             if isinstance(sequence, bool) or not isinstance(sequence, int) or sequence < 1:
@@ -132,6 +136,7 @@ def main(
                 task_name=envelope.get("taskName"),
                 sequence=sequence,
                 allow_readiness_override=override,
+                **({"scope": envelope["scope"]} if "scope" in envelope else {}),
             )
             result = build_task_preview(
                 repository_root=REPOSITORY_ROOT,
@@ -141,6 +146,7 @@ def main(
                 rule_results=envelope.get("ruleResults"),
                 allow_readiness_override=override,
                 task_code=plan["taskCode"],
+                **({"scope": plan["scope"]} if "scope" in plan else {}),
             )
         elif args.command == "approve-task-preview":
             result = approve_task_preview(_read_json_object(stdin, "Task approval input").get("preview"))

@@ -8,11 +8,11 @@
 | LDG input is missing, unresolved, ambiguous, inaccessible, invalid, or doesn't match the exact returned LDG Name | Stop with the specific missing, not-found, ambiguous, unauthorized, or invalid-key classification. |
 | Create duplicate preflight finds an exact Code or Name in the resolved LDG | Stop before preview, upload, submission, or create; return a duplicate error containing the existing ConsolidationSetId, Name, Code, LDG, and audit fields. |
 | Create duplicate preflight has incomplete paging, ambiguous rows, authentication failure, or REST transport failure | Stop before preview, upload, submission, or create; preserve the sanitized failed stage and require complete read-only resolution. |
-| Target View Business Objects metadata is required but absent | Stop and request the relevant Payroll Consolidation Group export; do not invent actions, requiredness, or key support. |
+| Live target metadata is unavailable or insufficient to confirm the supplied Update key | Report the specific missing evidence and request the relevant export only then; do not invent key support. |
 | Explicit integration-key columns are supplied for Create | Reject the columns and rebuild the documented create record without SourceSystemOwner, SourceSystemId, or fabricated integration keys. |
 | HDL metadata and data rows have different fields or delimiter counts | Reject the file shape before compression and report the mismatched row and field position. |
-| Name or Code is blank or exceeds 60 characters | Report the affected field and maximum length before packaging. |
-| Update changes Code or uses an unconfirmed key or attribute set | Reject the update and require a View Business Objects-confirmed key, unchanged Code, and target-metadata-confirmed fields. |
+| Create Name or Code remains blank after intake defaulting, or a supplied Name/Code exceeds 60 characters | Report the affected field and maximum length before packaging; omitted Code alone is not a Create input error. |
+| Update changes Code or uses an unconfirmed key or attribute set | Reject the update and require a live HDL metadata-confirmed key, unchanged existing Code/LDG, and target-metadata-confirmed fields. |
 | Comments text is placed directly in the data row or its file is missing | Require a filename in Comments and a matching UTF-8 file under ClobFiles. |
 | Group search paging is incomplete | Report count, limit, offset, and hasMore; do not claim completeness. |
 | A read-one endpoint is requested | State that none is confirmed; use the LDG-scoped collection and exact client-side ID match only in the supplied current App UI read scope. |
@@ -20,7 +20,7 @@
 | Upload or submission succeeds but status is not terminal | Report the current request ID and statuses; do not claim the record is loaded. |
 | Import or load fails | Retrieve the data-set, PayrollConsolidationGroup, and message results; report sanitized confirmed failures; stop before correction or resubmission. |
 | A loader outcome is uncertain | Do not replay upload or submission; reconcile through read-only status and group verification. |
-| Delete is requested without a target-metadata-confirmed action and keys | Stop; do not prepare or execute delete. |
+| Delete capability or key is missing, disabled or ambiguous after metadata acquisition | Stop before preview/submission and report the exact missing evidence. Do not infer capability from a template, generic schema type or CLI option; request target component details only when live evidence is insufficient. |
 | Internal payrollGeneric mutation or public CRUD is requested | Refuse the mutation route and direct supported Create or Update preparation to HCM Data Loader. |
 | FSM contract is missing | Stop and request the task-specific action, schema, keys, scope, status, and error contract. |
 | Backend failure text is unavailable | Use the local classification and mark the exact Oracle error shape unconfirmed. |

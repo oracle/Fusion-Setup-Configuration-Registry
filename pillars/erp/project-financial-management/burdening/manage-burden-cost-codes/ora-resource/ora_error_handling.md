@@ -22,8 +22,8 @@
 | Native invalid expenditure type | Preserve PJF_CC_INV_EXP_TYP_VAL and row identity in sanitized diagnostics; do not substitute a type |
 | Native Y without implemented Grants | Preserve PJF_GRANTS_INVALID_DIRECT_COST; stop affected row; do not change Y |
 | Local validation passed | Continue only to remaining gates; do not report live acceptance |
-| Session preview pending | Use current core.data-loader session approval; never save/replay an approval envelope |
-| Process or handle lost before approval | Start fresh validation and approval; old preview is unusable |
+| Preview pending | Use the installed core.data-loader preview and single artifact-specific approval workflow; let it persist and verify its own preflight/Task Hook envelopes and immutable upload artifact |
+| Persisted approval state missing, changed or mismatched | Stop before upload; return through the installed Loader for fresh validation and approval. A process restart alone does not invalidate intact persisted approval state |
 | Upload/initiation accepted | Return accepted output immediately; no completion claim or automatic status poll |
 | Partial/native failure | Preserve accepted and failed rows; no atomicity claim or automatic replay |
 | Uncertain submission | Stop; reconcile through owning services when requested before a new approved attempt |
@@ -44,7 +44,7 @@
 | process failed | Terminal failure or row errors | Retrieve core status/log evidence; preserve partial successes |
 | process timeout | Owning service's finite wait expires | Return process, last status, elapsed wait and safe next-check route |
 | artifact persistence | Required project record cannot be saved | Stop further effects |
-| approval blocker | Current session lacks valid contextual approval or changed preview | Use executor's own approval flow |
+| approval blocker | Valid artifact-specific approval is absent, or the protected artifact/context/envelope is missing or changed | Use the installed executor's own validation and approval flow |
 | dependency evidence | Grants resolver returns not_enabled or a successful read has unknown identity, shape, completeness or provenance | Report the unmet prerequisite or reacquire through the declared REST lookup; do not classify valid Y input as malformed |
 
 ## Disclosure Rules
@@ -52,7 +52,7 @@
 | Gate | What Must Be Shown |
 |---|---|
 | Blocked before preview | Task, stage/node, failure class, exact missing fact, known evidence, not-submitted state and next action |
-| Submission approval | Display core executor's prescribed preview Markdown verbatim; do not persist its protected in-memory details |
+| Submission approval | Display the installed core executor's prescribed approval report; retain required project evidence and let the executor own protected artifact/envelope storage and integrity checks. Do not add a second task approval or create substitute approval evidence |
 | After initiation | Core accepted-initiation output; distinguish accepted from terminal and verified |
 | Date default review | Frozen business date, supplied/defaulted provenance, confirmed business_timezone and captured_at; no UI/native-default equivalence claim |
 | On requested verification | Terminal status, row errors, independent post-write export and six-field comparison |
@@ -69,7 +69,7 @@
 | Optional field absent | Do not ask for optional data or blanket validation waivers |
 | Auth/read error | Do not report absence or invalid type without a completed read |
 | Uncertain or partially successful import | No automatic replay or compensating setup changes |
-| Secrets or captured loader state | No credentials, tokens, source copies, previews, hashes or approval files in test artifacts |
+| Secrets or Loader approval state | No credentials or tokens in artifacts. Do not copy protected upload artifacts, preflight envelopes or Task Hook approvals into test fixtures; follow the installed owner's storage and cleanup policy for actual runs |
 | Synthetic/local happy path | Do not label it a passed live Fusion test |
 
 ## Task Nodes

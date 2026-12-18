@@ -14,6 +14,21 @@
 | One approval covers multiple updates but no batch contract is advertised | Retain the approval group and execute only the metadata-supported ordered requests; do not invent a batch route. If no update method is advertised, return a contract blocker. |
 | Parent execution control is missing or does not identify this as the earliest incomplete task | Return `RUNBOOK_SEQUENCE_BLOCKED` without preparing or submitting the mutation. |
 
+## Data Loader diagnostics
+
+A missing registration, mismatched object/type or missing METADATA template is
+a catalog/metadata mismatch: stop before preview and recommend the supported
+Review Period Update Attributes action, followed by fresh validation. Never
+switch routes automatically. Invalid source/operation/identity is input
+validation; missing approval is an approval blocker. Core owns auth, transport,
+Fusion job errors and bounded monitoring. On timeout report environment,
+operation, task, request ID, last status, elapsed wait and the next-check path.
+Retain sanitized partial-failure evidence; never retry an uncertain submission.
+
+LOADER_READY means task validation completed and returns evidence to the
+calling Core session. It does not mean approved, uploaded, created or updated.
+Core must still display its preview and obtain its own contextual approval.
+
 ## Error Classifications
 
 | Result Category | When Used | Next Action |
@@ -54,3 +69,4 @@
 | REVIEW_PERIODS.DONE_DELETED | terminal | 280 | terminal | none | REVIEW_PERIODS.DELETE | stop | Delete verified |
 | REVIEW_PERIODS.UNKNOWN | terminal | 290 | terminal | none | none | stop | A submitted mutation has an ambiguous outcome |
 | REVIEW_PERIODS.BLOCKED | terminal | 300 | terminal | none | none | stop | A prerequisite, approval, or contract blocks the request |
+| REVIEW_PERIODS.LOADER_READY | terminal | 225 | terminal | none | REVIEW_PERIODS.LOADER_VALIDATE | stop | Loader task validation passed; return to Core preview without executing a mutation |

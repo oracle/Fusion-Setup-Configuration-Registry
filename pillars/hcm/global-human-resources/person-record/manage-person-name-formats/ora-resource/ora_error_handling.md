@@ -72,8 +72,10 @@ Defines task-specific failure classification, disclosure, reconciliation, and re
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| PNF.ROUTE | decision | 6 | execution_gate | read->PNF.DONE;create_or_edit_or_delete_ready->PNF.LOADER_READY;mutation_blocked->PNF.ERROR | PNF.ENFORCE | stop | Select read completion or the Core Data Loader handoff |
-| PNF.ERROR | step | 7 | error_handler | stopped->PNF.BLOCKED | none | stop | A prior node returns invalid, missing, ambiguous, blocked, failed, partial, timed-out, uncertain, stale, or unverified |
-| PNF.DONE | terminal | 8 | terminal | none | PNF.ROUTE | continue | Read completed |
-| PNF.LOADER_READY | terminal | 9 | terminal | none | PNF.ROUTE | continue | Mutation rules passed; invoke Core Data Loader and follow it through immutable ZIP preview |
-| PNF.BLOCKED | terminal | 10 | terminal | none | none | stop | The request cannot safely continue without correction or reconciliation |
+| PNF.BEST_PRACTICE_DECISION_REQUIRED | terminal | 8 | terminal | none | PNF.BEST_PRACTICE_DECISION | stop | One or more applicable recommendation decisions are missing; return the evidence cards and safe resume context without treating the advisory as a failure or authorizing a mutation |
+| PNF.BEST_PRACTICE_RESTART_REQUIRED | terminal | 9 | terminal | none | PNF.BEST_PRACTICE_DECISION | continue | A recommendation changed the working request; return the exact changed business values and a new request fingerprint, then rerun this same task from its start node so all validation, dependency, lookup, defaulting, and design checks execute again before preview |
+| PNF.ROUTE | decision | 10 | execution_gate | read->PNF.DONE;create_or_edit_or_delete_ready->PNF.LOADER_READY;mutation_blocked->PNF.ERROR | PNF.ENFORCE | stop | Select read completion or the Core Data Loader handoff |
+| PNF.ERROR | step | 11 | error_handler | stopped->PNF.BLOCKED | none | stop | A prior node returns invalid, missing, ambiguous, blocked, failed, partial, timed-out, uncertain, stale, or unverified |
+| PNF.DONE | terminal | 12 | terminal | none | PNF.ROUTE | continue | Read completed |
+| PNF.LOADER_READY | terminal | 13 | terminal | none | PNF.ROUTE | continue | Mutation rules passed; invoke Core Data Loader and follow it through immutable ZIP preview |
+| PNF.BLOCKED | terminal | 14 | terminal | none | none | stop | The request cannot safely continue without correction or reconciliation |

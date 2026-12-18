@@ -5,7 +5,9 @@
 The endpoint summary below reflects the 26C BOSS API contract used when this
 reference was authored.
 
-Reverify the target release before execution when it is later than 26C.
+Use this contract for routine reads. Check release-specific sources when the
+request depends on release-specific behavior or evidence from the target shows
+a contract mismatch.
 
 ## Shared Client
 
@@ -97,7 +99,7 @@ on an exact phrase or a canned example.
 
 Normalize documented enum values such as `statusCode` without changing their
 meaning. Valid `statusCode` values in the verified 26C contract are `DRAFT`,
-`ACTIVE`, and `ARCHIVE`. Validate requested fields against the target-release
+`ACTIVE`, and `ARCHIVE`. Validate requested fields against the documented BOSS read
 contract; fields used in `filter` must be searchable and fields used in
 `sortBy` must be sortable.
 

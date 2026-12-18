@@ -43,7 +43,7 @@ does not mean a failed load or permission to prepare an incomplete archive.
 | Fusion choice | LDG, component group, reference level, primary and secondary classifications, active context values, payroll components, existing rule and history version | Ask to select from Fusion using business labels and eligible choices from the owning resolver. Treat an explicitly supplied name or code as the user's selection to validate, not as a reason to ask for the same selection again. |
 | Fixed choice | Operation when unclear, Included or Excluded per component, explicit all/none secondary scope, whole-history deletion intent | Ask to select one applicable business choice; do not present these as Fusion LOVs or silently infer all, none, inclusion or destructive intent. Eligibility and operation limits remain those of Required Groups and the owning design rules. |
 | User-entered date | Effective as-of date, Create start or Update boundary when needed | Ask for an unambiguous full-year date, suggesting YYYY-MM-DD. Accept other unambiguous full-year dates under Field Validation; do not ask the user to supply the native DAT date format. Existing history versions are Fusion choices, not dates to invent. |
-| Declared default | Conditional values defined in ora_defaulting_rules.md | Do not ask for an already applicable default; disclose its business effect in the complete core preview. Never replace an explicit user value or introduce a new default. |
+| Declared default | Conditional values defined in ora_defaulting_rules.md | Do not ask for an already applicable default; disclose its business effect during task preparation before core's unchanged approval preview. Never replace an explicit user value or introduce a new default. |
 | Internally derived or core-owned | Surrogate/foreign IDs, context storage codes and HDL mappings, legislation, returned links, DAT encodings, verified environment/security context and artifact/approval state | Resolve through the owning lookup or core workflow. Never ask for internal IDs, URLs, tokens, P/N codes or HDL directives. If the configured target is unresolved, ask only for a business environment choice through core. |
 
 Lookup mechanics remain in ora_reference_lookups.md and dependency order in
@@ -179,7 +179,7 @@ approval; those remain workflow gates.
 | One component lacks inclusion or start | Ask only for that component's unresolved value; preserve other answers and do not prepare an archive or approval preview |
 | Same logical combination repeated with different dates, inclusion or aliases | Block Create as a conflict; never merge instructions, drop a row or turn the request into Update |
 | Supplied finite end, unmapped active context, or incomplete all-secondary retrieval | No Create approval: explain the pending finite-end contract or the specific unresolved mapping/discovery prerequisite |
-| Complete resolved scope and rows with no history conflicts | Supply the complete business summary and exact expected rows to core's existing preparation/Task Hook/approval workflow; no extra task-owned confirmation |
+| Complete resolved scope and rows with no history conflicts | Supply exact expected rows to core's existing preparation and Task Hook. Disclose the Create Business Summary under ora_design_enforcement.md before requesting core's unchanged approval preview; no extra task-owned confirmation |
 
 ## Discovery Acceptance Cases
 
@@ -205,8 +205,12 @@ to review the expected intake behavior.
 
 ## Native DAT Contract
 
-Core prepares exactly one TaxabilityRule.dat member. This task validates its
-bytes and returns Task Hook findings; it does not implement another loader.
+Core retains exactly one TaxabilityRule.dat member. For Update, Correct, and
+whole-history Delete, the task builds native source text in memory using the
+CVD native-DAT pattern below.
+Core validates and captures that source before approval, then packages its exact
+bytes after approval. This task returns Task Hook findings; it does not implement
+another approval or submission lifecycle.
 Use one METADATA section, no COMMENT, no child sections, no extra members and
 equal field counts on every data/header line, preserving trailing empty cells.
 
@@ -226,17 +230,107 @@ date requires a separately proven shape, not silently ignoring the request.
 For Update/Correct/Delete use the existing surrogate ID plus all foreign
 identity fields and all six HDL context slots. ID alone previously failed the
 functional-reference resolver. Update retains the selected open-ended end;
-Correct retains both physical dates. Delete carries dates of the selected
-existing version for identity, but those dates DO NOT limit its destructive
-scope: all versions are removed. None of these profiles authors a source key.
+Correct retains both physical dates. Delete carries both actual dates of the
+target version with the greatest EffectiveStartDate in the completely verified
+history, as defined in ora_defaulting_rules.md. Those identity dates DO NOT
+limit its destructive scope: all versions are removed. None of these profiles
+authors a source key.
+
+## Existing-Rule Native Preparation
+
+After the routed release, identity, operation-scoped eligibility and maintenance
+readiness checks pass, use the task-local contained launcher with
+`scripts/wbr_native_session.py` for one logical rule
+under Update, Correct, or whole-history Delete. Do not pass these operations
+through workbook-to-HDL conversion. Update and Correct require the retained SET
+control; Delete requires the exact directive-free DELETE profile. Do not add or
+change source content after validation or approval. Create retains its existing
+route.
+
+The host opens one persistent process with:
+
+```text
+python -B pillars/hcm/global-payroll/calculation-cards-and-calculation-values/payroll-calculation-information/scripts/wbr_session_launcher.py --interactive-session --task-context <selected-task-context> --sequence <selected-task-sequence>
+```
+
+The launcher uses only the canonical WBR adapter and canonical core scripts
+directory from the same checkout. It modifies no import search path and forwards
+the inherited session connection unchanged. Before changing the child's working
+directory, it makes explicit task-context, properties/config, run-config and
+token-cache paths absolute against the caller's directory. It retains lexical
+path components for core's own storage validation. Helper origins, including
+cached modules and core sibling imports, must pass containment checks before
+execution. Use the same core OAuth/environment
+and run-config options as the routed load. This adapter fixes the task to Payroll
+Calculation Information and calls core's
+native preparation, Task Hook and LoadSession; it adds no Fusion client or
+approval protocol. Send the following contract as the first JSON line over the
+retained stdin connection, never as a saved payload file:
+
+| Field | Required value and authority |
+|---|---|
+| operation | update, correct, or delete_record_and_history, from explicit business intent |
+| before | Complete current REST-style history and sibling baseline from read_wbr_history and read_wbr_physical_rules, with ISO dates and all six ContextValueN slots |
+| history_complete | true only after all required scoped reads and pagination complete |
+| change | One target_id and usage P or N plus date in ISO for Update, target_id and usage plus the resolved physical start in ISO for Correct, or target_id plus literal whole_history=true for Delete; no other fields |
+| validated_request | An independently retained object with operation and change from the successful eligibility/readiness checks for this request; exact equality is required. Never relabel evidence from another date as validated. |
+| context_keys | All six Context1 through Context6 HDL keys from find_wbr_context_values for the selected rule, with intentional blanks for inactive slots; these are distinct from the stored REST values |
+
+`wbr_contract.prepare_maintenance` derives the expected timeline and one native
+row; `build_dat` renders the operation-specific directive, METADATA, and MERGE
+or DELETE lines. `--dry-run` accepts
+the same first JSON line, checks supplied evidence offline and returns only
+counts/status; it does not establish live readiness or grant approval.
+
+The adapter supplies a core SourceSnapshot directly from the native bytes,
+without a DAT/ZIP file or disk-backed buffer. Core's first task event exposes
+the captured DAT in nativeSources and the independent expectations in
+taskValidation.wbrMaintenance. Evaluate the actual captured text with
+`validate_dat(text, operation, expectedRows)` and the full task rules. Current
+schema and lookup checks remain required; a claimed receipt alone is not proof.
+
+The adapter retains core's documented `runID`-only initiation fallback from
+`core/data-loader/references/fusion-zip-rest.md`. This checkout exposes no public
+action-capability probe for the in-memory adapter, so it uses LoadSession's
+default and omits the optional `runBookTaskCode`. Do not infer support from a
+release number, call private core helpers, or enable it without captured live
+capability evidence through a supported core interface. The selected task code,
+task rules, Run Book binding and capability choice remain in the approval-bound
+local plan. Core still owns initiation and backend task-status handling.
+
+During task-rule evaluation, disclose the business effect under Existing-Rule
+Maintenance Gates in ora_design_enforcement.md before requesting core's preview.
+Then continue the existing core JSON-lines rules, preview, approve or cancel
+protocol on that same process, displaying core's preview Markdown verbatim.
+The business disclosure is not a separate approval request. Core binds the
+native source digest, schema and wbrMaintenance expectations into the execution
+plan. Only the approved preview
+may cause core to package/upload the captured bytes. Lost connection, changed
+date/history/keys or changed schema requires a fresh validation session and
+approval. Never replay a prior approve command. Two requested component rules
+require two independent governed sessions and previews, each containing one
+TaxabilityRule.dat and one operation-appropriate MERGE or DELETE row.
+
+Prepare those maintenance sessions sequentially. Before preparing the next
+rule, establish the preceding load's terminal success and reconcile its effect
+through the declared status/readback workflow when requested. If that outcome
+is still unknown or failed, report the remaining rule as pending; do not infer
+completion from accepted initiation. Follow core's status/polling rules.
+Refresh the next rule's complete history and sibling baseline from current
+scoped reads after that reconciliation. Do not use the first load's expectedAfter
+as readback evidence, or carry its original baseline into the next session.
+Revalidate affected readiness and build a new preview with its own approval;
+the rule already removed must not be expected to survive as a sibling.
 
 ## Offline Contract Check
 
-The task-local helper scripts/wbr_contract.py is read-only and supplemental:
-it checks exact DAT field shape/count/date syntax and compares normalized
-timelines. It never resolves a Fusion identity, grants approval, submits data,
-or replaces current core schema validation. Run its validate-dat command
-against the final supplied DAT plus the exact expected rows derived by the
+The task-local helper scripts/wbr_contract.py is offline and supplemental:
+it builds native Update, Correct, and whole-history Delete text, checks exact DAT
+field shape/count/date syntax and compares normalized timelines. It never resolves
+a Fusion identity, grants approval, submits data, or replaces current core schema
+validation. Run its validate-dat command
+against a supplied DAT, or call validate_dat directly on core's captured
+nativeSources text, plus the exact expected rows derived by the
 governed plan; successful parsing alone is not semantic validation. Follow
 ora_error_handling.md for reconciliation and helper usage.
 
@@ -249,4 +343,4 @@ WBR.READY_FOR_CONFIRMATION, WBR.DONE_READ_ONLY, WBR.RETURN_ISSUES.
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| WBR.VALIDATE_INPUT | decision | 1 | validate_input | valid->WBR.RESOLVE_DEPENDENCIES;discover->WBR.RESOLVE_DEPENDENCIES;needs_input->WBR.HANDLE_ERROR;unsupported->WBR.HANDLE_ERROR;invalid->WBR.HANDLE_ERROR | none | stop | Apply Conversational Intake, Dependency-Aware Validation and the applicable Existing-Rule Maintenance Intake or Create Component Rows; valid means complete supplied input, not resolved eligibility; discover permits only declared prerequisite/choice reads while collecting; needs_input asks a missing prerequisite; unsupported stops further mutation intake |
+| WBR.VALIDATE_INPUT | decision | 3 | validate_input | valid->WBR.RESOLVE_DEPENDENCIES;discover->WBR.RESOLVE_DEPENDENCIES;needs_input->WBR.HANDLE_ERROR;unsupported->WBR.HANDLE_ERROR;invalid->WBR.HANDLE_ERROR | WBR.CHECK_RELEASE | stop | Apply Conversational Intake, Dependency-Aware Validation and the applicable Existing-Rule Maintenance Intake or Create Component Rows; valid means complete supplied input, not resolved eligibility; discover permits only declared prerequisite/choice reads while collecting; needs_input asks a missing prerequisite; unsupported stops further mutation intake |

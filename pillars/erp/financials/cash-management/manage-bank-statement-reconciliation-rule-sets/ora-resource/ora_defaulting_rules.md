@@ -1,0 +1,16 @@
+# Reconciliation rule-set defaults
+
+## Standard Defaults
+
+| Field | Default Value | Applies When | Override User Value? | Resolver | Source IDs |
+|---|---|---|---|---|---|
+| CE_RECONCILIATION_RULE_SET.NextRuleOrder | 1 | New-header create: explicitly serialize the source EO initial seed before child processing. A blank CSV cell was rejected as null on the selected target. This is not the final persisted counter for a populated rule set | No independent counter update; later application-owned changes require reconciliation |  | SRC-RULESET-VO; SRC-RULESET-EO; SRC-RULESET-JAVA; SRC-CODE-EO-INIT-261202; SRC-LIVE-COUNTER-NULL-CPTEEHGQY-24400 |
+| ORA_CE_RECONCILIATION_RULE_SET_ITEM.MatchingRuleOrder | Parent NextRuleOrder read when the null accessor allocates the child order; no fixed caller default | When the mapped XML reader evaluates a null order through the EO getter, or assigns null through its setter, the custom accessor allocates from the parent counter | Do not silently default or rewrite an explicitly supplied order |  | SRC-ITEM-JAVA; SRC-ITEM-VO; SRC-CODE-OA-ADF-XML-261202 |
+
+The reviewed source establishes conditional behavior: a new header EO declares NextRuleOrder=1; when setMatchingRuleOrder(null) completes, it assigns the child from the parent counter read at entry and requests a counter increment through the custom parent setter. The getter can also invoke this setter when its attribute is null. The selected-build ADF/OA XML row path and task VO-to-EO mapping now confirm conditional accessor dispatch. The XML reader may evaluate the existing value before checking for its element; an equal value can be skipped. The selected target now confirms that a blank header counter cell reaches the setter as null and fails; it does not fall back to the initial EO default. Omitted-column behavior is not established. A later controlled target import accepted explicit initial seed 1 and blank child orders; fresh export observed counter 3 and child orders 2 and 4 with all baseline non-audit values preserved. The assigned child value is the parent counter read at entry to setMatchingRuleOrderForCreation. That method passes the read value plus one into the custom parent setter; its normalization means the final parent counter is not established by this call alone. The header initial-seed value and its new-header serialization point are source-qualified. The persistent seed may evolve only under the declared same-parent membership create contract. Verify positive exported counter and distinct positive requested-child orders, exact identities and baseline preservation. Do not infer a universal final counter or contiguous sequence; independent counter updates and resequencing remain unsupported. No default name, description or reference rule is established. Preserve the distinction between omitted input, an explicit blank and a clearing request. Audit values are managed by the application, not synthesized caller defaults.
+
+## Task Nodes
+
+| Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
+|---|---|---|---|---|---|---|---|
+| CRS.DEFAULTS | step | 40 | apply_default | success->CRS.DESIGN;failure->CRS.ISSUES | CRS.DEPENDENCIES | stop | create or update; unresolved defaults block affected operations |

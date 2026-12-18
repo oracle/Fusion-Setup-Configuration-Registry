@@ -1,7 +1,7 @@
 ---
 skill_id: "hcm.global-payroll.payroll-definition-and-calendar.consolidation-groups"
 name: "Consolidation Groups Setup Task Guidance"
-description: "Provides task-specific setup guidance for Consolidation Groups under the Payroll Definition and Calendar functional area."
+description: "Prepare and validate Consolidation Group creates, updates and deletes through HDL, preserving supplied keys and supporting description changes, under Payroll Definition and Calendar."
 layer: "pillar"
 pillar: "HCM"
 offering: "Global Payroll"
@@ -19,12 +19,14 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "HCM global payroll pillar team"
-version: "0.1.0"
+version: "0.3.0"
 inputs:
   - "implementation_objective"
   - "project_context"
   - "setup_task_scope"
   - "setup_data_artifacts"
+  - "update_key_and_requested_changes_if_updating"
+  - "delete_identity_and_target_support_if_deleting"
 outputs:
   - "setup_task_plan"
   - "setup_data_routing"
@@ -155,4 +157,31 @@ Use this task metadata when invoking those skills:
 
 ## Implementation Notes
 
+For Create requests, apply the internal code intake default in `ora-resource/ora_defaulting_rules.md` before required-field validation or reference resolution. An omitted code does not require a user question or a user-facing notice. Continue through normal validation and the Data Loader approval workflow.
+
 Use the parent functional-area skill `hcm.global-payroll.payroll-definition-and-calendar` for functional-area sequencing and scope decisions. Track token usage for any generated project artifact or skill-run record using the manifest policy.
+
+## Update by supplied key
+
+For an Update request, follow [update preparation](references/update-preparation.md).
+Accept the supplied record key; obtain the live HDL template and key attributes
+through `core.data-loader`, rather than requiring a manual View Business Objects
+export. Resolve a supplied name within the exact LDG to one existing group and
+its immutable Code/ID. Stop on missing, ambiguous, or conflicting identity.
+Prepare `MERGE` from the confirmed key and requested changes, preserving existing
+Code and LDG. Description maps to `Comments`, a filename referencing UTF-8 content
+packaged under `ClobFiles`. Validation and submission use the normal retained
+Data Loader session and its later approval; preparation does not authorize a load.
+
+## Delete an existing group
+
+For Delete, remove, or equivalent requests, follow
+[delete preparation](references/delete-preparation.md). Resolve exactly one
+existing group in the exact LDG; preserve its supplied supported key or resolve
+name-based identity to a verified key. Acquire live component and key metadata
+through `core.data-loader`; do not treat every Delete request as unsupported or
+require a manual export before checking live evidence. Confirm target deletion
+support before approval. Prepare identifying fields only with a `DELETE`
+directive, never `MERGE`, and retain the normal Data Loader preview and approval.
+Unknown/disabled delete support blocks submission with the specific missing
+evidence; never substitute a UI or internal REST mutation.

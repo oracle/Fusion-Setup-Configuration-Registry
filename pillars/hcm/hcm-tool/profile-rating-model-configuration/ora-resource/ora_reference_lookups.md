@@ -1,5 +1,8 @@
 # Profile Rating Models Reference Lookups
 
+> For FSM imports, [existing-record policy](../../profile-types-and-content-section-configuration/references/fsm-existing-record-policy.md) governs duplicate-only checks and reporting: no duplicate-check exports, REST failures are advisory, and users may continue with existing records or optionally remove them. Older duplicate-only blocking rules in this resource are superseded; required payload/provider checks and non-FSM contracts still apply.
+
+
 ## Live Lookups
 
 | Task Code | Task Name | Resolver | Runs When | Source Values | Request Path or URL | Requested Fields | Match Rule | Values to Fill | If No Match or Many Matches |
@@ -29,5 +32,5 @@
 
 | Task Code | Task Name | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|---|---|
-| HRT_MANAGE_PROFILE_RATING_MODELS | Profile Rating Models | PRM.DISCOVER | decision | 2 | reference_lookup | pattern_found->PRM.DEFAULTS;no_pattern->PRM.DEFAULTS;ambiguous->PRM.DEFAULTS;failed->PRM.ERROR | PRM.INTENT | stop | Discover and rank current-environment rating-model patterns through discover_rating_model_patterns after the read-only discovery preflight |
-| HRT_MANAGE_PROFILE_RATING_MODELS | Profile Rating Models | PRM.EXISTING | decision | 6 | reference_lookup | exact->PRM.DEPENDENCIES;no_exact->PRM.DEPENDENCIES;close->PRM.DEPENDENCIES;unsuitable->PRM.DEPENDENCIES;ambiguous->PRM.ERROR;incomplete->PRM.ERROR;failed->PRM.ERROR | PRM.INPUT | stop | Resolve and fully classify current-environment models through find_rating_model_by_exact_identity after proposal confirmation and technical validation |
+| HRT_MANAGE_PROFILE_RATING_MODELS | Profile Rating Models | PRM.DISCOVER | decision | 3 | reference_lookup | pattern_found->PRM.DEFAULTS;no_pattern->PRM.DEFAULTS;ambiguous->PRM.DEFAULTS;failed->PRM.ERROR | PRM.INTENT | stop | Discover and rank current-environment rating-model patterns through discover_rating_model_patterns after the read-only discovery preflight |
+| HRT_MANAGE_PROFILE_RATING_MODELS | Profile Rating Models | PRM.EXISTING | decision | 7 | reference_lookup | exact->PRM.DEPENDENCIES;no_exact->PRM.DEPENDENCIES;close->PRM.DEPENDENCIES;unsuitable->PRM.DEPENDENCIES;ambiguous->PRM.ERROR;incomplete->PRM.ERROR;failed->PRM.ERROR | PRM.INPUT | stop | Resolve and fully classify current-environment models through find_rating_model_by_exact_identity after proposal confirmation and technical validation |

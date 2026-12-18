@@ -1,118 +1,67 @@
-# Performance Templates REST Execution
+# Performance Templates Read-only REST Execution
 
-This task-local contract declares the executable REST route for Performance
-Templates. It supplements, but does not replace, the FSM CSV import route.
+## Execution policy
+
+Performance Template creation and updates use a validated FSM CSV archive through
+`core.data-loader`. This applies to the root and all template-owned child records. REST writes are disabled; there is no approval
+or explicit-request exception. If FSM cannot express the effect, record an
+execution-route blocker and stop instead of switching to REST or browser edits.
+FSM omission does not delete existing rows.
+
+The same restriction covers related document types, Section Definitions,
+performance roles and review periods in `related_fixture_rest.py`. Route their
+creation/updates through their owning setup task's validated FSM import workflow.
+Core authentication, FSM export/import, and ESS monitoring remain available
+under their own contracts; no template resource CRUD is permitted. Other prerequisite
+categories are handed to their owning skills and supported routes as declared in
+[Dependency orchestration](../SKILL.md#dependency-orchestration); they are never
+created by either template adapter.
+
+## Allowed reads
+
 The machine-readable authority is `ora_rest_execution.json`.
+Use `scripts/performance_template_rest.py` with Python 3.10 or newer for:
 
-## Supported operations
+- Collection GET and item GET in all twelve declared template/child contexts,
+  only when the target Describe declares that read action.
+- Root `getFastFormulaList` and `findByAdvancedSearchQuery` read-only POST actions.
+  Advanced-search sort accepts only Name, DateFrom or DateTo with asc/desc order.
 
-All twelve Describe contexts support collection `GET`, item `GET`, collection
-`POST` create, and item `PATCH` update when the same target Describe declares
-that action. Child contexts also support item `DELETE` when the target Describe
-declares it. Reject root standard `DELETE` when the target Describe omits that
-item action; use the declared custom delete route. The root custom actions `getFastFormulaList`,
-`findByAdvancedSearchQuery`, `deletePerformanceTemplate`,
-`duplicatePerformanceTemplate`, and `submitEssRequestForTemplate` are supported
-only with the method, parameters, and mutation classification in the JSON
-contract. `upsert` remains explicitly unsupported.
+`related_fixture_rest.py` supports only declared metadata, reference lookup/list,
+setup-item GET, duplicate-probe operations, and `profile_capability` as described above. Fetch all lookup pages and require
+one exact eligible match when resolving a reference. Use the
+[UI Date Selection Contract](ora_reference_lookups.md#ui-date-selection-contract)
+for route-specific template dates and the distinct period document-type lookup.
 
-The root create route requires `roles` as a declared nested create child and
-also permits `alerts` for non-Anytime templates when a selected process flow
-supplies task-alert defaults. Template alerts are unavailable for
-`ORA_ANYTIME`, even when the REST child resource accepts a row. Direct alert
-mutations must bind the fresh parent template type as
-`parent_template_type_code`; the executable contract rejects `ORA_ANYTIME`
-creates and updates before preview and includes the context in the approval
-binding. A fresh-ETag delete is permitted only to remove an exact unsupported
-alert row already present on an Anytime template.
-Each row is validated against its target child Describe; the parent-managed
-`TemplateDefnId` is omitted because Fusion assigns it from the new root in the
-same request. This deep-create payload is a new mutation artifact and requires
-its own exact approval. Do not treat an earlier root-only approval as authority
-for nested role or alert writes.
+POST is not permission to create: only the named template read-only actions are
+allowlisted by that adapter. The related adapter separately permits only the fixed
+no-input `isProfileV2Enabled` capability action after fresh target Describe validation. Standard create/update/delete, upsert, section_upsert,
+atomic_role_delete, duplicatePerformanceTemplate, deletePerformanceTemplate and
+submitEssRequestForTemplate are rejected before authentication and dispatch.
 
-An existing-template request that adds a template role and gives it section
-participation is not a supported split REST mutation. The role create is
-validated against section participation before the server-generated
-`TmplRoleId` is available to the separate role-action child route. Do not send
-the isolated role create as a probe. Obtain the user's exact section choice,
-then use the task's validated FSM archive workflow for the complete role and
-role-action graph and verify saved state after terminal success.
+## Preview and execution
 
-Deleting a template role and its last section role action is supported only by
-the task-declared `atomic_role_delete` ADF REST batch after all root references
-and period questionnaires for that role have been removed or replaced and
-verified. Resolve the current process flow and its tasks before preview. When
-it requires participant selection or feedback, require an explicit compatible
-replacement-flow choice; never clear a flow required by existing periods or
-guess its replacement. Supply one fresh raw ETag for
-each exact child. The wrapper serializes each guard as a one-value `ifMatch`
-array and preserves raw commas in ADF composite keys. It accepts exactly one role-action DELETE and one
-template-role DELETE for the same template, rejects wildcard guards and extra
-parts, and sends them in one all-or-none batch transaction. Do not issue the
-two child DELETE requests separately. Do not use an FSM archive with omitted
-rows for deletion: FSM import merges supplied rows and omission does not prove
-that an existing row was removed. Verify exact absence of both children and
-preservation of the template and sibling graph after the batch response.
+`preview` is offline. It binds the exact environment, method, relative path,
+query, headers, body, target Describe digest and contract digest. Reads require
+no mutation approval. `execute` revalidates the read-only operation, exact route,
+method, headers and preview digests before acquiring OAuth or making one request
+through the shared client's `request_bytes` primitive.
 
-Eligibility-profile child creates must include the create-only owner identity
-required by the target resource. The wrapper binds `TalentObjectType` to
-`TEMPLATE` or `TEMPLATE_PERIOD` for the selected scope and requires
-`TalentObjectId` to match the applicable numeric parent identity. It rejects a
-missing, mismatched, or cross-parent owner before producing a preview.
-Eligibility-profile item routes use the scalar
-`TalentEligibilityProfileObjectId` returned by the target PrimaryKey finder;
-other nested item routes retain their declared composite keys. A scalar key
-does not relax concurrency: eligibility PATCH and DELETE still require the
-fresh non-wildcard HTTP ETag from the exact item response. Stop before preview
-when the provider does not return one.
+Saved mutation previews and approvals cannot be replayed. Relabeling a write as
+`mutation: false`, changing its HTTP method/path/headers, or supplying a fresh
+approval does not bypass the read-only allowlist. The legacy `--approval` option
+is accepted for compatibility and cannot authorize a REST write.
 
-Use `scripts/performance_template_rest.py`. The wrapper validates the selected
-scope, action, parent identity, item identity, target action, payload field
-names, field mutability, required create fields, and custom-action parameters
-against the supplied target Describe bytes. It rejects a target environment
-other than the one named by the request specification and properties file.
+Every read includes REST-Framework-Version: 9. GET uses the resource item media
+type; the two read-only actions use the ADF action media type. Preserve exact
+parent/child identities and use the declared scalar or composite item key.
 
-Every item `PATCH` or `DELETE` specification must provide the fresh item ETag
-as `if_match`. The immutable preview sends it as `If-Match` and binds it with
-the other headers. A stale preview therefore fails the server precondition
-instead of silently overwriting or deleting a concurrently changed row.
+## Import and verification
 
-## Preview and approval
-
-`preview` is offline and makes no network request. It writes an immutable JSON
-preview containing the exact relative path, method, query, required headers,
-canonical compact JSON body, payload digest, Describe digest, contract digest,
-and request-binding digest. A mutation preview is not approval.
-
-For one live mutation, obtain a later explicit approval that names the exact
-`preview_sha256`, target environment, method, and path. Do not manufacture or
-reconstruct this approval. `execute` reloads the preview and approval, verifies
-all digests and binding fields, obtains OAuth through the shared authentication
-service, and calls `rest_client_common.request_bytes` exactly once. It never
-automatically replays `POST`, `PATCH`, or `DELETE` after an authentication, transport, or
-uncertain response.
-
-Read-only `GET` and the two read-only POST actions may execute without mutation
-approval, but still require a validated preview. Every request includes
-`REST-Framework-Version: 9`. Payload-bearing operations use the resource item
-media type; custom actions use the ADF action media type.
-
-The advanced-search action accepts server sort rows only for `Name`, `DateFrom`,
-or `DateTo`, with `asc` or `desc` direction. Reject derived display fields and
-unknown sort keys during preview rather than sending an unsupported sort.
-
-## Verification and failure boundary
-
-A successful write response is submission evidence, not sufficient acceptance
-evidence. Build and execute a fresh exact-identity `GET` preview, then compare
-all requested fields and preserved parent/child state. For child or custom delete,
-verify exact absence and the intended child graph only. For duplicate, verify
-new identities and the selected periods while confirming that the source is
-unchanged. For ESS submission, retain the request identifier and monitor only
-through a separately declared status workflow; never call submission again on
-timeout.
-
-An authentication response, transport failure, timeout, malformed response, or
-lost connection after a write is an uncertain outcome. Reconcile with a safe
-read and require a new exact preview and approval before any further write.
+Prepare the complete final FSM parent/child graph, validate setup data and
+references, run the task CSV validator and offering foreign-key gate against
+the exact final archive, then use `core.data-loader` and its approval workflow.
+After terminal import success, use fresh declared reads or exports to compare
+all requested fields and preserved parent/child state. Do not claim success from
+submission alone. Report unsupported deletion/effects as blockers rather than
+claiming that missing CSV rows removed them.

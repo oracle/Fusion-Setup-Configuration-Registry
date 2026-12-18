@@ -1,0 +1,7 @@
+# Resolving balancing rule evidence on a fresh target
+
+Run these reads during ICBR.RESOLVE_REFERENCES in the selected project and environment. Use the existing shared task-level export for populated setup data and the core Fusion REST client for GETs. Reuse complete same-run results across rows sharing a chart or ledger. Record the target, task/export identity, returned fields and completeness. A template, an old test receipt, or the balancing-rule baseline alone cannot supply these references.
+
+Use the FROM chart for both DrSegments and CrSegments. Follow the [account evidence procedure](../../references/account-evidence.md) for the slot layout, complete account combinations and dated segment checks.
+
+**PBSV endpoints.** For each specific endpoint export GL_ASSIGN_BALANCING_SEGMENT_VALUES_TO_LEDGER and GL_ASSIGN_BALANCING_SEGMENT_VALUES_TO_LEGAL_ENTITIES. In GL_PRIMARY_LEDGER.csv match the endpoint ledger Name, LedgerCategoryCode, StructureInstanceCode and BalSegValueSetCode. In ORA_LEGAL_ENTITY_BAL_SEG_VAL_DEF.csv call resolve_owner for that ledger, value set, exact text value and rule day. Verify the returned LegalEntityIdentifier against the ledger-scoped legalEntitiesLOV membership and any supplied owner. Validate the balancing value itself through the value-set read in the account evidence procedure, even when the account uses a different balancing value. Run this for both endpoints. COA, ledger and LE rules without specific PBSVs skip this assignment lookup. Pass the bounded rule end day to resolve_owner.

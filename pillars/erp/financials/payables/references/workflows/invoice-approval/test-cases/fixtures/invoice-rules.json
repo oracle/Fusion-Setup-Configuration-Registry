@@ -1,0 +1,439 @@
+{
+  "workflowName": "FinApInvoiceApproval",
+  "templateVersion": "11.13.25.10.0",
+  "excelVersion": "16",
+  "workflowType": "Approval",
+  "stageBlock": [
+    {
+      "stages": [
+        {
+          "stageKey": "SoaOLabel.InvoiceRequestApprovalStage",
+          "sheetName": "Invoice Request Approval Rules",
+          "blockParticipant": "Policy_Request_Stage",
+          "ruleBlock": [
+            {
+              "blockName": "Policy_Request_Stage",
+              "approvalRules": [
+                {
+                  "ruleDescription": "Skipseededrequesterapprovalforpolicyscope",
+                  "rulePriority": "medium",
+                  "ruleEnable": "True",
+                  "conditions": [
+                    {
+                      "label": "Invoice Header.Business Unit Name",
+                      "value": "in (Northstar US Operations, Northstar US Services)"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Type",
+                      "value": "Standard"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Currency Code",
+                      "value": "USD"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Amount",
+                      "value": ">0"
+                    }
+                  ],
+                  "action": {
+                    "routing": "Skip Approval"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "stageKey": "SoaOLabel.InvoiceApprovalStage",
+          "sheetName": "Invoice Approval Rules",
+          "blockParticipant": "Auto_Approval-Manager_Approval-Finance_First_Response-Finance_Unanimous-Audit_Notification",
+          "ruleBlock": [
+            {
+              "blockName": "Auto_Approval",
+              "approvalRules": [
+                {
+                  "ruleDescription": "Autoapprovepositiveinvoicesbelow1000",
+                  "rulePriority": "medium",
+                  "ruleEnable": "True",
+                  "conditions": [
+                    {
+                      "label": "Invoice Header.Business Unit Name",
+                      "value": "in (Northstar US Operations, Northstar US Services)"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Type",
+                      "value": "Standard"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Currency Code",
+                      "value": "USD"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Amount",
+                      "value": ">0"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Amount",
+                      "value": "<1000"
+                    }
+                  ],
+                  "action": {
+                    "routing": "Auto Approve"
+                  }
+                },
+                {
+                  "ruleDescription": "Skipautomaticdecisionfor1000andabove",
+                  "rulePriority": "medium",
+                  "ruleEnable": "True",
+                  "conditions": [
+                    {
+                      "label": "Invoice Header.Business Unit Name",
+                      "value": "in (Northstar US Operations, Northstar US Services)"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Type",
+                      "value": "Standard"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Currency Code",
+                      "value": "USD"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Amount",
+                      "value": ">=1000"
+                    }
+                  ],
+                  "action": {
+                    "routing": "Skip Approval"
+                  }
+                }
+              ]
+            },
+            {
+              "blockName": "Manager_Approval",
+              "approvalRules": [
+                {
+                  "ruleDescription": "Twocreatormanagersfor10000andabove",
+                  "rulePriority": "medium",
+                  "ruleEnable": "True",
+                  "conditions": [
+                    {
+                      "label": "Invoice Header.Business Unit Name",
+                      "value": "in (Northstar US Operations, Northstar US Services)"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Type",
+                      "value": "Standard"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Currency Code",
+                      "value": "USD"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Amount",
+                      "value": ">=10000"
+                    }
+                  ],
+                  "action": {
+                    "routing": "Supervisory Hierarchy",
+                    "levels": "2",
+                    "startApprover": "Manager of Invoice Creator",
+                    "topApprover": "NST_AP_TOP"
+                  }
+                },
+                {
+                  "ruleDescription": "Skipmanagersbelow10000",
+                  "rulePriority": "medium",
+                  "ruleEnable": "True",
+                  "conditions": [
+                    {
+                      "label": "Invoice Header.Business Unit Name",
+                      "value": "in (Northstar US Operations, Northstar US Services)"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Type",
+                      "value": "Standard"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Currency Code",
+                      "value": "USD"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Amount",
+                      "value": ">0"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Amount",
+                      "value": "<10000"
+                    }
+                  ],
+                  "action": {
+                    "routing": "Skip Approval"
+                  }
+                }
+              ]
+            },
+            {
+              "blockName": "Finance_First_Response",
+              "approvalRules": [
+                {
+                  "ruleDescription": "Financefirstresponsefrom1000tobelow10000",
+                  "rulePriority": "medium",
+                  "ruleEnable": "True",
+                  "conditions": [
+                    {
+                      "label": "Invoice Header.Business Unit Name",
+                      "value": "in (Northstar US Operations, Northstar US Services)"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Type",
+                      "value": "Standard"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Currency Code",
+                      "value": "USD"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Amount",
+                      "value": ">=1000"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Amount",
+                      "value": "<10000"
+                    }
+                  ],
+                  "action": {
+                    "routing": "Group First Responder",
+                    "assignee": "$FinanceByBU"
+                  }
+                },
+                {
+                  "ruleDescription": "Skipfirstresponsebelow1000",
+                  "rulePriority": "medium",
+                  "ruleEnable": "True",
+                  "conditions": [
+                    {
+                      "label": "Invoice Header.Business Unit Name",
+                      "value": "in (Northstar US Operations, Northstar US Services)"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Type",
+                      "value": "Standard"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Currency Code",
+                      "value": "USD"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Amount",
+                      "value": ">0"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Amount",
+                      "value": "<1000"
+                    }
+                  ],
+                  "action": {
+                    "routing": "Skip Approval"
+                  }
+                },
+                {
+                  "ruleDescription": "Skipfirstresponsefor10000andabove",
+                  "rulePriority": "medium",
+                  "ruleEnable": "True",
+                  "conditions": [
+                    {
+                      "label": "Invoice Header.Business Unit Name",
+                      "value": "in (Northstar US Operations, Northstar US Services)"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Type",
+                      "value": "Standard"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Currency Code",
+                      "value": "USD"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Amount",
+                      "value": ">=10000"
+                    }
+                  ],
+                  "action": {
+                    "routing": "Skip Approval"
+                  }
+                }
+              ]
+            },
+            {
+              "blockName": "Finance_Unanimous",
+              "approvalRules": [
+                {
+                  "ruleDescription": "Allfinancemembersapprove10000andabove",
+                  "rulePriority": "medium",
+                  "ruleEnable": "True",
+                  "conditions": [
+                    {
+                      "label": "Invoice Header.Business Unit Name",
+                      "value": "in (Northstar US Operations, Northstar US Services)"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Type",
+                      "value": "Standard"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Currency Code",
+                      "value": "USD"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Amount",
+                      "value": ">=10000"
+                    }
+                  ],
+                  "action": {
+                    "routing": "Group in Parallel",
+                    "assignee": "$FinanceByBU"
+                  },
+                  "voteOutcome": "APPROVE",
+                  "votePercentage": "100",
+                  "defaultOutcome": "REJECT",
+                  "outcomeTriggerPolicy": "All Responders"
+                },
+                {
+                  "ruleDescription": "Skipunanimousfinancebelow10000",
+                  "rulePriority": "medium",
+                  "ruleEnable": "True",
+                  "conditions": [
+                    {
+                      "label": "Invoice Header.Business Unit Name",
+                      "value": "in (Northstar US Operations, Northstar US Services)"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Type",
+                      "value": "Standard"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Currency Code",
+                      "value": "USD"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Amount",
+                      "value": ">0"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Amount",
+                      "value": "<10000"
+                    }
+                  ],
+                  "action": {
+                    "routing": "Skip Approval"
+                  }
+                }
+              ]
+            },
+            {
+              "blockName": "Audit_Notification",
+              "approvalRules": [
+                {
+                  "ruleDescription": "Auditgroupinformationaftersuccessfulhighvalueapproval",
+                  "rulePriority": "medium",
+                  "ruleEnable": "True",
+                  "conditions": [
+                    {
+                      "label": "Invoice Header.Business Unit Name",
+                      "value": "in (Northstar US Operations, Northstar US Services)"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Type",
+                      "value": "Standard"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Currency Code",
+                      "value": "USD"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Amount",
+                      "value": ">=25000"
+                    }
+                  ],
+                  "action": {
+                    "routing": "FYI",
+                    "assignee": "$AuditByBU"
+                  }
+                },
+                {
+                  "ruleDescription": "Skipauditnotificationbelow25000",
+                  "rulePriority": "medium",
+                  "ruleEnable": "True",
+                  "conditions": [
+                    {
+                      "label": "Invoice Header.Business Unit Name",
+                      "value": "in (Northstar US Operations, Northstar US Services)"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Type",
+                      "value": "Standard"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Currency Code",
+                      "value": "USD"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Amount",
+                      "value": ">0"
+                    },
+                    {
+                      "label": "Invoice Header.Invoice Amount",
+                      "value": "<25000"
+                    }
+                  ],
+                  "action": {
+                    "routing": "Skip Approval"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "datasets": [
+    {
+      "datasetName": "FinanceByBU",
+      "datasetRows": [
+        {
+          "Invoice Header.Business Unit Name": "Northstar US Operations",
+          "approver": {
+            "approvalGroup": "NST_US_OPS_FINANCE"
+          }
+        },
+        {
+          "Invoice Header.Business Unit Name": "Northstar US Services",
+          "approver": {
+            "approvalGroup": "NST_US_SVC_FINANCE"
+          }
+        }
+      ]
+    },
+    {
+      "datasetName": "AuditByBU",
+      "datasetRows": [
+        {
+          "Invoice Header.Business Unit Name": "Northstar US Operations",
+          "approver": {
+            "approvalGroup": "NST_US_OPS_AUDIT"
+          }
+        },
+        {
+          "Invoice Header.Business Unit Name": "Northstar US Services",
+          "approver": {
+            "approvalGroup": "NST_US_SVC_AUDIT"
+          }
+        }
+      ]
+    }
+  ],
+  "lists": []
+}

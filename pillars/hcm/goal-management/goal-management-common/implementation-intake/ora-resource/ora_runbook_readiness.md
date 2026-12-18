@@ -90,8 +90,9 @@ as its functional area is a blocker; do not use a generic task-name fallback.
 
 Before common Run Book handoff, the Goal Management intake must persist its
 exact product task context, then invoke the shared offering task-map builder
-and task-dependency resolver. Every selected route must match one Goal
+and task-dependency resolver. Every selected Goal Management route must match one Goal
 Management manifest by task code, task name, offering, and functional area.
+Validate dependency rows through the mixed-offering handoff below.
 Use the shared resolver's persisted `setup_task_sequence`, dependency
 provenance, sequence source, and diagnostics for downstream planning. Do not
 create Goal Management-local execution groups or sequence defaults. Ambiguous
@@ -157,14 +158,15 @@ implementation-planning services:
 5. Prepare or validate Review Period setup.
 6. Prepare or validate Goal Plan setup. A regular Goal Plan requires an active
    Review Period before preview.
-7. Keep REST as the normal-volume default. For Goal Plan or Library Goal,
-   select HDL when explicitly requested or when at least 25 root rows are
-   resolved. Use object-specific preflight for a supplied DAT/ZIP; otherwise
-   select `hdl_generate`, validate the business rows, and have
-   `core.data-loader` generate the current-metadata source and immutable ZIP.
-   Review Period remains REST-only. Resolve environment, caller, safe defaults,
-   target evidence, timestamps, operation classification, and audit manifest
-   internally before immutable preview.
+7. Default object create/update and supported deletes to Data Loader after
+   intake. Select `hdl_generate` or `hdl_dat_preflight` for Goal Plan and both
+   Library Goal variants; select `data_loader` for Review Period create/update.
+   Explicit REST is eligible only for 1–4 resolved records per object across
+   the whole request. At five or more propose Data Loader; unknown counts must
+   be resolved. Never silently switch an explicit REST request or fall back to
+   REST for unsupported loader operations. Preserve read-only and FSM routes.
+   Resolve environment, caller, safe defaults, target evidence, timestamps and
+   operation classification before the existing Core preview/approval.
 8. Preview each state-changing operation and require approval before execution.
 9. Verify target-tenant state after each approved execution step.
 
@@ -176,7 +178,7 @@ implementation-planning services:
 | Create source inventory and readiness summary | No | Intake skill |
 | Create or refresh local project/runbook planning artifacts | No; these are local read-only planning artifacts | Project workspace initializer |
 | Create Fusion Run Book | Yes | `core.runbook` |
-| Upload or initiate HDL/Data Loader archive | Yes, only after DAT/ZIP plus explicit HDL intent, error-free task preflight, and immutable preview | `core.data-loader` |
+| Upload or initiate HDL/Data Loader archive | Yes, only after DAT/ZIP with HDL selected by the routing policy, error-free task preflight, and immutable preview | `core.data-loader` |
 | REST-backed setup create/update/delete | Yes, after object preview | Owning task skill |
 | Destructive delete or replacement | Separate explicit approval | Owning task skill |
 
@@ -249,3 +251,29 @@ Stop before execution when:
 - validation has error-level issues;
 - approval is stale, conditional, ambiguous, or applies to a different task;
 - destructive intent is implied but not explicitly approved.
+
+## Mixed-offering reconciliation
+
+Use the strict Goal Management resolver only for Goal Management rows. For a
+mixed project, the local reconciler combines that subset with exact HCM Tool
+Approval Options, Approval Rules, Approval Task, Alert Foundation, and the canonical
+Benefits Configuration / Benefits Eligibility / Eligibility Profiles task metadata.
+Eligibility creation remains with the Benefits provider, including its workbook,
+preview, approval and verification requirements. It checks code, name, offering,
+functional area and parent ownership;
+other dependency owners require a declared adapter and fail closed. A flat
+`alerts.md` task record is valid catalog evidence when its parent is the declared
+Alert Foundation skill; that parent retains execution ownership.
+
+The combined context must match every Core planning artifact and the mapping's
+approved global sequence, without dropping dependency rows or renumbering the
+Goal Management subset. The persisted exact-task-context.json contains the full
+validated project handoff, including dependency owner references. Use that full
+context for the preview and fingerprint. Retain the strict single-offering
+resolver for standalone Goal Management context creation; never pass a mixed
+mapping directly to its CLI. Re-run reconciliation after every Core refresh.
+
+Apply the [approval dependency handoff](../../dependent-setup-routing.md#approval-dependency-handoff)
+when approval behavior is requested: map enablement, rules and conditional task
+configuration to their HCM Tool owners, retaining each provider's gates and
+reporting configuration verification separately from runtime approval testing.

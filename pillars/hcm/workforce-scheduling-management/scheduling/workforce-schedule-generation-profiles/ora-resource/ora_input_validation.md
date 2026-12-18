@@ -1,10 +1,26 @@
 # Schedule Generation Profile Input Validation
 
+Source: user-provided authoring instruction, 19 October 2026: pass null when explicitly clearing or removing a field value. This changes field-value semantics only; existing operation scope and execution routes remain authoritative.
+
+Source clarification, 2 November 2026: when removing or clearing an existing field value through Data Loader, send the string #NULL in the DAT field. This encoding applies to all supported editable fields of this task, not only dates.
+
+## Discovery Input Contract
+
+Standalone List requires no profile configuration. Standalone Search accepts an exact name, partial-name text, or exact reference code; reject empty search text and clarify ambiguous search intent. For these read-only requests, validate only the discovery input and return discovery_requested from SGP.VALIDATE. Skip all configuration Required Groups and Field Validation checks below. Other operations retain their existing validation route. Update accepts a profile name or reference code, or a selection from partial-name results, separately from requested field changes.
+
+## Generation-Window Create Intake
+
+Source: WFM-82579, Schedule plan, windows, and automation; user clarification that only the close value is required for persistence.
+
+During SGP.VALIDATE for Create, if GenerationWindowOpens or GenerationWindowEnds is omitted, ask how many days before the shift or schedule cycle the generation window opens and closes, requesting only the missing values. Preserve supplied values, including zero. Explain that the close value is required and the open value is optional. If the user leaves the open value unspecified, omit it without inventing a default or blocking solely for that omission. Do not persist until the required GenerationWindowEnds value is supplied and validated. Validate a supplied open value using the existing field checks; do not replace an invalid value with omission or a default.
+
+This intake prompt applies only to Create. For Update, retain omitted current window values and validate requested changes against the fresh baseline; do not repeat the Create prompt for unchanged values. Standalone discovery continues to skip configuration intake.
+
 ## Required Groups
 
 | Requirement Group | Accepted Fields | If Missing | How to Resolve | Applies When | Resolver |
 |---|---|---|---|---|---|
-| Basic Details | Name, ScheduleProfileCode, ActiveStartDate | Stop | Provide all required Basic Details fields | Always | |
+| Basic Details | Explicit or derived Name and ScheduleProfileCode; explicit or defaulted ActiveStartDate | Stop | On Create, allow omitted name and code to be derived by SGP.DEFAULTS; require department context or an explicit name. Validate the resolved/defaulted start date under ora_defaulting_rules.md. On Update, retain omitted values from the fresh current baseline. All three values must be resolved before approval. | Create or Update | |
 | Schedule | CycleInWeeks, StartDate, GenerationWindowEnds | Stop | Provide the required schedule values | Always | |
 | Self-scheduling rotation enablement | SelfScheduledOpens, SelfScheduledEnds, and at least one selfSchedulingRotations child row | Stop | Provide both self-scheduling window values and at least one rotation row, or disable self-scheduling rotations | SelfSchedRotationEnabledFlag is true | |
 | Staffing row | DepartmentId, TimezoneCode | Stop | Resolve department and time zone | A staffing or float-pool row is supplied | resolve_staffing_department |
@@ -39,9 +55,14 @@
 | Float-pool self-scheduling flag | Accept a Boolean IncludeFloatPoolForSelfSchedulingFlag; omit it when no value is supplied | Float-pool self-scheduling is configured | |
 | Self-scheduling rotation requirements | Reject SelfSchedRotationEnabledFlag=true unless both SelfScheduledOpens and SelfScheduledEnds are supplied, each is 0 or greater, and at least one selfSchedulingRotations child row is included | SelfSchedRotationEnabledFlag is true | resolve_rotation_type |
 | Rotation rows require enablement | Reject selfSchedulingRotations child rows when SelfSchedRotationEnabledFlag is not true | Any selfSchedulingRotations child row is supplied | |
+| Explicit clear or remove-value intent | Normalize an explicit request to clear or remove an existing field value to an explicit null (semantic clear) for that named field. Retain the field in the requested change set. For the existing Data Loader DAT route, pass the exact string #NULL as that field's source value so the generated DAT contains #NULL, without quote characters around the marker. Do not pass a language-level null that becomes a blank cell; do not omit the field or replace the clear with empty text, a default, false, zero, or the text null. A blank cell alone is not clear intent. Preserve the distinction between an omitted field, an explicit clear, empty text, an empty selection, false, and zero. | An existing field value is explicitly cleared or removed | |
+| Clear marker validation | Treat #NULL as the transport encoding of an explicitly requested clear, not as a date, number, Boolean, lookup value, or ordinary replacement text. Apply required-field, conditional-required, editability, and scope checks to the semantic null before encoding. Use the marker only for explicitly cleared fields; do not insert it into omitted fields, ordinary updates, or record-deletion actions. This DAT encoding does not establish an encoding for another provider or authorize another route. | A Data Loader update explicitly clears a supported field | |
+| Required and read-only field clearing | Validate explicit null against the same field's existing required, conditional-required, type, and editability checks. Reject clearing a required or read-only field or an out-of-scope edit; this contract does not make a protected field optional or editable. | An explicit null is requested | |
+| Omitted update field | Retain the current value when a field is omitted from the requested update; never infer null from omission, a missing readback attribute, or a blank source cell without explicit clear intent. | An existing record is updated | |
+| Field clear versus record removal | Treat removal of a field value as null. Treat deletion of a parent, child row, or membership as a distinct operation subject to the task's existing delete and relationship rules; do not encode a record deletion as null. Preserve separately documented empty-selection behavior. | A request uses clear, remove, delete, or an empty selection | |
 
 ## Task Nodes
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| SGP.VALIDATE | step | 1 | validate_input | valid->SGP.DEPENDENCIES;invalid->SGP.ERROR | none | stop | Always |
+| SGP.VALIDATE | step | 1 | validate_input | valid->SGP.DEPENDENCIES;discovery_requested->SGP.DISCOVERY;invalid->SGP.ERROR | none | stop | Always |

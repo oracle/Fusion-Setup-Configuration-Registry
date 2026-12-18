@@ -105,6 +105,10 @@ Provides task-specific setup planning, routing, export, import, and validation g
 - businessObject: `archiveTransactions`
 - source_catalog: `knowledge/setup-task-catalog/effective/setupTasksAll.json`
 
+## Process Selection
+
+Apply the parent skill's [Fresh Process Selection for Multiple Matches](../SKILL.md#fresh-process-selection-for-multiple-matches) for every report, configuration request, and verification lookup. Multiple returned records always require a fresh choice of Process Name or ProcessId. Do not resolve ambiguity from chat history or reuse a selection from an earlier request. A reply may resolve only the pending lookup's displayed candidates.
+
 ## Usage
 
 Use this skill when planning, sequencing, exporting, importing, or validating setup data for `Archive Transactions` under `Approval Options`.
@@ -126,6 +130,10 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 
 Do not route CSV export work to `shared.setup-export.task-level-export` or CSV import work to `core.data-loader` unless live Fusion metadata or Oracle guidance confirms support. Use `shared.validation.setup-data-validator` only when a setup data artifact is available for review. Use `shared.validation.reference-data-validator` when the task depends on cross-pillar reference data.
 
+
+## Post-Data-Loader Verification
+
+Follow the parent [Post-Data-Loader Verification](../SKILL.md#post-data-loader-verification) policy after any submitted Archive Transactions load. Use read-only verification of the selected process's archive-period setting. Do not submit or request approval for a manual REST write or fallback action after Data Loader submission. If readback differs, report the change as not yet verified and stop without another mutation; use the Data Loader workflow for any later user-requested diagnosis or corrective load.
 
 ## Download Fusion Data Loader Sample
 

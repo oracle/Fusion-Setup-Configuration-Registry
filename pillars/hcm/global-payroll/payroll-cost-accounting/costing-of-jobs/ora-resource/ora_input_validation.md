@@ -1,5 +1,8 @@
 # Job Costing Input Validation
 
+HDL service references in this file use the provider defined in
+[HDL Service Ownership and Apps Common Boundary](ora_dependency_readiness.md#hdl-service-ownership-and-apps-common-boundary).
+
 ## Required Groups
 
 | Requirement Group | Accepted Fields | If Missing | How to Resolve | Applies When | Resolver |
@@ -16,8 +19,8 @@
 | Existing state | Exact current parent, account, sealed complete effective history, and every history split's children when End Date, Correct MERGE, Correct child DELETE, or Zap needs them | Blocked | Resolve read-only state before rendering an existing-record operation. Raw caller history rows or account dictionaries never satisfy this group. | Update, Correct MERGE, Correct child DELETE, End Date, or Zap | query_job_costing_history_accounts |
 | Zap confirmation | Explicit destructive confirmation as JSON boolean true and every resolved child, or proof that the parent has no children | Blocked | Obtain the boolean confirmation and complete sealed current state before package rendering. | Zap | query_job_costing |
 | Account distribution | At least one account with Proportion and ConcatenatedSegment or runtime Segment values; SourceType JOB and the operation's validated SourceSubType. | Blocked | For Create, reject an explicit SourceSubType other than COST, default omission to COST, and validate account shape after both existence checks prove absence. Then require resolve_runtime_costing_kff, resolve_costing_job_segment_qualifiers, and validate_costing_segment_value for each supplied segment before HDL binding; convert every runtime physical segment column to canonical `Segment<N>` and verify each rendered attribute against the current account template. Preserve effective-dated Update and Correct MERGE prerequisites and sequence behavior. Generate SubTypeSequence values 1 through N only for Create and Update and enforce the overall allocation total. | Create, effective-dated Update, or Correct MERGE | resolve_runtime_costing_kff |
-| HDL approval | Environment, immutable package fingerprint, expected effect, and current explicit approval | Blocked | Complete source/schema and Task Hook validation before one core.data-loader handoff. | Create, Update, Correct, End Date, or Zap | |
-| Prior handoff status | Prior operation and the exact core.data-loader handoff reference | Blocked | Ask the user to identify the previously initiated handoff before checking status or verifying it. | Check status or verify a prior handoff | |
+| HDL approval | Environment, immutable package fingerprint, expected effect, and current explicit approval | Blocked | Complete source/schema and Task Hook validation before the single handoff to the HDL service provider. | Create, Update, Correct, End Date, or Zap | |
+| Prior handoff status | Prior operation and the exact handoff reference from the HDL service provider | Blocked | Ask the user to identify the previously initiated handoff before checking status or verifying it. | Check status or verify a prior handoff | |
 
 ## Dependency-Aware Validation
 
@@ -57,7 +60,7 @@
 | Job HDL keys | Render only JOB, JobCode, jobsLov-derived SetCode, LegislativeDataGroupName, EffectiveDate, SourceSubType, Proportion, SubTypeSequence, ConcatenatedSegment, and canonical `Segment<N>` columns for every supplied validated segment in official order. Correct child rows also include only resolved physical account identifiers supported by the current template. Do not use JobId, SourceId, LegislativeDataGroupId, CostAllocationId, SetId, ResultValue3, or SetName as HDL keys. | Create, Update, or Correct | resolve_job_hdl_identity |
 | Segment clear request | Reject #NULL, JSON null, and an empty value when it is presented as a request to clear an existing segment. Do not render a clearing directive until an official explicit-clear HDL contract exists. | Create, Update, or Correct | |
 | Account totals | For Create, all account rows use COST, every fractional Proportion is within 0 through 1, and the overall COST allocation totals exactly 1. For Update, retain the established overall and per-subtype fractional total checks without adding supported subtype choices or changing Update behavior. | Create or Update | |
-| Loader handoff | Require the exact submitted archive to return a Content ID and Request ID or other core.data-loader resume reference. Do not wait for a terminal result at initial handoff. | Create, Update, Correct, End Date, or Zap | |
+| Loader handoff | Require the exact submitted archive to return a Content ID and Request ID or another resume reference from the HDL service provider. Do not wait for a terminal result at initial handoff. | Create, Update, Correct, End Date, or Zap | |
 | Loader status or verification | Only after the user explicitly asks, read the exact prior handoff status once. A pending state is informative; only terminal success permits the matching verification GET. | Check status or verify a prior handoff | |
 | End Date post-load state | Require the selected parent to end on the requested date and no allocation on the following calendar day. | End Date | query_job_costing |
 | Zap post-load state | Require no remaining parent for the complete pre-request logical history. | Zap | query_job_costing_history |
@@ -67,7 +70,7 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| JCP.VALIDATE_INPUT | decision | 10 | validate_input | valid->JCP.RESOLVE_REFERENCES;invalid->JCP.HANDLE_ERROR | none | stop | Before any read-only lookup, HDL package preview, or durable artifact write. |
+| JCP.VALIDATE_INPUT | decision | 10 | validate_input | valid->JCP.RESOLVE_REFERENCES;invalid->JCP.HANDLE_ERROR | JCP.CHECK_RELEASE | stop | Before any read-only lookup, HDL package preview, or durable artifact write. |
 | JCP.RESULT_CREATE | decision | 90 | evaluate_result | pending->JCP.PENDING_CREATE;terminal_succeeded->JCP.VERIFY_CREATE;terminal_failed->JCP.HANDLE_ERROR;timed_out->JCP.PENDING_CREATE;unknown->JCP.HANDLE_ERROR | JCP.ENFORCE_DESIGN | stop | Only on an explicit user status or verification request, evaluate the exact Create handoff status. |
 | JCP.RESULT_UPDATE | decision | 130 | evaluate_result | pending->JCP.PENDING_UPDATE;terminal_succeeded->JCP.VERIFY_UPDATE;terminal_failed->JCP.HANDLE_ERROR;timed_out->JCP.PENDING_UPDATE;unknown->JCP.HANDLE_ERROR | JCP.ENFORCE_DESIGN | stop | Only on an explicit user status or verification request, evaluate the exact Update handoff status. |
 | JCP.RESULT_CORRECT | decision | 170 | evaluate_result | pending->JCP.PENDING_CORRECT;terminal_succeeded->JCP.VERIFY_CORRECT;terminal_failed->JCP.HANDLE_ERROR;timed_out->JCP.PENDING_CORRECT;unknown->JCP.HANDLE_ERROR | JCP.ENFORCE_DESIGN | stop | Only on an explicit user status or verification request, evaluate the exact Correct handoff status. |

@@ -5,8 +5,76 @@
     {
       "task_code": "CUSTOM_EVENT_ACTION",
       "task_name": "Event Action",
-      "start_node": "EA.VALIDATE_INPUT",
+      "start_node": "EA.LOOKUP_RELEASE",
       "nodes": [
+        {
+          "id": "EA.LOOKUP_RELEASE",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "EA.CHECK_RELEASE",
+            "blocked": "EA.RELEASE_BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every task operation; execute only find_target_environment_release, not task-specific event, metadata, or reference lookups",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 32
+          },
+          "readiness": {
+            "status": "incomplete",
+            "blocking_reasons": [
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 12,
+                "column": "Match Rule",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 13,
+                "column": "Request Path or URL",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 13,
+                "column": "Requested Fields",
+                "message": "Value is TBD"
+              }
+            ]
+          }
+        },
+        {
+          "id": "EA.CHECK_RELEASE",
+          "node_type": "decision",
+          "sequence": 2,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "supported": "EA.VALIDATE_INPUT",
+            "unsupported": "EA.RELEASE_BLOCKED",
+            "blocked": "EA.RELEASE_BLOCKED"
+          },
+          "prerequisites": [
+            "EA.LOOKUP_RELEASE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every task operation; evaluate only minimum-release eligibility, not later event design rules",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 52
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
         {
           "id": "EA.VALIDATE_INPUT",
           "node_type": "step",
@@ -17,7 +85,9 @@
             "valid": "EA.CHECK_DEPENDENCIES",
             "invalid": "EA.RETURN_ISSUES"
           },
-          "prerequisites": [],
+          "prerequisites": [
+            "EA.CHECK_RELEASE"
+          ],
           "on_failure": "stop",
           "applies_when": "Any Event Action HDL request; evaluate Required Groups, Dependency-Aware Validation, and Field Validation",
           "source": {
@@ -112,27 +182,27 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 31
+            "line": 33
           },
           "readiness": {
             "status": "incomplete",
             "blocking_reasons": [
               {
                 "file": "ora_reference_lookups.md",
-                "line": 11,
+                "line": 12,
                 "column": "Match Rule",
                 "message": "Value is TBD"
               },
               {
                 "file": "ora_reference_lookups.md",
-                "line": 12,
-                "column": "Requested Fields",
+                "line": 13,
+                "column": "Request Path or URL",
                 "message": "Value is TBD"
               },
               {
                 "file": "ora_reference_lookups.md",
-                "line": 12,
-                "column": "Request Path or URL",
+                "line": 13,
+                "column": "Requested Fields",
                 "message": "Value is TBD"
               }
             ]
@@ -157,27 +227,27 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 32
+            "line": 34
           },
           "readiness": {
             "status": "incomplete",
             "blocking_reasons": [
               {
                 "file": "ora_reference_lookups.md",
-                "line": 11,
+                "line": 12,
                 "column": "Match Rule",
                 "message": "Value is TBD"
               },
               {
                 "file": "ora_reference_lookups.md",
-                "line": 12,
-                "column": "Requested Fields",
+                "line": 13,
+                "column": "Request Path or URL",
                 "message": "Value is TBD"
               },
               {
                 "file": "ora_reference_lookups.md",
-                "line": 12,
-                "column": "Request Path or URL",
+                "line": 13,
+                "column": "Requested Fields",
                 "message": "Value is TBD"
               }
             ]
@@ -202,27 +272,27 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 33
+            "line": 35
           },
           "readiness": {
             "status": "incomplete",
             "blocking_reasons": [
               {
                 "file": "ora_reference_lookups.md",
-                "line": 11,
+                "line": 12,
                 "column": "Match Rule",
                 "message": "Value is TBD"
               },
               {
                 "file": "ora_reference_lookups.md",
-                "line": 12,
-                "column": "Requested Fields",
+                "line": 13,
+                "column": "Request Path or URL",
                 "message": "Value is TBD"
               },
               {
                 "file": "ora_reference_lookups.md",
-                "line": 12,
-                "column": "Request Path or URL",
+                "line": 13,
+                "column": "Requested Fields",
                 "message": "Value is TBD"
               }
             ]
@@ -246,27 +316,27 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 34
+            "line": 36
           },
           "readiness": {
             "status": "incomplete",
             "blocking_reasons": [
               {
                 "file": "ora_reference_lookups.md",
-                "line": 11,
+                "line": 12,
                 "column": "Match Rule",
                 "message": "Value is TBD"
               },
               {
                 "file": "ora_reference_lookups.md",
-                "line": 12,
-                "column": "Requested Fields",
+                "line": 13,
+                "column": "Request Path or URL",
                 "message": "Value is TBD"
               },
               {
                 "file": "ora_reference_lookups.md",
-                "line": 12,
-                "column": "Request Path or URL",
+                "line": 13,
+                "column": "Requested Fields",
                 "message": "Value is TBD"
               }
             ]
@@ -290,27 +360,27 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 35
+            "line": 37
           },
           "readiness": {
             "status": "incomplete",
             "blocking_reasons": [
               {
                 "file": "ora_reference_lookups.md",
-                "line": 11,
+                "line": 12,
                 "column": "Match Rule",
                 "message": "Value is TBD"
               },
               {
                 "file": "ora_reference_lookups.md",
-                "line": 12,
-                "column": "Requested Fields",
+                "line": 13,
+                "column": "Request Path or URL",
                 "message": "Value is TBD"
               },
               {
                 "file": "ora_reference_lookups.md",
-                "line": 12,
-                "column": "Request Path or URL",
+                "line": 13,
+                "column": "Requested Fields",
                 "message": "Value is TBD"
               }
             ]
@@ -334,7 +404,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 40
+            "line": 53
           },
           "readiness": {
             "status": "ready",
@@ -359,7 +429,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 54
+            "line": 61
           },
           "readiness": {
             "status": "ready",
@@ -381,7 +451,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 55
+            "line": 62
           },
           "readiness": {
             "status": "ready",
@@ -401,7 +471,27 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 56
+            "line": 63
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EA.RELEASE_BLOCKED",
+          "node_type": "terminal",
+          "sequence": 120,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Release eligibility failed; disclose unavailable with detected and required versions for a lower release, or blocked with the actual failure class for missing, invalid, or failed verification; no task-specific operation is authorized",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 60
           },
           "readiness": {
             "status": "ready",
@@ -412,6 +502,27 @@
       "readiness": {
         "status": "incomplete",
         "blocking_reasons": [
+          {
+            "node_id": "EA.LOOKUP_RELEASE",
+            "file": "ora_reference_lookups.md",
+            "line": 12,
+            "column": "Match Rule",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "EA.LOOKUP_RELEASE",
+            "file": "ora_reference_lookups.md",
+            "line": 13,
+            "column": "Request Path or URL",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "EA.LOOKUP_RELEASE",
+            "file": "ora_reference_lookups.md",
+            "line": 13,
+            "column": "Requested Fields",
+            "message": "Value is TBD"
+          },
           {
             "node_id": "EA.VALIDATE_INPUT",
             "file": "ora_input_validation.md",
@@ -457,35 +568,21 @@
           {
             "node_id": "EA.LOOKUP_LDG",
             "file": "ora_reference_lookups.md",
-            "line": 11,
+            "line": 12,
             "column": "Match Rule",
             "message": "Value is TBD"
           },
           {
             "node_id": "EA.LOOKUP_LDG",
             "file": "ora_reference_lookups.md",
-            "line": 12,
-            "column": "Requested Fields",
+            "line": 13,
+            "column": "Request Path or URL",
             "message": "Value is TBD"
           },
           {
             "node_id": "EA.LOOKUP_LDG",
             "file": "ora_reference_lookups.md",
-            "line": 12,
-            "column": "Request Path or URL",
-            "message": "Value is TBD"
-          },
-          {
-            "node_id": "EA.LOOKUP_EVENT_GROUP",
-            "file": "ora_reference_lookups.md",
-            "line": 11,
-            "column": "Match Rule",
-            "message": "Value is TBD"
-          },
-          {
-            "node_id": "EA.LOOKUP_EVENT_GROUP",
-            "file": "ora_reference_lookups.md",
-            "line": 12,
+            "line": 13,
             "column": "Requested Fields",
             "message": "Value is TBD"
           },
@@ -493,20 +590,20 @@
             "node_id": "EA.LOOKUP_EVENT_GROUP",
             "file": "ora_reference_lookups.md",
             "line": 12,
-            "column": "Request Path or URL",
-            "message": "Value is TBD"
-          },
-          {
-            "node_id": "EA.LOOKUP_HCM_GROUP",
-            "file": "ora_reference_lookups.md",
-            "line": 11,
             "column": "Match Rule",
             "message": "Value is TBD"
           },
           {
-            "node_id": "EA.LOOKUP_HCM_GROUP",
+            "node_id": "EA.LOOKUP_EVENT_GROUP",
             "file": "ora_reference_lookups.md",
-            "line": 12,
+            "line": 13,
+            "column": "Request Path or URL",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "EA.LOOKUP_EVENT_GROUP",
+            "file": "ora_reference_lookups.md",
+            "line": 13,
             "column": "Requested Fields",
             "message": "Value is TBD"
           },
@@ -514,20 +611,20 @@
             "node_id": "EA.LOOKUP_HCM_GROUP",
             "file": "ora_reference_lookups.md",
             "line": 12,
-            "column": "Request Path or URL",
-            "message": "Value is TBD"
-          },
-          {
-            "node_id": "EA.VERIFY_TYPE",
-            "file": "ora_reference_lookups.md",
-            "line": 11,
             "column": "Match Rule",
             "message": "Value is TBD"
           },
           {
-            "node_id": "EA.VERIFY_TYPE",
+            "node_id": "EA.LOOKUP_HCM_GROUP",
             "file": "ora_reference_lookups.md",
-            "line": 12,
+            "line": 13,
+            "column": "Request Path or URL",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "EA.LOOKUP_HCM_GROUP",
+            "file": "ora_reference_lookups.md",
+            "line": 13,
             "column": "Requested Fields",
             "message": "Value is TBD"
           },
@@ -535,20 +632,20 @@
             "node_id": "EA.VERIFY_TYPE",
             "file": "ora_reference_lookups.md",
             "line": 12,
-            "column": "Request Path or URL",
-            "message": "Value is TBD"
-          },
-          {
-            "node_id": "EA.VERIFY_METADATA",
-            "file": "ora_reference_lookups.md",
-            "line": 11,
             "column": "Match Rule",
             "message": "Value is TBD"
           },
           {
-            "node_id": "EA.VERIFY_METADATA",
+            "node_id": "EA.VERIFY_TYPE",
             "file": "ora_reference_lookups.md",
-            "line": 12,
+            "line": 13,
+            "column": "Request Path or URL",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "EA.VERIFY_TYPE",
+            "file": "ora_reference_lookups.md",
+            "line": 13,
             "column": "Requested Fields",
             "message": "Value is TBD"
           },
@@ -556,7 +653,21 @@
             "node_id": "EA.VERIFY_METADATA",
             "file": "ora_reference_lookups.md",
             "line": 12,
+            "column": "Match Rule",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "EA.VERIFY_METADATA",
+            "file": "ora_reference_lookups.md",
+            "line": 13,
             "column": "Request Path or URL",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "EA.VERIFY_METADATA",
+            "file": "ora_reference_lookups.md",
+            "line": 13,
+            "column": "Requested Fields",
             "message": "Value is TBD"
           }
         ]

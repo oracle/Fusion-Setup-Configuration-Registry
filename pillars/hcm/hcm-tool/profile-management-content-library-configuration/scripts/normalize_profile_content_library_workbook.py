@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Normalize the governed GROW-8154 XLSX intake workbook.
+"""Normalize the governed Profile Content Library XLSX intake workbook.
 
 The parser accepts only the expected worksheet contract, rejects active or
 external workbook content, and delegates row validation to the CSV normalizer.
@@ -113,12 +113,17 @@ def _shared_strings(archive: zipfile.ZipFile) -> list[str]:
 
 
 def _column_index(reference: str) -> int:
-    letters = "".join(character for character in reference if character.isalpha())
-    if not letters:
+    # CAP Office reader pattern: bounded ASCII grammar before integer work.
+    if not isinstance(reference, str) or len(reference) > 10:
+        raise WorkbookContractError("worksheet cell reference is invalid")
+    match = re.fullmatch(r"([A-Z]{1,3})([1-9][0-9]{0,6})", reference)
+    if match is None or int(match[2]) > 1048576:
         raise WorkbookContractError("worksheet cell reference is invalid")
     value = 0
-    for character in letters.upper():
+    for character in match[1]:
         value = value * 26 + ord(character) - 64
+        if value > len(intake.CONTRACT_COLUMNS):
+            raise WorkbookContractError("worksheet has columns outside the governed header")
     return value - 1
 
 
@@ -161,7 +166,7 @@ def _sheet_map(archive: zipfile.ZipFile) -> list[tuple[str, str]]:
         result.append((name, member))
     if tuple(name for name, _member in result) != EXPECTED_SHEET_NAMES:
         raise WorkbookContractError(
-            "workbook sheets must exactly match the governed GROW-8154 template"
+            "workbook sheets must exactly match the governed Profile Content Library template"
         )
     return result
 
@@ -281,7 +286,7 @@ def normalize_workbook(path: Path) -> tuple[dict, int]:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(
-        description="Normalize the governed GROW-8154 multi-sheet XLSX intake workbook."
+        description="Normalize the governed Profile Content Library multi-sheet XLSX intake workbook."
     )
     parser.add_argument("input_xlsx", type=Path)
     args = parser.parse_args(argv)

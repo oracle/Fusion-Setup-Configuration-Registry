@@ -1,0 +1,309 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_ZX_MANAGE_TAX_FORMULAS",
+      "task_name": "Manage Tax Formulas",
+      "start_node": "MTF.INPUT",
+      "nodes": [
+        {
+          "id": "MTF.INPUT",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "MTF.FORMULA_CODES",
+            "invalid": "MTF.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate explicit create/update intent and required input groups; defer only declared code resolution and defaults to their nodes",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MTF.FORMULA_CODES",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "valid": "MTF.BASIS_CODES",
+            "invalid": "MTF.ERROR"
+          },
+          "prerequisites": [
+            "MTF.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve the exact formula category using resolve_formula_type_code",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 41
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MTF.BASIS_CODES",
+          "node_type": "step",
+          "sequence": 3,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "valid": "MTF.COMPOUND_CODES",
+            "not_applicable": "MTF.COMPOUND_CODES",
+            "invalid": "MTF.ERROR"
+          },
+          "prerequisites": [
+            "MTF.FORMULA_CODES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run resolve_taxable_basis_code for taxable basis formulas; otherwise record not_applicable",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 42
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MTF.COMPOUND_CODES",
+          "node_type": "step",
+          "sequence": 4,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "valid": "MTF.RECORD_CODES",
+            "not_applicable": "MTF.RECORD_CODES",
+            "invalid": "MTF.ERROR"
+          },
+          "prerequisites": [
+            "MTF.BASIS_CODES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run resolve_compounding_type_code when detail rows are requested; otherwise record not_applicable",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 43
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MTF.RECORD_CODES",
+          "node_type": "step",
+          "sequence": 5,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "valid": "MTF.DEPENDENCIES",
+            "invalid": "MTF.ERROR"
+          },
+          "prerequisites": [
+            "MTF.COMPOUND_CODES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Verify explicit source-backed provenance using resolve_formula_record_type; do not manufacture a default",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MTF.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 6,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "MTF.DEFAULTS",
+            "missing": "MTF.ERROR",
+            "mismatch": "MTF.ERROR"
+          },
+          "prerequisites": [
+            "MTF.RECORD_CODES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Check applicable owner/regime/tax evidence; require the declared API absence receipt for create or complete selected baseline for update. No UI/export duplicate fallback; preserve the narrowly scoped same-target GCO provenance-only update evidence",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 27
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MTF.DEFAULTS",
+          "node_type": "step",
+          "sequence": 7,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "MTF.DESIGN",
+            "invalid": "MTF.ERROR"
+          },
+          "prerequisites": [
+            "MTF.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only applicable blank-create defaults after live code verification; preserve all explicit supported values and update baseline values",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 42
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MTF.DESIGN",
+          "node_type": "step",
+          "sequence": 8,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "MTF.GATE",
+            "invalid": "MTF.ERROR"
+          },
+          "prerequisites": [
+            "MTF.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply operation identity, full-row update preservation, native package, child linkage and explicit-scope gates",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 30
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MTF.GATE",
+          "node_type": "step",
+          "sequence": 9,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "MTF.READY",
+            "blocked": "MTF.ERROR"
+          },
+          "prerequisites": [
+            "MTF.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require resolved current-target checks, valid native candidate, active project binding and selected FSM Data Loader session; this gate permits handoff to preview only",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 28
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MTF.READY",
+          "node_type": "terminal",
+          "sequence": 10,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "MTF.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return ready_for_core_preview, not imported; Data Loader preview, approval, submission and result verification remain authoritative",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 29
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MTF.ERROR",
+          "node_type": "step",
+          "sequence": 90,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "MTF.BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Classify failure, persist redacted evidence and return its exact next action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 30
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MTF.BLOCKED",
+          "node_type": "terminal",
+          "sequence": 99,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "MTF.ERROR"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return blocked without executing an import or bypassing an unresolved check",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 31
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

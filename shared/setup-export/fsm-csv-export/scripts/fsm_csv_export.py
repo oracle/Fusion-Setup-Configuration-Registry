@@ -17,7 +17,6 @@ from fusion_skill_paths import (
 )
 from fsm_csv_export_engine import (
     ERROR_STATUS_CODES,
-    preflight_export_destination,
     validate_export_directory,
     ExportScope,
     create_export_process,
@@ -218,10 +217,6 @@ def main() -> int:
     args.activity_start_time = utc_now()
     props = read_properties(Path(args.properties))
     require_props(props, ["environment", "restBaseUrl"])
-    selected_exports = project_exports_root(args.project_id)
-    preflight_export_destination(
-        props, Path(args.output_dir) if args.output_dir else selected_exports, selected_exports,
-    )
     scope = build_scope(args)
     args.export_criteria_items = load_export_criteria(args, scope)
     access_token = get_token(props, args)

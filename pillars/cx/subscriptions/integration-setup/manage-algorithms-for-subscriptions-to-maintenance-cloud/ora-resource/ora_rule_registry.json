@@ -19,11 +19,11 @@
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Validate phase, source evidence, mapping scope, target interface field shape, and approval evidence required for the requested checkpoint.",
+          "applies_when": "Validate current mandatory attachments and request scope; return source handoff to Algorithms when applicable.",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 48
+            "line": 24
           },
           "readiness": {
             "status": "ready",
@@ -34,8 +34,8 @@
           "id": "MNTALG.RESOLVE_LOOKUPS",
           "node_type": "step",
           "sequence": 20,
-          "action_type": "reference_lookup",
-          "execution_route": "fusion-rest",
+          "action_type": "evaluate_result",
+          "execution_route": "local",
           "transitions": {
             "resolved": "MNTALG.CHECK_DEPENDENCIES",
             "unresolved": "MNTALG.REPORT_ISSUES",
@@ -45,52 +45,15 @@
             "MNTALG.VALIDATE_INPUT"
           ],
           "on_failure": "stop",
-          "applies_when": "Resolve only documented lookup contracts for algorithm, mapping, subscription context, interface import contract, approval, and transfer validation.",
+          "applies_when": "Evaluate local XML, source-resolution evidence and target reference checks; use companion results for conditional describe discovery.",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 60
+            "line": 28
           },
           "readiness": {
-            "status": "incomplete",
-            "blocking_reasons": [
-              {
-                "file": "ora_reference_lookups.md",
-                "line": 30,
-                "column": "Request Path or URL",
-                "message": "Value is TBD"
-              },
-              {
-                "file": "ora_reference_lookups.md",
-                "line": 31,
-                "column": "Request Path or URL",
-                "message": "Value is TBD"
-              },
-              {
-                "file": "ora_reference_lookups.md",
-                "line": 32,
-                "column": "Request Path or URL",
-                "message": "Value is TBD"
-              },
-              {
-                "file": "ora_reference_lookups.md",
-                "line": 33,
-                "column": "Request Path or URL",
-                "message": "Value is TBD"
-              },
-              {
-                "file": "ora_reference_lookups.md",
-                "line": 34,
-                "column": "Request Path or URL",
-                "message": "Value is TBD"
-              },
-              {
-                "file": "ora_reference_lookups.md",
-                "line": 35,
-                "column": "Request Path or URL",
-                "message": "Value is TBD"
-              }
-            ]
+            "status": "ready",
+            "blocking_reasons": []
           }
         },
         {
@@ -108,11 +71,11 @@
             "MNTALG.RESOLVE_LOOKUPS"
           ],
           "on_failure": "stop",
-          "applies_when": "Evaluate algorithm contract, service mapping handoff, subscription coverage context, target interface mapping, approval, and downstream transfer evidence for the current rule_phase.",
+          "applies_when": "Evaluate source evidence, target shape, handoff and optional exact Groovy approval; live runtime readiness is outside scope.",
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 42
+            "line": 22
           },
           "readiness": {
             "status": "ready",
@@ -133,11 +96,11 @@
             "MNTALG.CHECK_DEPENDENCIES"
           ],
           "on_failure": "stop",
-          "applies_when": "Enforce preventive-maintenance scope, source authority, target interface boundary, row linkage, process boundary, and approval boundary.",
+          "applies_when": "Enforce source authority, target shape, direct aliases, source handoff and Groovy-first approval for optional local XML updates.",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 45
+            "line": 33
           },
           "readiness": {
             "status": "ready",
@@ -159,11 +122,11 @@
             "MNTALG.ENFORCE_DESIGN"
           ],
           "on_failure": "stop",
-          "applies_when": "Gate exact algorithm mutation, artifact creation, approval, live execution, process validation, and unsupported-operation requests.",
+          "applies_when": "Return scoped authoring findings or block invalid inputs and unsupported live requests; do not claim deployment or transfer success.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 59
+            "line": 26
           },
           "readiness": {
             "status": "ready",
@@ -181,11 +144,11 @@
             "MNTALG.CHECK_EXECUTION_CONTRACT"
           ],
           "on_failure": "stop",
-          "applies_when": "Return validation and design findings for the current checkpoint; this is not proof of deployed algorithm or Maintenance Cloud transfer success.",
+          "applies_when": "Return scoped authoring findings or block invalid inputs and unsupported live requests; do not claim deployment or transfer success.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 60
+            "line": 27
           },
           "readiness": {
             "status": "ready",
@@ -203,11 +166,11 @@
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Classify blockers, missing contracts, failed evidence, or unsupported requests and return the safe next action.",
+          "applies_when": "Return scoped authoring findings or block invalid inputs and unsupported live requests; do not claim deployment or transfer success.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 61
+            "line": 28
           },
           "readiness": {
             "status": "ready",
@@ -223,11 +186,11 @@
           "transitions": {},
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Return blocking findings without retrying lookups, imports, mutations, or scheduled processes.",
+          "applies_when": "Return scoped authoring findings or block invalid inputs and unsupported live requests; do not claim deployment or transfer success.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 62
+            "line": 29
           },
           "readiness": {
             "status": "ready",
@@ -243,11 +206,11 @@
           "transitions": {},
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Refuse unsupported live operations and identify the missing contract or owning workflow.",
+          "applies_when": "Return scoped authoring findings or block invalid inputs and unsupported live requests; do not claim deployment or transfer success.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 63
+            "line": 30
           },
           "readiness": {
             "status": "ready",
@@ -256,51 +219,8 @@
         }
       ],
       "readiness": {
-        "status": "incomplete",
-        "blocking_reasons": [
-          {
-            "node_id": "MNTALG.RESOLVE_LOOKUPS",
-            "file": "ora_reference_lookups.md",
-            "line": 30,
-            "column": "Request Path or URL",
-            "message": "Value is TBD"
-          },
-          {
-            "node_id": "MNTALG.RESOLVE_LOOKUPS",
-            "file": "ora_reference_lookups.md",
-            "line": 31,
-            "column": "Request Path or URL",
-            "message": "Value is TBD"
-          },
-          {
-            "node_id": "MNTALG.RESOLVE_LOOKUPS",
-            "file": "ora_reference_lookups.md",
-            "line": 32,
-            "column": "Request Path or URL",
-            "message": "Value is TBD"
-          },
-          {
-            "node_id": "MNTALG.RESOLVE_LOOKUPS",
-            "file": "ora_reference_lookups.md",
-            "line": 33,
-            "column": "Request Path or URL",
-            "message": "Value is TBD"
-          },
-          {
-            "node_id": "MNTALG.RESOLVE_LOOKUPS",
-            "file": "ora_reference_lookups.md",
-            "line": 34,
-            "column": "Request Path or URL",
-            "message": "Value is TBD"
-          },
-          {
-            "node_id": "MNTALG.RESOLVE_LOOKUPS",
-            "file": "ora_reference_lookups.md",
-            "line": 35,
-            "column": "Request Path or URL",
-            "message": "Value is TBD"
-          }
-        ]
+        "status": "ready",
+        "blocking_reasons": []
       }
     }
   ]

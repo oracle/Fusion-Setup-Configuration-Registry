@@ -1,7 +1,7 @@
 ---
 skill_id: "hcm.workforce-absence-management.absence.absence-plans"
 name: "Absence Plans Setup Task Guidance"
-description: "Provides task-specific setup guidance for Absence Plans under the Absence functional area."
+description: "Provides task-specific setup guidance for Absence Plans under the Absence functional area. Routes DFF definition configuration to the common Absence DFF task."
 layer: "pillar"
 pillar: "HCM"
 offering: "Workforce Absence Management"
@@ -19,24 +19,41 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "HCM workforce absence management pillar team"
-version: "1.0.0"
+version: "1.3.0"
 inputs:
+  - "eligibility_profile_creation_request (explicit create or create-if-missing intent)"
+  - "eligibility_profile_business_inputs (population, criteria, usage, assignment scope, and owner-required workbook)"
+  - "formula_creation_request (explicit create-if-missing intent, when supplied)"
+  - "formula_business_inputs (supplied logic/source, outputs/message, scope and effective context)"
+  - "fusion_environment_context"
   - "implementation_objective"
   - "project_context"
   - "setup_task_scope"
   - "setup_data_artifacts"
 outputs:
+  - "eligibility_profile_dependency_handoff"
+  - "eligibility_profile_dependency_resolution"
+  - "formula_dependency_resolution"
+  - "formula_dependency_handoff"
+  - "redwood_profile_readiness"
   - "setup_task_plan"
   - "setup_data_routing"
   - "validation_checkpoints"
   - "skill_run_record"
   - "token_usage_record"
 depends_on:
+  - "hcm.benefits-configuration.benefits-eligibility.eligibility-profiles"
+  - "hcm.global-payroll.payroll-tools.fast-formulas"
+  - "core.fusion-api.apps-common"
+  - "core.fusion-api.apps-common.profile-options"
+  - "hcm.workforce-absence-management.absence-management-common.manage-descriptive-flexfields"
   - "shared.setup-export.task-level-export"
   - "shared.validation.setup-data-validator"
   - "shared.validation.reference-data-validator"
   - "core.data-loader"
 uses_core:
+  - "core.fusion-api.apps-common"
+  - "core.fusion-api.apps-common.profile-options"
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
   - "core.project-mgmt.project-state-manager"
@@ -84,15 +101,89 @@ applicability:
     - "All"
   fusion_releases:
     - "Current Oracle Fusion Cloud release"
-side_effects: []
-required_privileges: []
+side_effects:
+  - "Reads the configured Redwood Site profile; separately approved enablement creates or updates only its Site value through the core Profile Options provider."
+required_privileges:
+  - "Access to read the selected profile definition and configured Site value."
+  - "FND_APP_MANAGE_ALL_PROFILE_VALUES_PRIV only when separately approved Site enablement is required."
 ---
 
 # Absence Plans Setup Task Guidance
 
+## Create Status Default
+
+For a new parent record, default an omitted Status to **Active**. Resolve Active through this task's target-environment status lookup or metadata and use the returned code; stop if it cannot be resolved uniquely. Preserve any explicitly supplied status. Disclose the resolved default in the existing immutable Data Loader preview; no separate status confirmation is required. Apply this default only to creation, never to maintenance or child association statuses.
+
+For plan creation, retain the original requested Status independently of staged source values. Resolve it once through the declared lookup (Active only when omitted), bind its returned code as the internal `requestedStatus` input, and use the same code in `AbsencePlanStatusCode`. Never substitute Pending temporarily to save entitlement bands or payments. If the requested configuration cannot be created with the requested status, stop before submission and explain the missing inputs or unsupported sequence. A plan is not functionally complete until exact readback confirms the requested status and requested entitlement/payment configuration.
+
 ## Purpose
 
 Provides task-specific setup planning, routing, export, import, and validation guidance for `Absence Plans` under `Absence`.
+
+Before selecting an executor, apply the
+[Absence execution routing boundaries](../references/execution-routing.md). This task's business-object
+Data Loader route does not govern common-feature
+definition changes, profile values, or flexfield deployment; use the declared
+Apps Common provider handoff for those separately selected operations.
+
+## Product Guidance Consumption
+
+**Use when:** analyzing, planning, creating, maintaining or validating an absence
+plan's accrual, entitlement or payment rules.
+
+Read **Absence Management Setup Document** in the
+[reference catalog](../../../../../knowledge/product-guidance/pillars/hcm/absence-management/reference.md#absence-management-setup-document)
+and apply the offering's [consumption contract](../../SKILL.md#product-guidance-consumption).
+Select the plan-type topic from Oracle's
+[setup-task guidance](https://docs.oracle.com/en/cloud/saas/human-resources/faiam/setup-tasks-for-implementing-absence-management.html)
+that matches the requested policy. Explain the requested accrual or entitlement
+outcome and identify applicable eligibility, formula and payment-rate
+dependencies using the existing plan rules and declared resolvers. Distinguish
+resolved dependencies from missing setup; do not invent formulas or rates, or
+create them implicitly. Plan creation and later type association remain
+separate owning-task operations.
+
+## Redwood Profile Prerequisite
+
+A complete configured Site read with exactly one `SITE` value of `Y` is
+sufficient for readiness; do not require `SiteLevelEnabled` or
+`SiteLevelUpdatable` for this read-only check. Profile writes retain the
+separate capability, privilege and approval gates.
+
+Before any live operation, invoke `core.fusion-api.apps-common` →
+`core.fusion-api.apps-common.profile-options` to read
+`ProfileOptionCode=ORA_ANC_PLANS_VBCS_UI_ENABLED` at **Site** level.
+Follow the [Absence Redwood profile prerequisite](../../absence/references/redwood-profile-prerequisite.md)
+first, including for View/Search/History, sample metadata, export/import and
+any DFF handoff through this skill. Continue only after the configured
+`SITE` value is verified as `Y`; an effective or User/Product value is not
+Site evidence. A dependency declaration alone does not perform this check.
+
+If the supported Site value is not `Y` or is not configured, notify the user
+and obtain exact confirmation through the core provider before enabling it.
+Re-read Site `Y` before resuming. Failed or ambiguous reads stop the live
+workflow; profile approval does not approve later Absence data changes.
+Offline work retains an unverified prerequisite until live execution begins.
+
+## DFF Definition Configuration
+
+Complete the Redwood profile prerequisite above before this handoff.
+
+For a request to create or change a segment definition, context, value-set
+assignment, or deployment for `ANC_ABSENCE_PLANS_DFF`, hand off to
+[Manage Descriptive Flexfields](../../absence-management-common/manage-descriptive-flexfields/SKILL.md).
+
+The handoff changes the setup-task context to `Workforce Absence Management`
+→ `Absence Management Common` → `FND_MANAGE_DESCRIPTIVE_FLEXFIELDS` and then
+uses `core.fusion-api.apps-common` →
+`core.fusion-api.apps-common.descriptive-flexfields`. Follow that skill's
+per-DFF identity checks, provider workflow, active Run Book and approval gates
+before execution. Do not submit definition changes using this object's REST
+Data Loader sample or select another offering's DFF skill.
+
+Reading or populating an already deployed DFF/DDF segment on a business record
+continues through this object's declared value workflow and current metadata.
+Clarify an ambiguous DFF request before selecting either operation.
 
 ## Setup Task Skill Contract
 
@@ -166,6 +257,14 @@ Use this task metadata when invoking those skills:
 
 ## Required Portable Source Preparation and Verification
 
+For an explicit request to nullify a non-required field, follow **Explicit
+Optional-Field Nullification** in the linked Portable Source Preparation:
+list only the user-requested fields in `clearFields`; the helper emits `#NULL`
+only for those fields. Never infer a clear from omission, a blank, JSON
+`null`, or optional-field metadata. Preserve required-field and UI restrictions.
+
+A single parent-only create can use the shared template-backed create path when the native root attribute collection is explicitly empty. Keep the complete UCM/component capture, all existing plan validations and core approval gates; omit the Fusion-generated root ID. Children and maintenance still require current key metadata.
+
 For REST Data Loader source preparation, read
 [Portable Source Preparation](../references/portable-source-preparation.md)
 and use `pillars/hcm/workforce-absence-management/absence/scripts/prepare_absence_source.py`.
@@ -184,6 +283,7 @@ checks, immutable approval, submission, or post-load verification.
 
 ## Outputs
 
+- `redwood_profile_readiness`
 - `setup_task_plan`
 - `setup_data_routing`
 - `validation_checkpoints`
@@ -355,6 +455,16 @@ the current Data Loader template and describe contract have been refreshed:
    the final archive. Block the load when an applied default is absent, blank,
    changed, duplicated, or would replace a requester-supplied value.
 
+When the requester explicitly supplies Compensatory policy settings to use
+when omitted, retain those settings in `planCreateDefaults` for the existing
+offline preparer, as documented in `ora_defaulting_rules.md`. Preserve every
+explicit parent value, keep identity and environment-specific inputs in their
+existing resolution paths, and copy `planDefaultIntents` into the defaulting
+Task Hook changes. Never activate a captured profile automatically. Resolve
+Compensatory Ceiling through `ORA_ANC_COMP_CEILING`: No ceiling is
+`ORA_ANC_NONE`, not the Accrual `N` code. An explicitly invalid code blocks
+preparation and must not be silently replaced.
+
 The defaulting rule may be recorded as `passed` with no changes only when no
 permitted setup default applies. For example, do not insert
 `ORA_ANC_RND_NONE` merely because an Accrual capture used it. Ask for a rounding
@@ -364,3 +474,38 @@ rounding but omits Rounding Precision, apply and disclose
 `RoundingPrecision=0` for whole plan-UOM units. Preserve any explicit precision
 and verify that the selected rule and its conditionally required precision are
 both present in the same compact parent DAT row.
+
+## Conditional Fast Formula Dependency
+
+When a formula attachment is selected, changed or explicitly revalidated, follow
+[Fast Formula dependency and resume](../references/fast-formula-dependency.md).
+Delegate formula verification and confirmed prerequisite work to the Payroll
+owner; retain this task's attachment bindings and core.data-loader workflow.
+If an exact compatible formula is missing and the user requested creation,
+collect only missing formula business inputs and continue through the existing
+Payroll owner workflow to prepare, save, compile and verify it. Preserve all
+parent/child attachment requests. Creation, compilation and the consumer load
+retain separate previews and approvals. After verified owner completion,
+automatically start a fresh invocation of this same skill at its registry
+start_node and attach the verified ID after current consumer revalidation; the
+original create-and-attach request supplies continuation intent. Do not require
+a second handoff request or replay completed owner work. Verify the saved
+consumer attachment before reporting the compound request complete. Unrelated
+work does not invoke the dependency.
+
+## Eligibility Profile Creation and Association
+
+For an explicit profile creation or create-if-missing request, follow the
+[shared Benefits eligibility handoff](../references/eligibility-profile-handoff.md). Delegate creation to
+[Benefits Eligibility Profiles](../../../benefits-configuration/benefits-eligibility/eligibility-profiles/SKILL.md)
+(`hcm.benefits-configuration.benefits-eligibility.eligibility-profiles`); this task owns the subsequent Absence association.
+A profile-only request enters that provider before consumer-specific input or
+Redwood readiness checks; it requires no Absence record or loader archive.
+
+For create-and-attach requests, retain the complete requested association and
+resume this task at its registry start node after verified provider completion.
+Use `resolve_absence_plan_eligibility_profile` to resolve the created or existing profile
+again in the selected target before preparing the association. Retain the
+declared pagination, exact-match, identifier, and applicable rule checks.
+Missing, ambiguous, incompatible, or failed lookups stop the attachment.
+Unrelated operations do not invoke profile creation.

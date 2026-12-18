@@ -1,0 +1,378 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJB_MANAGE_DISCOUNT_REASONS",
+      "task_name": "Manage Rate Change Reasons",
+      "start_node": "RCR.INPUT",
+      "nodes": [
+        {
+          "id": "RCR.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "RCR.DEFAULTS",
+            "issues": "RCR.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every preparation request; evaluate Required Groups and Field Validation; collect independent input issues without executing dependent reads for invalid identities",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 9
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RCR.DEFAULTS",
+          "node_type": "step",
+          "sequence": 15,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "RCR.PARENT",
+            "unchanged": "RCR.PARENT",
+            "issues": "RCR.ERROR"
+          },
+          "prerequisites": [
+            "RCR.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only the documented intent default and explicitly materialize it in the native artifact; never reset existing state",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RCR.PARENT",
+          "node_type": "step",
+          "sequence": 18,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "RCR.LOOKUP",
+            "issues": "RCR.ERROR"
+          },
+          "prerequisites": [
+            "RCR.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Use only read_rate_change_reason_parent for exact existing parent controls; no parent creation",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 9
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RCR.LOOKUP",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "RCR.LANGUAGES",
+            "issues": "RCR.ERROR"
+          },
+          "prerequisites": [
+            "RCR.PARENT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Use only find_rate_change_reason for exact current lookup-code discovery; require a complete current paged reader result",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 10
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RCR.LANGUAGES",
+          "node_type": "step",
+          "sequence": 25,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "RCR.BASELINE",
+            "issues": "RCR.ERROR"
+          },
+          "prerequisites": [
+            "RCR.LOOKUP"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Use only read_rate_change_reason_languages to read all current language/source rows before collision, text propagation or preservation decisions",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 12
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RCR.BASELINE",
+          "node_type": "step",
+          "sequence": 27,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "RCR.NAMING",
+            "issues": "RCR.ERROR"
+          },
+          "prerequisites": [
+            "RCR.LANGUAGES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate only owner-acquired read_rate_change_reason_baseline evidence; no live export is initiated by this node. For validate or complete no-op use current parent/code/language reads without exports; for a changed non-validate request require the declared native acquisition and exact export/read reconciliation. Require authoritative provenance for every intended UPDATE, even no-op/validate",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 11
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RCR.NAMING",
+          "node_type": "step",
+          "sequence": 28,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "RCR.DEPENDENCY",
+            "issues": "RCR.ERROR"
+          },
+          "prerequisites": [
+            "RCR.BASELINE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "For CREATE use only read_rate_change_reason_naming_mode to read current internal-code naming profile and record qualified context; stable-key UPDATE requires no code renaming or naming-mode change",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 13
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RCR.DEPENDENCY",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "RCR.DESIGN",
+            "issues": "RCR.ERROR"
+          },
+          "prerequisites": [
+            "RCR.NAMING"
+          ],
+          "on_failure": "stop",
+          "applies_when": "All mandatory dependency outcomes must be established; missing, failed or incompatible current native/read evidence remains blocked",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RCR.DESIGN",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "RCR.GATE",
+            "unchanged": "RCR.NO_CHANGE",
+            "validated": "RCR.VALIDATED",
+            "issues": "RCR.ERROR"
+          },
+          "prerequisites": [
+            "RCR.DEPENDENCY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply every relevant Design Rule before preview against the current programmatic baseline; native-contract compatibility remains mandatory. After all checks, validate returns validated; all-no-op returns unchanged; otherwise passed for native preparation",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 9
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RCR.GATE",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "prepared": "RCR.PREPARED",
+            "issues": "RCR.ERROR"
+          },
+          "prerequisites": [
+            "RCR.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require a current ready plan and all applicable selected-operation, native compatibility, input and design checks to pass. Prepared means validation handoff only, never approval or configuration success",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RCR.PREPARED",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "RCR.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return prepared task rules and exact remaining owning-workflow approval steps; no submission or business PASS",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 10
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RCR.NO_CHANGE",
+          "node_type": "terminal",
+          "sequence": 81,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "RCR.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return ALREADY_CONFIGURED with complete checked state; no export, ZIP, preview or upload",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 8
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RCR.VALIDATED",
+          "node_type": "terminal",
+          "sequence": 82,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "RCR.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return VALIDATED_NO_IMPORT for validate intent after every check; no export, ZIP, preview or upload",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 9
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RCR.ERROR",
+          "node_type": "step",
+          "sequence": 90,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Any input, reference, qualification, approval, transport, process or verification issue; consolidate independent causes and mark dependent checks Not assessed",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 11
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 100,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "RCR.ERROR"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return MISSING, UNSUPPORTED or FAILED as appropriate, with affected fields, implementation/business owner, safe next action and resume context",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 12
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

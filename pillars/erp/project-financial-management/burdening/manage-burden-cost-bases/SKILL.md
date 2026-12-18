@@ -19,7 +19,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "ERP project financial management pillar team"
-version: "0.2.0"
+version: "0.2.2"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -88,7 +88,7 @@ applicability:
   countries:
     - "All"
   fusion_releases:
-    - "Current Oracle Fusion Cloud release"
+    - "26.10 maintenance"
 side_effects:
   - "Reads Cost Base Type lookup values through the selected Apps Common capability."
   - "Delegates FSM export processes and approved imports to their owning workflows."
@@ -194,11 +194,14 @@ not an invented change or implicit no-op.
    native date representation and all supplied/defaulted/preserved provenance.
    Do not build a subset while any requested row is invalid or unresolved.
    All unchanged permitted update/reconcile rows mean NOOP and no load.
-7. Delegate submission to [Data Loader](../../../../../core/data-loader/SKILL.md).
-   Use its persistent validation session and exact final preview/approval
-   protocol. During Task Hook evaluate captured native sources in memory using
-   the same declarative resource rules. Never reopen/rewrite submitted sources,
-   persist session buffers, recalculate frozen defaults or reconstruct approval.
+7. Delegate submission to the installed [Data Loader](../../../../../core/data-loader/SKILL.md)
+   with the native archive and exact project/environment/task context. Follow its
+   supported Task Hook validation, preview, artifact-specific approval and
+   immutable upload workflow. Evaluate the exact final upload artifact using the
+   same declarative resource rules before preview; do not recalculate frozen
+   defaults or rewrite it. The Loader owns persistence and verification of its
+   preflight/Task Hook envelopes and upload artifact. A missing or changed
+   approval-bound artifact or context requires fresh validation and approval.
    A correction requires a new preparation and fresh validation/preview.
 8. Obtain the owning workflow's exact approval immediately before a mutation.
    Data Loader owns its approval lifecycle; do not add a duplicate task-level

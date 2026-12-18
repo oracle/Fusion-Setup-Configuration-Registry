@@ -17,16 +17,19 @@ dataloader_import_mode: "FSM"
 businessObject: ""
 source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
-execution_mode: "assisted"
+execution_mode: "hybrid"
 owner_team: "HCM goal management pillar team"
 version: "0.1.0"
 inputs:
+  - "goal_management_rest_execution_preview"
   - "implementation_objective"
   - "project_context"
   - "setup_task_scope"
   - "setup_data_artifacts"
   - "goal_management_execution_control"
 outputs:
+  - "goal_management_completion_check"
+  - "goal_management_rest_execution_result"
   - "setup_task_plan"
   - "setup_data_routing"
   - "validation_checkpoints"
@@ -38,6 +41,8 @@ depends_on:
   - "shared.validation.reference-data-validator"
   - "core.data-loader"
 uses_core:
+  - "core.runbook"
+  - "core.fusion-api.rest-api-client"
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
   - "core.project-mgmt.project-state-manager"
@@ -85,8 +90,10 @@ applicability:
     - "All"
   fusion_releases:
     - "Current Oracle Fusion Cloud release"
-side_effects: []
-required_privileges: []
+side_effects:
+  - "After exact preview approval, delegates Goal Management REST mutations through the local execution gate to core REST."
+required_privileges:
+  - "Fusion privileges appropriate to the selected Goal Management operation."
 ---
 
 # Development Library Goal Setup Task Guidance
@@ -97,6 +104,16 @@ This is the Development Library Goals variant of the shared Goal Library task.
 After its own feature and metadata preflight, route it by this manifest's exact
 functional area rather than by the shared task code or task name alone.
 
+## Business completion evidence
+
+Apply [Goal Management business-completion evidence](../../goal-management-common/task-completion-evidence.md)
+to Goal Library and Goal Plans task handoff. Require all approved nested business
+outcomes and final completion confirmation before declaring the task complete.
+Core Run Book remains authoritative for its observed task status; an early COM
+never establishes identity, association, lifecycle or assignment correctness.
+Consume the existing approved workflow plan and Core services. This local
+postcondition does not own workflow state, polling, approvals or Run Book writes.
+
 ## Purpose
 
 For create-status intent and post-create activation decisions, follow
@@ -105,6 +122,13 @@ Before handing off a create or marking its Run Book task complete, persist and
 validate that contract's task-level follow-up record for the verified Development
 goals. If source status was omitted and creates are inactive, state the
 activation-or-retain-inactive choice in the handoff; do not silently close it.
+
+Before the first create preview, call the shared
+`library_goal_lifecycle_handoff.prepare_create_operations` helper and include
+its required stages and optional lifecycle choice in DESIGN, as specified in
+[business-completion evidence](../../goal-management-common/task-completion-evidence.md).
+Resolve explicit inactive intent without adding activation; do not advance
+until this task's required stages and final business review are complete.
 
 Before a preview, use the offering-owned Goal Setup Field Resolution support
 package at `pillars/hcm/goal-management/goal-management-common/goal-setup-field-resolution/README.md`
@@ -135,12 +159,30 @@ configuration, and lifecycle checks. The reference is advisory: current Oracle
 documentation, target-tenant metadata, and this task contract govern the
 `DEVELOPMENT` variant, payload, approval, and validation rules.
 
+## Business Unit scope lookup
+
+For an existing Business Unit restriction, execute the shared
+[Library Goal scope resolution](../../goal-management-common/library-goal-scope-resolution.md)
+procedure. It declares the read-only LOV path for both goal variants and the
+exact ID-to-native-HDL handoff. Do not require a separate GHR mutation provider
+for this lookup.
+
+## Default create/update provider selection
+
+Use supported Core Data Loader operations with current owner validations and
+Core approval. Evaluate native HDL first. If capability evidence shows a gap,
+or native preflight fails and no load was submitted, evaluate FSCR HDL under its
+own checks. Retain sanitized diagnostics and reconcile uncertain submissions
+before a new attempt.
+Direct REST mutations and saved REST recovery choices are unsupported. If no
+loader contract supports the operation, report a capability gap. Existing read,
+FSM, ESS and Common provider handoffs retain their declared contracts.
+
 ## Greenfield HDL DAT route
 
 FSM CSV import remains a setup-data route and must not be used to create a
 new Development Library Goal. Enter HDL only when the Goal Management router
-returns `hdl_generate` or `hdl_dat_preflight`; otherwise retain REST as the
-normal-volume default. For `hdl_generate`, resolve and validate every business
+returns `hdl_generate` or `hdl_dat_preflight`; otherwise return to the central mutation route selector; do not default to REST. For `hdl_generate`, resolve and validate every business
 row first, including the same required-field, defaulting, duplicate, type,
 status, audience/availability, restriction, date, key, and relationship rules
 used by REST. Then pass the rows to `core.data-loader` to generate a current
@@ -182,11 +224,11 @@ create source keys, the `GOAL` context, the selected `DEVELOPMENT`
 discriminator, and dates only where the target/Oracle contract makes them safe.
 Generate the change manifest internally; the consultant never supplies it.
 Include an internally generated `validationTime`; evidence is non-waivable when it is later than that
-time or older than the allowed window (24 hours by default). Pass the resulting error-free report in
-`finalData.hdlValidation` and set `finalData.format=goal-management-hdl-dat`.
-After creating the exact immutable archive, `core.data-loader` must add its
-SHA-256 as `finalData.archiveSha256` before Task Hook preview. Task preflight
-must never fabricate a digest for a future archive.
+time or older than the allowed window (24 hours by default). Retain the resulting error-free execution report in the owning workflow.
+Validate the Core-captured source against that report and rerun applicable
+checks on fresh evidence before approval dispatch. Core binds the captured
+source and execution-plan digest in memory; it creates DAT/ZIP only after
+approval. Do not require a pre-approval archive or use the retired file-preview API.
 No validation failure is waivable.
 
 ## Variant boundary
@@ -220,17 +262,21 @@ instruction to create or activate a Development Library Goal does not override
 an earlier unfinished Run Book task. Missing, stale, stopped, or mismatched
 control returns `BLOCKED` before target lookup or payload preparation.
 
-For automated create, preserve a supplied `GoalExternalId` exactly and validate
-it against its current metadata maximum length; never silently alter it. When
-it is too long, present compliant suggestions and require user selection before
-rebuilding the preview. When `GoalExternalId` is omitted and current metadata
-has `hasDefaultValueExpression=true` for both `GoalId` and `GoalExternalId`,
-omit both fields from the create payload, use exact `GoalName` plus
-`TypeCode=DEVELOPMENT` duplicate controls, disclose that Fusion derives
-`GoalExternalId` from generated `GoalId`, and verify the two returned values
-match after create. If that metadata condition is absent, use exact duplicate
-controls and require an explicit duplicate-risk acknowledgement; never invent
-an ID. Update only explicitly requested values and preserve measures,
+For automated create and missing-ID repair, follow
+[Library Goal identity](../../goal-management-common/library-goal-identity.md).
+Preserve supplied IDs; omitted native IDs use the persisted staged identity-finalization contract.
+Use its `nativeIdentityStage` loader guard and lifecycle handoff for every stage.
+After a successful native or FSCR HDL create with an omitted External ID, keep
+this Goal Library task open and automatically prepare the provider-specific
+External ID update subtask from the confirmed load and fresh exact inactive
+goal read. The update sets External ID to the returned GoalId only when blank.
+Use the linked identity contract for native adoption after a missing stage
+record and for FSCR registered PATCH preparation. Core Data Loader presents a
+new preview and requires separate approval before the update; verify its load
+and read-back before advancing the Run Book. Never repeat the create.
+REST default flags do not prove generated-ID equality. Verify the owning
+identity contract after every create before activation or completion.
+Update only explicitly requested values and preserve measures,
 tasks, target outcomes, translations, and DFF unless the request changes them.
 Use `scripts/library_goal_payload.py` before every create preview. It must
 materialize `StatusCode=I`, `Visible=ALL`, and `TypeCode=DEVELOPMENT` into the
@@ -274,3 +320,58 @@ Return exactly one of `READ`, `CREATED_INACTIVE`, `UPDATED`, `ACTIVATED`,
 ## Business duplicate comparison
 
 Before any HDL or standard create, follow [the shared duplicate identity contract](../../goal-management-common/duplicate-identity.md). Use its executable helper for candidate comparison and incoming-row checks. An exact name within Development type is a duplicate regardless of dates.
+
+## Goal Management mutation execution boundary
+
+Use [the loader-only execution boundary](../../goal-management-common/rest-execution.md). Direct REST writes, batches
+and saved REST recovery approvals cannot execute. Existing REST payload and
+preview guidance describes domain validation only. Use the registered Core Data
+Loader operation with all owning business checks and Core approval; stop with a
+capability gap if that operation is unsupported. Read/search and delegated
+provider workflows retain their declared contracts.
+
+## Required loader validation handoff
+
+For every Data Loader mutation, use
+[the shared loader validation contract](../../goal-management-common/loader-validation.md)
+and `goal_management_loader_guard.py:GuardedApproval` around the existing Core
+persistent session. This includes generated and supplied sources. Preserve
+all owning-task business rules; no skipped guidance or validation override is
+allowed. Refresh applicable business evidence and parent execution control
+immediately before forwarding the user's Core preview approval. Core retains
+transport, serialization and its single contextual approval.
+
+## Shared reference execution requirement
+
+Apply [Library Goal lookup and reference resolution](../../goal-management-common/library-goal-reference-resolution.md)
+for both supplied meanings and codes/IDs before every native HDL, FSCR HDL or
+REST preview. The LOOKUPS node must use the shared resolver and the approval
+refresh must perform new reads; saved run evidence cannot satisfy this step.
+
+## Saved REST recovery choice
+
+Use supported Core Data Loader operations with current owner validations and
+Core approval. Evaluate native HDL first. If capability evidence shows a gap,
+or native preflight fails and no load was submitted, evaluate FSCR HDL under its
+own checks. Retain sanitized diagnostics and reconcile uncertain submissions
+before a new attempt.
+Direct REST mutations and saved REST recovery choices are unsupported. If no
+loader contract supports the operation, report a capability gap. Existing read,
+FSM, ESS and Common provider handoffs retain their declared contracts.
+
+## Error handling and redaction
+
+Follow [the error-handling guidelines](../../../../../governance/error-handling-guidelines.md). Classify failures,
+preserve verified partial outcomes, and stop on unsupported capability, missing
+approval, or an uncertain submission. Core owns authentication, bounded retries,
+polling, and provider diagnostics; never replay a live load or ESS request to
+recover an unknown result.
+
+Redact diagnostic output before displaying or persisting it. Never print or
+persist credentials, authorization headers, tokens, token-cache contents, private
+keys, tenant secrets, full base64 payloads, or sensitive employee/customer details.
+Do not copy raw request/response bodies or provider logs into reports. Retain only
+the sanitized failure class, stage, environment identifier, endpoint path, safe
+object/job identifiers, status, ECID when available, artifact references, and
+recommended action under the active project workspace. If a provider log contains
+sensitive data, summarize the error safely rather than reproducing that data.

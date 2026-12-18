@@ -1,0 +1,916 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_HWM_MANAGE_GROUPS",
+      "task_name": "HCM Groups",
+      "start_node": "HGR.CHECK_RELEASE_SUPPORT",
+      "nodes": [
+        {
+          "id": "HGR.CHECK_RELEASE_SUPPORT",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "supported": "HGR.FEATURE_AVAILABILITY",
+            "unsupported": "HGR.RETURN_UNSUPPORTED_RELEASE",
+            "unresolved": "HGR.ERROR",
+            "failed": "HGR.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every request starts or resumes; require comparable current environment release 27B or later; absent or uncomparable release blocks",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 70
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.RETURN_UNSUPPORTED_RELEASE",
+          "node_type": "terminal",
+          "sequence": 3,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "HGR.CHECK_RELEASE_SUPPORT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Current target release is before 27B; display the exact Unsupported release disclosure and stop",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 121
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.FEATURE_AVAILABILITY",
+          "node_type": "decision",
+          "sequence": 5,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "enabled": "HGR.INPUT",
+            "not_enabled": "HGR.ERROR",
+            "unavailable": "HGR.ERROR",
+            "failed": "HGR.ERROR"
+          },
+          "prerequisites": [
+            "HGR.CHECK_RELEASE_SUPPORT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "After release 27B or later is verified, verify ORA_HWM_HCM_GROUP_REDWOOD_PAGE_ENABLED before all remaining task activity",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 71
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "HGR.DEFAULTS",
+            "invalid": "HGR.ERROR"
+          },
+          "prerequisites": [
+            "HGR.FEATURE_AVAILABILITY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate selected-task captured input, supported operation and explicit-clear intent; consider only documented omission defaults, then require current provider evidence before accepting a clear",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 71
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.DEFAULTS",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "success": "HGR.METADATA",
+            "invalid": "HGR.ERROR"
+          },
+          "prerequisites": [
+            "HGR.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only documented non-ID create/new-row defaults after authority is established; defer both ID rows to HGR.IDS after provider review; parent deletion is a no-default pass; no default authorizes clearing or a deferred operation",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 43
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.METADATA",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "HGR.DELETE_IDENTITY",
+            "failed": "HGR.ERROR"
+          },
+          "prerequisites": [
+            "HGR.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "After the release and feature gates pass, before any task-specific Fusion evidence read; parent deletion additionally requires the advertised parent item DELETE contract",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 72
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.DELETE_IDENTITY",
+          "node_type": "step",
+          "sequence": 35,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "HGR.CONTEXT",
+            "skipped": "HGR.CONTEXT",
+            "failed": "HGR.ERROR"
+          },
+          "prerequisites": [
+            "HGR.METADATA"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve the exact persisted parent identity for entire-group deletion; skip all other operations",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 73
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.CONTEXT",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "HGR.DELETE_USAGE",
+            "skipped": "HGR.DELETE_USAGE",
+            "failed": "HGR.ERROR"
+          },
+          "prerequisites": [
+            "HGR.DELETE_IDENTITY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Existing-group update, parent deletion or review; skip create",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 74
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.DELETE_USAGE",
+          "node_type": "decision",
+          "sequence": 42,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "unused": "HGR.CURRENT_ROWS",
+            "not_applicable": "HGR.CURRENT_ROWS",
+            "used": "HGR.ERROR",
+            "unresolved": "HGR.ERROR"
+          },
+          "prerequisites": [
+            "HGR.CONTEXT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Entire-group deletion only: run check_hcm_group_time_profile_usage before preparation; all other operations return not_applicable. Matches or unresolved coverage block deletion",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 75
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.CURRENT_ROWS",
+          "node_type": "step",
+          "sequence": 45,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "HGR.UNIQUE",
+            "skipped": "HGR.UNIQUE",
+            "failed": "HGR.ERROR"
+          },
+          "prerequisites": [
+            "HGR.DELETE_USAGE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Existing membership reconciliation or review; skip create and entire-group deletion, which does not author child operations",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 87
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.UNIQUE",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "HGR.STATUS",
+            "skipped": "HGR.STATUS",
+            "failed": "HGR.ERROR"
+          },
+          "prerequisites": [
+            "HGR.CURRENT_ROWS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Existing editable save; skip create until its candidate choice and HGR.CREATE_UNIQUE, and skip parent deletion",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 76
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.STATUS",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "HGR.TYPE",
+            "skipped": "HGR.TYPE",
+            "failed": "HGR.ERROR"
+          },
+          "prerequisites": [
+            "HGR.UNIQUE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Status supplied or defaulted for create/update; skip parent deletion",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 77
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.TYPE",
+          "node_type": "step",
+          "sequence": 70,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "HGR.CONDITION",
+            "skipped": "HGR.CONDITION",
+            "failed": "HGR.ERROR"
+          },
+          "prerequisites": [
+            "HGR.STATUS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Applied create/update child rows exist; skip parent deletion",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 78
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.CONDITION",
+          "node_type": "step",
+          "sequence": 80,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "HGR.GROUP",
+            "skipped": "HGR.GROUP",
+            "failed": "HGR.ERROR"
+          },
+          "prerequisites": [
+            "HGR.TYPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Applied create/update child rows exist; skip parent deletion",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 79
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.GROUP",
+          "node_type": "step",
+          "sequence": 90,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "HGR.VALUESET",
+            "skipped": "HGR.VALUESET",
+            "failed": "HGR.ERROR"
+          },
+          "prerequisites": [
+            "HGR.CONDITION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Group reference rows are being applied or reviewed; skip parent deletion",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 80
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.VALUESET",
+          "node_type": "step",
+          "sequence": 100,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "HGR.RULE",
+            "skipped": "HGR.RULE",
+            "failed": "HGR.ERROR"
+          },
+          "prerequisites": [
+            "HGR.GROUP"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Value Set reference rows are being applied or reviewed; skip parent deletion",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 81
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.RULE",
+          "node_type": "step",
+          "sequence": 110,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "HGR.BACKLINKS",
+            "skipped": "HGR.BACKLINKS",
+            "failed": "HGR.ERROR"
+          },
+          "prerequisites": [
+            "HGR.VALUESET"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Saved evaluation-rule reference supplied for create/update or review; skip parent deletion",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 82
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.BACKLINKS",
+          "node_type": "step",
+          "sequence": 120,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "HGR.CREATE_SEARCH",
+            "skipped": "HGR.CREATE_SEARCH",
+            "failed": "HGR.ERROR"
+          },
+          "prerequisites": [
+            "HGR.RULE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Updating an existing group definition with Group references; skip parent deletion",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 83
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.CREATE_SEARCH",
+          "node_type": "decision",
+          "sequence": 121,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "not_applicable": "HGR.CREATE_UNIQUE",
+            "no_match": "HGR.CREATE_UNIQUE",
+            "create_new": "HGR.CREATE_UNIQUE",
+            "use_existing": "HGR.REUSE_CONTEXT",
+            "awaiting_choice": "HGR.AWAIT_CREATE_CHOICE",
+            "failed": "HGR.ERROR"
+          },
+          "prerequisites": [
+            "HGR.BACKLINKS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Create only: perform ordered complete candidate search and explicit choice before preparation; other operations use not_applicable. A changed request requires fresh search and capture",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 84
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.REUSE_CONTEXT",
+          "node_type": "step",
+          "sequence": 122,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "HGR.REUSE_SUMMARY",
+            "failed": "HGR.ERROR"
+          },
+          "prerequisites": [
+            "HGR.CREATE_SEARCH"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Explicit reuse choice only: recheck the selected persisted GroupId and current name; do not apply create defaults, compare them as requested changes or enter an update workflow",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 85
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.REUSE_SUMMARY",
+          "node_type": "step",
+          "sequence": 123,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "rendered": "HGR.REUSED",
+            "blocked": "HGR.ERROR"
+          },
+          "prerequisites": [
+            "HGR.REUSE_CONTEXT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "For verified selected reuse, validate the structured business projection/provenance and always render Complete Summary with No defaults applied when appropriate; keep persisted IDs internal, then return read-only without provider approval",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 114
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.CREATE_UNIQUE",
+          "node_type": "step",
+          "sequence": 124,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "HGR.DATALOADER_METADATA",
+            "skipped": "HGR.DATALOADER_METADATA",
+            "failed": "HGR.ERROR"
+          },
+          "prerequisites": [
+            "HGR.CREATE_SEARCH"
+          ],
+          "on_failure": "stop",
+          "applies_when": "New create after complete no-match or explicit Create New decision; enforce a unique name without waiving earlier exact-name conflicts. Skip update and deletion",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 86
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.DATALOADER_METADATA",
+          "node_type": "step",
+          "sequence": 125,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "reviewed": "HGR.DEPENDENCIES",
+            "skipped": "HGR.DEPENDENCIES",
+            "failed": "HGR.ERROR"
+          },
+          "prerequisites": [
+            "HGR.CREATE_UNIQUE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Before mutable preparation; never reached by reuse, and skip read-only review",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 88
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 130,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "HGR.IDS",
+            "blocked": "HGR.ERROR"
+          },
+          "prerequisites": [
+            "HGR.DATALOADER_METADATA"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate applicable references, current action/key metadata, numeric format/precision, hierarchy and persisted update/delete identity evidence. Local create correlations use the authored HGR.IDS strategy without an additional substitution-proof gate; other skipped or unresolved evidence cannot satisfy an applicable dependency",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 52
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.IDS",
+          "node_type": "step",
+          "sequence": 132,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "success": "HGR.RESOLVED_INPUT",
+            "invalid": "HGR.ERROR"
+          },
+          "prerequisites": [
+            "HGR.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "After current field/action, numeric format/precision and hierarchy validation, retain persisted GroupId without generating keys for parent delete; otherwise generate and validate the documented numeric local create correlations without an additional substitution-proof gate. Preserve persisted update identities; captured-source discrepancies require cancellation and corrected preparation, never mutation of a pending load",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.RESOLVED_INPUT",
+          "node_type": "step",
+          "sequence": 135,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "HGR.SUMMARY_INPUT",
+            "invalid": "HGR.ERROR"
+          },
+          "prerequisites": [
+            "HGR.IDS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Recheck complete field and required-group contracts, operation-specific ID population/correlation, selected persisted identities and metadata-confirmed clear eligibility; validate captured records without changing them",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 72
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.SUMMARY_INPUT",
+          "node_type": "step",
+          "sequence": 136,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "HGR.DESIGN",
+            "invalid": "HGR.ERROR"
+          },
+          "prerequisites": [
+            "HGR.RESOLVED_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require the complete verified structured business display projection and actual default ledger for the same validated request; no raw text, unverified fields, guessed meanings or technical fallback",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 73
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.DESIGN",
+          "node_type": "step",
+          "sequence": 140,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "allowed": "HGR.COMPLETE_SUMMARY",
+            "blocked": "HGR.ERROR"
+          },
+          "prerequisites": [
+            "HGR.SUMMARY_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply every applicable Design Rule and retained Mandatory Restriction Gate before preparation, summary, handoff and resume",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 115
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.COMPLETE_SUMMARY",
+          "node_type": "step",
+          "sequence": 147,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "rendered": "HGR.HANDOFF",
+            "blocked": "HGR.ERROR"
+          },
+          "prerequisites": [
+            "HGR.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Always render the exact business-only Complete Summary from the validated structured projection and actual default ledger after all applicable checks, then transition to the unchanged provider-owned approval process",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 116
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.HANDOFF",
+          "node_type": "step",
+          "sequence": 150,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "HGR.VALIDATED",
+            "delete_ready": "HGR.DELETE_VALIDATED",
+            "blocked": "HGR.ERROR"
+          },
+          "prerequisites": [
+            "HGR.COMPLETE_SUMMARY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require the rendered business-only Complete Summary, selected scope, operation-specific hcmGroups provider contract and unchanged single provider approval boundary; use delete_ready only for entire-group deletion, ready for other operations; do not recursively start a new session",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 116
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.VALIDATED",
+          "node_type": "terminal",
+          "sequence": 160,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "HGR.HANDOFF"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Rule validation/handoff checks passed; return to invoking workflow, not a claim of completed mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 117
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.DELETE_VALIDATED",
+          "node_type": "terminal",
+          "sequence": 161,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "HGR.HANDOFF"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Entire-group deletion preflight and handoff checks passed; return to the invoking Data Loader preview/approval workflow, not a claim of completed deletion",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 118
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.AWAIT_CREATE_CHOICE",
+          "node_type": "terminal",
+          "sequence": 162,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "HGR.CREATE_SEARCH"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Create candidate phase found matches; return every candidate and wait for explicit selected reuse or Create New. No create payload preparation, preview or submission; resume with current request/choice evidence",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 119
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.REUSED",
+          "node_type": "terminal",
+          "sequence": 163,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "HGR.REUSE_SUMMARY"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Selected existing group was reverified and its business-only Complete Summary rendered; retain persisted GroupId internally, cancel any active create-load session and return unchanged business details. No new group, update, generated IDs or provider approval/submission",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 120
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.ERROR",
+          "node_type": "step",
+          "sequence": 900,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "disclosed": "HGR.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Any failed rule, blocked contract or uncertain/partial result; preserve exact cause and one safe next action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 122
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HGR.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 910,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "continue",
+          "applies_when": "Return blocked/failed task details and safe resume context without hidden workarounds",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 123
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

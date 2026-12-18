@@ -5,21 +5,17 @@ Revalidate release-sensitive paths and metadata before live use.
 
 ## Requirement and Catalog Sources
 
-- Jira epic `GROW-8116`: complete V1 scope, acceptance criteria, workbook,
+- Rating Model requirements: complete V1 scope, acceptance criteria, workbook,
   validation, comparison, handoff, error, naming, and demonstration rules.
 - Approved HCM Tool taxonomy: functional area `Profile Rating Model
   Configuration`, setup task `HRT_MANAGE_PROFILE_RATING_MODELS`, FSM `Profile
-  Rating Models`, HDL `Rating Model`, and one reusable configuration containing
+  Rating Models`, and one reusable configuration containing
   header plus applicable levels, categories, review points, and distributions.
-- HCM Common Foundation baseline: P0 product-owned foundation; FSM, HDL, REST
-  Read and Validation methods; current `Rating Model` hierarchy must be
-  confirmed through View Business Objects.
+- This skill's execution scope: native FSM task CSV/XML for imports; REST reads
+  and validation provide supporting evidence and do not authorize writes.
 
-The effective catalog materialized from ATEAM-1375 establishes the canonical
-generator identifier `hcm.hcm-tool.profile-rating-model-configuration`. Treat
-the former repository identifier `hcm.hcm-tool.profile-rating-model` and its
-folder only as legacy project-history references; do not generate new skills or
-artifacts under that identity.
+The effective setup-task catalog identifies this functional area as
+`hcm.hcm-tool.profile-rating-model-configuration`.
 
 ## Oracle Documentation
 
@@ -70,4 +66,4 @@ References:
 
 The privilege and UI bundle are evidence of product implementation, not
 authorization to use unlisted REST writes. Creation remains routed through
-verified current FSM or HDL metadata and `core.data-loader`.
+verified native FSM task CSV/XML metadata and `core.data-loader`.

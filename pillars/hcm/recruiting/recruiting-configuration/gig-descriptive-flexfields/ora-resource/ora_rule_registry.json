@@ -54,7 +54,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 46
+            "line": 50
           },
           "readiness": {
             "status": "ready",
@@ -82,7 +82,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 47
+            "line": 51
           },
           "readiness": {
             "status": "ready",
@@ -109,7 +109,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 51
+            "line": 55
           },
           "readiness": {
             "status": "ready",
@@ -136,7 +136,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 72
+            "line": 74
           },
           "readiness": {
             "status": "ready",
@@ -162,11 +162,11 @@
             "GIG_DFF.APPROVAL_GATE"
           ],
           "on_failure": "stop",
-          "applies_when": "For create, update, or copy, establish the name first, then analyse this request's fresh exact-task export for copy/update, or a validated matching package for new create before building and validating the immutable Gig package; after core.data-loader approval, upload and initiate once and keep an accepted request ID internal for required completion monitoring Global create, copy, update, and disable may use the verified fallback after an export attempt fails, times out, or returns unusable rows; Global update and copy may instead use the confirmed fallback after an unavailable or empty export.",
+          "applies_when": "For create, update, or copy, build and validate the immutable Gig package from the analysed validated package and confirmed inputs; after core.data-loader approval, upload and initiate once and keep an accepted request ID internal for required completion monitoring",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 73
+            "line": 75
           },
           "readiness": {
             "status": "ready",
@@ -243,7 +243,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 74
+            "line": 76
           },
           "readiness": {
             "status": "ready",
@@ -265,7 +265,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 75
+            "line": 77
           },
           "readiness": {
             "status": "ready",
@@ -287,7 +287,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 76
+            "line": 78
           },
           "readiness": {
             "status": "ready",
@@ -309,7 +309,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 77
+            "line": 79
           },
           "readiness": {
             "status": "ready",
@@ -329,7 +329,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 78
+            "line": 80
           },
           "readiness": {
             "status": "ready",

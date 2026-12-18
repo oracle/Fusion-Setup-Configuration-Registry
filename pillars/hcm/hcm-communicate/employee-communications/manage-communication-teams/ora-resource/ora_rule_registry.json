@@ -25,7 +25,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 39
+            "line": 54
           },
           "readiness": {
             "status": "ready",
@@ -46,11 +46,11 @@
             "MCT.RESOLVE_IMPORT_ROUTE"
           ],
           "on_failure": "stop",
-          "applies_when": "A selected-route top-level Data Loader import, lifecycle action, export review, or validation request is evaluated",
+          "applies_when": "A selected-route top-level Data Loader import, lifecycle action, export review, or validation request is evaluated For TeamMembers, apply user-defined role policy after exact persisted-creator and active worker/primary-assignment resolution: creator ORA_TEAM_MEMBER, manager ORA_TEAM_MANAGER, other member ORA_TEAM_MEMBER. Determine MemberTypeCode mandatory status from current exact metadata using core is_mandatory and operation-applicable is_required_for_create, regardless of release label. When mandatory, IsTeamMemberAdministrator is Y for creator and N for others; when optional, keep it blank for every classification. Require current compatible metadata and template headers. Stop for unverifiable mandatory status, missing required fields, operation or independent administrator-requiredness conflicts, unresolved identity, contrary supplied values, or ambiguous creator-versus-manager and duplicate classifications. Require correction; never silently replace or clear supplied values. For REST child associations, use build_child_association_archive.py with current captured XLSX and registered UCM schema, zero parent records, one verified TeamId, direct child relationships, and POST operations. Use same-session core preview and later approval; generate payloads only in memory after approval. Never require disk payloads, saved previews, or persisted hashes for this route. For a REST parent create, derive root headers from current registered template and live attributes without a fixed field count or static allowlist. Keep required create semantics and standard metadata validation; leave unrequested optional root fields blank.",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 79
+            "line": 98
           },
           "readiness": {
             "status": "ready",
@@ -72,11 +72,11 @@
             "MCT.VALIDATE_INPUT"
           ],
           "on_failure": "stop",
-          "applies_when": "After import-route selection, route-specific source validation, and exact-name evaluation against the current task-level CSV baseline",
+          "applies_when": "After import-route selection, route-specific source validation, and exact-name evaluation against the current task-level CSV baseline For TeamMembers, apply user-defined role policy after exact persisted-creator and active worker/primary-assignment resolution: creator ORA_TEAM_MEMBER, manager ORA_TEAM_MANAGER, other member ORA_TEAM_MEMBER. Determine MemberTypeCode mandatory status from current exact metadata using core is_mandatory and operation-applicable is_required_for_create, regardless of release label. When mandatory, IsTeamMemberAdministrator is Y for creator and N for others; when optional, keep it blank for every classification. Require current compatible metadata and template headers. Stop for unverifiable mandatory status, missing required fields, operation or independent administrator-requiredness conflicts, unresolved identity, contrary supplied values, or ambiguous creator-versus-manager and duplicate classifications. Require correction; never silently replace or clear supplied values. For REST child associations, use build_child_association_archive.py with current captured XLSX and registered UCM schema, zero parent records, one verified TeamId, direct child relationships, and POST operations. Use same-session core preview and later approval; generate payloads only in memory after approval. Never require disk payloads, saved previews, or persisted hashes for this route.",
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 40
+            "line": 55
           },
           "readiness": {
             "status": "ready",
@@ -98,11 +98,11 @@
             "MCT.CHECK_DEPENDENCIES"
           ],
           "on_failure": "stop",
-          "applies_when": "For a new standard Communication Team, apply ORA_CAMP_COMM_TEAM and ORA_DRAFT through either route. With confirmed REST capability, also apply POST, resolve omitted CampaignPurposes through Manage Communicate Lookups from ORA_IRC_EMP_CAMP_PURPOSE only to ORA_GENERAL and ORA_GET_RESPONSE, and after parent creation resolve the recorded creator to one active worker and primary assignment and prepare its Team Members child row; also resolve omitted Templates to the Basic, Advanced, and HTML active Blank defaults. On FSM fallback, preserve the FSM task-CSV shape and do not add REST fields or child rows. Apply EMP_EVENT only for ORA_BU_COMM_TEAM without changing unrelated supplied values.",
+          "applies_when": "For a new standard Communication Team, apply ORA_CAMP_COMM_TEAM and ORA_DRAFT through either route. With confirmed REST capability, also apply POST, resolve omitted CampaignPurposes through Manage Communicate Lookups from ORA_IRC_EMP_CAMP_PURPOSE only to ORA_GENERAL and ORA_GET_RESPONSE, and after parent creation resolve the recorded creator to one active worker and primary assignment and prepare its Team Members child row; also resolve omitted Templates to the Basic, Advanced, and HTML active Blank defaults. On FSM fallback, preserve the FSM task-CSV shape and do not add REST fields or child rows. Apply EMP_EVENT only for ORA_BU_COMM_TEAM without changing unrelated supplied values. For TeamMembers, apply user-defined role policy after exact persisted-creator and active worker/primary-assignment resolution: creator ORA_TEAM_MEMBER, manager ORA_TEAM_MANAGER, other member ORA_TEAM_MEMBER. Determine MemberTypeCode mandatory status from current exact metadata using core is_mandatory and operation-applicable is_required_for_create, regardless of release label. When mandatory, IsTeamMemberAdministrator is Y for creator and N for others; when optional, keep it blank for every classification. Require current compatible metadata and template headers. Stop for unverifiable mandatory status, missing required fields, operation or independent administrator-requiredness conflicts, unresolved identity, contrary supplied values, or ambiguous creator-versus-manager and duplicate classifications. Require correction; never silently replace or clear supplied values. For REST child associations, use build_child_association_archive.py with current captured XLSX and registered UCM schema, zero parent records, one verified TeamId, direct child relationships, and POST operations. Use same-session core preview and later approval; generate payloads only in memory after approval. Never require disk payloads, saved previews, or persisted hashes for this route. For new CampaignPurposes rows, fill PurposeCode from each enabled LookupCode and leave the local numeric CampaignPurposeKey blank; never use a lookup code as that surrogate.",
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 19
+            "line": 60
           },
           "readiness": {
             "status": "ready",
@@ -123,11 +123,11 @@
             "MCT.APPLY_DEFAULTS"
           ],
           "on_failure": "stop",
-          "applies_when": "After import route, top-level inputs, exact-name evidence, dependencies, and defaults are evaluated",
+          "applies_when": "After import route, top-level inputs, exact-name evidence, dependencies, and defaults are evaluated For TeamMembers, apply user-defined role policy after exact persisted-creator and active worker/primary-assignment resolution: creator ORA_TEAM_MEMBER, manager ORA_TEAM_MANAGER, other member ORA_TEAM_MEMBER. Determine MemberTypeCode mandatory status from current exact metadata using core is_mandatory and operation-applicable is_required_for_create, regardless of release label. When mandatory, IsTeamMemberAdministrator is Y for creator and N for others; when optional, keep it blank for every classification. Require current compatible metadata and template headers. Stop for unverifiable mandatory status, missing required fields, operation or independent administrator-requiredness conflicts, unresolved identity, contrary supplied values, or ambiguous creator-versus-manager and duplicate classifications. Require correction; never silently replace or clear supplied values. For REST child associations, use build_child_association_archive.py with current captured XLSX and registered UCM schema, zero parent records, one verified TeamId, direct child relationships, and POST operations. Use same-session core preview and later approval; generate payloads only in memory after approval. Never require disk payloads, saved previews, or persisted hashes for this route.",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 47
+            "line": 62
           },
           "readiness": {
             "status": "ready",
@@ -148,11 +148,11 @@
             "MCT.ENFORCE_DESIGN"
           ],
           "on_failure": "stop",
-          "applies_when": "An exact immutable selected-route FSM or REST Data Loader archive and current approval or verification evidence, or a fully gated lifecycle preview, is evaluated",
+          "applies_when": "An exact immutable selected-route FSM or REST Data Loader archive and current approval or verification evidence, or a fully gated lifecycle preview, is evaluated. For REST child associations, use build_child_association_archive.py with current captured XLSX and registered UCM schema, zero parent records, one verified TeamId, direct child relationships, and POST operations. Use same-session core preview and later approval; generate payloads only in memory after approval. Never require disk payloads, saved previews, or persisted hashes for this route.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 83
+            "line": 98
           },
           "readiness": {
             "status": "ready",
@@ -177,7 +177,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 80
+            "line": 99
           },
           "readiness": {
             "status": "ready",
@@ -195,11 +195,11 @@
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Any input, lookup, dependency, design, lifecycle, approval, execution, or verification condition is blocked",
+          "applies_when": "Any input, lookup, dependency, design, lifecycle, approval, execution, or verification condition is blocked For Team Member policy failures, distinguish input conflicts from catalog or metadata mismatches. Require correction before preview and do not silently replace or clear supplied role or administrator values. For REST child associations, use build_child_association_archive.py with current captured XLSX and registered UCM schema, zero parent records, one verified TeamId, direct child relationships, and POST operations. Use same-session core preview and later approval; generate payloads only in memory after approval. Never require disk payloads, saved previews, or persisted hashes for this route.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 84
+            "line": 99
           },
           "readiness": {
             "status": "ready",
@@ -221,7 +221,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 85
+            "line": 100
           },
           "readiness": {
             "status": "ready",
@@ -243,7 +243,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 86
+            "line": 101
           },
           "readiness": {
             "status": "ready",

@@ -1,0 +1,253 @@
+{
+  "schemaVersion": 1,
+  "task": "manage-events",
+  "source": "task behavior contract",
+  "requirements": [
+    {
+      "id": "event_update_snapshot",
+      "when": "operation:update",
+      "provider": "learning-catalog.manage-events",
+      "route": "event_update.collect: current parent/activity GET, registered key and PATCH Describe",
+      "kind": "event_update",
+      "source": "requirements v14 update preservation and exact approval",
+      "failure": "Resolve current update contract, explicit fields and impact before approval."
+    },
+    {
+      "id": "required_dff",
+      "when": "operation:create,update",
+      "provider": "core.fusion-api.apps-common.descriptive-flexfields",
+      "route": "deployed resource Describe; no setup import or deployment",
+      "kind": "dff",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "contexts": [
+        "WLF_LEARNING_ITEM"
+      ]
+    },
+    {
+      "id": "loader_registration",
+      "when": "mutation",
+      "provider": "core.data-loader",
+      "route": "load_business_object_schema; existing task operation/template validator",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "exact_registration",
+        "operation_supported",
+        "all_fields_mapped"
+      ]
+    },
+    {
+      "id": "person_data_scope",
+      "when": "person_references",
+      "provider": "hcm.hcm-security.hcm-data-role",
+      "route": "documented role/security-profile mappings and exact person read; never functional grants",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "exact_person_scope"
+      ]
+    },
+    {
+      "id": "learner_audience",
+      "when": "private_audience",
+      "provider": "learning-catalog.manage-events",
+      "route": "event_audience.collect: current standalone registration, Describe and separate audience access",
+      "kind": "event_audience",
+      "source": "task behavior contract",
+      "failure": "EVT-AUDIENCE: qualify Event applicability, generated relation keys and live task binding; CAP administration does not establish learner access."
+    },
+    {
+      "id": "reconciliation",
+      "when": "reconciliation",
+      "provider": "learning-catalog",
+      "route": "task-local dependency backlog",
+      "kind": "unsupported",
+      "source": "task behavior contract",
+      "failure": "LC-RECONCILE: no supported assignment reconciliation execution/verification contract."
+    },
+    {
+      "id": "assignment_impact",
+      "when": "assignment_impact",
+      "provider": "learning-catalog.manage-events",
+      "route": "documented metrics, where-used and change-request reads",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "complete_impact",
+        "history_preservation",
+        "explicit_decision"
+      ]
+    },
+    {
+      "id": "unified_listing",
+      "when": "unified_listing",
+      "provider": "core.fusion-api.apps-common.profile-options",
+      "route": "effective profileValues and profileOptions Site value child; CAP read workflow",
+      "kind": "profile",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "codes": [
+        "ORA_WLF_SINGLE_CATALOG_LISTING_REDWOOD"
+      ]
+    },
+    {
+      "id": "cap_readiness",
+      "when": "cap_reference",
+      "provider": "hcm.learning-management.learning-catalog.manage-catalog-administration-profiles",
+      "route": "cap_workflow.execute retrieve; default selection through supported owner read",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "exact_profile",
+        "usable_state",
+        "default_when_requested"
+      ]
+    },
+    {
+      "id": "other_references",
+      "when": "other_references",
+      "provider": "shared.validation.reference-data-validator",
+      "route": "task-local exact documented reference routes; no generic executable resolver assumed",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "exact_identity",
+        "active_state",
+        "compatible_scope"
+      ]
+    },
+    {
+      "id": "migration",
+      "when": "enablement",
+      "provider": "learning-catalog.manage-events",
+      "route": "migration and assignment-management prerequisite owners; profile reads alone insufficient",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "migration_complete",
+        "assignment_management_ready"
+      ]
+    },
+    {
+      "id": "child_eligibility",
+      "when": "new_children",
+      "provider": "learning-catalog.manage-events",
+      "route": "event_activity_contract.collect_observation for parent create; task-owned activity operation checks for existing parents",
+      "kind": "capability",
+      "source": "manage-events/references/create-contract.md and Manage Events Supported Operations",
+      "failure": "Validate exact registered activity scope. Parent create uses the Events metadata collector and final artifact checker; other child operations retain their own owner evidence.",
+      "checks": [
+        "supported_activity_scope",
+        "operation_supported"
+      ]
+    },
+    {
+      "id": "content_readiness",
+      "when": "content_readiness",
+      "provider": "learning-catalog.manage-events",
+      "route": "existing content/status/processing reads and task checker",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "content_type_supported",
+        "content_usable"
+      ]
+    },
+    {
+      "id": "lifecycle",
+      "when": "lifecycle",
+      "provider": "learning-catalog.manage-events",
+      "route": "existing task lifecycle and current-state checker",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "transition_supported",
+        "current_state",
+        "usage_safety"
+      ]
+    },
+    {
+      "id": "event_graph",
+      "when": "operation:create",
+      "provider": "learning-catalog.manage-events",
+      "route": "existing event same-operation parent/activity graph validator",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "parent_and_activity_same_operation",
+        "at_least_one_scheduled_activity"
+      ]
+    },
+    {
+      "id": "schedule_resources",
+      "when": "scheduled_resources",
+      "provider": "learning-catalog.manage-events",
+      "route": "exact instructor/classroom/supplier finders; schedule-aware availability owner",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "exact_resources",
+        "capacity",
+        "availability",
+        "timezone"
+      ]
+    },
+    {
+      "id": "provider",
+      "when": "provider",
+      "provider": "learning-catalog.manage-events",
+      "route": "documented provider-account validation contract; indeterminate results block only this scope",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "exact_provider_account",
+        "provider_valid"
+      ]
+    },
+    {
+      "id": "synchronization",
+      "when": "synchronization",
+      "provider": "learning-catalog.manage-events",
+      "route": "existing ILT synchronization prerequisite assessment",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "synchronization_prerequisites"
+      ]
+    },
+    {
+      "id": "activation",
+      "when": "operation:activate",
+      "provider": "learning-catalog.manage-events",
+      "route": "current activity and resource activation checker",
+      "kind": "evaluation",
+      "source": "task behavior contract",
+      "failure": "Keep the affected work proposed; resolve evidence before exact approval.",
+      "checks": [
+        "activities_ready",
+        "resources_ready"
+      ]
+    }
+  ],
+  "final_checks": [
+    "input",
+    "capability",
+    "payload",
+    "current_state",
+    "dependencies",
+    "event_graph"
+  ]
+}

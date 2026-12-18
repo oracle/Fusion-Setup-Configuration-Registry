@@ -11,46 +11,45 @@ export_import_supported_flag: "Y"
 csv_export_import_supported_flag: "Y"
 businessObject: ""
 source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
-execution_blocker: "Advisory only; task-specific execution contract is unavailable."
+execution_blocker: "Manual guidance only; automated execution is unsupported."
 ---
 
 # Manage Service Assignment Rules
 
-## Scope: Advisory Only
+## Scope: Manual Guidance Only
 
-This repository entry supports catalog identification and requirements planning
-only. It does not implement validation, export, package preparation, preview,
-import or configuration execution for `ORA_SVC_MANAGE_SERVICE_REQUEST_ASSIGNMENT_RULES`.
+This task intentionally provides manual guidance and a human handoff. Accepted
+configuration fields are not applicable. No automated configuration contract is
+required for this guidance scope. This entry does not contain a detailed UI
+procedure; use source-backed administrator instructions for the requested change.
 
 The effective Fusion catalog marks this task available and export/import/CSV
-supported (`Y`). These are catalog facts, not an FSCR execution contract. No Data
-Loader import mode is selected by this skill. The local rule registry is still
-incomplete and the canonical resolver must refuse execution. The descriptive
-execution_blocker metadata is not a substitute for that runtime refusal.
+supported (`Y`). Those flags do not enable automated execution here. No Data Loader
+import mode is selected. Registry readiness covers request classification and
+manual handoff only; it does not establish configuration readiness or completion.
 
-## Advisory Workflow
+## Manual Guidance Workflow
 
-1. Record the requested business objective, task code, Service offering,
-   Communication Channels area, selected project and environment as supplied.
-2. Identify the missing task-specific source contract and required evidence;
-   do not infer payload fields, keys, defaults or execution steps from another
-   task or from catalog support flags.
-3. Return `status: blocked`, `stage: capability_readiness`, failure class
-   `catalog_or_metadata_mismatch`, this task code and the recommended next action
-   through the owning project workflow. Retain sanitized diagnostics and any
-   existing artifact references. This local guidance makes no Fusion call.
-4. Obtain source-backed task guidance through the resource-authoring workflow,
-   compile/review the complete rules and rerun readiness and merge checks before
-   proposing this task as executable. No approval or readiness waiver can fill
-   the missing contract.
+1. Retain the stated business objective, task identity, project and environment
+   context. Ask for clarification when the requested intent is unclear; do not
+   require configuration fields or invent values for a manual guidance request.
+2. Explain that a human administrator owns configuration through the supported
+   administration procedure. Use supplied source-backed instructions; when those
+   instructions are absent, identify the procedure needed without inventing steps.
+3. Return a manual guidance handoff and identify any missing administrator
+   instructions. State that no configuration has been executed or verified and
+   leave implementation completion to the owning project workflow and evidence.
+4. For an automated validation, lookup, export, package preparation, preview,
+   import or configuration request, return `UNSUPPORTED` and offer manual guidance.
+   Do not request configuration fields or an execution contract to bypass this
+   intentional scope. Approval or a readiness override does not enable automation.
 
 ## Execution Boundary
 
-Stop before invoking Data Loader, Task Hook preview, task export/import, REST,
-UI/browser automation or another substitute route for this task. Do not create
-an import package or treat this advisory entry as an implementation-ready task.
-Leave the existing incomplete rule registry intact so direct resolution remains
-fail-closed. Do not relabel its TBD rules as ready or bypass the resolver.
+Do not invoke Data Loader, Task Hook preview, task export/import, REST,
+UI/browser automation or another execution route for this task. Do not construct
+an import package. The local rule graph classifies request intent only and routes
+automated requests to an explicit refusal terminal.
 
 ## Catalog Identity
 
@@ -59,5 +58,5 @@ fail-closed. Do not relabel its TBD rules as ready or bypass the resolver.
 - Offering: `Service`
 - Functional area: `Communication Channels`
 - Available / export-import / CSV flags: `Y / Y / Y` (catalog only)
-- FSCR capability: advisory planning only; execution unsupported
+- FSCR capability: manual guidance only; automated execution unsupported
 - Data Loader import mode: not selected

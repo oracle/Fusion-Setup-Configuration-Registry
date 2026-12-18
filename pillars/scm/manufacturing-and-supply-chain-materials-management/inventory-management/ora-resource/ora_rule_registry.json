@@ -1,0 +1,684 @@
+{
+  "schema_version": "3.0",
+  "representation": "flat",
+  "tasks": [
+    {
+      "task_code": "ORA_RCS_ASSOCIATE_CUSTOMER_WITH_INVENTORY_ORGANIZATION",
+      "task_name": "Associate Customer with Inventory Organization",
+      "start_node": "CUSTINVORG.APPLY_DEFAULTS",
+      "nodes": [
+        {
+          "id": "CUSTINVORG.APPLY_DEFAULTS",
+          "node_type": "step",
+          "sequence": 5,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "defaulted": "CUSTINVORG.VALIDATE_INPUT"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Before planning an inventory-organization create, copy, or parameter-update request; apply defaults only during creation, including copy-to-new and bulk creation, and continue without changes for existing-organization updates",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 24
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CUSTINVORG.VALIDATE_INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "CUSTINVORG.RESOLVE_EXISTING",
+            "invalid": "CUSTINVORG.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "CUSTINVORG.APPLY_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Before planning an inventory-organization create, copy, or parameter-update request",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 55
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CUSTINVORG.RESOLVE_EXISTING",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "CUSTINVORG.COUNT_DEFINITION",
+            "not_required": "CUSTINVORG.COUNT_DEFINITION",
+            "blocked": "CUSTINVORG.HANDLE_ERROR",
+            "failure": "CUSTINVORG.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "CUSTINVORG.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve a source organization or check exact name/code conflicts when the request supplies an organization identifier",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 54
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CUSTINVORG.COUNT_DEFINITION",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "counted": "CUSTINVORG.COUNT_REFERENCE",
+            "not_required": "CUSTINVORG.READY_NOT_REQUIRED",
+            "unavailable": "CUSTINVORG.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "CUSTINVORG.RESOLVE_EXISTING"
+          ],
+          "on_failure": "stop",
+          "applies_when": "For a proposed inventory-organization create, resolve the estimated existing definition-organization count; an unavailable count is an error",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 55
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CUSTINVORG.COUNT_REFERENCE",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "counted": "CUSTINVORG.ENFORCE_DEFINITION_REFERENCE_MIX",
+            "unavailable": "CUSTINVORG.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "CUSTINVORG.COUNT_DEFINITION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve the estimated existing reference-organization count using the same scope as the definition count",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 56
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CUSTINVORG.ENFORCE_DEFINITION_REFERENCE_MIX",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "blocked": "CUSTINVORG.HANDLE_ERROR",
+            "passed": "CUSTINVORG.READY",
+            "unavailable": "CUSTINVORG.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "CUSTINVORG.COUNT_REFERENCE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Enforce the projected definition/reference mix for proposed inventory-organization creates using the completed lookups",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 117
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CUSTINVORG.HANDLE_ERROR",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Invalid input, required lookup failure, unavailable definition/reference check, or blocked projected mix",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 92
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CUSTINVORG.READY_NOT_REQUIRED",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CUSTINVORG.COUNT_DEFINITION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "The request is not an inventory-organization create, so the definition/reference design check does not apply",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 93
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CUSTINVORG.READY",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CUSTINVORG.ENFORCE_DEFINITION_REFERENCE_MIX"
+          ],
+          "on_failure": "stop",
+          "applies_when": "The internal organization-mix check passes; the request may continue to its separately approved execution workflow",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 94
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    },
+    {
+      "task_code": "ORA_RCS_ASSOCIATE_EXPIRED_LOT_SUBINVLOC_WITH_INVENTORY_ORGANIZATIONS",
+      "task_name": "Associate Expired Lot Subinventories and Locators with Inventory Organizations",
+      "start_node": "EXPLOTINVORG.APPLY_DEFAULTS",
+      "nodes": [
+        {
+          "id": "EXPLOTINVORG.APPLY_DEFAULTS",
+          "node_type": "step",
+          "sequence": 5,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "defaulted": "EXPLOTINVORG.VALIDATE_INPUT"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Before planning an inventory-organization create, copy, or parameter-update request; apply defaults only during creation, including copy-to-new and bulk creation, and continue without changes for existing-organization updates",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 25
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EXPLOTINVORG.VALIDATE_INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "EXPLOTINVORG.RESOLVE_EXISTING",
+            "invalid": "EXPLOTINVORG.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "EXPLOTINVORG.APPLY_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Before planning an inventory-organization create, copy, or parameter-update request",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 56
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EXPLOTINVORG.RESOLVE_EXISTING",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "EXPLOTINVORG.COUNT_DEFINITION",
+            "not_required": "EXPLOTINVORG.COUNT_DEFINITION",
+            "blocked": "EXPLOTINVORG.HANDLE_ERROR",
+            "failure": "EXPLOTINVORG.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "EXPLOTINVORG.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve a source organization or check exact name/code conflicts when the request supplies an organization identifier",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 57
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EXPLOTINVORG.COUNT_DEFINITION",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "counted": "EXPLOTINVORG.COUNT_REFERENCE",
+            "not_required": "EXPLOTINVORG.READY_NOT_REQUIRED",
+            "unavailable": "EXPLOTINVORG.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "EXPLOTINVORG.RESOLVE_EXISTING"
+          ],
+          "on_failure": "stop",
+          "applies_when": "For a proposed inventory-organization create, resolve the estimated existing definition-organization count; an unavailable count is an error",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 58
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EXPLOTINVORG.COUNT_REFERENCE",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "counted": "EXPLOTINVORG.ENFORCE_DEFINITION_REFERENCE_MIX",
+            "unavailable": "EXPLOTINVORG.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "EXPLOTINVORG.COUNT_DEFINITION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve the estimated existing reference-organization count using the same scope as the definition count",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 59
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EXPLOTINVORG.ENFORCE_DEFINITION_REFERENCE_MIX",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "blocked": "EXPLOTINVORG.HANDLE_ERROR",
+            "passed": "EXPLOTINVORG.READY",
+            "unavailable": "EXPLOTINVORG.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "EXPLOTINVORG.COUNT_REFERENCE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Enforce the projected definition/reference mix for proposed inventory-organization creates using the completed lookups",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 118
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EXPLOTINVORG.HANDLE_ERROR",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Invalid input, required lookup failure, unavailable definition/reference check, or blocked projected mix",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 95
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EXPLOTINVORG.READY_NOT_REQUIRED",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "EXPLOTINVORG.COUNT_DEFINITION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "The request is not an inventory-organization create, so the definition/reference design check does not apply",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 96
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EXPLOTINVORG.READY",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "EXPLOTINVORG.ENFORCE_DEFINITION_REFERENCE_MIX"
+          ],
+          "on_failure": "stop",
+          "applies_when": "The internal organization-mix check passes; the request may continue to its separately approved execution workflow",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 97
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    },
+    {
+      "task_code": "ORA_RCS_ASSOCIATE_SOURCE_ORGANIZATION_WITH_INVENTORY_ORGANIZATION",
+      "task_name": "Associate Source Organization with Inventory Organization",
+      "start_node": "INVORG.APPLY_DEFAULTS",
+      "nodes": [
+        {
+          "id": "INVORG.APPLY_DEFAULTS",
+          "node_type": "step",
+          "sequence": 5,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "defaulted": "INVORG.VALIDATE_INPUT"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Before planning an inventory-organization create, copy, or parameter-update request; apply defaults only during creation, including copy-to-new and bulk creation, and continue without changes for existing-organization updates",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 23
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "INVORG.VALIDATE_INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "INVORG.RESOLVE_EXISTING",
+            "invalid": "INVORG.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "INVORG.APPLY_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Before planning an inventory-organization create, copy, or parameter-update request",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 54
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "INVORG.RESOLVE_EXISTING",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "INVORG.COUNT_DEFINITION",
+            "not_required": "INVORG.COUNT_DEFINITION",
+            "blocked": "INVORG.HANDLE_ERROR",
+            "failure": "INVORG.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "INVORG.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve a source organization or check exact name/code conflicts when the request supplies an organization identifier",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 51
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "INVORG.COUNT_DEFINITION",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "counted": "INVORG.COUNT_REFERENCE",
+            "not_required": "INVORG.READY_NOT_REQUIRED",
+            "unavailable": "INVORG.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "INVORG.RESOLVE_EXISTING"
+          ],
+          "on_failure": "stop",
+          "applies_when": "For a proposed inventory-organization create, resolve the estimated existing definition-organization count; an unavailable count is an error",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 52
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "INVORG.COUNT_REFERENCE",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "counted": "INVORG.ENFORCE_DEFINITION_REFERENCE_MIX",
+            "unavailable": "INVORG.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "INVORG.COUNT_DEFINITION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve the estimated existing reference-organization count using the same scope as the definition count",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 53
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "INVORG.ENFORCE_DEFINITION_REFERENCE_MIX",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "blocked": "INVORG.HANDLE_ERROR",
+            "passed": "INVORG.READY",
+            "unavailable": "INVORG.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "INVORG.COUNT_REFERENCE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Enforce the projected definition/reference mix for proposed inventory-organization creates using the completed lookups",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 116
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "INVORG.HANDLE_ERROR",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Invalid input, required lookup failure, unavailable definition/reference check, or blocked projected mix",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 89
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "INVORG.READY_NOT_REQUIRED",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "INVORG.COUNT_DEFINITION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "The request is not an inventory-organization create, so the definition/reference design check does not apply",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 90
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "INVORG.READY",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "INVORG.ENFORCE_DEFINITION_REFERENCE_MIX"
+          ],
+          "on_failure": "stop",
+          "applies_when": "The internal organization-mix check passes; the request may continue to its separately approved execution workflow",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 91
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

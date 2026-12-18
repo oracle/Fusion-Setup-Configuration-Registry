@@ -5,16 +5,15 @@
 This contract applies to the generated Absence Certifications and Leave
 Agreements setup task skills. Sources include the 2026-10-01 observed target
 Redwood UI, current Oracle UI documentation, task-local adapter metadata,
-[WFM-82961](https://jira.oraclecorp.com/jira/browse/WFM-82961), and
-[WFM-82962](https://jira.oraclecorp.com/jira/browse/WFM-82962). The user's
-instructions and observed target UI determine functional scope; a Jira
-acceptance criterion may be obsolete or incorrect.
+and task acceptance requirements. The user's instructions and observed target
+UI determine functional scope; a recorded acceptance criterion may be obsolete
+or incorrect.
 
 | Priority | Source | Authority and boundary |
 |---|---|---|
 | 1 | User instructions | Define the requested objective and source priority. Preserve the requested business intent and authorized scope. |
 | 2 | Observed target Redwood UI | Defines available actions and current field behavior for that observed target and session. Refresh observations when the target or UI version changes; do not generalize one pod to every deployment. |
-| 3 | Jira story and acceptance criteria | Supply acceptance requirements after the current Redwood page. Mark a conflict superseded by observed UI behavior; an unobserved action stays unverified instead of being enabled from the AC alone. |
+| 3 | Task acceptance requirements | Supply acceptance requirements after the current Redwood page. Mark a conflict superseded by observed UI behavior; an unobserved action stays unverified instead of being enabled from the AC alone. |
 | 4 | Latest Oracle UI documentation | Supplies supporting guidance within the target release; it cannot override observed behavior or add a control/action absent from Redwood. |
 | 5 | Current adapter metadata | Defines technical read/write contracts for a UI-supported action. API fields or generic date controls cannot expand functional scope. |
 
@@ -145,22 +144,22 @@ it does not mean a successful live mutation was observed.
 
 | Story criterion | Implementation and evidence boundary |
 |---|---|
-| WFM-82961 AC1 View | Exact discovery plus full-detail presentation including Description; missing detail lookup evidence is reported, not filled by inference. |
-| WFM-82961 AC2 Create | Redwood staged intake, explicit Trigger, conditional Rules, live LOVs, portable preparation, core preview/approval/verification. |
-| WFM-82961 AC3 Update | Exact identity/date, immutable-field guard in portable source validation, before/after review and application audit. |
-| WFM-82961 AC3 Correct | Correct the selected stored slice using only current mutable fields. No new date or read-only identity/creation changes; current operation evidence remains required. |
-| WFM-82961 AC4 Delete dated row | Current multi-row UI exposes Delete Record; preparation requires exact non-first row and configuration/History/protection/physical-row adapter evidence. Live loader acceptance remains a QA result. |
-| WFM-82961 AC5 Delete | Whole certification and all date-effective records, known-protection/current-child review, unresolved-reference disclosure, core confirmation, Fusion business restrictions and reconciliation. No complete downstream resolver is invented. |
-| WFM-82961 AC5 End date | Separate chosen End Date dialog, disclosed current-date candidate when omitted, application chronology warning, confirmation and verification. |
+| Certification AC1 View | Exact discovery plus full-detail presentation including Description; missing detail lookup evidence is reported, not filled by inference. |
+| Certification AC2 Create | Redwood staged intake, explicit Trigger, conditional Rules, live LOVs, portable preparation, core preview/approval/verification. |
+| Certification AC3 Update | Exact identity/date, immutable-field guard in portable source validation, before/after review and application audit. |
+| Certification AC3 Correct | Correct the selected stored slice using only current mutable fields. No new date or read-only identity/creation changes; current operation evidence remains required. |
+| Certification AC4 Delete dated row | Current multi-row UI exposes Delete Record; preparation requires exact non-first row and configuration/History/protection/physical-row adapter evidence. Live loader acceptance remains a QA result. |
+| Certification AC5 Delete | Whole certification and all date-effective records, known-protection/current-child review, unresolved-reference disclosure, core confirmation, Fusion business restrictions and reconciliation. No complete downstream resolver is invented. |
+| Certification AC5 End date | Separate chosen End Date dialog, disclosed current-date candidate when omitted, application chronology warning, confirmation and verification. |
 | Absence Certifications History | The 2026-10-06 target History GET/findHistory and initial returned row were observed successfully. Use read_absence_certification_history with exact identity, fresh service/finder evidence and complete pagination; multi-row history and live mutation acceptance were not exercised. |
-| WFM-82962 AC1 View | Parent details plus eligibility, entitlements, certifications, descriptions; pagination and unavailable-field disclosure. |
-| WFM-82962 AC2 Create | Both patterns, legislation-first choices, drawer dependencies, Pending default, core preview/approval/verification. |
-| WFM-82962 AC3 Update | Dated Update criterion is not applicable to the observed single-current-version UI; Redwood Edit supersedes it. Review allowed current-version changes and verify the Edit adapter mapping separately; do not claim dated Update passed. |
-| WFM-82962 AC4 Correct | Not applicable: the observed UI has no Correct action. Its single-current-version behavior supersedes this dated criterion; explain supported choices instead of seeking a Correction route. |
-| WFM-82962 AC5 Delete dated row | Not applicable: the observed UI has no dated child-row deletion. Offer applicable Edit or whole-agreement Delete choices without inferring that either performs the requested dated deletion. |
-| WFM-82962 AC6 Delete | Exact whole-object scope, full before state and known-child/protection review, unresolved-reference disclosure, current date-free hard-delete adapter support, immutable confirmation, and reconciliation required. |
-| WFM-82962 AC7 End date | Not applicable: the observed UI has no End Date action. Single-current-version behavior supersedes this criterion; no END_DATE mapping or acceptance pass is claimed. |
-| WFM-82962 AC8 Legislation | Scoped lookups, stale dependency invalidation, formula/context applicability, and missing country-prerequisite reporting. |
+| Leave agreement AC1 View | Parent details plus eligibility, entitlements, certifications, descriptions; pagination and unavailable-field disclosure. |
+| Leave agreement AC2 Create | Both patterns, legislation-first choices, drawer dependencies, Pending default, core preview/approval/verification. |
+| Leave agreement AC3 Update | Dated Update criterion is not applicable to the observed single-current-version UI; Redwood Edit supersedes it. Review allowed current-version changes and verify the Edit adapter mapping separately; do not claim dated Update passed. |
+| Leave agreement AC4 Correct | Not applicable: the observed UI has no Correct action. Its single-current-version behavior supersedes this dated criterion; explain supported choices instead of seeking a Correction route. |
+| Leave agreement AC5 Delete dated row | Not applicable: the observed UI has no dated child-row deletion. Offer applicable Edit or whole-agreement Delete choices without inferring that either performs the requested dated deletion. |
+| Leave agreement AC6 Delete | Exact whole-object scope, full before state and known-child/protection review, unresolved-reference disclosure, current date-free hard-delete adapter support, immutable confirmation, and reconciliation required. |
+| Leave agreement AC7 End date | Not applicable: the observed UI has no End Date action. Single-current-version behavior supersedes this criterion; no END_DATE mapping or acceptance pass is claimed. |
+| Leave agreement AC8 Legislation | Scoped lookups, stale dependency invalidation, formula/context applicability, and missing country-prerequisite reporting. |
 | Leave Agreements History | Not applicable to the observed single-current-version UI; no history action or synthetic history is claimed. |
 
 Live create/save/update/delete acceptance remains unverified by this authoring

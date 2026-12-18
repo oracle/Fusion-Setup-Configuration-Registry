@@ -1,5 +1,15 @@
 # Absence Categories Design Enforcement
 
+## Execution scope
+
+This resource describes Absence business-object data. Apply the
+[execution routing boundaries](../../references/execution-routing.md) before selecting an executor.
+Data Loader instructions here do not route profile-option, lookup/value-set
+definition, or flexfield-definition/deployment changes through an Absence
+business object; enter the selected Apps Common provider for those operations.
+Setting values in already-deployed business-record DFF/DDF segments remains
+part of the owning Absence object workflow.
+
 ## Enforcement Order
 
 | Sequence | Step | What Must Happen |
@@ -10,9 +20,9 @@
 | 4 | Resolve authoritative codes | Resolve Status through commonLookupsLOV and LegislationCode through territoriesLOV using the exact approved endpoints |
 | 5 | Validate associated types | Require one existing type effective on the resolved association start date and matching the selected legislation |
 | 6 | Normalize date-effective operation | Derive effectiveOf from the selected operation and applicable explicit date; never accept a caller-authored range string |
-| 7 | Refresh registered DAT template | Verify effectiveOf on the parent and every included child/DFF section |
+| 7 | Select the declared executor | Association-only ZAP uses AC.RESOLVE_ASSOCIATION_ZAP and its separate REST preparation gate; other operations refresh the DAT template and verify effectiveOf on the parent and every included child/DFF section |
 | 8 | Validate flexfields | Refresh describe, resolve the existing child through resolve_absence_category_flex_dataloader_contract, and validate the complete registered identity and date range |
-| 9 | Hand off validated data | Stop at a validated core.data-loader REST handoff using BusinessObject absenceCategories; do not perform a direct REST mutation |
+| 9 | Hand off validated data | Stop at the selected executor's readiness terminal. Data Loader retains its own immutable approval workflow; association-only ZAP follows the separate exact-request approval and one-shot execution contract in references/association-delete-rest.md. No resource graph node performs a write. |
 
 ## Design Rules
 
@@ -29,8 +39,8 @@
 | EffectiveEndDate is omitted by the user | Blocker |  | A client-side EffectiveEndDate default is added or a required resolved flex end date is discarded | Omit ordinary parent defaults. Preserve the existing child end date required by DDF/DFF maintenance; this is retained identity, not a new default or end-date operation. | Yes |
 | A date-effective operation is requested | Blocker | normalize_absence_category_effective_of | effectiveOf is caller-authored, does not match the selected operation, or a non-create date/range is defaulted | Derive the exact mapping from ora_defaulting_rules.md; require explicit dates and scope for non-create operations | Yes |
 | A create omits Category Effective Start Date | Blocker |  | The system date was applied without explicit consultant confirmation | Display the system date and require confirmation, or collect a supplied date | Yes |
-| A create defaults Status to Pending | Blocker | resolve_absence_category_status | Pending is unsupported by current lookup metadata or has not been explicitly confirmed | Require an explicit supported status decision | Yes |
-| An association is requested | Blocker | resolve_associated_absence_type | The selected type is inaccessible, inactive, ended, legislation-incompatible, not effective on the association date, duplicated, or has unresolved governing configuration | Resolve the type and category history, correct the date or selection, and retain the evidence before Data Loader preparation | Yes |
+| A create defaults Status to Active | Blocker | resolve_absence_category_status | Active does not resolve uniquely through current lookup metadata | Stop before preparation and request one supported status; preserve explicit values and disclose the resolved default in the immutable preview | Yes |
+| An association is created or maintained through Data Loader | Blocker | resolve_associated_absence_type | The selected type is inaccessible, inactive, ended, legislation-incompatible, not effective on the association date, duplicated, or has unresolved governing configuration | Resolve the type and category history, correct the date or selection, and retain the evidence before Data Loader preparation; association-only ZAP uses its existing-history resolver instead | Yes |
 | A non-create operation is requested | Blocker | find_absence_category_by_exact_name | The source has no selected effective-dated identity or the identity is ambiguous | Resolve exactly one category and the intended dated slice before DAT preparation | Yes |
 | A category taxonomy is proposed | Blocker |  | Policy scope, leave inventory, jurisdiction, reporting purpose, separation rules, or effective date is missing or ambiguous | Record the unresolved decision and do not infer statutory, pay, eligibility, or reporting rules | Yes |
 | A proposed group combines types with different statutory reporting by legislation | Warning |  | The supplied policy confirms distinct statutory reporting but the category would obscure it | Recommend legislation-specific categories and retain the reporting rationale | Yes |
@@ -38,15 +48,17 @@
 | A category is proposed to solve eligibility, entitlement, accrual, pay, approval, or plan-balance requirements | Blocker |  | The requested outcome belongs to another Absence setup object | Route the requirement to Absence Plans, Absence Types, eligibility, payroll, or workflow configuration | Yes |
 | A date-effective DAT section is included | Blocker | refresh_absence_categories_dataloader_template | An included parent or child/DFF section lacks effectiveOf, an included row differs from its derived row-operation value, or the final immutable DAT is not inspected | Refresh the registered UCM DAT template, apply ora_defaulting_rules.md per row, and inspect the final immutable DAT member. Do not require an unneeded parent row for flex-only correction or an association-only addition. | Yes |
 | A Task Hook preview is built for a date-effective archive | Blocker | normalize_absence_category_effective_of | The preview relies on caller-authored `ruleResults` without inspecting the final immutable DAT member | Derive and verify `effectiveOf` from the exact archive before preview; do not accept a declared pass as evidence | No |
-| DELETE is requested | Blocker | normalize_absence_category_effective_of | DELETE_CHANGES versus ZAP is not explicit, or ZAP lacks explicit destructive intent | Require the selected deletion scope; require the normal immutable Data Loader approval for ZAP | Yes |
+| DELETE is requested | Blocker | normalize_absence_category_effective_of | DELETE_CHANGES versus ZAP is not explicit, or ZAP lacks explicit destructive intent | Require the selected deletion scope and its selected executor's exact approval: immutable Data Loader approval for parent ZAP, exact request-hash approval for association-only ZAP | Yes |
 | A write-oriented source contains generated, audit, or meaning fields | Blocker |  | The source invents generated create identifiers or includes audit fields, display meanings, or display flex contexts as writable values | Remove those fields; retain resolved registered surrogate IDs and date-key fields for maintenance | Yes |
 | An item or child record is addressed | Blocker |  | A caller constructs an opaque item key instead of following a returned self or canonical link | Retrieve the target row and follow its returned link | Yes |
-| Any mutation is requested | Blocker |  | The operation attempts a direct REST POST, PATCH, DELETE, or upsert or bypasses core.data-loader | Route the exact operation through core.data-loader in REST mode using BusinessObject absenceCategories and its preview and approval gates | No |
+| A mutation other than association-only ZAP is requested | Blocker |  | The operation attempts a direct REST POST, PATCH, DELETE, or upsert or bypasses core.data-loader | Route the exact operation through core.data-loader in REST mode using BusinessObject absenceCategories and its preview and approval gates | No |
+| Association-only ZAP is requested | Blocker | resolve_absence_category_association_zap | Complete history, exact parent/child keys, explicit full-history intent, maintenance access, or immutable request evidence is missing; the request also changes parent/flex/type data | Use scripts/association_delete.py prepare and the separate references/association-delete-rest.md approval, one-shot execution and readback contract. Stop if complete history cannot be exported. Never replace ZAP with DELETE_CHANGES or claim that a dated GET proves full history. | Yes |
 
 ## Design Lookup Requirements
 
 | Resolver | When Required | Values Needed | Source File |
 |---|---|---|---|
+| resolve_absence_category_association_zap | Association-only full-history ZAP | Complete category association history, returned dated parent/child keys, exact target and immutable scoped preview | ora_reference_lookups.md |
 | find_absence_category_by_exact_name | Every non-create request | ResolvedAbsenceCategoryId and one selected effective-dated identity | ora_reference_lookups.md |
 | normalize_absence_category_effective_of | Every date-effective request | Derived effectiveOf for each selected row operation and its explicit required input | ora_reference_lookups.md |
 | resolve_absence_category_status | Every create request and every associated-type row | ANC_SETUP_OBJ_STATUS LookupCode for each supplied Status | ora_reference_lookups.md |
@@ -60,4 +72,5 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
+| AC.ENFORCE_ASSOCIATION_ZAP | decision | 77 | design_enforcement | eligible->AC.ASSOCIATION_ZAP_GATE;blocked->AC.HANDLE_ISSUE | AC.RESOLVE_ASSOCIATION_ZAP | stop | Association-only ZAP: enforce the scoped REST execution contract and immutable preview; prohibit parent, flex and underlying absence-type changes |
 | AC.ENFORCE_DESIGN | decision | 110 | design_enforcement | eligible->AC.READINESS_GATE;blocked->AC.HANDLE_ISSUE | AC.CHECK_DEPENDENCIES | stop | After validation, omission rules, lookup resolution, date-effective normalization, template refresh, dependency checks, and metadata refresh |

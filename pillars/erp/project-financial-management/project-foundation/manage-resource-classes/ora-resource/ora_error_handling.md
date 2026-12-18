@@ -5,7 +5,7 @@
 | Situation | What Happens | Next Action |
 |---|---|---|
 | Invalid or incomplete input | Return class/unit/field and proposed corrective guidance without import | Supply missing or supported values |
-| Missing/ambiguous reference or failed read | Hold dependent change; preserve state; do not choose first match or infer absence | Restore the declared read contract and resolve exactly one eligible reference |
+| Missing/ambiguous reference or failed read | Hold dependent change for a failed read or unresolved reference. Seed omission from a completed unfiltered export follows the seeded FSM update rule | Restore the declared read contract and resolve exactly one eligible reference |
 | No qualified caller date for a uniquely identified changed spread | Return currentEligibility deferred_to_fusion and preparation pending native validation; no guessed date or verified eligibility | Disclose native SpreadCurvePVO SYSDATE validation in the existing immutable FSM preview; terminal result/logs and independent readback remain mandatory |
 | Supplied date malformed or outside exported curve range | Hold before preview; never discard supplied evidence to reach deferred mode | Obtain corrected qualified input or preserve the current assignment |
 | Additive seeded-class reference or current-organization qualification fails | Hold before preview; no guessed date, default/COMMON set, replacement, type or unit creation | Refresh four qualified owning exports and current task baseline; resolve exact new pair or supply qualified evaluation evidence |

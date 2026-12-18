@@ -2123,7 +2123,11 @@
           "BuName",
           "BankAccountName",
           "CurrencyCode",
-          "StartDate"
+          "StartDate",
+          "CashCcidSegments",
+          "OnAccountCcidSegments",
+          "UnappliedCcidSegments",
+          "UnidentifiedCcidSegments"
         ],
         "types": {
           "AR_RECEIPT_CLASS.Name": "",

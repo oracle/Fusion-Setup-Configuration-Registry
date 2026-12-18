@@ -9,7 +9,7 @@ Source: Oracle Fusion Cloud Sales, Manage Identifier Types — https://docs.orac
 | Party Type, short name, descriptive name, or unique-name selection is missing for a create request | Stop before preview and request only the missing field. |
 | Short name is not unique | Stop before preview and request a different short name. |
 | Edit request has no target identifier type or no editable field | Stop before preview and request the missing target or change. |
-| Approved archive, target environment, or Task Hook envelope does not match | Stop before the POST and rebuild the immutable approval preview. |
+| Retained archive, target environment, Run Book, or Task Hook preview does not match | Stop before the POST and start a fresh interactive session. |
 | Fusion rejects the native import process creation request | Preserve a redacted response and stop; do not retry the POST automatically. |
 | Import process times out or fails | Preserve the `ProcessId`, retrieve the available process log, and resume only that process on a later status request. |
 
@@ -27,12 +27,12 @@ Source: Oracle Fusion Cloud Sales, Manage Identifier Types — https://docs.orac
 | Gate | What Must Be Shown |
 |---|---|
 | Create preview | Party Type, short name, Additional Identifier descriptive name, optional Description, and unique-name selection. |
-| Execution readiness | The fixed native `setupTaskCSVImports` adapter, immutable path/hash, target environment, and approval envelope. |
+| Execution readiness | The fixed native `setupTaskCSVImports` adapter, retained path/hash, target environment, active Run Book, and matching preview ID. |
 
 ## Task Nodes
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| AIT.EXECUTION_GATE | decision | 3 | execution_gate | ready->AIT.READY;blocked->AIT.RETURN_ISSUES | AIT.DESIGN_REVIEW | stop | Before execution; approved path/hash/envelope and native adapter must match. |
+| AIT.EXECUTION_GATE | decision | 3 | execution_gate | ready->AIT.READY;blocked->AIT.RETURN_ISSUES | AIT.DESIGN_REVIEW | stop | Before execution; retained path/hash/session approval, active Run Book, and native adapter must match. |
 | AIT.READY | terminal | 4 | terminal | none | AIT.EXECUTION_GATE | continue | The native FSM adapter and all preview gates are ready. |
 | AIT.RETURN_ISSUES | terminal | 5 | terminal | none | none | continue | Input, design, approval, or adapter validation is blocked. |

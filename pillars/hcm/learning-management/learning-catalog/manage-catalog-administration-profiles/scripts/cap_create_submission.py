@@ -1,8 +1,8 @@
 """Submit one explicitly approved, frozen CAP create through shared Data Loader.
 
 Python 3.11+. No network implementation or live revalidation belongs here.
-Consent must be the later user approval of the exact retained preview; this CLI
-does not obtain consent and must never manufacture it from an earlier plan.
+Consent must be actual exact-load approval or shared-policy same-request bounded
+auto-approval. This CLI does not obtain consent or infer it from an earlier plan.
 """
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ import argparse
 from datetime import datetime, timezone
 import json
 import os
+import cap_platform as platform_support
 from pathlib import Path
 import re
 import sys
@@ -36,16 +37,12 @@ def attempt_key(final_data):
 def _save_exclusive(path, value):
     content = (json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + "\n").encode()
     # Claim the filename exclusively and retain it even on interrupted writes.
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    fd = platform_support.open_file(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, private=True)
     with os.fdopen(fd, "wb") as stream:
         stream.write(content)
         stream.flush()
         os.fsync(stream.fileno())
-    directory_fd = os.open(Path(path).parent, os.O_RDONLY | os.O_DIRECTORY)
-    try:
-        os.fsync(directory_fd)
-    finally:
-        os.close(directory_fd)
+    platform_support.sync_directory(Path(path).parent)
     _require(Path(path).read_bytes() == content, "Submission state could not be verified")
 
 
@@ -71,6 +68,16 @@ def _frozen_preview(preview_path, project, approved_digest, loader):
              "Only the canonical CAP Data Loader task can be submitted")
     final = preview.get("finalData", {})
     evidence = final.get("createEvidence", {})
+    if 'environmentIdentity' in final:
+        _require(final['environmentIdentity'] == handoff.validation.cap_environment.identity(
+            evidence.get('environment', {}).get('name'), evidence.get('environment', {}).get('host')),
+            'Normalized target identity changed')
+    _require(evidence.get('schemaVersion', '1.0') in ('1.0', '2.0'), 'Unsupported evidence version')
+    if evidence.get('schemaVersion') == '2.0':
+        _require(evidence.get('mode') == 'single-dataset-roots'
+                 and isinstance(evidence.get('rowEvidence'), list)
+                 and 1 <= len(evidence['rowEvidence']) <= 20,
+                 'Unsupported single-dataset manifest')
     prepared = retained.get("prepared", {})
     binding = prepared.get("binding", {})
     _require(final.get("validationPurpose") == "create_preparation_only"
@@ -106,6 +113,16 @@ def _frozen_preview(preview_path, project, approved_digest, loader):
              and handoff._file_digest(preflight_path) == final.get("sharedPreflightSha256")
              and handoff._file_digest(archive) == final.get("archiveSha256"),
              "Retained shared preflight or immutable ZIP changed")
+    # Self-consistent hashes do not establish that the ZIP contains the fields
+    # shown for review. Compare its rows to the frozen evidence without rerunning
+    # expiry, duplicate, Set-policy or other business checks after approval.
+    try:
+        archive_summary = handoff.validation.validate_frozen_archive(
+            archive.read_bytes(), handoff.validation.CONTRACT, evidence)
+    except ValueError as exc:
+        raise SubmissionBlocked("Frozen create ZIP does not match its reviewed fields or root rows") from exc
+    _require(archive_summary['archiveSha256'] == final['archiveSha256'],
+             'Immutable create ZIP changed during frozen integrity verification')
     preflight = loader.load_preflight_envelope(preflight_path)
     _require(preflight.get("taskRouted") is True and preflight.get("mappingComplete") is True
              and preflight.get("sourceType") is None
@@ -122,12 +139,13 @@ def _frozen_preview(preview_path, project, approved_digest, loader):
 
 
 def submit_create(*, preview_path, project_root, approved_preview_sha256,
-                  approve_upload=False):
+                  approve_upload=False, authorization_ref=None):
     """One genuine approved attempt; shared services own all external traffic.
 
     Returns initiation only, never created/processed success. No automatic poll,
     retry, token/host override, replacement artifact or direct REST alternative.
     """
+    raise ValueError('File-based load handoff is retired. Use catalog_import.py with an existing native source and cap_create_session.evaluate in the same interactive session. Saved previews cannot authorize execution.')
     _require(approve_upload is True, "Explicit exact-load approval is required before submission")
     project = Path(project_root).resolve(strict=True)
     _require(handoff._inside(project, handoff.REPO / "project"), "Invalid project workspace")
@@ -142,19 +160,46 @@ def submit_create(*, preview_path, project_root, approved_preview_sha256,
     receipt = run_dir / (key + ".result.json")
     _require(not attempt.exists() and not receipt.exists(),
              "An attempt already exists for this target and ZIP; reconcile it before any retry")
-    approved = hook.approve_data_load_preview({"preview": retained["preview"]})
-    checked = hook.verify_approved_data_load_archive(approved, archive)
+    reference = None
+    if authorization_ref is not None:
+        auth_path = Path(authorization_ref).resolve(strict=True)
+        _require(handoff._inside(auth_path, project) and auth_path.is_file()
+                 and 0 < auth_path.stat().st_size <= 1024 * 1024,
+                 'Authorization reference must be a nonempty bounded project record')
+        reference = {'path': str(auth_path.relative_to(project)), 'sha256': handoff._file_digest(auth_path)}
     envelope = Path(preview_path).resolve().parent / "cap-approved-task-envelope.json"
-    _require(not envelope.exists(), "A retained approval envelope already exists; reconcile before retry")
-    handoff._save_new(envelope, checked["taskValidationEnvelope"])
+    if envelope.exists():
+        # Interrupted after approval but before attempt: retain original shared
+        # approval, not a newly minted timestamp. Never infer an absent approval.
+        approved = handoff._json(envelope)
+        _require(approved.get('preview') == retained['preview'], 'Retained approval differs from preview')
+        checked = hook.verify_approved_data_load_archive(approved, archive)
+    else:
+        approved = hook.approve_data_load_preview({"preview": retained["preview"]})
+        checked = hook.verify_approved_data_load_archive(approved, archive)
+        _save_exclusive(envelope, checked["taskValidationEnvelope"])
+    # A durable audit copy survives retirement of the uploader's working envelope.
+    audit = envelope.with_name('cap-retained-approval.json')
+    audit_value = {'schemaVersion': '1.0', 'previewSha256': approved_preview_sha256,
+                   'environment': final['environment'], 'archiveSha256': final['archiveSha256'],
+                   'operation': 'create', 'taskValidationEnvelope': checked['taskValidationEnvelope']}
+    if reference is not None:
+        audit_value['authorizationRef'] = reference
+    if audit.exists():
+        _require(handoff._json(audit) == audit_value, 'Retained approval audit changed')
+    else:
+        _save_exclusive(audit, audit_value)
     # Verify the frozen state on both sides of shared approval. This is not
     # another task-validation pass, and original source files are never read.
     _frozen_preview(preview_path, project, approved_preview_sha256, loader)
     _require(handoff._json(envelope) == checked["taskValidationEnvelope"], "Approved task envelope changed")
+    if reference is not None:
+        _require(handoff._file_digest(auth_path) == reference['sha256'], 'Authorization reference changed')
     try:
         _save_exclusive(attempt, {"status": "attempt_started", "operation": "create",
             "previewSha256": approved_preview_sha256, "bindingSha256": final["bindingSha256"],
             "environment": final["environment"], "archiveSha256": final["archiveSha256"],
+            "approvalAuditSha256": handoff._file_digest(audit),
             "recordedAt": datetime.now(timezone.utc).isoformat(),
             "retryAllowed": False})
     except FileExistsError as exc:
@@ -203,11 +248,13 @@ def main(argv=None):
     parser.add_argument("--project-root", type=Path, required=True)
     parser.add_argument("--approved-preview-sha256", required=True)
     parser.add_argument("--approve-upload", action="store_true")
+    parser.add_argument("--authorization-ref", type=Path,
+                        help="Existing sanitized record of actual user authorization; never generated consent")
     args = parser.parse_args(argv)
     try:
         result = submit_create(preview_path=args.preview, project_root=args.project_root,
                                approved_preview_sha256=args.approved_preview_sha256,
-                               approve_upload=args.approve_upload)
+                               approve_upload=args.approve_upload, authorization_ref=args.authorization_ref)
     except Exception as exc:
         # Shared DataLoadError is not a ValueError. Never leak its raw response
         # or auth details in a traceback, and do not mislabel uncertainty as no-op.

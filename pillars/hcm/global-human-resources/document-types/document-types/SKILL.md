@@ -199,6 +199,15 @@ XLSX workbooks.
   The task still requires the exact immutable preview and the existing
   standalone approval gate immediately before upload and initiation.
 
+### Delete Operation Handoff
+
+- Keep the requested operation as `delete` throughout the graph and the `DOCT.LOADER_READY` handoff. Pass `--operation delete` to Core Data Loader sample generation; never omit it or reuse a create/update workbook.
+- For a parent Document Type delete, supply only the fresh exact target keys required by current `DocumentType` metadata. Leave all child sheets empty; do not generate Delivery Preferences, hierarchy anchors, attachments, or create/edit default values.
+- For a Delivery Preference delete, resolve the exact current child and supply its required keys. Do not add missing anchors or infer Online/Paper changes. Delete only the explicitly selected child; do not mark the parent for deletion.
+- Validate the generated workbook, ZIP/DAT, and immutable preview before approval. Every selected deletion row must have `DataLoaderAction=DELETE` when that ADF_VO column is present, and the DAT record directive must be `DELETE`, never `MERGE`. If the current loader contract uses `RestAction`, require `DELETE` on the selected deletion rows. Do not infer REST behavior from the task's catalog import-mode label.
+- Require the preview to identify `delete`, the exact environment and resolved target keys, and the same immutable artifact. A missing action, `MERGE`/`POST`/`PATCH` deletion row, or mismatched preview blocks execution. Regenerate through Core Data Loader with `--operation delete`; never change deletion into an update, deactivation, or blanking of values.
+- After the approved loader execution, verify that the exact target is absent through the declared read route. A completed job with the target still present is not a successful delete; persist diagnostics and stop without retrying.
+
 ## CRUD and Reference Routing
 
 ### Live-State Preflight

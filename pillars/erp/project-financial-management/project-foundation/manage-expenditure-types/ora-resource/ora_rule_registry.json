@@ -15,15 +15,16 @@
           "execution_route": "local",
           "transitions": {
             "valid": "ETYPE.NATIVE",
+            "update_valid": "ETYPE.UPDATE_NATIVE",
             "invalid": "ETYPE.ISSUES"
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Every first-create request; reject held operations and validate shape before lookups",
+          "applies_when": "Select explicit create or update; reject held operations and validate shape before lookups",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 30
+            "line": 33
           },
           "readiness": {
             "status": "ready",
@@ -48,7 +49,32 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 39
+            "line": 41
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ETYPE.UPDATE_NATIVE",
+          "node_type": "step",
+          "sequence": 22,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "ETYPE.UPDATE_DESIGN",
+            "issues": "ETYPE.ISSUES"
+          },
+          "prerequisites": [
+            "ETYPE.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run inspect_expenditure_type_update_evidence for the existing parent, children and preservation baseline",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 44
           },
           "readiness": {
             "status": "ready",
@@ -74,7 +100,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 40
+            "line": 42
           },
           "readiness": {
             "status": "ready",
@@ -99,7 +125,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 41
+            "line": 43
           },
           "readiness": {
             "status": "ready",
@@ -149,7 +175,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 51
+            "line": 52
           },
           "readiness": {
             "status": "ready",
@@ -175,7 +201,34 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 39
+            "line": 42
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ETYPE.UPDATE_DESIGN",
+          "node_type": "decision",
+          "sequence": 74,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "ETYPE.UPDATE_HANDOFF",
+            "no_change": "ETYPE.UPDATE_NOOP",
+            "blocked": "ETYPE.REFUSAL",
+            "issues": "ETYPE.ISSUES"
+          },
+          "prerequisites": [
+            "ETYPE.UPDATE_NATIVE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Enforce explicit field scope and post-change invariants, then compare completed native package to the exact export and requested delta",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 43
           },
           "readiness": {
             "status": "ready",
@@ -201,7 +254,33 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 51
+            "line": 52
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ETYPE.UPDATE_HANDOFF",
+          "node_type": "decision",
+          "sequence": 84,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "prepared": "ETYPE.UPDATE_DONE",
+            "not_ready": "ETYPE.ISSUES",
+            "declined": "ETYPE.REFUSAL"
+          },
+          "prerequisites": [
+            "ETYPE.UPDATE_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the exact update package and before/after preview to the existing validators and core Data Loader approval workflow",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 56
           },
           "readiness": {
             "status": "ready",
@@ -223,7 +302,51 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 52
+            "line": 53
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ETYPE.UPDATE_DONE",
+          "node_type": "terminal",
+          "sequence": 92,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "ETYPE.UPDATE_HANDOFF"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Update preparation complete; no import or readback is claimed",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 57
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ETYPE.UPDATE_NOOP",
+          "node_type": "terminal",
+          "sequence": 94,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "ETYPE.UPDATE_DESIGN"
+          ],
+          "on_failure": "continue",
+          "applies_when": "All requested update values already match; no package or loader call",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 58
           },
           "readiness": {
             "status": "ready",
@@ -243,7 +366,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 53
+            "line": 54
           },
           "readiness": {
             "status": "ready",
@@ -263,7 +386,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 54
+            "line": 55
           },
           "readiness": {
             "status": "ready",

@@ -41,3 +41,8 @@
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
 | HCMET.VALIDATE_INPUT | decision | 10 | validate_input | valid->HCMET.CHECK_DEPENDENCIES;invalid->HCMET.RETURN_ISSUES | none | stop | Before task-level FSM export or FSM import preview |
+
+Offline Campaign filtering and status-transition authoring accept only the three named
+Campaign CSVs and `ASM_SETUP_CSV_METADATA.xml`; reject extra members before writing.
+Core processing limits apply before CSV parsing and preserved-member copying.
+This member boundary does not validate the ASM task identity or authorize live submission.

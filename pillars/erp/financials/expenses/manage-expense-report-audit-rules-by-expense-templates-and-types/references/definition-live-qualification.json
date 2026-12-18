@@ -1,0 +1,7 @@
+{
+  "task_code": "EXM_MANAGE_AUDIT_RULES_BY_TEMPLATES_AND_TYPES",
+  "scope": "rule-set and template/type criteria definition Create/Edit",
+  "qualified_releases": [],
+  "normal_import_ready": false,
+  "note": "26D source contracts and offline tests do not establish live definition import acceptance. Assignment qualification is separate."
+}

@@ -79,14 +79,14 @@ required_setup_tasks:
   - "PAY_MANAGE_DEDUCTION_RANGES"
   - "PAY_MANAGE_DEDUCTION_GROUP_RULES"
   - "PAY_MANAGE_PAYROLL_DEDUCTIONS"
-  - "SUPPLEMENTAL_PAYROLL_COMPONENTS"
+  - "ORA_PAY_MANAGE_COMPONENTS"
 applicability:
   industries:
     - "All"
   countries:
     - "All"
   fusion_releases:
-    - "Current Oracle Fusion Cloud release"
+    - "11.13.27.01.0 or later"
 side_effects: []
 required_privileges: []
 ---
@@ -107,12 +107,28 @@ Use this functional-area skill after Payroll scope is confirmed and the project 
 - Offering: `Global Payroll` (`ORA_GLOBAL_PAYROLL`)
 - Functional area / Setup Object: `Calculation Cards and Calculation Values` (`ORA_CALCULATION_CARDS_AND_CALCULATION_VALUES`)
 
+## Minimum Release Availability
+
+Every task in this functional area requires the exact target environment's
+current release to be **11.13.27.01.0 or later**, inclusive. Before any task-specific
+operation, route through the selected nested task's Minimum Release Availability
+gate and compiled release lookup/check nodes. This applies to all four tasks
+listed below, including functional-area requests, calculation-card and reference reads,
+metadata, sample generation, export, validation, preparation, preview, and import.
+
+A verified lower release makes the tasks unavailable. Missing, invalid, or failed
+release verification blocks execution. Do not bypass a task's gate through
+functional-area export, another route, or a registry-readiness override.
+Only release-discovery preflight may run before eligibility passes.
+Informational help may explain availability without executing the tasks.
+This controls FSCR availability and does not change Fusion server-side API permissions.
+
 ## Setup Tasks
 
 1. [Calculation Value Definitions](calculation-value-definitions/SKILL.md) (`PAY_MANAGE_DEDUCTION_RANGES`)
 2. [Component Group Rules](component-group-rules/SKILL.md) (`PAY_MANAGE_DEDUCTION_GROUP_RULES`)
 3. [Payroll Calculation Information](payroll-calculation-information/SKILL.md) (`PAY_MANAGE_PAYROLL_DEDUCTIONS`)
-4. [Payroll Components](payroll-components/SKILL.md) (`SUPPLEMENTAL_PAYROLL_COMPONENTS`)
+4. [Payroll Components](payroll-components/SKILL.md) (`ORA_PAY_MANAGE_COMPONENTS`)
 
 ## Inputs
 

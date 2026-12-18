@@ -23,7 +23,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 121
+            "line": 128
           },
           "readiness": {
             "status": "ready",
@@ -49,7 +49,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 122
+            "line": 129
           },
           "readiness": {
             "status": "ready",
@@ -75,7 +75,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 123
+            "line": 130
           },
           "readiness": {
             "status": "ready",
@@ -101,7 +101,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 124
+            "line": 131
           },
           "readiness": {
             "status": "ready",
@@ -127,7 +127,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 125
+            "line": 132
           },
           "readiness": {
             "status": "ready",
@@ -174,11 +174,11 @@
             "EXMERT.RESOLVE_DEPENDENCIES"
           ],
           "on_failure": "stop",
-          "applies_when": "Preparation selected the shared task export and preflight passed; verify identities, task schema and preserved values",
+          "applies_when": "Verify identities, schema and preserved values from the shared task export, and capture applicable reference and policy evidence",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 85
+            "line": 98
           },
           "readiness": {
             "status": "ready",
@@ -229,7 +229,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 126
+            "line": 133
           },
           "readiness": {
             "status": "ready",

@@ -78,7 +78,7 @@ applicability:
   countries:
     - "All"
   fusion_releases:
-    - "Current Oracle Fusion Cloud release"
+    - "11.13.27.01.0 or later"
 side_effects: []
 required_privileges: []
 ---
@@ -105,6 +105,23 @@ Provides task-specific setup planning, routing, export, import, and validation g
 - businessObject: `Event Action`
 - source_catalog: `knowledge/setup-task-catalog/effective/setupTasksAll.json`
 
+## Minimum Release Availability
+
+This task requires the exact target environment's current release to be
+**11.13.27.01.0 or later**, inclusive. Before every task-specific operation,
+including event and reference reads, metadata requests, sample generation,
+export, validation, preparation, preview, or import, execute EA.LOOKUP_RELEASE
+and EA.CHECK_RELEASE from the compiled ora-resource graph. The lookup contract
+is owned by ora-resource/ora_reference_lookups.md; eligibility policy is owned
+by ora-resource/ora_design_enforcement.md.
+
+A lower release makes the task unavailable. Missing, invalid, or failed release
+verification blocks execution. Both paths stop at EA.RELEASE_BLOCKED; no waiver,
+alternate route, or registry-readiness override may bypass eligibility.
+Informational help may explain availability without executing the task. This
+controls FSCR task availability and does not change Fusion server-side API
+permissions.
+
 ## Usage
 
 Use this skill when planning, sequencing, exporting, importing, or validating setup data for `Event Action` under `Payroll Events and Retroactivity`.
@@ -121,6 +138,8 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 - Business Object: `Event Action`
 
 ## CSV Export, Import, and Validation Workflow
+
+First pass the Minimum Release Availability gate for the exact target environment.
 
 `CSVExportImportSupportedFlag` is `N`, so this task is not marked as CSV export/import supported in the effective setup-task catalog.
 
